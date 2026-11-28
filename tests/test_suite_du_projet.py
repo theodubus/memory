@@ -818,6 +818,13 @@ class TestLaFeuilleALaFinDuTour(Projet):
     agi ou non, et, après `socle close` d'un lot, celui qui ne la donne pas,
     une fois ; le message qui la colle n'a pas à redire le récap."""
 
+    def socle(self, *args) -> tuple[int, str]:
+        # La clôture d'un lot exige l'utilisation des fenêtres (T-0232,
+        # ADR-0120) : ces tests ne la mesurent pas, ils la disent inconnue.
+        if args[:1] == ("close",) and args[1:2] and args[1].startswith("L-") and "--usage" not in args:
+            args = (*args, "--usage", "unknown")
+        return super().socle(*args)
+
     def setUp(self):
         super().setUp()
         self.poser("B-0001", titre="Ajouter triple")
@@ -927,7 +934,7 @@ class TestLaFeuilleALaFinDuTour(Projet):
     def test_apres_la_cloture_d_un_lot_le_rappel_est_unique(self):
         from socle import hooks
 
-        self.assertEqual(self.socle("close", "L-0001", "--usage", "unknown")[0], 0)
+        self.assertEqual(self.socle("close", "L-0001")[0], 0)
         self.assertEqual(self.fin("Lot clos." + RECAP).get("decision"), "block")
         second = self.fin("Lot clos, toujours." + RECAP, relance=True)
         self.assertEqual(second, {"systemMessage": "fin d'intervention sans la feuille de route, après la clôture "
