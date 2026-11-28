@@ -1395,9 +1395,11 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.set_defaults(f=cmd_archive)
 
     # L'utilisation de chaque fenêtre au départ et à la fin d'une entrée du
-    # backlog, qu'un lot exige (ADR-0120).
+    # backlog, qu'un lot exige (ADR-0120). Le `%` d'une aide s'échappe :
+    # argparse 3.14 la formate dès sa déclaration, et un `%` seul y plante
+    # toute commande, les hooks compris (CI de L-0059).
     usage = trad("l'utilisation de chaque fenêtre, en %, les cinq heures puis la semaine (`26,40`), ou `unknown` ; "
-                 "exigée d'un lot, pour mesurer son coût")
+                 "exigée d'un lot, pour mesurer son coût").replace("%", "%%")
     s = sp.add_parser("start", help=trad("passe une entrée ouverte du backlog en cours ; un lot inscrit "
                                          "l'utilisation de chaque fenêtre à son départ"))
     s.add_argument("id")
@@ -1426,7 +1428,8 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                                                                  "prête au prochain lot"))
     s.add_argument("--usage", metavar="5H@REMISE,SEMAINE@REMISE",
                    help=trad("avec `write --scheduled`, exigé : l'utilisation de chaque fenêtre en %, et sa remise "
-                             "à zéro (secondes depuis 1970, ou heure ISO en UTC), d'où se calcule l'heure de départ"))
+                             "à zéro (secondes depuis 1970, ou heure ISO en UTC), d'où se calcule l'heure de "
+                             "départ").replace("%", "%%"))
     s.add_argument("--cost", metavar="5H,SEMAINE",
                    help=trad("avec `write --scheduled` : le coût du prochain lot, en points de chaque fenêtre ; par "
                              "défaut, le plus grand des trois derniers lots clos mesurés"))

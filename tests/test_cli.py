@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from socle import cli, config, hooks, human as humain, links as liens, memory as memoire, report as rapport
+from socle import cli, config, hooks, human as humain, links as liens, memory as memoire, messages, report as rapport
 
 DEPOT = "https://github.com/essai/memoire"
 
@@ -309,6 +309,19 @@ class TestAide(unittest.TestCase):
         ranges = [n for noms in cli.GROUPES.values() for n in noms if n not in cli.SOUS_COMMANDES]
         self.assertEqual(sorted(ranges), sorted(aides))
         self.assertIn("pour l'agent :", cli.aide_groupee(aides))
+
+    def test_chaque_aide_de_commande_se_formate(self):
+        """CI de L-0059 : un `%` seul dans une aide plantait toute commande
+        sous argparse 3.14, qui la formate dès sa déclaration, les hooks git
+        compris ; plus tôt, `--help` seul. Chaque sous-commande, et chaque
+        langue, se formate."""
+        for lg in ("fr", "en"):
+            with self.subTest(langue=lg), messages.dans(lg):
+                p, _ = cli.analyseur()
+                sous = next(a for a in p._actions if isinstance(a, argparse._SubParsersAction))
+                for nom, s in sous.choices.items():
+                    with self.subTest(commande=nom):
+                        self.assertTrue(s.format_help())
 
     def test_cmd_aide_et_ses_commandes_existent(self):
         import re
