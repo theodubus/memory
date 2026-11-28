@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0059 — Lot — le pilotage et le budget de JA-0006 : la feuille de route, le départ de la passation, le tri de la réserve
 
-> statut : en cours · origine : J-2026-11-28-G · après : L-0058, T-0231, T-0232, T-0233 · lu : backlog@502e7c7c
+> statut : fait · origine : J-2026-11-28-G · après : L-0058, T-0231, T-0232, T-0233 · lu : backlog@502e7c7c · ref : ce commit · utilisation-fin : 71 %, 53 %
 
 Le premier des deux lots de JA-0006 que Théo fait mener avant la pause
 (D-0247) : les critères du pilotage et du budget de l'état satisfaisant

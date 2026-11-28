@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0392 — La feuille de route que l'agent donne à l'humain est un résumé de sa main, illisible et non pilotable, au lieu de la sortie de socle roadmap
 
-> statut : ouvert · origine : J-2026-11-28-E · ref : D-0246, B-0364, D-0214 · priorité : haute · lu : backlog@0cf60489
+> statut : fait · origine : J-2026-11-28-E · ref : D-0246, B-0364, D-0214, ce commit · priorité : haute · lu : backlog@0cf60489
 
 Le constat 8 du relevé d'après de chess
 (`docs/fabrication/chess/cout-et-frictions-2026-11-28.md`), écarté à tort
@@ -21,5 +21,5 @@ façon.
 
 ## Satisfait quand
 
-- [ ] quand l'humain demande la suite, ou qu'un lot se clôt, il reçoit la sortie de `socle roadmap` telle quelle, sans avoir à la réclamer
-- [ ] un dernier message qui donne les étapes de la feuille de route sous une autre forme que sa sortie est refusé à la fin du tour, et un test le montre
+- [x] quand l'humain demande la suite, ou qu'un lot se clôt, il reçoit la sortie de `socle roadmap` telle quelle, sans avoir à la réclamer
+- [x] un dernier message qui donne les étapes de la feuille de route sous une autre forme que sa sortie est refusé à la fin du tour, et un test le montre
