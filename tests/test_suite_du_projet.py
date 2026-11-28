@@ -741,5 +741,222 @@ class TestDeclencheurs(Projet):
                       "code", skill)
 
 
+# La feuille de route que l'agent de chess a donnée à Théo par défaut,
+# recopiée dans D-0246 : ses étapes réduites à leurs comptes et à leurs
+# identifiants, plusieurs sur une ligne.
+CHESS = ("Maintenant\n"
+         "   prête : Relever le match de N10r10h512 contre N10h512 et en rendre le verdict (T-0010)\n"
+         "Ensuite\n"
+         "1. [1/4] Le réseau de la séance d'architecture est embarqué et situé (JA-0002)\n"
+         "         · B-0012 · B-0013 · B-0014\n"
+         "2. [0/2] JA-0003   3. [0/3] JA-0004   4. [0/2] JA-0005\n"
+         "Pour toi : B-0077\n"
+         "En réserve : 30 besoins, 30 à placer")
+RECAP = "\n\nPour toi : rien.\nEnsuite : rien."
+
+
+class TestLaFeuilleRecopiee(unittest.TestCase):
+    """T-0231 (B-0392, D-0246) : ce qui montre, dans un message, la feuille
+    de route recopiée sous une autre forme que sa sortie."""
+
+    @staticmethod
+    def jamais():
+        raise AssertionError("la mémoire n'avait pas à se lire")
+
+    def test_le_titre_se_reconnait_dans_la_langue_du_projet_quel_que_soit_le_projet(self):
+        for titre in (suite.entete("calc", JOUR), suite.entete("atelier", JOUR), suite.entete("", JOUR),
+                      suite.entete("agent-a6a731f5", datetime.date.today())):
+            for message in (titre, f"Lot clos.\n\n```text\n{titre}\n\nMaintenant\n```", f"**{titre}**"):
+                self.assertTrue(suite.porte_le_titre(message), message)
+        for message in ("Voici la suite de calc — 27 novembre", "La suite de calc — en bref", "La suite de calc",
+                        "The roadmap of calc — 27 November"):
+            self.assertFalse(suite.porte_le_titre(message), message)
+        with messages.dans("en"):
+            self.assertTrue(suite.porte_le_titre("```text\n" + suite.entete("calc", JOUR) + "\n```"))
+            self.assertFalse(suite.porte_le_titre("La suite de calc — 27 novembre"))
+
+    def test_la_feuille_de_chess_est_recopiee_par_son_compte_d_avancement(self):
+        r = suite.recopie(CHESS, self.jamais)
+        self.assertEqual(r.ligne, "1. [1/4] Le réseau de la séance d'architecture est embarqué et situé (JA-0002)")
+        self.assertIsNotNone(suite.recopie("Ensuite : [ 0/2 ] JA-0003" + RECAP, self.jamais))
+        self.assertIsNotNone(suite.recopie("- T-0231 [1/3]", self.jamais))
+        # Un compte sans identifiant du backlog, ou un identifiant d'une
+        # autre couche, ne recopie rien.
+        for message in ("Les tests : [3/3] passent." + RECAP, "La demande D-0246 [1/2]" + RECAP,
+                        "[PATCH 1/2] T-0001", "Ensuite : JA-0003, sur [la doc](docs/a.md)."):
+            self.assertIsNone(suite.recopie(message, self.jamais), message)
+
+    def test_trois_etapes_nommees_sont_recopiees_le_prochain_jalon_seul_ne_l_est_pas(self):
+        def maquette():
+            return backlog_de_la_maquette()
+
+        r = suite.recopie("Ensuite : JA-0001, puis JA-0002, JA-0003 et JA-0004." + RECAP, maquette)
+        self.assertEqual(r.etapes, ["JA-0001", "JA-0002", "JA-0003", "JA-0004"])
+        self.assertEqual(suite.recopie("JA-0002 JA-0003 JA-0004", maquette).etapes, ["JA-0002", "JA-0003", "JA-0004"])
+        for message in ("Ensuite : le prochain jalon, Embarquer le réseau N10 (JA-0001)." + RECAP,
+                        "Ensuite : JA-0001, puis JA-0002." + RECAP,
+                        # Trois identifiants qui ne sont pas des étapes.
+                        "Fait : T-0001, B-0001 et L-0001 ; JA-0001 avance." + RECAP):
+            self.assertIsNone(suite.recopie(message, maquette), message)
+
+    def test_la_sortie_collee_ne_recopie_rien_meme_suivie_d_un_resume(self):
+        s = suite.calculer(backlog_de_la_maquette())
+        for sortie in (suite.texte(s, nom="Fou", jour=JOUR), suite.markdown(s, nom="Fou", jour=JOUR),
+                       suite.markdown(s, True, "Fou", JOUR) + "\nEn bref : [1/4] JA-0001, JA-0002, JA-0003."):
+            self.assertTrue(suite.porte_le_titre(sortie))
+            self.assertIsNone(suite.recopie(sortie, self.jamais))
+        self.assertIsNotNone(suite.recopie(suite.texte(s, nom="Fou", jour=JOUR).split("\n", 1)[1], self.jamais))
+        with messages.dans("en"):
+            sortie = suite.markdown(suite.calculer(backlog_de_la_maquette("en")), nom="Fou", jour=JOUR)
+            self.assertIsNone(suite.recopie(sortie, self.jamais))
+            self.assertIsNotNone(suite.recopie(sortie.split("\n", 2)[2], self.jamais))
+
+
+class TestLaFeuilleALaFinDuTour(Projet):
+    """T-0231 (B-0392) : la fin de tour refuse un dernier message qui recopie
+    la feuille de route sous une autre forme que sa sortie, que l'agent ait
+    agi ou non, et, après `socle close` d'un lot, celui qui ne la donne pas,
+    une fois ; le message qui la colle n'a pas à redire le récap."""
+
+    def socle(self, *args) -> tuple[int, str]:
+        # La clôture d'un lot exige l'utilisation des fenêtres (T-0232,
+        # ADR-0120) : ces tests ne la mesurent pas, ils la disent inconnue.
+        if args[:1] == ("close",) and args[1:2] and args[1].startswith("L-") and "--usage" not in args:
+            args = (*args, "--usage", "unknown")
+        return super().socle(*args)
+
+    def setUp(self):
+        super().setUp()
+        self.poser("B-0001", titre="Ajouter triple")
+        self.poser("B-0002", titre="Ajouter quadruple")
+        self.poser("B-0003", titre="Ajouter quintuple")
+        self.poser("T-0001", "besoin : B-0001", "fait",
+                   "Pour l'essai.\n\n## Fait quand\n\n- [x] le test passe", titre="Écrire triple")
+        self.poser("L-0001", "après : T-0001", "en cours", titre="Le premier lot")
+        self.poser("JA-0001", "après : B-0001", titre="Le premier jalon")
+        self.poser("JA-0002", "après : JA-0001, B-0002", titre="Le deuxième jalon")
+        self.poser("JA-0003", "après : JA-0002, B-0003", titre="Le troisième jalon")
+        self.commiter("backlog")
+        self.transcript = self.racine.parent / f"{self.racine.name}-transcript.jsonl"
+        self.addCleanup(self.transcript.unlink, missing_ok=True)
+        self.transcript.write_text("")
+
+    def ecrire(self, *objets):
+        import json
+
+        with self.transcript.open("a", encoding="utf-8") as f:
+            for o in objets:
+                f.write(json.dumps(o, ensure_ascii=False) + "\n")
+
+    def fin(self, texte: str, relance: bool = False, session: str = "s") -> dict:
+        """Une fin de tour sur le dernier message `texte`, comme `stop` la
+        mène : sa trace d'abord, puis le jugement ; après un refus, la pièce
+        jointe que Claude Code en garde."""
+        import json
+
+        from socle import config, hooks
+
+        if relance:
+            self.ecrire({"type": "attachment", "attachment": {"type": "hook_blocking_error", "hookName": "Stop",
+                                                              "hookEvent": "Stop", "blockingError": {}}})
+        self.ecrire({"type": "assistant", "message": {"role": "assistant",
+                                                      "content": [{"type": "text", "text": texte}]}})
+        hooks.tracer(self.racine, "Stop", session)
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            hooks.exiger_recap(config.Projet.charger(self.racine),
+                               {"session_id": session, "transcript_path": str(self.transcript),
+                                "stop_hook_active": relance})
+        return json.loads(sortie.getvalue()) if sortie.getvalue().strip() else {}
+
+    def feuille(self) -> str:
+        code, sortie = self.socle("roadmap", "--format", "markdown")
+        self.assertEqual(code, 0, sortie)
+        return sortie
+
+    def refus(self) -> list[str]:
+        from socle import config
+
+        return [l.split("\t")[3] for l in config.lire_trace(self.racine) if l.split("\t")[1] == "Refus"]
+
+    def test_la_feuille_recopiee_a_la_maniere_de_chess_est_refusee_que_l_agent_ait_agi_ou_non(self):
+        premier = self.fin(CHESS + RECAP)
+        self.assertEqual(premier.get("decision"), "block", premier)
+        raison = premier["reason"]
+        self.assertIn("Ton dernier message donne la feuille de route sous une autre forme que sa sortie (la ligne "
+                      "« 1. [1/4] Le réseau de la séance d'architecture est embarqué et situé (JA-0002) »)", raison)
+        self.assertIn("Colle telle quelle, en un seul appel, la sortie de "
+                      "`python3 .socle/socle roadmap --format markdown`", raison)
+        self.assertIn("Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route", raison)
+        self.assertEqual(self.refus()[-1], "Stop:feuille-recopiee")
+        # La sortie collée, à la relance, passe sans redire le récap.
+        self.assertEqual(self.fin(self.feuille(), relance=True), {})
+        # L'agent n'a rien changé : le récap ne s'exige plus, la feuille
+        # recopiée se refuse encore.
+        self.assertEqual(self.fin("Rien à faire." + RECAP), {})
+        sans_agir = self.fin(CHESS)
+        self.assertEqual(sans_agir.get("decision"), "block", sans_agir)
+        self.assertNotIn("Ton récap", sans_agir["reason"])
+        self.assertIn("malgré un rappel", self.fin(CHESS, relance=True)["systemMessage"])
+        self.assertIn("avec la feuille de route recopiée sous une autre forme que sa sortie",
+                      self.fin(CHESS, relance=True)["systemMessage"])
+
+    def test_trois_etapes_nommees_sont_refusees_un_recap_qui_ne_nomme_que_le_prochain_jalon_passe(self):
+        refus = self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : JA-0001, puis JA-0002 et JA-0003.")
+        self.assertIn("(les étapes JA-0001, JA-0002, JA-0003)", refus.get("reason", ""), refus)
+        self.assertEqual(self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : Le premier jalon (JA-0001), qu'il "
+                                  "reste à finir avant JA-0002."), {})
+
+    def test_la_sortie_collee_passe_toujours(self):
+        self.assertEqual(self.fin("Voici la suite.\n\n" + self.feuille() + "\nEn bref : [0/1] JA-0001, JA-0002, "
+                                  "JA-0003." + RECAP), {})
+
+    def test_apres_la_cloture_d_un_lot_la_feuille_est_exigee_et_celle_qui_la_colle_passe(self):
+        from socle import hooks
+
+        code, sortie = self.socle("close", "L-0001", "--usage", "unknown")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("`python3 .socle/socle roadmap --format markdown` : la fin de tour l'exige", sortie)
+        marque = self.racine / hooks.LOT_CLOS
+        self.assertEqual(marque.read_text(), "L-0001\n")
+        premier = self.fin("Lot clos." + RECAP)
+        self.assertEqual(premier.get("decision"), "block", premier)
+        self.assertIn("Le lot L-0001 vient d'être clos (`socle close`), et ton dernier message ne donne pas la "
+                      "feuille de route", premier["reason"])
+        self.assertIn("Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route",
+                      premier["reason"])
+        self.assertEqual(self.refus()[-1], "Stop:feuille-absente")
+        self.assertTrue(marque.is_file())
+        self.assertEqual(self.fin(self.feuille(), relance=True), {})
+        self.assertFalse(marque.is_file())
+        self.assertEqual(self.fin("Rien à faire." + RECAP), {})
+
+    def test_apres_la_cloture_d_un_lot_le_rappel_est_unique(self):
+        from socle import hooks
+
+        self.assertEqual(self.socle("close", "L-0001")[0], 0)
+        self.assertEqual(self.fin("Lot clos." + RECAP).get("decision"), "block")
+        second = self.fin("Lot clos, toujours." + RECAP, relance=True)
+        self.assertEqual(second, {"systemMessage": "fin d'intervention sans la feuille de route, après la clôture "
+                                                   "d'un lot, malgré un rappel"})
+        self.assertFalse((self.racine / hooks.LOT_CLOS).is_file())
+        self.assertEqual(self.fin("Rien à faire." + RECAP), {})
+
+    def test_la_cloture_d_une_tache_ne_demande_pas_la_feuille(self):
+        from socle import hooks
+
+        self.poser("T-0002", "besoin : B-0002", titre="Écrire quadruple",
+                   corps="Pour l'essai.\n\n## Fait quand\n\n- [x] le test passe")
+        self.commiter("une tâche")
+        code, sortie = self.socle("close", "T-0002")
+        self.assertEqual(code, 0, sortie)
+        self.assertNotIn("roadmap", sortie)
+        self.assertFalse((self.racine / hooks.LOT_CLOS).is_file())
+        self.assertEqual(self.fin("Tâche close." + RECAP), {})
+        # La marque seule, sans `socle close`, fait exiger la feuille.
+        hooks.marquer_lot_clos(self.racine, "L-0009")
+        self.assertIn("Le lot L-0009 vient d'être clos", self.fin("Rien à faire." + RECAP).get("reason", ""))
+
+
 if __name__ == "__main__":
     unittest.main()

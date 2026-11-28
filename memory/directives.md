@@ -346,3 +346,15 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > Ceci est vrai car aujourd'hui je considère encore le socle comme en développement actif et que très peu de projets en sont équipés (justcook et chess), et que ces derniers servent aussi en partie de tests
 >
 > Cette affirmation deviendra fausse une fois le socle plus prêt et stable et que j'équiperai des projets, à ce moment là faire des mises à jour facilement devra pouvoir être possible
+
+## C-0031 — Pause du socle dans un état satisfaisant ; une gêne se juge à ce qu'elle coûte, pas à ce qu'elle bloque
+
+> statut : en vigueur · source : J-2026-11-28-E · date : 2026-11-28
+
+> Le critère que tu énonces "bloque les avancées" n'est techniquement jamais rempli car techniquement meme avec un mauvais socle on peut avancer
+>
+> […]
+>
+> Moi je veux mettre en pause le socle une fois que je pourrais avancer sur chess facilement sans gêne majeure (me prends pas au mot comme d'habitude sur le "sans gêne majeure" essaye de comprendre l'état que doit avoir le socle pour avancer correctement sur un projet, ce qui serait un "état satisfaisant")
+
+— J-2026-11-28-E, sur le tri du relevé d'après de chess, qui n'avait retenu pour une mise à jour que ce qui bloquerait chess.

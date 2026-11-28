@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0245-une-session-ne-se-lance-pas-quand-il-ne-reste-obje.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-28"
+canal = "conversation"
+citation = "Je comprends pas tes A et B, moi je veux juste éviter de lancer une session alors qu'objectivement on a pas assez de credits pour faire le travail dans la session de 5h"
+empreinte = "sha256:c54d5148be38301c3d18633db1f0ee7d3b33c5ce0029c6afb38fa97157003e69"

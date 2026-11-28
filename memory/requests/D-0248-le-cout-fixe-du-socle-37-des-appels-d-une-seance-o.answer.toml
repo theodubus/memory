@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0248-le-cout-fixe-du-socle-37-des-appels-d-une-seance-o.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-28"
+canal = "conversation"
+citation = "Ok pour les 37% qui ne grossissent pas (enfin peut-être voir s'il y a des appels pas si utiles dont on pourrait se passer, sinon ce seuil est bien)"
+empreinte = "sha256:7d90ee450c8a753ad7cbbe05b192d9427121e9008960e6d21005a81c9a874e22"

@@ -39,10 +39,14 @@ def references(racine: Path, etage: str = "ci") -> list[Constat]:
 
 
 def git(racine: Path, *args):
-    subprocess.run(["git", *args], cwd=racine, check=True, capture_output=True,
-                   env={"HOME": str(racine), "PATH": "/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM": "1",
-                        "GIT_AUTHOR_NAME": "e", "GIT_AUTHOR_EMAIL": "e@e", "GIT_COMMITTER_NAME": "e",
-                        "GIT_COMMITTER_EMAIL": "e@e"})
+    r = subprocess.run(["git", *args], cwd=racine, capture_output=True, text=True,
+                       env={"HOME": str(racine), "PATH": "/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM": "1",
+                            "GIT_AUTHOR_NAME": "e", "GIT_AUTHOR_EMAIL": "e@e", "GIT_COMMITTER_NAME": "e",
+                            "GIT_COMMITTER_EMAIL": "e@e"})
+    # Un échec dit ce que git, ou un hook, a écrit : sans lui, la CI ne
+    # montrait que le code de retour (L-0059).
+    if r.returncode:
+        raise RuntimeError(f"git {' '.join(args)} a rendu {r.returncode} :\n{r.stderr}\n--- sortie ---\n{r.stdout}")
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")

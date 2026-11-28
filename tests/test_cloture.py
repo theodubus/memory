@@ -231,6 +231,110 @@ class TestUnBesoinSansTache(Format3):
         self.refus("`B-0001` est fait sans tâche faite : un besoin qui a eu des tâches")
 
 
+LOT = """
+## L-0001 — Le lot du triple
+
+> statut : ouvert · origine : fichier:calc.py · après : T-0001
+
+Pour l'essai.
+"""
+
+
+class TestLUtilisationDUnLot(Cloture):
+    """ADR-0120 (T-0232, B-0389) : `socle start` passe une entrée du backlog
+    en cours, `socle close` la clôt ; l'un et l'autre inscrivent sur sa ligne
+    l'utilisation de chaque fenêtre, qu'ils exigent d'un lot, et la clôture
+    d'un lot imprime son coût."""
+
+    def setUp(self):
+        super().setUp()
+        autotest.ajouter_sujet(self.racine, LOT)
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "le lot", "--no-verify")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+        self.lot = self.racine / "memory/backlog/L-0001-le-lot-du-triple.md"
+        self.lot_clos = self.racine / "memory/backlog/closed/L-0001-le-lot-du-triple.md"
+
+    def test_un_lot_demarre_et_se_clot_avec_l_utilisation_de_chaque_fenetre(self):
+        avant = self.lot.read_text()
+        code, sortie = self.socle("start", "L-0001")
+        self.assertEqual(code, 1)
+        self.assertIn("`L-0001` est un lot : `socle start` exige l'utilisation de chaque fenêtre, `--usage <cinq "
+                      "heures>,<semaine>` (en %), ou `--usage unknown`", sortie)
+        self.assertEqual(self.lot.read_text(), avant)
+        code, sortie = self.socle("start", "L-0001", "--usage", "26,40")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("`L-0001` en cours, utilisation au départ : 26 %, 40 %", sortie)
+        self.assertIn("> statut : en cours · origine : fichier:calc.py · après : T-0001 · utilisation-début : 26 %, "
+                      "40 %\n", self.lot.read_text())
+        code, sortie = self.socle("start", "L-0001", "--usage", "27,40")
+        self.assertEqual(code, 1)
+        self.assertIn("`L-0001` est déjà en cours", sortie)
+        self.assertEqual(self.socle("close", "T-0001")[0], 0)
+        code, sortie = self.socle("close", "L-0001")
+        self.assertEqual(code, 1)
+        self.assertIn("`L-0001` est un lot : `socle close` exige l'utilisation de chaque fenêtre", sortie)
+        self.assertTrue(self.lot.is_file())
+        code, sortie = self.socle("close", "L-0001", "--usage", "44 %, 45 %")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("coût de `L-0001` : cinq heures +18 points (26 % → 44 %), semaine +5 points (40 % → 45 %) — "
+                      "pour l'entrée du journal de la clôture", sortie)
+        self.assertIn("> statut : fait · origine : fichier:calc.py · après : T-0001 · utilisation-début : 26 %, 40 % · "
+                      "ref : ce commit · utilisation-fin : 44 %, 45 %\n", self.lot_clos.read_text())
+        self.assertEqual(self.constats_de_cloture(), [])
+        self.assertEqual(self.erreurs(), [])
+
+    def test_une_utilisation_inconnue_se_dit_et_le_cout_aussi(self):
+        self.assertEqual(self.socle("start", "L-0001", "--usage", "unknown")[0], 0)
+        self.assertIn("· utilisation-début : inconnue\n", self.lot.read_text())
+        self.assertEqual(self.socle("close", "T-0001")[0], 0)
+        code, sortie = self.socle("close", "L-0001", "--usage", "44,45")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("coût de `L-0001` : inconnu, faute de l'utilisation de chaque fenêtre", sortie)
+        self.assertEqual(self.erreurs(), [])
+
+    def test_une_autre_entree_l_accepte_sans_l_exiger(self):
+        code, sortie = self.socle("start", "B-0001")
+        self.assertEqual(code, 0, sortie)
+        self.assertEqual(sortie.splitlines()[0], "`B-0001` en cours")
+        self.assertIn("# B-0001", next((self.racine / "memory/backlog").glob("B-0001-*.md")).read_text())
+        self.assertIn("> statut : en cours", next((self.racine / "memory/backlog").glob("B-0001-*.md")).read_text())
+        code, sortie = self.socle("close", "T-0001", "--usage", "30,41")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("· utilisation-fin : 30 %, 41 %\n", self.close.read_text())
+
+    def test_ses_refus(self):
+        for args, attendu in ((("start", "B-0002", "--usage", "1,2"), "`B-0002` est déjà clos (« fait »)"),
+                              (("start", "ADR-0001"), "`ADR-0001` n'est pas une entrée du backlog : `socle start` ne "
+                                                      "démarre que le backlog"),
+                              (("start", "T-0099"), "T-0099 : aucune entrée de ce nom dans la mémoire"),
+                              (("start", "L-0001", "--usage", "26"), "--usage 26 : deux pourcentages, les cinq heures "
+                                                                     "puis la semaine (`26,40`), ou `unknown`"),
+                              (("close", "L-0001", "--usage", "26,140"), "--usage 26,140 : deux pourcentages")):
+            with self.subTest(args=args):
+                code, sortie = self.socle(*args)
+                self.assertEqual(code, 1)
+                self.assertIn(attendu, sortie)
+        self.assertEqual(git(self.racine, "status", "--porcelain"), "")
+
+    def test_la_commande_est_celle_de_l_agent(self):
+        args = cli.analyseur()[0].parse_args(["start", "L-0001", "--usage", "26,40"])
+        self.assertIs(args.f, cli.cmd_start)
+        self.assertEqual(args.usage, "26,40")
+        self.assertIn("start", cli.GROUPES["pour l'agent"])
+        self.assertIsNone(cli.analyseur()[0].parse_args(["close", "T-0001"]).usage)
+        # Les fonctions du moteur, sous les commandes.
+        projet = config.Projet.charger(self.racine)
+        self.assertEqual(archivage.commencer(projet, "L-0001", "unknown"), "inconnue")
+        with self.assertRaises(archivage.DemarrageRefuse):
+            archivage.commencer(projet, "L-0001", "26,40")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(archivage.demarrer(projet, "B-0001"), 0)
+        self.assertEqual(archivage.clore(projet, "T-0001", usage="30,41")[2], "ce commit")
+        with self.assertRaises(archivage.ClotureRefusee):
+            archivage.clore(projet, "L-0001")
+
+
 class TestCeCommit(unittest.TestCase):
     def entree(self, ref: str) -> memoire.Entree:
         texte = f"<!-- socle: couche=backlog zone=publique -->\n# T-0001 — Essai\n\n> statut : fait · ref : {ref}\n"

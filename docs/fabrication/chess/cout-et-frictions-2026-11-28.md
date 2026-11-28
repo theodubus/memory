@@ -87,12 +87,12 @@ lit pas celui de chess, le retour fait foi pour ce qu'il a vu.
 | --- | --- |
 | 1. Le budget d'une session programmée | B-0389, dans JA-0006 ; sa conception se tranche avec Théo |
 | 2. Le commit d'un `git revert` | B-0387, dans JA-0006 : constaté ici, plus large que chess ne le dit |
-| 3. Un texte qui cite un fichier protégé | écarté une seconde fois : la règle du hook, et son message donne déjà la voie |
+| 3. Un texte qui cite un fichier protégé | B-0393, dans JA-0006 : le hook ne change pas, AGENTS.md prévient l'essai (revu sous C-0031) |
 | 4. Le journal des hooks cité dans le récap | écarté : le contrôle a raison, la consigne venait d'ici |
 | 5. Le champ du journal des hooks pris pour une référence | B-0388 et sa tâche T-0230, dans JA-0006 |
 | 6. Le besoin sans tâche | déjà corrigé : ADR-0119, note `2026-11-28-a`, que chess n'a pas encore |
 | 7. Le tri de la réserve d'un bloc | B-0390, dans JA-0006, priorité basse |
-| 8. La feuille de route repliée | écarté : la largeur est voulue, pour un téléphone (B-0364) |
+| 8. La feuille de route repliée | B-0392, dans JA-0006, rouvert par Théo (D-0246) : l'agent la résume au lieu de la coller |
 | 9. Un outil pour le relevé | B-0391, dans JA-0003, dont c'est le premier critère |
 
 Les constats retenus :
@@ -149,6 +149,18 @@ Les raisons des écartés :
 - **Constat 8.** La feuille de route se lit sur un téléphone, dans un bloc
   de code, sans le faire défiler (B-0364) : 48 colonnes, voulu. Le skill
   `socle-batch` dit de la coller ; chess reconnaît la faute de l'agent.
+
+Le soir du 28 novembre, Théo reprend ce tri (J-2026-11-28-E). Il montre
+la forme que l'agent de chess lui a donnée par défaut, ses étapes
+réduites à leurs comptes et à leurs identifiants, « illisible et non
+pilotable », et rouvre le constat 8 avec la limite (D-0246). Le critère
+d'ici, ne retenir pour une mise à jour que ce qui bloque chess, était
+faux : « techniquement meme avec un mauvais socle on peut avancer ». La
+pause du socle attend un état satisfaisant (C-0031) ; une gêne se juge
+à ce qu'elle coûte. Les corrections se mènent maintenant (D-0247), et le
+constat 3, qui coûte un refus et un appel à chaque séance, est retenu
+lui aussi. Les écartés gardent leur raison ci-dessous ; celles du
+constat 3 et du constat 8 ne valent plus.
 
 ## La mesure, avant et après
 
