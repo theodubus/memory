@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-28-b — L'état ne demande de trier, à la clôture d'un lot, que les cinq besoins à placer les plus anciens
+
+Quand la réserve comptait beaucoup de besoins à placer, l'état demandait de
+les trier tous à la clôture du lot suivant, un geste plus gros que le lot
+lui-même ; triés ensemble, ils recevaient le même `trié` et revenaient en
+bloc quinze lots plus tard. Désormais, au-delà de cinq, la ligne « besoins
+à placer » de `socle state` garde la liste, mais ne demande à la clôture du
+lot que les cinq plus anciens (sans raison d'abord, puis par `trié`, puis
+par identifiant), et dit combien attendent les lots suivants. Triés cinq
+par cinq, leurs `trié` s'échelonnent, et ils reviennent cinq par cinq. La
+feuille de route compte toujours tout ce qui est à placer, et la clôture
+d'un jalon exige toujours la réserve entière retriée.
+
+À faire : rien ; à la clôture d'un lot, trier les besoins que l'état nomme.
+
 ## 2026-11-28-a — Un besoin qui n'a jamais eu de tâche se clôt « fait » sur ses cases cochées, et l'état ne dit « à fermer » que ce que `socle close` accepte
 
 Le socle fait naître deux sortes de besoins sans tâche : l'attente,

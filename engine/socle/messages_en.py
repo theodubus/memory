@@ -3795,6 +3795,11 @@ MESSAGES: dict[str, str] = {
     "chacun dans un jalon, ou {champs}":
         'needs to place (in reserve, without a reason or unsorted for {n} closed batches): {ids}; at the closing of '
         'the batch, each in a milestone, or {champs}',
+    "besoins à placer (en réserve, sans raison ou sans tri depuis {n} lots clos) : {ids} ; à la clôture du lot, "
+    "les {k} plus anciens, {anciens}, chacun dans un jalon, ou {champs} ; les {reste} autres aux lots suivants":
+        'needs to place (in reserve, without a reason or unsorted for {n} closed batches): {ids}; at the closing of '
+        'the batch, the {k} oldest, {anciens}, each in a milestone, or {champs}; the other {reste} at the next '
+        'batches',
     "jalons à clore, leurs besoins clos : {jalons} ; avant, la réserve se retrie ({n} besoin(s)) : chacun dans un "
     "jalon à venir, ou {champs}, ou son abandon proposé à l'humain par une demande":
         'milestones to close, their needs closed: {jalons}; before that, the reserve is sorted again ({n} need(s)): '

@@ -234,6 +234,70 @@ def ligne_a_placer(mem: memoire.Memoire) -> list[str]:
     return [l for _, b in etat._backlog(mem, borne=True) for l in b if "besoins à placer" in l]
 
 
+def reserve_de(clos: int, tries: dict[str, int | None]) -> memoire.Memoire:
+    """Un jalon ouvert qui attend B-0001 ; en réserve, chaque besoin de
+    `tries` avec sa raison et le lot de son `trié` (`None` : sans raison) ;
+    les lots L-0001 à `clos` clos, et le suivant ouvert."""
+    besoins = [entree(i, meta="réserve : après la mesure" + (f" · trié : L-{n:04d}" if n else ""))
+               if n is not None else entree(i) for i, n in tries.items()]
+    lots = [entree(f"L-{n:04d}", "fait") for n in range(1, clos + 1)]
+    return memoire_de(entree("B-0001"), entree("JA-0001", meta="après : B-0001"), *besoins, *lots,
+                      entree(f"L-{clos + 1:04d}"))
+
+
+class TestLeTriReparti(unittest.TestCase):
+    """B-0390 : à la clôture d'un lot, l'état ne demande de trier que les
+    cinq besoins à placer les plus anciens ; triés cinq par cinq, ils
+    reviennent cinq par cinq, jamais d'un bloc."""
+
+    def test_sur_trente_besoins_a_placer_l_etat_n_en_demande_que_les_cinq_plus_anciens(self):
+        tries: dict[str, int | None] = {f"B-{n:04d}": 1 for n in range(2, 32)}
+        # Les plus anciens : sans raison d'abord, puis le plus petit `trié`.
+        tries.update({"B-0020": None, "B-0021": None, "B-0030": 0, "B-0031": 0})
+        tries.update({"B-0025": 0})
+        mem = reserve_de(16, tries)
+        self.assertEqual(len(memoire.a_placer(memoire.Graphe(mem))), 30)
+        ligne, = ligne_a_placer(mem)
+        self.assertIn("à la clôture du lot, les 5 plus anciens, B-0020, B-0021, B-0025, B-0030, B-0031, chacun "
+                      "dans un jalon, ou `réserve : <raison> · trié : L-0017` ; les 25 autres aux lots suivants",
+                      ligne)
+        # La liste bornée reste, pour savoir ce qui attend.
+        self.assertIn(": B-0002, B-0003, B-0004, B-0005, B-0006, B-0007, B-0008, B-0009, B-0010, B-0011 … et 20 "
+                      "autre(s) ;", ligne)
+        with messages.dans("en"):
+            ligne, = [l for _, b in etat._backlog(mem, borne=True) for l in b if "needs to place" in l]
+        self.assertIn("the 5 oldest, B-0020, B-0021, B-0025, B-0030, B-0031, each in a milestone", ligne)
+        self.assertIn("the other 25 at the next batches", ligne)
+        # La feuille de route compte toujours tout ce qui est à placer.
+        self.assertEqual(suite.texte(suite.calculer(mem)).splitlines()[-1], "En réserve : 30 besoins, 30 à placer")
+
+    def test_a_cinq_ou_moins_la_ligne_demande_chacun(self):
+        mem = reserve_de(16, {f"B-{n:04d}": 1 for n in range(2, 7)})
+        ligne, = ligne_a_placer(mem)
+        self.assertIn(": B-0002, B-0003, B-0004, B-0005, B-0006 ; à la clôture du lot, chacun dans un jalon", ligne)
+        self.assertNotIn("plus anciens", ligne)
+
+    def test_un_tri_reparti_ne_fait_pas_revenir_la_reserve_d_un_bloc(self):
+        """Trente besoins triés au même lot, puis cinq par lot, comme l'état
+        le demande : la réserve revient cinq par cinq, quinze lots plus
+        tard, jamais en un bloc."""
+        tries: dict[str, int | None] = {f"B-{n:04d}": 1 for n in range(2, 32)}
+        clos, tailles = 16, []
+        for _ in range(45):
+            mem = reserve_de(clos, tries)
+            places = memoire.a_placer(memoire.Graphe(mem))
+            tailles.append(len(places))
+            for e in memoire.a_trier_au_lot(places):
+                tries[e.id] = memoire.plus_haut_lot(mem)
+            clos += 1
+        self.assertEqual(tailles[:6], [30, 25, 20, 15, 10, 5])
+        self.assertLessEqual(max(tailles[6:]), memoire.TRIES_PAR_LOT)
+        # Ils reviennent bien, par groupes de cinq.
+        self.assertIn(memoire.TRIES_PAR_LOT, tailles[6:])
+        # Leurs `trié` restent échelonnés : six lots, cinq besoins chacun.
+        self.assertEqual(sorted(list(tries.values()).count(n) for n in set(tries.values())), [5] * 6)
+
+
 class TestLeSignal(unittest.TestCase):
     """T-0221 : un besoin en réserve sans tri depuis quinze lots clos remonte
     à placer, dans l'état et la feuille de route ; le compte repart à chaque

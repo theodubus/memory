@@ -1129,6 +1129,10 @@ def ordre_de(g: Graphe) -> Ordre:
 # Les lots clos depuis son dernier tri à partir desquels un besoin de la
 # réserve est à placer (D-0213).
 LOTS_SANS_TRI = 15
+# Les besoins à placer que l'état demande de trier à la clôture d'un lot,
+# au plus (B-0390) : les autres attendent les lots suivants, et leurs
+# `trié` s'échelonnent, d'où ils reviennent par petits groupes.
+TRIES_PAR_LOT = 5
 
 
 def jalons_ouverts(g: Graphe) -> list[str]:
@@ -1203,6 +1207,15 @@ def a_placer(g: Graphe) -> list[Entree]:
             for p in (False, True)}
     return [e for e in reserve(g) if not pour_l_humain(e)
             and (not raison_de_reserve(e) or sum(n > (tri_de(e) or 0) for n in clos[e.prive]) >= LOTS_SANS_TRI)]
+
+
+def a_trier_au_lot(places: list[Entree]) -> list[Entree]:
+    """Parmi des besoins à placer d'une même zone, ceux que la clôture
+    d'un lot trie : les `TRIES_PAR_LOT` plus anciens, sans raison d'abord,
+    puis par `trié` croissant (sans lui, le plus ancien), puis par
+    identifiant (B-0390). Le tri entier qu'exige la clôture d'un jalon ne
+    change pas (D-0213)."""
+    return sorted(places, key=lambda e: (bool(raison_de_reserve(e)), tri_de(e) or 0, e.id))[:TRIES_PAR_LOT]
 
 
 def comment_ranger(g: Graphe, prive: bool = False) -> str:

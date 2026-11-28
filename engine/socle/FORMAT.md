@@ -315,7 +315,10 @@ compte repart. Quand un jalon est ouvert, l'état et la feuille de route
 disent « à placer » un besoin de la réserve sans raison, ou que quinze
 lots clos ou plus, d'un numéro supérieur à son `trié`, ont suivi (sans
 `trié`, tous les lots clos de sa zone comptent) : la clôture du lot
-suivant le trie. Un jalon ouvert à la base et clos à la tête, et `socle
+suivant en trie au plus cinq, les plus anciens (sans raison d'abord, puis
+par `trié`, puis par identifiant), et les autres attendent les lots
+suivants ; triés par petits groupes, leurs `trié` s'échelonnent, et ils
+reviennent de même. Un jalon ouvert à la base et clos à la tête, et `socle
 close` qui le clôt, sont refusés tant qu'un besoin de la réserve n'a pas
 sa raison et un `trié` au moins égal au plus haut lot de la base : avant
 de clore un jalon, chaque besoin de la réserve rejoint un jalon à venir,

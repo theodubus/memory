@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-28-b — At the closing of a batch, the state asks to sort only the five oldest needs to place
+
+When the reserve held many needs to place, the state asked to sort them all
+at the closing of the next batch, a gesture bigger than the batch itself;
+sorted together, they got the same `sorted` and came back as one block
+fifteen batches later. Now, beyond five, the "needs to place" line of
+`socle state` keeps the list, but asks at the closing of the batch only for
+the five oldest (without a reason first, then by `sorted`, then by
+identifier), and says how many wait for the next batches. Sorted five by
+five, their `sorted` values are staggered, and they come back five by five.
+The roadmap still counts everything to place, and closing a milestone still
+requires the whole reserve sorted again.
+
+To do: nothing; at the closing of a batch, sort the needs the state names.
+
 ## 2026-11-28-a — A need that never had a task closes “done” on its checked boxes, and the state calls “to close” only what `socle close` accepts
 
 The socle gives rise to two kinds of needs without tasks: the wait, filed
