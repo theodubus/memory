@@ -12,3 +12,9 @@ clôture (`engine/socle/handoff.py`, `engine/socle/archive.py`,
 l'état de la réserve (`engine/socle/memory.py`, `engine/socle/state.py`),
 et `engine/socle/selftest.py`. Il change des contrôles : revue
 adversariale.
+
+## Revues
+
+### Passe 1 — 2026-11-28
+
+Commits : 162d6abf..0fb3634e
