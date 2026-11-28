@@ -26,8 +26,9 @@ the same files, the same guardrail or the same tests.
    it, start with a smaller batch or wait for the reset. Announce the
    batch to the human (the tasks, their size, the milestone served, the
    estimated cost), and set it `in progress`: `python3 .socle/socle start
-   <ID> --usage <five hours>,<week>`, the usage of each window in % (skill
-   `socle-resume`), or `unknown`.
+   <ID> --usage <five hours>,<week>`, the usage of each window in % (its
+   `utilization`, a fraction, times 100; skill `socle-resume`), or
+   `unknown`.
 3. In a cloud session, arm the wake-ups (skill `socle-resume`).
 4. Start from a clean, pushed work branch.
 

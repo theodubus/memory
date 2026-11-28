@@ -1019,19 +1019,21 @@ def _chiffres_du_depart(args) -> dict | None:
     if args.usage:
         try:
             res["utilisation"] = passation.lire_utilisation(args.usage)
-        except ValueError:
+        except ValueError as erreur:
             print(trad("--usage {valeur} : l'utilisation de chaque fenêtre en %, et sa remise à zéro, en secondes "
                        "depuis 1970 ou en heure ISO, en UTC, les cinq heures puis la semaine "
-                       "(`68@1764370800,40@2026-12-01T08:00:00Z`)", valeur=args.usage), file=sys.stderr)
+                       "(`68@1764370800,40@2026-12-01T08:00:00Z`)", valeur=args.usage)
+                  + passation.note_fraction(erreur), file=sys.stderr)
             return None
     if args.cost:
+        note = ""
         try:
             cout = passation.lire_pourcentages(args.cost)
-        except ValueError:
-            cout = None
+        except ValueError as erreur:
+            cout, note = None, passation.note_fraction(erreur)
         if cout is None:
             print(trad("--cost {valeur} : le coût du lot en points de chaque fenêtre, les cinq heures puis la "
-                       "semaine (`25,6`)", valeur=args.cost), file=sys.stderr)
+                       "semaine (`25,6`)", valeur=args.cost) + note, file=sys.stderr)
             return None
         res["cout"] = cout
     return res

@@ -18,3 +18,5 @@ adversariale.
 ### Passe 1 — 2026-11-28
 
 Commits : 162d6abf..0fb3634e
+- Bloquant : l'utilisation que la plateforme donne en fraction (0.89) lue comme des points, d'où une session programmée qui part à 89 % réels
+- Ouvre : rien

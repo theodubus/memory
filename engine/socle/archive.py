@@ -177,9 +177,9 @@ def _utilisation(e: memoire.Entree, usage: str | None, commande: str, refus: typ
         return None
     try:
         return passation.texte_pourcentages(passation.lire_pourcentages(usage), lg)
-    except ValueError:
+    except ValueError as erreur:
         raise refus(trad("--usage {valeur} : deux pourcentages, les cinq heures puis la semaine (`26,40`), ou "
-                         "`unknown`", valeur=usage)) from None
+                         "`unknown`", valeur=usage) + passation.note_fraction(erreur)) from None
 
 
 def _poser(e: memoire.Entree, cle: str, valeur: str, remplacer: dict, ajouter: list, lg: str):

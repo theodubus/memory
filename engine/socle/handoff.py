@@ -14,7 +14,7 @@ message de l'humain.
   d'une chaîne sans l'humain : deux lots menés sans message de lui, ou un
   prochain lot sans tâche prête, et rien ne se programme. Puis son heure de
   départ (ADR-0120), sur l'utilisation des deux fenêtres que l'agent lui
-  passe, telle que la plateforme la donne, et le coût estimé du lot : le
+  passe, en % (la fraction de la plateforme, fois 100), et le coût estimé du lot : le
   plus grand des trois derniers lots clos mesurés, que `socle start` et
   `socle close` inscrivent sur la ligne du lot, ou celui que l'agent donne.
 - `check`, sans argument : parmi les passations que l'origine connaît (à la
@@ -85,17 +85,39 @@ def _pourcentage(texte: str) -> float:
     return float(m[1])
 
 
+class Fraction(ValueError):
+    """Deux valeurs sous 1, l'une au moins décimale : la fraction que donne
+    la plateforme (`utilization`, 0.54 pour 54 %), lue comme des points, ferait
+    partir une session à 89 % réels (revue de L-0059)."""
+
+
+def _pas_une_fraction(textes: list[str], valeurs: tuple[float, float]) -> tuple[float, float]:
+    if all(v < 1 for v in valeurs) and any("." in t for t in textes):
+        raise Fraction(",".join(textes))
+    return valeurs
+
+
+def note_fraction(erreur: ValueError) -> str:
+    """Ce qu'ajoute au refus d'un `--usage` ou d'un `--cost` illisible une
+    valeur donnée en fraction ; rien sinon."""
+    if not isinstance(erreur, Fraction):
+        return ""
+    return trad(" ; ces valeurs, sous 1, sont des fractions, comme la plateforme les donne (`utilization` : 0.54 "
+                "pour 54 %) : les multiplier par 100")
+
+
 def lire_pourcentages(texte: str) -> tuple[float, float] | None:
     """Deux pourcentages, les cinq heures puis la semaine : `26,40`, ou tels
     que la ligne d'une entrée les écrit, `26 %, 40 %` ; `unknown` (ou
-    `inconnue`) rend `None`. `ValueError` sinon."""
+    `inconnue`) rend `None`. `ValueError` sinon, `Fraction` pour deux
+    valeurs sous 1 dont l'une décimale."""
     t = memoire.nettoyer(texte)
     if langue.valeur(t) == "inconnue":
         return None
     morceaux = t.split(",")
     if len(morceaux) != 2:
         raise ValueError(texte)
-    return _pourcentage(morceaux[0]), _pourcentage(morceaux[1])
+    return _pas_une_fraction(morceaux, (_pourcentage(morceaux[0]), _pourcentage(morceaux[1])))
 
 
 def _remise(texte: str) -> datetime:
@@ -112,16 +134,18 @@ def lire_utilisation(texte: str) -> tuple[tuple[float, datetime], tuple[float, d
     """L'utilisation de chaque fenêtre et sa remise à zéro, les cinq heures
     puis la semaine : `68@1764370800,40@2026-12-01T08:00:00Z`, la remise à
     zéro en secondes depuis 1970 ou en heure ISO, en UTC. `ValueError`
-    sinon."""
+    sinon, `Fraction` pour deux valeurs sous 1 dont l'une décimale."""
     morceaux = texte.split(",")
     if len(morceaux) != 2:
         raise ValueError(texte)
-    res = []
+    res, valeurs = [], []
     for m in morceaux:
         valeur, sep, remise = m.partition("@")
         if not sep:
             raise ValueError(texte)
+        valeurs.append(valeur)
         res.append((_pourcentage(valeur), _remise(remise)))
+    _pas_une_fraction(valeurs, (res[0][0], res[1][0]))
     return res[0], res[1]
 
 
@@ -359,9 +383,10 @@ def ecrire(projet: config.Projet, chaine: int = 0, attente: str | None = None, p
                                     "`--scheduled`, et le récap dit à l'humain de demander la reprise dans une "
                                     "session neuve"))
     if programmee and utilisation is None:
-        raise PassationRefusee(trad("une session programmée part sur l'utilisation de chaque fenêtre, telle que la "
-                                    "plateforme la donne : `--usage <cinq heures>@<remise à zéro>,<semaine>@<remise "
-                                    "à zéro>`, en %, la remise à zéro en secondes depuis 1970 ou en heure ISO, en UTC"))
+        raise PassationRefusee(trad("une session programmée part sur l'utilisation de chaque fenêtre : `--usage "
+                                    "<cinq heures>@<remise à zéro>,<semaine>@<remise à zéro>`, en % (la fraction "
+                                    "`utilization` que donne la plateforme, fois 100), la remise à zéro en secondes "
+                                    "depuis 1970 ou en heure ISO, en UTC"))
     lg = langue.du_projet(projet)
     sources = ["--cost"] * len(FENETRES)
     if programmee and cout is None:

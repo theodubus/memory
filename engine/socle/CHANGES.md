@@ -23,8 +23,9 @@ heures et de la semaine, mais rien ne le vérifiait, et aucun coût de lot
 n'était mesuré : une session pouvait partir à 68 % de la fenêtre et finir
 son lot au seuil du rangement. Désormais, `socle handoff write
 --scheduled` exige `--usage <cinq heures>@<remise à zéro>,<semaine>@<remise
-à zéro>`, l'utilisation de chaque fenêtre en % telle que la plateforme la
-donne, et calcule lui-même l'heure de départ : la minute qui suit si
+à zéro>`, l'utilisation de chaque fenêtre en % (la fraction
+`utilization` que donne la plateforme, fois 100 ; une fraction est
+refusée), et calcule lui-même l'heure de départ : la minute qui suit si
 l'utilisation plus le coût du lot tient sous 90 % des cinq heures et sous
 75 % de la semaine, sinon la remise à zéro de la fenêtre qui bloque, plus
 cinq minutes ; un lot qui ne tient dans aucune fenêtre entière est

@@ -43,8 +43,9 @@ remains of the five-hour window, the tidying-up margin included, and
 never on a week beyond 75%: otherwise, its time moves back to the reset
 of that window, plus five minutes. The command computes this time: with
 `--scheduled`, `--usage <five hours>@<reset>,<week>@<reset>`, the usage
-in % and the reset in seconds since 1970 or as an ISO time, in UTC, read
-as for the wake-ups (the `socle-resume` skill). The cost is the largest
+in % (each window's `utilization`, a fraction, times 100) and the reset
+in seconds since 1970 or as an ISO time, in UTC, read as for the
+wake-ups (the `socle-resume` skill). The cost is the largest
 of the last three measured closed batches; without a measure, `--cost
 <five hours>,<week>` gives it. A batch that fits in no whole window is
 refused: split it.

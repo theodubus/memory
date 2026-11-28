@@ -43,9 +43,10 @@ reste de la fenêtre de cinq heures, la marge du rangement comprise, et
 jamais sur une semaine au-delà de 75 % : sinon, son heure recule à la
 remise à zéro de cette fenêtre, plus cinq minutes. La commande calcule
 cette heure : avec `--scheduled`, `--usage <cinq heures>@<remise à
-zéro>,<semaine>@<remise à zéro>`, l'utilisation en % et la remise à zéro
-en secondes depuis 1970 ou en heure ISO, en UTC, lues comme pour les
-réveils (skill `socle-resume`). Le coût est le plus grand des trois
+zéro>,<semaine>@<remise à zéro>`, l'utilisation en % (`utilization` de
+chaque fenêtre, une fraction, fois 100) et la remise à zéro en secondes
+depuis 1970 ou en heure ISO, en UTC, lues comme pour les réveils (skill
+`socle-resume`). Le coût est le plus grand des trois
 derniers lots clos mesurés ; sans mesure, `--cost <cinq heures>,<semaine>`
 le donne. Un lot qui ne tient dans aucune fenêtre entière est refusé :
 le découper.

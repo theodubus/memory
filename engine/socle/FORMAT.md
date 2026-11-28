@@ -294,8 +294,10 @@ backlog refuseraient close, avec leurs messages, comme celle dont un
 fichier occupe déjà la place où elle se range (ADR-0117) ; `socle
 archive` range toujours les consignes levées. `socle start <ID>` passe
 une entrée ni close ni déjà en cours au statut `en cours`. L'un et
-l'autre, avec `--usage <cinq heures>,<semaine>` (en %) ou `--usage
-unknown`, qu'ils exigent d'un lot, écrivent l'utilisation de chaque
+l'autre, avec `--usage <cinq heures>,<semaine>` (en % : la fraction que
+donne la plateforme, fois 100 ; deux valeurs sous 1 dont l'une décimale
+sont refusées comme une fraction) ou `--usage unknown`, qu'ils exigent
+d'un lot, écrivent l'utilisation de chaque
 fenêtre sur la ligne de métadonnées, au départ et à la fin :
 `utilisation-début : 26 %, 40 %`, `utilisation-fin : 44 %, 45 %` (en
 anglais, `usage-start : 26%, 40%`), ou `inconnue`. Le coût d'un lot, que

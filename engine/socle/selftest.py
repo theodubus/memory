@@ -2047,6 +2047,17 @@ def _cas() -> list[Cas]:
         r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre())
         return r.stdout + r.stderr
 
+    @defaut("passation-utilisation-en-fraction", "session programmée sur l'utilisation en fraction, telle que la "
+            "plateforme la donne, lue comme des points : à 89 % réels, elle partirait aussitôt", "passation",
+            "utilisation en fraction")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        maintenant = int(datetime.now(timezone.utc).timestamp())
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage",
+                    f"0.89@{maintenant + 3600},0.51@{maintenant + 2 * 86400}", "--cost", "25,5")
+        return r.stdout + r.stderr
+
     @defaut("passation-lot-trop-gros", "session programmée d'un lot qui ne tient dans aucune fenêtre entière",
             "passation", "lot trop gros")
     def _(a, c):
@@ -4621,6 +4632,7 @@ RAISONS_AGENT = {
     # et `socle close` refusent un lot sans l'utilisation de chaque fenêtre.
     "passation sans utilisation": "une session programmée part sur l'utilisation de chaque fenêtre",
     "passation sans coût": "le coût du prochain lot ne s'estime pas",
+    "utilisation en fraction": "ces valeurs, sous 1, sont des fractions",
     "lot trop gros": "ne tient dans aucune fenêtre entière",
     "lot démarré sans utilisation": "est un lot : `socle start` exige l'utilisation de chaque fenêtre",
     "lot déjà en cours": "`L-0001` est déjà en cours",

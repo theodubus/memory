@@ -708,6 +708,29 @@ def lot_mesure(ident: str, debut: str, fin: str, statut: str = "fait") -> tuple[
     return entree(ident, statut, meta=f"utilisation-début : {debut} · utilisation-fin : {fin}")
 
 
+class TestLaFraction(unittest.TestCase):
+    """Revue de L-0059 : la plateforme donne l'utilisation en fraction
+    (`utilization` : 0.89) ; lue comme des points, elle ferait partir une
+    session à 89 % réels. Deux valeurs sous 1, l'une décimale, sont
+    refusées, et le refus dit de les multiplier par 100."""
+
+    def test_une_utilisation_en_fraction_est_refusee(self):
+        with self.assertRaises(passation.Fraction):
+            passation.lire_utilisation("0.89@1795909200,0.51@1796292000")
+        for texte in ("0.51,0.50", "0.5,0", "0.54 %, 0.4 %"):
+            with self.subTest(texte=texte), self.assertRaises(passation.Fraction):
+                passation.lire_pourcentages(texte)
+        erreur = passation.Fraction("0.51,0.50")
+        self.assertIn("les multiplier par 100", passation.note_fraction(erreur))
+        self.assertEqual(passation.note_fraction(ValueError("x")), "")
+
+    def test_des_points_passent_meme_petits(self):
+        self.assertEqual(passation.lire_pourcentages("0,0"), (0.0, 0.0))
+        self.assertEqual(passation.lire_pourcentages("0.5,40"), (0.5, 40.0))
+        self.assertEqual(passation.lire_pourcentages("1,0.5"), (1.0, 0.5))
+        self.assertEqual(passation.lire_utilisation("89@1795909200,51@1796292000")[0][0], 89.0)
+
+
 class TestLeDepart(unittest.TestCase):
     def test_un_lot_qui_tient_part_la_minute_qui_suit(self):
         d = passation.juger_depart(HEURE, fenetres(26, 40), (20, 5))

@@ -26,7 +26,8 @@ les mêmes fichiers, garde-fous ou tests.
    Annoncer le lot à l'humain (les tâches, leur taille, le jalon servi, le
    coût estimé), et le passer `en cours` : `python3 .socle/socle start
    <ID> --usage <cinq heures>,<semaine>`, l'utilisation de chaque fenêtre
-   en % (skill `socle-resume`), ou `unknown`.
+   en % (son `utilization`, une fraction, fois 100 ; skill
+   `socle-resume`), ou `unknown`.
 3. En session cloud, armer les réveils (skill `socle-resume`).
 4. Partir d'une branche de travail propre et poussée.
 

@@ -22,7 +22,8 @@ and of the week, but nothing checked it, and no batch cost was measured:
 a session could start at 68% of the window and finish its batch at the
 tidying-up threshold. From now on, `socle handoff write --scheduled`
 requires `--usage <five hours>@<reset>,<week>@<reset>`, the usage of each
-window in % as the platform gives it, and computes the departure time
+window in % (the `utilization` fraction the platform gives, times 100;
+a fraction is refused), and computes the departure time
 itself: the next minute if the usage plus the batch's cost fits under
 90% of the five hours and under 75% of the week, otherwise the reset of
 the window that blocks, plus five minutes; a batch that fits in no whole

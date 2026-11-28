@@ -4701,11 +4701,20 @@ MESSAGES: dict[str, str] = {
         "cost of `{id}`: unknown, for want of the usage of each window at its start and at its end",
     "l'heure de départ ne se calcule que pour une session programmée : `--usage` et `--cost` vont avec `--scheduled`":
         "the departure time is computed only for a scheduled session: `--usage` and `--cost` go with `--scheduled`",
-    "une session programmée part sur l'utilisation de chaque fenêtre, telle que la plateforme la donne : `--usage "
-    "<cinq heures>@<remise à zéro>,<semaine>@<remise à zéro>`, en %, la remise à zéro en secondes depuis 1970 ou en "
-    "heure ISO, en UTC":
-        "a scheduled session starts on the usage of each window, as the platform gives it: `--usage <five "
-        "hours>@<reset>,<week>@<reset>`, in %, the reset in seconds since 1970 or as an ISO time, in UTC",
+    "une session programmée part sur l'utilisation de chaque fenêtre : `--usage <cinq heures>@<remise à "
+    "zéro>,<semaine>@<remise à zéro>`, en % (la fraction `utilization` que donne la plateforme, fois 100), la remise "
+    "à zéro en secondes depuis 1970 ou en heure ISO, en UTC":
+        "a scheduled session starts on the usage of each window: `--usage <five hours>@<reset>,<week>@<reset>`, in % "
+        "(the `utilization` fraction the platform gives, times 100), the reset in seconds since 1970 or as an ISO "
+        "time, in UTC",
+    " ; ces valeurs, sous 1, sont des fractions, comme la plateforme les donne (`utilization` : 0.54 pour 54 %) : les "
+    "multiplier par 100":
+        "; these values, below 1, are fractions, as the platform gives them (`utilization`: 0.54 for 54%): multiply "
+        "them by 100",
+    "session programmée sur l'utilisation en fraction, telle que la plateforme la donne, lue comme des points : à 89 % "
+    "réels, elle partirait aussitôt":
+        "scheduled session on the usage as a fraction, as the platform gives it, read as points: at a real 89%, it "
+        "would start at once",
     "{fenetre} +{ecart} points ({debut} → {fin})":
         "{fenetre} +{ecart} points ({debut} → {fin})",
     "{fenetre} remise à zéro pendant le lot ({debut} → {fin}), qui ne compte pas":
