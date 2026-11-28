@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0249-les-cinq-criteres-proposes-de-l-etat-satisfaisant.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-28"
+canal = "conversation"
+citation = "Ok pour les critères"
+empreinte = "sha256:469c72cfcdda9e7a0c24c7dc3bbecbdec702feac2c1b8e44b319797016556b1c"
