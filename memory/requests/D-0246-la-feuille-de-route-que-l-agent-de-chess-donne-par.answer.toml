@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0246-la-feuille-de-route-que-l-agent-de-chess-donne-par.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-28"
+canal = "conversation"
+citation = "Tu ecartes le sujet de la feuille de route ? \n\nCar par defaut il m'a affiché ça :\n\nMaintenant\n   prête : Relever le match de N10r10h512 contre N10h512 et en rendre le verdict (T-0010)\nEnsuite\n1. [1/4] Le réseau de la séance d'architecture est embarqué et situé (JA-0002)\n         · B-0012 · B-0013 · B-0014\n2. [0/2] JA-0003   3. [0/3] JA-0004   4. [0/2] JA-0005\nPour toi : B-0077\nEn réserve : 30 besoins, 30 à placer\n\nCe qui est illisible et non pilotable, il a fallu que je rale pour avoir la vraie sortie :\n\n[…]\n\nEt tu recommandes pas de faire de mises a jour ? Surtout le sujet de la limite et de la roadmap ce sont quand meme des handicaps pour avancer"
+empreinte = "sha256:c84ef70f75c29282b0f927833bf23ac6c6096f0008a3246bb311ecb863b50d90"

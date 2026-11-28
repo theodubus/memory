@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # JA-0006 — Jalon — la mise à jour de chess d'un coup, puis les corrections du socle qu'elle montre
 
-> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390 · lu : backlog@18f4b4cb
+> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390, B-0392, B-0393 · lu : backlog@18f4b4cb
 
 Le jalon d'après JA-0005, sur la décision de Théo du 21 novembre
 (D-0151, J-2026-11-21-B) : chess mis à jour d'un coup, une fois le
@@ -39,7 +39,31 @@ chess, trié après les besoins des deux premiers, B-0364 et B-0365
 
 Le 28 novembre, le relevé d'après de chess (B-0383) y verse quatre
 besoins, B-0387 à B-0390, frictions de son usage ordinaire, revues de
-façon critique (J-2026-11-28-D).
+façon critique (J-2026-11-28-D). Le soir, Théo rouvre la feuille de
+route et la limite (D-0246), fait mener les corrections maintenant
+(D-0247) et ne met le socle en pause que dans un état satisfaisant
+(C-0031) : B-0392 et B-0393 le rejoignent (J-2026-11-28-E).
+
+L'état satisfaisant, tel que l'agent le comprend, proposé à Théo le
+28 novembre : sur une séance ordinaire d'un projet, ce que le socle fait
+payer reste à la mesure de ce qu'il apporte. Un relevé d'une séance
+ordinaire de chess le montre quand :
+
+1. le budget : aucune session ne part sans de quoi finir son lot, aucune
+   n'est coupée au milieu d'un lot, et le coût d'un lot se lit au
+   journal ;
+2. le pilotage : la suite et « Pour toi » arrivent tels que le socle les
+   calcule, lisibles sur un téléphone, sans être réclamés ;
+3. les refus : aucun refus à tort ne revient d'une séance à l'autre, et
+   un refus fondé dit sa voie, qui coûte un appel au plus ;
+4. les garde-fous : aucun trou connu par où un commit d'agent passe sans
+   ses contrôles ;
+5. le coût fixe : la part des appels que le socle fait faire (contrôles,
+   rangement, skills, réveils) ne grossit pas d'une version à l'autre ;
+   37 % sur la séance du 28 novembre (36 appels et 8 réveils sur 120).
+
+Un retour qui n'ouvre que des besoins mineurs (une ligne de
+documentation, un message) ne retarde pas la pause.
 
 ## Fait quand
 
