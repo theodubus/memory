@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0231 — La fin de tour refuse une feuille de route recopiée sous une autre forme, et exige sa sortie après la clôture d'un lot
 
-> statut : ouvert · origine : J-2026-11-28-G · besoin : B-0392 · ref : D-0246, ADR-0098 · lu : backlog@502e7c7c
+> statut : fait · origine : J-2026-11-28-G · besoin : B-0392 · ref : D-0246, ADR-0098, ce commit · lu : backlog@502e7c7c
 
 Un commit. La preuve vue en séance qu'ADR-0098 exige pour toucher au hook
 de l'agent : la feuille de route que l'agent de chess a donnée à Théo,
@@ -36,6 +36,6 @@ autre raison, coûte un appel : coller la sortie.
 
 ## Fait quand
 
-- [ ] un dernier message qui recopie la feuille de route à la manière de l'agent de chess (D-0246) est refusé à la fin du tour, et un test le montre
-- [ ] après `socle close` d'un lot, un dernier message sans la sortie de `socle roadmap` est refusé une fois, et celui qui la colle passe
-- [ ] un récap qui ne nomme que le prochain jalon passe ; un défaut injecté et un témoin sain dans `engine/socle/selftest.py`
+- [x] un dernier message qui recopie la feuille de route à la manière de l'agent de chess (D-0246) est refusé à la fin du tour, et un test le montre
+- [x] après `socle close` d'un lot, un dernier message sans la sortie de `socle roadmap` est refusé une fois, et celui qui la colle passe
+- [x] un récap qui ne nomme que le prochain jalon passe ; un défaut injecté et un témoin sain dans `engine/socle/selftest.py`

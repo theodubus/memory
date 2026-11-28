@@ -15,6 +15,29 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-28-c — La fin de tour refuse une feuille de route recopiée sous une autre forme, et l'exige après la clôture d'un lot
+
+La section du socle d'AGENTS.md et le skill `socle-batch` disent de
+coller la sortie de `socle roadmap` ; un agent la résumait pourtant à sa
+façon, ses étapes réduites à leurs comptes et à leurs identifiants,
+plusieurs sur une ligne : l'humain ne pouvait ni la lire ni la piloter,
+et devait réclamer la vraie. Désormais, la fin de tour refuse un dernier
+message, que l'agent ait agi ou non, qui donne les étapes de la feuille
+de route sans sa ligne de titre (« La suite de <projet> — <jour> ») :
+une de ses lignes porte un compte d'avancement (`[1/4]`, `[ 0/2 ]`) avec
+un identifiant du backlog, ou il nomme trois des étapes numérotées sous
+« Ensuite ». Une sortie collée passe toujours, et un récap qui ne nomme
+que le prochain jalon aussi. Après `socle close` d'un lot, une marque
+locale (`.socle/trace/lot-clos`) fait exiger, à la fin de tour suivante,
+la ligne de titre dans le dernier message, une fois, comme le récap. Le
+refus dit la voie, en un appel : coller telle quelle la sortie de
+`python3 .socle/socle roadmap --format markdown` ; refusé pour cela
+seul, le message qui la colle n'a pas à redire le récap.
+
+À faire : à la clôture d'un lot par `socle close`, et quand l'humain
+demande la suite, colle telle quelle la sortie de
+`python3 .socle/socle roadmap --format markdown`, sans la résumer.
+
 ## 2026-11-28-b — L'état ne demande de trier, à la clôture d'un lot, que les cinq besoins à placer les plus anciens
 
 Quand la réserve comptait beaucoup de besoins à placer, l'état demandait de

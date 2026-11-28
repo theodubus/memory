@@ -336,6 +336,36 @@ MESSAGES: dict[str, str] = {
         "`repo:path`.",
     "Ton récap, l'humain l'a lu : le message qui ne corrige que ces liens n'a pas à le redire.":
         "The human has read your recap: the message that only fixes these links need not repeat it.",
+    # La feuille de route à la fin de tour (B-0392).
+    "avec la feuille de route recopiée sous une autre forme que sa sortie":
+        "with the roadmap copied in another form than its output",
+    "sans la feuille de route, après la clôture d'un lot":
+        "without the roadmap, after a batch was closed",
+    "la ligne « {ligne} »":
+        "the line “{ligne}”",
+    "les étapes {etapes}":
+        "the steps {etapes}",
+    "Ton dernier message donne la feuille de route sous une autre forme que sa sortie ({preuve}) : ainsi résumée, "
+    "l'humain ne la lit ni ne la pilote.":
+        "Your last message gives the roadmap in another form than its output ({preuve}): summed up like this, the "
+        "human can neither read it nor steer by it.",
+    "Le lot {lot} vient d'être clos (`socle close`), et ton dernier message ne donne pas la feuille de route : à la "
+    "clôture d'un lot, l'humain la reçoit sans avoir à la demander.":
+        "Batch {lot} has just been closed (`socle close`), and your last message does not give the roadmap: when a "
+        "batch closes, the human receives it without having to ask for it.",
+    "Colle telle quelle, en un seul appel, la sortie de `python3 .socle/socle roadmap --format markdown` : son bloc "
+    "de code, sa ligne de titre comprise, sans la résumer ni la récrire.":
+        "Paste as is, in a single call, the output of `python3 .socle/socle roadmap --format markdown`: its code "
+        "block, title line included, without summing it up or rewriting it.",
+    "Ton récap, l'humain l'a lu : le message qui corrige ces liens et colle la feuille de route n'a pas à le redire.":
+        "The human has read your recap: the message that fixes these links and pastes the roadmap need not repeat "
+        "it.",
+    "Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route n'a pas à le redire.":
+        "The human has read your recap: the message that only pastes the roadmap need not repeat it.",
+    "Le récap de la clôture colle telle quelle la sortie de `python3 .socle/socle roadmap --format markdown` : la "
+    "fin de tour l'exige.":
+        "The closing recap pastes as is the output of `python3 .socle/socle roadmap --format markdown`: the end of "
+        "turn requires it.",
     "Ton dernier message cite {demandes}, en attente de l'humain, sans son lien : il doit pouvoir l'ouvrir d'un "
     "clic. Ajoute la sortie de `socle url {ids}`.":
         "Your last message cites {demandes}, waiting for the human, without its link: they must be able to open it "
@@ -3175,6 +3205,12 @@ MESSAGES: dict[str, str] = {
         "pending request cited without its link",
     "branche donnée à supprimer à l'humain que l'origine n'a plus":
         "branch given to the human to delete that the origin no longer has",
+    "feuille de route donnée à l'humain sous une autre forme que la sortie de `socle roadmap`, ses étapes réduites à "
+    "leurs comptes et à leurs identifiants":
+        "roadmap given to the human in another form than the output of `socle roadmap`, its steps reduced to their "
+        "counts and identifiers",
+    "lot clos par `socle close` dont le dernier message ne donne pas la feuille de route":
+        "batch closed by `socle close` whose last message does not give the roadmap",
     "fonction publique ajoutée sans test qui la nomme":
         "public function added without a test that names it",
     "fonction modifiée sans test, couverte seulement par une dispense déjà poussée":
@@ -3380,6 +3416,12 @@ MESSAGES: dict[str, str] = {
         "the end-of-turn hook without repeating the recap (B-0371)",
     "une branche donnée à supprimer que l'origine a encore passe le hook de fin de tour":
         "a branch given to delete that the origin still has passes the end-of-turn hook",
+    "un lot clos par `socle close` dont le dernier message colle la sortie de `socle roadmap` passe le hook de fin "
+    "de tour (B-0392)":
+        "a batch closed by `socle close` whose last message pastes the output of `socle roadmap` passes the "
+        "end-of-turn hook (B-0392)",
+    "un récap qui ne nomme que le prochain des trois jalons ouverts passe le hook de fin de tour (B-0392)":
+        "a recap that names only the next of the three open milestones passes the end-of-turn hook (B-0392)",
     "une fonction ajoutée avec le test qui la nomme passe la CI":
         "a function added with the test that names it passes the CI",
     "deux pushes sains de suite passent le hook avant push, qui juge la plage de chacun":

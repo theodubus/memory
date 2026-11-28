@@ -924,6 +924,11 @@ def cmd_close(args) -> int:
         ligne = etat.jalons_a_clore(memoire.Memoire.charger(projet.racine))
         if ligne:
             print(ligne)
+    if code == 0 and args.id.lstrip("P").startswith("L-"):
+        # Un lot clos : la fin de tour suivante exige la feuille de route (B-0392).
+        hooks.marquer_lot_clos(projet.racine, args.id)
+        print(trad("Le récap de la clôture colle telle quelle la sortie de "
+                   "`python3 .socle/socle roadmap --format markdown` : la fin de tour l'exige."))
     return code
 
 

@@ -206,6 +206,11 @@ En réserve : 12 besoins, dont 2 prioritaires
 Avec `--format markdown`, le même texte vient dans un bloc de code :
 c'est ainsi que la conversation et le résumé de chaque exécution de la CI
 le donnent, alignés, sur un téléphone comme ailleurs.
+L'agent vous la donne telle quelle, sans que vous ayez à la réclamer :
+la fin de tour refuse un message qui en recopie les étapes sous une
+autre forme, sans sa ligne de titre (un compte `[1/4]` à côté d'un
+identifiant, ou trois étapes nommées), et, après la clôture d'un lot par
+`socle close`, une fois, celui qui ne la donne pas.
 
 **Spécifications et cas d'essai.** Le projet déclare où vivent ses
 spécifications (`[specs] paths` des garde-fous) : l'état vous signale

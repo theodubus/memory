@@ -14,6 +14,29 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-28-c — The end of turn refuses a roadmap copied in another form, and requires it after a batch is closed
+
+The socle section of AGENTS.md and the `socle-batch` skill say to paste
+the output of `socle roadmap`; an agent nevertheless summed it up its own
+way, its steps reduced to their counts and identifiers, several on one
+line: the human could neither read it nor steer by it, and had to ask
+for the real one. From now on, the end of turn refuses a last message,
+whether the agent acted or not, that gives the steps of the roadmap
+without its title line (“The roadmap of <project> — <day>”): one of its
+lines carries a progress count (`[1/4]`, `[ 0/2 ]`) with a backlog
+identifier, or it names three of the steps numbered under “Next”. A
+pasted output always passes, and so does a recap that names only the
+next milestone. After `socle close` of a batch, a local mark
+(`.socle/trace/lot-clos`) makes the next end of turn require the title
+line in the last message, once, like the recap. The refusal says the way,
+in one call: paste as is the output of
+`python3 .socle/socle roadmap --format markdown`; refused for that alone,
+the message that pastes it need not repeat the recap.
+
+To do: when a batch is closed by `socle close`, and when the human asks
+for the roadmap, paste as is the output of
+`python3 .socle/socle roadmap --format markdown`, without summing it up.
+
 ## 2026-11-28-b — At the closing of a batch, the state asks to sort only the five oldest needs to place
 
 When the reserve held many needs to place, the state asked to sort them all

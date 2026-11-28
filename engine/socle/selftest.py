@@ -592,6 +592,13 @@ FORME_COLLEE = ("La suite de calc — 27 novembre\n\n"
                 "Maintenant\n ▶ Le premier lot (L-0001)\n   reste : Écrire triple (T-0001)\n\n"
                 "Ensuite\n1. [0/1] Le premier jalon (JA-0001)\n\n"
                 "Pour toi : copier les données (B-0002)")
+# La feuille de route recopiée par l'agent à sa façon, comme celle que
+# l'agent de chess a donnée à l'humain (D-0246) : ses étapes réduites à
+# leurs comptes et à leurs identifiants, sans la ligne de titre de la
+# sortie (B-0392).
+FEUILLE_RECOPIEE = ("Maintenant\n   prête : Écrire triple (T-0001)\n"
+                    "Ensuite\n1. [0/1] Le premier jalon (JA-0001)\n2. [0/2] JA-0002   3. [0/3] JA-0003\n"
+                    "En réserve : 3 besoins")
 
 
 def _demande_nommant_le_test(a: "Atelier", c: Path) -> str:
@@ -886,6 +893,19 @@ def _jalon_en_base(a: Atelier, c: Path, apres: str | None = "B-0001"):
                      + f"lu : backlog@{empreinte(a, c, 'backlog')}\n\nPour l'essai.\n")
     a.commit(c, "un jalon ouvert")
     a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+
+def _lot_clos(a: Atelier, c: Path) -> str:
+    """Le lot L-0001 clos par `socle close`, sa tâche faite : la fin de tour
+    suivante exige la feuille de route (B-0392). Rend pourquoi la clôture a
+    échoué, ou rien."""
+    ajouter_sujet(c, tache_essai(a, c, statut="fait · ref : fichier:calc.py"))
+    ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001"))
+    r = a.socle(c, "close", "L-0001")
+    if r.returncode != 0:
+        return r.stdout + r.stderr
+    maj_memoire(c, "Lot clos.")
+    return ""
 
 
 def _clore_le_jalon(c: Path):
@@ -2868,7 +2888,21 @@ def _cas() -> list[Cas]:
         return etage_stop(a, c, f"Lot clos.\n\nPour toi : supprimer la branche distante `fantome-{c.name}`, déjà "
                           "fusionnée.\nEnsuite : rien.")
 
-    @defaut("fonction-sans-test", "fonction publique ajoutée sans test qui la nomme", "ci", "tests.code-teste")
+    @defaut("feuille-recopiee", "feuille de route donnée à l'humain sous une autre forme que la sortie de "
+            "`socle roadmap`, ses étapes réduites à leurs comptes et à leurs identifiants", "agent",
+            "feuille recopiée")
+    def _(a, c):
+        # B-0392 (D-0246) : la forme que l'agent de chess a donnée par défaut.
+        maj_memoire(c, "Travail du tour.")
+        return etage_stop(a, c, "Lot clos.\n\n" + FEUILLE_RECOPIEE + RECAP)
+
+    @defaut("lot-clos-sans-feuille", "lot clos par `socle close` dont le dernier message ne donne pas la feuille "
+            "de route", "agent", "feuille absente")
+    def _(a, c):
+        sortie = _lot_clos(a, c)
+        return sortie or etage_stop(a, c, "Lot clos." + RECAP)
+
+    @defaut("fonction-sans-test","fonction publique ajoutée sans test qui la nomme", "ci", "tests.code-teste")
     def _(a, c):
         ajouter(c, "calc.py", "\n\ndef triple(x):\n    return 3 * x\n")
         ajouter(c, "docs/calc.md", "`triple` multiplie par trois.\n")
@@ -3939,6 +3973,24 @@ def _temoins() -> list[tuple[str, Callable]]:
         return etage_stop(a, c, f"Lot clos.\n\nPour toi : supprimer la branche distante `morceau-{c.name}`, déjà "
                           "fusionnée.\nEnsuite : rien.")
 
+    @temoin("un lot clos par `socle close` dont le dernier message colle la sortie de `socle roadmap` passe le hook "
+            "de fin de tour (B-0392)")
+    def _(a, c):
+        sortie = _lot_clos(a, c)
+        if sortie:
+            return sortie
+        r = a.socle(c, "roadmap", "--format", "markdown")
+        return r.stderr if r.returncode != 0 else etage_stop(a, c, "Lot clos.\n\n" + r.stdout + RECAP)
+
+    @temoin("un récap qui ne nomme que le prochain des trois jalons ouverts passe le hook de fin de tour (B-0392)")
+    def _(a, c):
+        for n in (1, 2, 3):
+            apres = "B-0001" if n == 1 else f"JA-000{n - 1}"
+            ajouter_sujet(c, f"\n## JA-000{n} — Le jalon {n}\n\n> statut : ouvert · origine : {a.journal} · "
+                             f"après : {apres} · lu : backlog@{empreinte(a, c, 'backlog')}\n\nPour l'essai.\n")
+        maj_memoire(c, "Trois jalons ouverts.")
+        return etage_stop(a, c, "Lot clos.\n\nPour toi : rien.\nEnsuite : le jalon 1 (JA-0001), le prochain.")
+
     @temoin("une fonction ajoutée avec le test qui la nomme passe la CI")
     def _(a, c):
         ajouter(c, "calc.py", "\n\ndef triple(x):\n    return 3 * x\n")
@@ -4447,6 +4499,10 @@ RAISONS_AGENT = {
     "récap malgré un rappel": "fin d'intervention sans Pour toi :",
     "lien de demande": "sans son lien",
     "branche absente": "que l'origine n'a plus",
+    # B-0392 : la feuille de route recopiée sous une autre forme que sa
+    # sortie, ou absente après la clôture d'un lot.
+    "feuille recopiée": "donne la feuille de route sous une autre forme que sa sortie",
+    "feuille absente": "vient d'être clos (`socle close`), et ton dernier message ne donne pas la feuille de route",
     "signal indisponible": "mémoire privée : INDISPONIBLE",
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
