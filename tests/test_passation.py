@@ -29,6 +29,10 @@ APRES = HEURE + timedelta(minutes=10)
 AVANT = HEURE - timedelta(minutes=10)
 # Le commit de la passation suit de peu son heure `écrite`.
 PASSEE = HEURE + timedelta(seconds=30)
+# L'utilisation de deux fenêtres qui couvrent le lot, et son coût
+# (ADR-0120) : une session programmée part sur eux.
+LIBRES = ((26.0, HEURE + timedelta(hours=1)), (40.0, HEURE + timedelta(days=2)))
+COUT = (20.0, 5.0)
 
 
 def git(cwd: Path, *args: str, date: datetime | None = None, commite: datetime | None = None) -> str:
@@ -181,7 +185,7 @@ class TestEcrire(Depots):
 
     def test_les_bornes_d_une_session_programmee(self):
         projet = self.projet(self.partante)
-        p = passation.ecrire(projet, chaine=1, programmee=True, maintenant=HEURE)
+        p = passation.ecrire(projet, chaine=1, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
         self.assertEqual(p.chaine, 1)
         self.assertIn("chaîne : 1\n", (self.partante / "memory/handoff.md").read_text(encoding="utf-8"))
         # Deux lots menés sans message de l'humain : rien ne se programme.
@@ -685,6 +689,265 @@ class TestLaCommande(Depots):
         self.assertIn("First commit: remove memory/handoff.md, then push it at once.", sortie)
         self.assertEqual(ligne, "handoff: waiting on origin/travail, written at 2026-11-24T10:05:00Z — a request to "
                                 "resume (\"resume\") resumes it")
+
+
+# ADR-0120 (T-0232, B-0389, D-0245) : l'heure de départ d'une session
+# programmée, calculée sur l'utilisation des deux fenêtres que l'agent passe
+# et le coût estimé du lot.
+REMISE_5H = HEURE + timedelta(minutes=35)            # 10 h 40
+REMISE_SEMAINE = HEURE + timedelta(days=2, hours=2)  # le 26, 12 h 05
+SUIVANTE = HEURE + timedelta(minutes=1)              # 10 h 06
+
+
+def fenetres(cinq_heures: float, semaine: float, remise_5h: datetime = REMISE_5H,
+             remise_semaine: datetime = REMISE_SEMAINE):
+    return (cinq_heures, remise_5h), (semaine, remise_semaine)
+
+
+def lot_mesure(ident: str, debut: str, fin: str, statut: str = "fait") -> tuple[str, str]:
+    return entree(ident, statut, meta=f"utilisation-début : {debut} · utilisation-fin : {fin}")
+
+
+class TestLeDepart(unittest.TestCase):
+    def test_un_lot_qui_tient_part_la_minute_qui_suit(self):
+        d = passation.juger_depart(HEURE, fenetres(26, 40), (20, 5))
+        self.assertEqual(d.heure, SUIVANTE)
+        self.assertEqual(d.motifs, ["cinq heures : 26 % + 20 = 46 %, sous 90 %", "semaine : 40 % + 5 = 45 %, sous 75 %"])
+        # Une heure en cours de minute : la minute qui suit, arrondie
+        # au-dessus, jamais moins d'une minute après.
+        self.assertEqual(passation.juger_depart(HEURE + timedelta(seconds=20), fenetres(26, 40), (20, 5)).heure,
+                         SUIVANTE + timedelta(minutes=1))
+
+    def test_les_bornes_sont_comprises(self):
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(70, 70), (20, 5)).heure, SUIVANTE)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(70.5, 70), (20, 5)).heure,
+                         REMISE_5H + timedelta(minutes=5))
+
+    def test_la_fenetre_de_cinq_heures_qui_bloque_recule_le_depart_a_sa_remise_a_zero(self):
+        """Le cas de chess : une session lancée à 68 % finit son lot au seuil
+        du rangement."""
+        d = passation.juger_depart(HEURE, fenetres(68, 40), (25, 5))
+        self.assertEqual(d.heure, REMISE_5H + timedelta(minutes=5))
+        self.assertEqual(d.motifs[0], "cinq heures : 68 % + 25 = 93 %, au-delà de 90 % : le départ suit sa remise à "
+                                      "zéro, à 2026-11-24T10:40:00Z")
+        self.assertEqual(d.motifs[1], "semaine : 40 % + 5 = 45 %, sous 75 %")
+
+    def test_la_semaine_qui_bloque_recule_le_depart_a_sa_remise_a_zero(self):
+        d = passation.juger_depart(HEURE, fenetres(26, 72), (20, 5))
+        self.assertEqual(d.heure, REMISE_SEMAINE + timedelta(minutes=5))
+        self.assertIn("semaine : 72 % + 5 = 77 %, au-delà de 75 %", d.motifs[1])
+
+    def test_a_la_remise_a_zero_des_cinq_heures_la_semaine_se_rejuge(self):
+        # Les deux bloquent : le départ attend la plus tardive.
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 72), (25, 5)).heure,
+                         REMISE_SEMAINE + timedelta(minutes=5))
+        # La semaine se remet à zéro d'abord : à cette heure, les cinq heures
+        # bloquent encore, et le départ suit leur remise à zéro.
+        tot = HEURE + timedelta(minutes=15)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 72, remise_semaine=tot), (25, 5)).heure,
+                         REMISE_5H + timedelta(minutes=5))
+        # Une remise à zéro à la seconde près part à la minute au-dessus.
+        remise = REMISE_5H + timedelta(seconds=30)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 40, remise_5h=remise), (25, 5)).heure,
+                         REMISE_5H + timedelta(minutes=6))
+
+    def test_une_remise_a_zero_deja_passee_met_sa_fenetre_a_zero(self):
+        """Jamais dans le passé : une remise à zéro passée quand la passation
+        s'écrit ne recule rien, la fenêtre compte zéro."""
+        d = passation.juger_depart(HEURE, fenetres(95, 40, remise_5h=HEURE - timedelta(minutes=3)), (25, 5))
+        self.assertEqual(d.heure, SUIVANTE)
+
+    def test_un_lot_qui_ne_tient_dans_aucune_fenetre_entiere_est_refuse(self):
+        for cout, attendu in (((91, 5), "cinq heures : 91 points"), ((20, 76), "semaine : 76 points")):
+            with self.subTest(cout=cout), self.assertRaises(passation.PassationRefusee) as refus:
+                passation.juger_depart(HEURE, fenetres(0, 0), cout)
+            self.assertIn(f"le coût estimé du lot ({attendu}) ne tient dans aucune fenêtre entière", str(refus.exception))
+            self.assertIn("le découper", str(refus.exception))
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(0, 0), (90, 75)).heure, SUIVANTE)
+
+    def test_l_heure_a_programmer_n_est_jamais_dans_le_passe(self):
+        self.assertEqual(passation.minute_qui_suit(HEURE), SUIVANTE)
+        self.assertEqual(passation.minute_qui_suit(HEURE + timedelta(seconds=59)), SUIVANTE + timedelta(minutes=1))
+        p = memoire.Passation(HEURE, "travail", 0, depart=SUIVANTE)
+        self.assertEqual(passation.depart_a_programmer(p, HEURE), SUIVANTE)
+        self.assertEqual(passation.depart_a_programmer(p, HEURE + timedelta(hours=1)),
+                         HEURE + timedelta(hours=1, minutes=1))
+        self.assertIsNone(passation.depart_a_programmer(memoire.Passation(HEURE, "travail", 0), HEURE))
+
+    def test_les_chiffres_se_lisent(self):
+        self.assertEqual(passation.lire_utilisation("68@1764000000,40.5@2026-11-26T12:05:00Z"),
+                         ((68.0, datetime(2025, 11, 24, 16, 0, tzinfo=timezone.utc)), (40.5, REMISE_SEMAINE)))
+        self.assertEqual(passation.lire_utilisation("68 @ 2026-11-24T11:40:00+01:00, 40@2026-11-26T12:05:00"),
+                         fenetres(68, 40.0))
+        for faux in ("68,40", "68@demain,40@1764000000", "101@1764000000,40@1764000000", "68@1764000000",
+                     "68@99999999999999999,40@1764000000"):
+            with self.subTest(faux=faux), self.assertRaises(ValueError):
+                passation.lire_utilisation(faux)
+        self.assertEqual(passation.lire_pourcentages("26,40"), (26.0, 40.0))
+        self.assertEqual(passation.lire_pourcentages("26 %, 40 %"), (26.0, 40.0))
+        self.assertEqual(passation.lire_pourcentages("26%, 40.5%"), (26.0, 40.5))
+        self.assertIsNone(passation.lire_pourcentages("unknown"))
+        self.assertIsNone(passation.lire_pourcentages("inconnue"))
+        for faux in ("26", "26,40,3", "26,5,40", "-3,40", "26,140", ""):
+            with self.subTest(faux=faux), self.assertRaises(ValueError):
+                passation.lire_pourcentages(faux)
+        self.assertEqual(passation.texte_pourcentages((26.0, 40.5), "fr"), "26 %, 40.5 %")
+        self.assertEqual(passation.texte_pourcentages((26.0, 40.5), "en"), "26%, 40.5%")
+        self.assertEqual(passation.texte_pourcentages(None, "en"), "unknown")
+
+
+class TestLEstimation(unittest.TestCase):
+    """Le coût du prochain lot : le plus grand des trois derniers lots clos
+    mesurés, fenêtre par fenêtre."""
+
+    def test_le_cout_d_un_lot(self):
+        mem = memoire_de(lot_mesure("L-0001", "26 %, 40 %", "44 %, 45 %"), lot_mesure("L-0002", "80 %, 40 %",
+                                                                                       "10 %, 41.5 %"),
+                         lot_mesure("L-0003", "inconnue", "10 %, 41 %"), entree("L-0004", "fait"))
+        couts = {i: passation.cout_mesure(mem.entree(i)) for i in ("L-0001", "L-0002", "L-0003", "L-0004")}
+        self.assertEqual(couts, {"L-0001": (18.0, 5.0), "L-0002": (None, 1.5), "L-0003": (None, None),
+                                 "L-0004": (None, None)})
+        self.assertEqual(passation.ligne_du_cout(mem.entree("L-0001")),
+                         "coût de `L-0001` : cinq heures +18 points (26 % → 44 %), semaine +5 points (40 % → 45 %) — "
+                         "pour l'entrée du journal de la clôture")
+        self.assertIn("cinq heures remise à zéro pendant le lot (80 % → 10 %), qui ne compte pas",
+                      passation.ligne_du_cout(mem.entree("L-0002")))
+        self.assertEqual(passation.ligne_du_cout(mem.entree("L-0003")),
+                         "coût de `L-0003` : inconnu, faute de l'utilisation de chaque fenêtre à son départ et à sa "
+                         "fin")
+
+    def test_le_plus_grand_des_trois_derniers_lots_clos_mesures(self):
+        mem = memoire_de(lot_mesure("L-0001", "0, 0", "60, 30"),  # le plus ancien : hors des trois
+                         lot_mesure("L-0002", "10, 10", "35, 12"),
+                         lot_mesure("L-0003", "80, 20", "5, 26"),   # les cinq heures remises à zéro
+                         lot_mesure("L-0004", "10, 10", "30, 13"),
+                         lot_mesure("L-0005", "10, 10", "28, 14"),
+                         lot_mesure("L-0006", "10, 10", "90, 50", statut="en cours"))  # pas clos
+        (cinq_heures, lot_5h), (semaine, lot_semaine) = passation.estimer(mem)
+        self.assertEqual((cinq_heures, lot_5h.id), (25.0, "L-0002"))
+        self.assertEqual((semaine, lot_semaine.id), (6.0, "L-0003"))
+
+    def test_sans_lot_clos_mesure_aucune_estimation(self):
+        self.assertEqual(passation.estimer(memoire_de(entree("L-0001", "fait"))), (None, None))
+        cinq_heures, semaine = passation.estimer(memoire_de(lot_mesure("L-0001", "80, 10", "5, 15")))
+        self.assertIsNone(cinq_heures)
+        self.assertEqual(semaine[0], 5.0)
+
+
+class TestLaPassationProgrammee(Depots):
+    """`socle handoff write --scheduled` : son heure de départ et ses
+    chiffres, écrits dans la passation, que `check` imprime."""
+
+    def lancer(self, racine: Path, *args: str) -> tuple[int, str, str]:
+        sortie, erreur = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(erreur):
+            code = cli.main(["--root", str(racine), "handoff", *args])
+        return code, sortie.getvalue(), erreur.getvalue()
+
+    def texte(self) -> str:
+        return (self.partante / "memory/handoff.md").read_text(encoding="utf-8")
+
+    def test_sans_utilisation_ni_cout_elle_est_refusee(self):
+        projet = self.projet(self.partante)
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, programmee=True, maintenant=HEURE)
+        self.assertIn("une session programmée part sur l'utilisation de chaque fenêtre", str(refus.exception))
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES)
+        self.assertIn("le coût du prochain lot ne s'estime pas : aucun lot clos ne mesure son coût (cinq heures, "
+                      "semaine)",
+                      str(refus.exception))
+        self.assertIn("`--cost <cinq heures>,<semaine>` le donne", str(refus.exception))
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
+        self.assertIn("`--usage` et `--cost` vont avec `--scheduled`", str(refus.exception))
+        self.assertFalse((self.partante / "memory/handoff.md").exists())
+
+    def test_elle_ecrit_son_depart_et_ses_chiffres(self):
+        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(68, 40), cout=(25, 5))
+        self.assertEqual(p.depart, REMISE_5H + timedelta(minutes=5))
+        self.assertEqual(self.texte().split("\n\n")[1],
+                         "> écrite : 2026-11-24T10:05:00Z · branche : travail · chaîne : 0\n"
+                         "> départ : 2026-11-24T10:45:00Z · utilisation : 68 % @ 2026-11-24T10:40:00Z, 40 % @ "
+                         "2026-11-26T12:05:00Z · coût : 25 % (--cost), 5 % (--cost)")
+        lue = memoire.lire_passation(self.texte())[0]
+        self.assertEqual((lue.estampille, lue.depart, lue.chaine), (p.estampille, p.depart, 0))
+        self.assertEqual(lue.utilisation, "68 % @ 2026-11-24T10:40:00Z, 40 % @ 2026-11-26T12:05:00Z")
+        self.assertEqual(lue.cout, "25 % (--cost), 5 % (--cost)")
+        self.assertEqual(memoire.texte_passation(lue, "fr"), self.texte())
+        illisible = self.texte().replace("départ : 2026-11-24T10:45:00Z", "départ : bientôt")
+        self.assertIsNone(memoire.lire_passation(illisible)[0])
+        self.assertIn("la passation n'a pas d'heure de `départ` lisible", memoire.lire_passation(illisible)[1][0])
+
+    def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
+        commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),
+                                                           lot_mesure("L-0008", "40 %, 24 %", "52 %, 30 %")]))
+        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(75, 40))
+        self.assertEqual(p.cout, "20 % (L-0007), 6 % (L-0008)")
+        self.assertEqual(p.depart, REMISE_5H + timedelta(minutes=5))
+
+    def test_un_lot_prive_ne_se_nomme_pas(self):
+        # Un identifiant privé en clair dans ce fichier public serait une fuite.
+        ident = "P" + "L-0009"
+        prive = (f"<!-- socle: couche=backlog zone=privee -->\n# {ident} — Un lot privé\n\n> statut : fait · "
+                 "origine : fichier:app.py · ref : fichier:app.py · utilisation-début : 10 %, 20 % · "
+                 "utilisation-fin : 30 %, 24 %\n\nPour l'essai.\n")
+        ecrire(self.partante, f"memory/private/backlog/closed/{ident}-un-lot-prive.md", prive)
+        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(26, 40))
+        self.assertEqual(p.cout, "20 % (lot privé), 4 % (lot privé)")
+        self.assertNotIn(ident, self.texte())
+
+    def test_la_commande_la_calcule_et_check_l_imprime(self):
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled")
+        self.assertEqual(code, 1)
+        self.assertTrue(erreur.startswith("pas de passation : une session programmée part sur l'utilisation"),
+                        erreur)
+        maintenant = datetime.now(timezone.utc)
+        remise = int((maintenant + timedelta(hours=1)).timestamp())
+        usage = f"68@{remise},40@{(maintenant + timedelta(days=2)).strftime(passation.FORMAT_HEURE)}"
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "25,5")
+        self.assertEqual((code, erreur), (0, ""))
+        p = memoire.lire_passation(self.texte())[0]
+        attendu = (datetime.fromtimestamp(remise, timezone.utc) + timedelta(minutes=5, seconds=59)).replace(second=0)
+        self.assertEqual(p.depart, attendu)
+        self.assertIn(f"départ : {p.depart.strftime(passation.FORMAT_HEURE)} — cinq heures : 68 % + 25 = 93 %, "
+                      "au-delà de 90 % : le départ suit sa remise à zéro", sortie)
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        self.assertIn(f"départ : {p.depart.strftime(passation.FORMAT_HEURE)} (`run_once_at`) — utilisation 68 % @ ",
+                      sortie)
+        self.assertIn("; coût 25 % (--cost), 5 % (--cost)", sortie)
+        self.assertNotIn("est passée", sortie)
+
+    def test_check_ne_donne_jamais_une_heure_passee(self):
+        self.passer()
+        texte = self.texte().replace("· chaîne : 0\n", "· chaîne : 0\n> départ : 2026-11-24T10:06:00Z · "
+                                                       "utilisation : 26 % @ 2026-11-24T10:40:00Z, 40 % @ "
+                                                       "2026-11-26T12:05:00Z · coût : 20 % (--cost), 5 % (--cost)\n")
+        commiter(self.partante, "la passation, son départ", {"memory/handoff.md": texte}, date=PASSEE)
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        self.assertIn("  l'heure de départ écrite, 2026-11-24T10:06:00Z, est passée : la minute qui suit", sortie)
+        heure = next(l for l in sortie.splitlines() if l.startswith("départ : ")).split()[2]
+        self.assertGreater(passation.heure(heure), datetime.now(timezone.utc))
+
+    def test_ses_refus_d_usage(self):
+        for args, attendu in ((("write", "--scheduled", "--usage", "68,40"), "--usage 68,40 : l'utilisation"),
+                              (("write", "--scheduled", "--usage", "68@1764000000,40@1764000000", "--cost",
+                                "unknown"), "--cost unknown : le coût du lot en points"),
+                              (("check", "--usage", "68@1764000000,40@1764000000"),
+                               "--usage et --cost vont avec `write --scheduled`")):
+            with self.subTest(args=args):
+                code, _, erreur = self.lancer(self.partante, *args)
+                self.assertEqual(code, 2)
+                self.assertIn(attendu, erreur)
+        self.assertFalse((self.partante / "memory/handoff.md").exists())
 
 
 if __name__ == "__main__":

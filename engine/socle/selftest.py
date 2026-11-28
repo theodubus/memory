@@ -901,7 +901,7 @@ def _lot_clos(a: Atelier, c: Path) -> str:
     échoué, ou rien."""
     ajouter_sujet(c, tache_essai(a, c, statut="fait · ref : fichier:calc.py"))
     ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001"))
-    r = a.socle(c, "close", "L-0001")
+    r = a.socle(c, "close", "L-0001", "--usage", "44,45")
     if r.returncode != 0:
         return r.stdout + r.stderr
     maj_memoire(c, "Lot clos.")
@@ -1051,6 +1051,14 @@ def _ranger(a: Atelier, c: Path, pousser: bool = True) -> Path:
     if pousser:
         a.git(c, "push", "-q", "--no-verify", "-u", "origin", "travail")
     return nu
+
+
+def _usage_libre() -> str:
+    """L'utilisation de deux fenêtres qui laissent de la place, telle que
+    `socle handoff write --scheduled --usage` la reçoit : leurs remises à
+    zéro dans une heure et dans deux jours (ADR-0120)."""
+    maintenant = int(datetime.now(timezone.utc).timestamp())
+    return f"26@{maintenant + 3600},40@{maintenant + 2 * 86400}"
 
 
 def _ecrire_la_passation(a: Atelier, c: Path, commiter: bool = True, pousser: bool = True):
@@ -2017,6 +2025,58 @@ def _cas() -> list[Cas]:
     def _(a, c):
         _ranger(a, c)
         r = a.socle(c, "handoff", "write", "--scheduled")
+        return r.stdout + r.stderr
+
+    # Le départ d'une session programmée (ADR-0120) : sans l'utilisation des
+    # fenêtres, sans coût estimé, ou pour un lot qui ne tient dans aucune
+    # fenêtre entière, la passation ne s'écrit pas ; un lot ne démarre ni ne
+    # se clôt sans l'utilisation de chaque fenêtre, ni ne redémarre.
+    @defaut("passation-sans-utilisation", "session programmée sans l'utilisation des fenêtres, d'où se calcule son "
+            "heure de départ", "passation", "passation sans utilisation")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        r = a.socle(c, "handoff", "write", "--scheduled")
+        return r.stdout + r.stderr
+
+    @defaut("passation-sans-cout", "session programmée sans coût estimé, faute d'un lot clos mesuré ou de `--cost`",
+            "passation", "passation sans coût")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre())
+        return r.stdout + r.stderr
+
+    @defaut("passation-lot-trop-gros", "session programmée d'un lot qui ne tient dans aucune fenêtre entière",
+            "passation", "lot trop gros")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre(), "--cost", "95,10")
+        return r.stdout + r.stderr
+
+    @defaut("lot-demarre-sans-utilisation", "lot passé en cours sans l'utilisation des fenêtres à son départ", "lot",
+            "lot démarré sans utilisation")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001"))
+        r = a.socle(c, "start", "L-0001")
+        return r.stdout + r.stderr
+
+    @defaut("lot-redemarre", "lot déjà en cours passé en cours de nouveau, son utilisation au départ récrite", "lot",
+            "lot déjà en cours")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001").replace("> statut : ouvert", "> statut : en cours"))
+        r = a.socle(c, "start", "L-0001", "--usage", "26,40")
+        return r.stdout + r.stderr
+
+    @defaut("lot-clos-sans-utilisation", "lot clos sans l'utilisation des fenêtres à sa fin, qui mesure son coût",
+            "lot", "lot clos sans utilisation")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c, statut="fait · ref : fichier:calc.py"))
+        ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001").replace("> statut : ouvert", "> statut : en cours"))
+        r = a.socle(c, "close", "L-0001")
         return r.stdout + r.stderr
 
     # La suppression des branches de l'agent (`socle prune-branches`,
@@ -3613,9 +3673,39 @@ def _temoins() -> list[tuple[str, Callable]]:
     def _(a, c):
         ajouter_sujet(c, tache_essai(a, c))
         _ranger(a, c)
-        r = a.socle(c, "handoff", "write", "--scheduled", "--chain", "1")
+        r = a.socle(c, "handoff", "write", "--scheduled", "--chain", "1", "--usage", _usage_libre(), "--cost",
+                    "20,5")
         ecrite = (c / "memory/handoff.md").read_text() if (c / "memory/handoff.md").is_file() else ""
-        return "" if r.returncode == 0 and "· chaîne : 1\n" in ecrite else r.stdout + r.stderr + ecrite
+        return "" if r.returncode == 0 and "· chaîne : 1\n> départ : " in ecrite else r.stdout + r.stderr + ecrite
+
+    @temoin("un lot passé en cours par `socle start` et clos par `socle close`, l'utilisation de chaque fenêtre "
+            "inscrite, imprime son coût et passe le commit et la CI (ADR-0120)")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001"))
+        for args in (("start", "L-0001", "--usage", "26,40"), ("close", "T-0001")):
+            r = a.socle(c, *args)
+            if r.returncode != 0:
+                return r.stdout + r.stderr
+        r = a.socle(c, "close", "L-0001", "--usage", "44,45")
+        if r.returncode != 0 or "coût de `L-0001` : cinq heures +18 points" not in r.stdout:
+            return r.stdout + r.stderr
+        maj_memoire(c, "Le lot de la multiplication mesuré et clos.")
+        return etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("une session programmée dont le coût s'estime sur un lot clos mesuré écrit sa passation, sans `--cost` "
+            "(ADR-0120)")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c, statut="fait · ref : fichier:calc.py"))
+        ajouter_sujet(c, lot_essai(a, c, "L-0001", "T-0001", " · ref : fichier:calc.py · utilisation-début : 26 %, "
+                                   "40 % · utilisation-fin : 44 %, 45 %").replace("> statut : ouvert",
+                                                                                  "> statut : fait"))
+        ajouter_sujet(c, tache_essai(a, c).replace("T-0001", "T-0002"))
+        _ranger(a, c)
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre())
+        ecrite = (c / "memory/handoff.md").read_text() if (c / "memory/handoff.md").is_file() else ""
+        return "" if r.returncode == 0 and "coût : 18 % (L-0001), 5 % (L-0001)" in ecrite else (
+            r.stdout + r.stderr + ecrite)
 
     @temoin("une passation écrite par `socle handoff write` passe le commit et la CI")
     def _(a, c):
@@ -4527,6 +4617,14 @@ RAISONS_AGENT = {
     # disant pourquoi.
     "borne de la chaîne": "lots menés sans message de l'humain, sa borne est",
     "passation sans tâche prête": "le prochain lot n'a aucune tâche prête",
+    # Ni sans les chiffres de son heure de départ (ADR-0120) ; `socle start`
+    # et `socle close` refusent un lot sans l'utilisation de chaque fenêtre.
+    "passation sans utilisation": "une session programmée part sur l'utilisation de chaque fenêtre",
+    "passation sans coût": "le coût du prochain lot ne s'estime pas",
+    "lot trop gros": "ne tient dans aucune fenêtre entière",
+    "lot démarré sans utilisation": "est un lot : `socle start` exige l'utilisation de chaque fenêtre",
+    "lot déjà en cours": "`L-0001` est déjà en cours",
+    "lot clos sans utilisation": "est un lot : `socle close` exige l'utilisation de chaque fenêtre",
     # `socle prune-branches` laisse la branche, en disant pourquoi.
     "branche de l'humain": "son dernier commit ne porte pas la marque d'un agent",
     "branche non contenue": "aucune branche de l'agent à supprimer",

@@ -15,6 +15,40 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-28-d — La passation programmée calcule son heure de départ sur l'utilisation des deux fenêtres et le coût mesuré des derniers lots
+
+Le skill `socle-handoff` disait qu'une session programmée ne part que si
+le coût estimé de son lot tient dans ce qui reste de la fenêtre de cinq
+heures et de la semaine, mais rien ne le vérifiait, et aucun coût de lot
+n'était mesuré : une session pouvait partir à 68 % de la fenêtre et finir
+son lot au seuil du rangement. Désormais, `socle handoff write
+--scheduled` exige `--usage <cinq heures>@<remise à zéro>,<semaine>@<remise
+à zéro>`, l'utilisation de chaque fenêtre en % telle que la plateforme la
+donne, et calcule lui-même l'heure de départ : la minute qui suit si
+l'utilisation plus le coût du lot tient sous 90 % des cinq heures et sous
+75 % de la semaine, sinon la remise à zéro de la fenêtre qui bloque, plus
+cinq minutes ; un lot qui ne tient dans aucune fenêtre entière est
+refusé. Le coût est le plus grand des trois derniers lots clos mesurés,
+ou celui de `--cost <cinq heures>,<semaine>` ; sans l'un ni l'autre, la
+passation programmée est refusée. La passation écrit son départ et ses
+chiffres sur une seconde ligne `>`, et `socle handoff check` donne
+l'heure à programmer (`run_once_at`), jamais dans le passé. Le coût se
+mesure par une commande nouvelle, `socle start <ID>`, qui passe une entrée
+du backlog en cours, et par `socle close` : avec `--usage <cinq
+heures>,<semaine>` (ou `--usage unknown`), qu'ils exigent d'un lot, ils
+inscrivent `utilisation-début` et `utilisation-fin` sur sa ligne de
+métadonnées, et la clôture d'un lot imprime son coût.
+
+À faire : à l'annonce d'un lot, le passer en cours par `python3
+.socle/socle start L-NNNN --usage <cinq heures>,<semaine>` ; à sa
+clôture, `python3 .socle/socle close L-NNNN --usage <cinq
+heures>,<semaine>`, et noter au journal le coût qu'il imprime. Un lot
+déjà en cours à la mise à jour se clôt de même, son coût inconnu. Une
+passation programmée passe `--usage` ; tant qu'aucun lot clos n'est
+mesuré, elle passe aussi `--cost`, le coût estimé du lot en points de
+chaque fenêtre. Le `run_once_at` de la tâche programmée est l'heure de
+départ que `socle handoff check` imprime.
+
 ## 2026-11-28-c — La fin de tour refuse une feuille de route recopiée sous une autre forme, et l'exige après la clôture d'un lot
 
 La section du socle d'AGENTS.md et le skill `socle-batch` disent de

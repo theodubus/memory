@@ -14,6 +14,39 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-28-d — The scheduled handoff computes its departure time on the usage of the two windows and the measured cost of the last batches
+
+The `socle-handoff` skill said that a scheduled session starts only if
+its batch's estimated cost fits in what remains of the five-hour window
+and of the week, but nothing checked it, and no batch cost was measured:
+a session could start at 68% of the window and finish its batch at the
+tidying-up threshold. From now on, `socle handoff write --scheduled`
+requires `--usage <five hours>@<reset>,<week>@<reset>`, the usage of each
+window in % as the platform gives it, and computes the departure time
+itself: the next minute if the usage plus the batch's cost fits under
+90% of the five hours and under 75% of the week, otherwise the reset of
+the window that blocks, plus five minutes; a batch that fits in no whole
+window is refused. The cost is the largest of the last three measured
+closed batches, or that of `--cost <five hours>,<week>`; without either,
+the scheduled handoff is refused. The handoff writes its departure and
+its figures on a second `>` line, and `socle handoff check` gives the
+time to schedule (`run_once_at`), never in the past. The cost is
+measured by a new command, `socle start <ID>`, which sets a backlog
+entry in progress, and by `socle close`: with `--usage <five
+hours>,<week>` (or `--usage unknown`), which they require of a batch,
+they record `usage-start` and `usage-end` on its metadata line, and a
+batch's closure prints its cost.
+
+To do: at a batch's announcement, set it in progress with `python3
+.socle/socle start L-NNNN --usage <five hours>,<week>`; at its closure,
+`python3 .socle/socle close L-NNNN --usage <five hours>,<week>`, and note
+in the journal the cost it prints. A batch already in progress at the
+update closes the same way, its cost unknown. A scheduled handoff passes
+`--usage`; as long as no closed batch is measured, it also passes
+`--cost`, the batch's estimated cost in points of each window. The
+scheduled task's `run_once_at` is the departure time that `socle handoff
+check` prints.
+
 ## 2026-11-28-c — The end of turn refuses a roadmap copied in another form, and requires it after a batch is closed
 
 The socle section of AGENTS.md and the `socle-batch` skill say to paste

@@ -907,7 +907,7 @@ class TestLaFeuilleALaFinDuTour(Projet):
     def test_apres_la_cloture_d_un_lot_la_feuille_est_exigee_et_celle_qui_la_colle_passe(self):
         from socle import hooks
 
-        code, sortie = self.socle("close", "L-0001")
+        code, sortie = self.socle("close", "L-0001", "--usage", "unknown")
         self.assertEqual(code, 0, sortie)
         self.assertIn("`python3 .socle/socle roadmap --format markdown` : la fin de tour l'exige", sortie)
         marque = self.racine / hooks.LOT_CLOS
@@ -927,7 +927,7 @@ class TestLaFeuilleALaFinDuTour(Projet):
     def test_apres_la_cloture_d_un_lot_le_rappel_est_unique(self):
         from socle import hooks
 
-        self.assertEqual(self.socle("close", "L-0001")[0], 0)
+        self.assertEqual(self.socle("close", "L-0001", "--usage", "unknown")[0], 0)
         self.assertEqual(self.fin("Lot clos." + RECAP).get("decision"), "block")
         second = self.fin("Lot clos, toujours." + RECAP, relance=True)
         self.assertEqual(second, {"systemMessage": "fin d'intervention sans la feuille de route, après la clôture "

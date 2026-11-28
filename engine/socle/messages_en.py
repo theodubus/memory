@@ -4643,4 +4643,105 @@ MESSAGES: dict[str, str] = {
         "a checked task closed by `socle close`, its reference “this commit”, passes the commit and CI (ADR-0117)",
     "`{id}` ne se clôt pas : `{chemin}` existe déjà, à la place où elle se range":
         "`{id}` does not close: `{chemin}` already exists, where it would be filed",
+    # ADR-0120 : `socle start`, l'utilisation de chaque fenêtre sur la ligne
+    # d'un lot, et l'heure de départ d'une session programmée.
+    "Ensuite : le commiter avec ce qui le commence, l'annonce d'un lot":
+        "Next: commit it with what starts it, a batch's announcement",
+    "`{id}` en cours, utilisation au départ : {valeur}":
+        "`{id}` in progress, usage at the start: {valeur}",
+    "`{id}` en cours":
+        "`{id}` in progress",
+    "`{id}` est déjà en cours":
+        "`{id}` is already in progress",
+    "`{id}` n'est pas une entrée du backlog : `socle start` ne démarre que le backlog":
+        "`{id}` is not a backlog entry: `socle start` starts only the backlog",
+    "`{id}` est basculée dans la mémoire privée : sa copie privée démarre":
+        "`{id}` was moved to the private memory: its private copy is the one that starts",
+    "`{id}` est un lot : `socle {commande}` exige l'utilisation de chaque fenêtre, `--usage <cinq heures>,<semaine>` "
+    "(en %), ou `--usage unknown`, pour mesurer son coût":
+        "`{id}` is a batch: `socle {commande}` requires the usage of each window, `--usage <five hours>,<week>` (in "
+        "%), or `--usage unknown`, to measure its cost",
+    "--usage {valeur} : deux pourcentages, les cinq heures puis la semaine (`26,40`), ou `unknown`":
+        "--usage {valeur}: two percentages, the five hours then the week (`26,40`), or `unknown`",
+    "l'utilisation de chaque fenêtre, en %, les cinq heures puis la semaine (`26,40`), ou `unknown` ; exigée d'un "
+    "lot, pour mesurer son coût":
+        "the usage of each window, in %, the five hours then the week (`26,40`), or `unknown`; required of a batch, "
+        "to measure its cost",
+    "passe une entrée ouverte du backlog en cours ; un lot inscrit l'utilisation de chaque fenêtre à son départ":
+        "sets an open backlog entry in progress; a batch records the usage of each window at its start",
+    "`socle handoff check` : --usage et --cost vont avec `write --scheduled`":
+        "`socle handoff check`: --usage and --cost go with `write --scheduled`",
+    "départ : {heure} (`run_once_at`) — utilisation {utilisation} ; coût {cout}":
+        "departure: {heure} (`run_once_at`) — usage {utilisation}; cost {cout}",
+    "  l'heure de départ écrite, {heure}, est passée : la minute qui suit":
+        "  the written departure time, {heure}, has passed: the next minute",
+    "départ : {heure} — {motifs}":
+        "departure: {heure} — {motifs}",
+    "avec `write --scheduled`, exigé : l'utilisation de chaque fenêtre en %, et sa remise à zéro (secondes depuis "
+    "1970, ou heure ISO en UTC), d'où se calcule l'heure de départ":
+        "with `write --scheduled`, required: the usage of each window in %, and its reset (seconds since 1970, or "
+        "ISO time in UTC), from which the departure time is computed",
+    "avec `write --scheduled` : le coût du prochain lot, en points de chaque fenêtre ; par défaut, le plus grand des "
+    "trois derniers lots clos mesurés":
+        "with `write --scheduled`: the next batch's cost, in points of each window; by default, the largest of the "
+        "last three measured closed batches",
+    "--cost {valeur} : le coût du lot en points de chaque fenêtre, les cinq heures puis la semaine (`25,6`)":
+        "--cost {valeur}: the batch's cost in points of each window, the five hours then the week (`25,6`)",
+    "--usage {valeur} : l'utilisation de chaque fenêtre en %, et sa remise à zéro, en secondes depuis 1970 ou en "
+    "heure ISO, en UTC, les cinq heures puis la semaine (`68@1764370800,40@2026-12-01T08:00:00Z`)":
+        "--usage {valeur}: the usage of each window in %, and its reset, in seconds since 1970 or as an ISO time, "
+        "in UTC, the five hours then the week (`68@1764370800,40@2026-12-01T08:00:00Z`)",
+    "cinq heures":
+        "five hours",
+    "semaine":
+        "week",
+    "coût de `{id}` : {couts} — pour l'entrée du journal de la clôture":
+        "cost of `{id}`: {couts} — for the journal entry of the closure",
+    "coût de `{id}` : inconnu, faute de l'utilisation de chaque fenêtre à son départ et à sa fin":
+        "cost of `{id}`: unknown, for want of the usage of each window at its start and at its end",
+    "l'heure de départ ne se calcule que pour une session programmée : `--usage` et `--cost` vont avec `--scheduled`":
+        "the departure time is computed only for a scheduled session: `--usage` and `--cost` go with `--scheduled`",
+    "une session programmée part sur l'utilisation de chaque fenêtre, telle que la plateforme la donne : `--usage "
+    "<cinq heures>@<remise à zéro>,<semaine>@<remise à zéro>`, en %, la remise à zéro en secondes depuis 1970 ou en "
+    "heure ISO, en UTC":
+        "a scheduled session starts on the usage of each window, as the platform gives it: `--usage <five "
+        "hours>@<reset>,<week>@<reset>`, in %, the reset in seconds since 1970 or as an ISO time, in UTC",
+    "{fenetre} +{ecart} points ({debut} → {fin})":
+        "{fenetre} +{ecart} points ({debut} → {fin})",
+    "{fenetre} remise à zéro pendant le lot ({debut} → {fin}), qui ne compte pas":
+        "{fenetre} reset during the batch ({debut} → {fin}), which does not count",
+    "le coût estimé du lot ({fenetre} : {cout} points) ne tient dans aucune fenêtre entière, qui en laisse {plafond} "
+    "au plus, la marge comprise : le découper en lots plus petits":
+        "the batch's estimated cost ({fenetre}: {cout} points) fits in no whole window, which leaves {plafond} at "
+        "most, the margin included: split it into smaller batches",
+    "{fenetre} : {u} + {c} = {total}, sous {plafond}":
+        "{fenetre}: {u} + {c} = {total}, under {plafond}",
+    "{fenetre} : {u} + {c} = {total}, au-delà de {plafond} : le départ suit sa remise à zéro, à {remise}":
+        "{fenetre}: {u} + {c} = {total}, beyond {plafond}: the departure follows its reset, at {remise}",
+    "le coût du prochain lot ne s'estime pas : aucun lot clos ne mesure son coût ({fenetres}), par `socle start` "
+    "puis `socle close` avec `--usage` ; `--cost <cinq heures>,<semaine>` le donne, en points de chaque fenêtre":
+        "the next batch's cost cannot be estimated: no closed batch measures its cost ({fenetres}), through `socle "
+        "start` then `socle close` with `--usage`; `--cost <five hours>,<week>` gives it, in points of each window",
+    "la passation n'a pas d'heure de `départ` lisible : une heure ISO 8601 en UTC (2026-11-25T03:10:00Z)":
+        "the handoff has no readable `departure` time: an ISO 8601 time in UTC (2026-11-25T03:10:00Z)",
+    "lot clos sans l'utilisation des fenêtres à sa fin, qui mesure son coût":
+        "batch closed without the usage of the windows at its end, which measures its cost",
+    "lot déjà en cours passé en cours de nouveau, son utilisation au départ récrite":
+        "batch already in progress set in progress again, its usage at the start rewritten",
+    "lot passé en cours sans l'utilisation des fenêtres à son départ":
+        "batch set in progress without the usage of the windows at its start",
+    "session programmée d'un lot qui ne tient dans aucune fenêtre entière":
+        "scheduled session of a batch that fits in no whole window",
+    "session programmée sans coût estimé, faute d'un lot clos mesuré ou de `--cost`":
+        "scheduled session without an estimated cost, for want of a measured closed batch or of `--cost`",
+    "session programmée sans l'utilisation des fenêtres, d'où se calcule son heure de départ":
+        "scheduled session without the usage of the windows, from which its departure time is computed",
+    "un lot passé en cours par `socle start` et clos par `socle close`, l'utilisation de chaque fenêtre inscrite, "
+    "imprime son coût et passe le commit et la CI (ADR-0120)":
+        "a batch set in progress by `socle start` and closed by `socle close`, the usage of each window recorded, "
+        "prints its cost and passes the commit and CI (ADR-0120)",
+    "une session programmée dont le coût s'estime sur un lot clos mesuré écrit sa passation, sans `--cost` "
+    "(ADR-0120)":
+        "a scheduled session whose cost is estimated on a measured closed batch writes its handoff, without "
+        "`--cost` (ADR-0120)",
 }

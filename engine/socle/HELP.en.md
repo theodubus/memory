@@ -292,7 +292,12 @@ cloud session, the **scheduled session**: it creates the next session
 itself, which appears at once in your list of sessions with its title and
 start time, and schedules its prompt; never if its batch's cost does not
 fit in what remains of the five-hour window, nor on a week at 75%: it
-then waits for the reset. The chain
+then waits for the reset. The command that writes the handoff computes
+this time itself, on the usage of the two windows that the agent reads
+in Claude Code and the measured cost of the last batches: the agent
+records the usage of each window at a batch's start and closure (`socle
+start`, `socle close`), and notes in the journal what it cost; the
+handoff states the figures it leaves on. The chain
 stops without you, and the recap tells you to ask for the resumption, when the
 next batch has no ready task (a decision is up to you, for example),
 after two batches run without a message from you, or if Claude Code

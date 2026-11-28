@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0232 — La passation programmée calcule son heure de départ sur l'utilisation des fenêtres et le coût mesuré des lots
 
-> statut : ouvert · origine : J-2026-11-28-G · besoin : B-0389 · ref : D-0245 · lu : backlog@502e7c7c
+> statut : fait · origine : J-2026-11-28-G · besoin : B-0389 · ref : D-0245, ce commit · lu : backlog@502e7c7c
 
 Un commit, avec son ADR (le format des champs nouveaux). Le moteur ne
 lit pas l'utilisation des fenêtres : l'agent la lui passe, telle que la
@@ -38,6 +38,6 @@ l'heure, l'agent la recopie.
 
 ## Fait quand
 
-- [ ] `socle handoff write --scheduled` sans `--usage`, ou sans mesure ni `--cost`, est refusé ; un défaut injecté et un témoin sain dans `engine/socle/selftest.py`
-- [ ] sur des chiffres qui ne tiennent pas, la passation part à la remise à zéro de la fenêtre qui bloque plus cinq minutes, et dit sur quels chiffres ; sinon la minute qui suit ; des tests le montrent
-- [ ] `socle start` et `socle close` d'un lot inscrivent l'utilisation de chaque fenêtre, et la clôture imprime le coût du lot
+- [x] `socle handoff write --scheduled` sans `--usage`, ou sans mesure ni `--cost`, est refusé ; un défaut injecté et un témoin sain dans `engine/socle/selftest.py`
+- [x] sur des chiffres qui ne tiennent pas, la passation part à la remise à zéro de la fenêtre qui bloque plus cinq minutes, et dit sur quels chiffres ; sinon la minute qui suit ; des tests le montrent
+- [x] `socle start` et `socle close` d'un lot inscrivent l'utilisation de chaque fenêtre, et la clôture imprime le coût du lot

@@ -308,7 +308,12 @@ crée lui-même la session suivante, qui paraît aussitôt dans votre liste
 de sessions avec son titre et son heure de départ, et programme son
 prompt ; jamais si le coût de son lot ne tient pas dans ce qui reste de
 la fenêtre de cinq heures, ni sur une semaine à 75 % : elle attend alors
-la remise à zéro. La chaîne s'arrête sans
+la remise à zéro. Cette heure, la commande qui écrit la passation la
+calcule elle-même, sur l'utilisation des deux fenêtres que l'agent lit
+dans Claude Code et le coût mesuré des derniers lots : l'agent inscrit
+l'utilisation de chaque fenêtre au départ et à la clôture d'un lot
+(`socle start`, `socle close`), et note au journal ce qu'il a coûté ; la
+passation dit sur quels chiffres elle part. La chaîne s'arrête sans
 vous, et le récap vous dit de demander la reprise, quand le lot suivant
 n'a aucune tâche prête (une décision vous revient, par exemple), après
 deux lots menés sans message de votre part, ou si Claude Code refuse de
