@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0063 — Lot — les corrections du produit avant le prompt de chess (B-0397, B-0398, B-0399)
 
-> statut : en cours · origine : J-2026-11-29-V · après : L-0062, T-0240, T-0241, T-0242 · lu : backlog@e779f132 · utilisation-début : 1 %, 11 %
+> statut : fait · origine : J-2026-11-29-V · après : L-0062, T-0240, T-0241, T-0242 · lu : backlog@e779f132 · utilisation-début : 1 %, 11 % · ref : ce commit · utilisation-fin : 39 %, 16 %
 
 Le cinquième des lots de JA-0006 que Théo fait mener avant la pause
 (D-0247), le premier depuis la revue de cap 14 : les corrections du
@@ -28,3 +28,5 @@ posée à Théo à l'annonce du lot.
 ### Passe 1 — 2026-11-29
 
 Commits : fb11616b..5742651e
+
+- Ouvre : rien
