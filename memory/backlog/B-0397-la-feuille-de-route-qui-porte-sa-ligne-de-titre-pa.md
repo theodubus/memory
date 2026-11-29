@@ -21,6 +21,27 @@ Reste à concevoir : la fin de tour ne refuse qu'après l'affichage, et
 l'humain voit le résumé avant la vraie sortie. Sa question d'intention
 se pose à Théo dans le lot qui prend ce besoin, selon B-0398.
 
+## Modèle de menace
+
+Le refus rattrape l'agent de bonne foi qui résume la feuille de route
+par habitude, comme le 29 novembre ; il n'arrête pas un agent qui
+cherche à le tromper (ADR-0098).
+
+Il arrête un dernier message qui porte la ligne de titre de la sortie
+sans, à sa suite, la sortie entière que la commande calcule au même
+moment, avec ou sans `--all` : le titre suivi d'un résumé, une sortie
+coupée ou retouchée, une sortie collée avant un changement de la
+mémoire. Une fois par tour, comme les autres refus de la fin de tour ;
+après le rappel, il avertit seulement.
+
+Il laisse passer la sortie entière suivie d'un résumé ou d'un
+commentaire, qui ne la remplace pas ; une feuille donnée dans un message
+qui n'est pas le dernier du tour ; une feuille sans sa ligne de titre,
+que juge la règle de B-0392 (un compte d'avancement, trois étapes
+nommées). Ce qu'il coûte à tort : un refus, et un appel, quand la
+sortie collée est indentée, ou quand la mémoire change entre la commande
+et la fin du tour sans que l'agent la relance.
+
 ## Satisfait quand
 
 - [x] un dernier message qui porte la ligne de titre de la feuille de route, mais pas sa sortie, est refusé à la fin du tour, et un test le montre
