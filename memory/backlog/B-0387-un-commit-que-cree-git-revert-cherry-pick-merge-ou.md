@@ -27,9 +27,24 @@ voit au push au lieu du commit, et les avertissements de commit-msg
 
 ## Modèle de menace
 
-À écrire à la conception : ce qui doit être arrêté au commit (un commit
-d'agent sans ses hooks, une fuite de la mémoire privée dans un message),
-et ce qui peut attendre le push, qui juge déjà la plage.
+Écrit à la conception (ADR-0121, J-2026-11-29-H). L'agent est coopératif
+(ADR-0098) : il se trompe, il ne contourne pas.
+
+- *Arrêté au commit* : un commit d'agent que le hook avant commit n'a pas
+  jugé (`git revert`, `git cherry-pick`, `git merge`, `git rebase
+  --continue`) passe le même jugement que lui (des hooks non chargés, un
+  second commit dans la même commande, les contrôles rapides de l'index)
+  et, sauf `git merge`, que commit-msg (une fuite de la mémoire privée
+  dans son message ; les avertissements).
+- *Peut attendre le push* : `git rebase` sans conflit et `git am`, qui ne
+  lancent aucun de ces hooks, et un message édité dans l'éditeur après
+  prepare-commit-msg : le hook avant envoi juge la plage qui part,
+  `prive.fuites` lisant ses messages, puis la CI.
+- *Ne doit pas casser* : un commit normal, jugé une fois ; une fusion
+  légitime de la branche par défaut, que la base d'avant la fusion
+  refusait à tort ; les commits de l'humain, inchangés.
+- *Hors du modèle* : un agent qui écrirait lui-même la note du hook avant
+  commit, ou changerait `core.hooksPath` ; la CI juge tout.
 
 ## Satisfait quand
 
