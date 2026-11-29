@@ -15,6 +15,23 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-29-a — Le champ d'un refus du journal des hooks, recopié dans la mémoire, n'est plus lu comme une référence
+
+Le journal local des hooks classe chaque refus par un champ
+`étage:contrôle`. Recopié dans une entrée de la mémoire, celui de l'étage
+git-pre-commit (`git-pre-commit:hooks.filtre`) se lisait comme une
+référence de commit, refusée par `memoire.references` (« n'est pas un
+SHA ») ; entre accents graves, celui d'un contrôle à point
+(`git-pre-push:docs.copie`) se lisait comme le chemin d'un autre dépôt,
+averti comme non déclaré. Désormais, un type de référence (`commit:`,
+`fichier:`, `file:`, `cmd:`, `url:`) ne s'ouvre qu'en début de mot : ni
+après une lettre, un chiffre, un tiret bas ou un tiret ; et un étage du
+journal (`PreToolUse`, `Stop`, `git-pre-commit`, `git-commit-msg`,
+`git-pre-push`) n'est pas un dépôt. Une référence après une espace, une
+parenthèse ou un accent grave reste lue et vérifiée.
+
+À faire : rien ; un relevé des refus peut citer leur champ tel quel.
+
 ## 2026-11-28-d — La passation programmée calcule son heure de départ sur l'utilisation des deux fenêtres et le coût mesuré des derniers lots
 
 Le skill `socle-handoff` disait qu'une session programmée ne part que si

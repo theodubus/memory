@@ -14,6 +14,22 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-29-a — The field of a refusal in the hooks log, copied into the memory, is no longer read as a reference
+
+The local hooks log classifies each refusal by a `stage:check` field.
+Copied into a memory entry, the git-pre-commit stage's
+(`git-pre-commit:hooks.filtre`) was read as a commit reference, refused by
+`memoire.references` (“is not a SHA”); between backticks, the field of a
+check with a dot (`git-pre-push:docs.copie`) was read as a path in another
+repository, warned as undeclared. From now on, a reference type
+(`commit:`, `fichier:`, `file:`, `cmd:`, `url:`) opens only at the start of
+a word: not after a letter, a digit, an underscore or a hyphen; and a
+stage of the log (`PreToolUse`, `Stop`, `git-pre-commit`,
+`git-commit-msg`, `git-pre-push`) is not a repository. A reference after a
+space, a parenthesis or a backtick is still read and checked.
+
+To do: nothing; a record of the refusals can quote their field as is.
+
 ## 2026-11-28-d — The scheduled handoff computes its departure time on the usage of the two windows and the measured cost of the last batches
 
 The `socle-handoff` skill said that a scheduled session starts only if
