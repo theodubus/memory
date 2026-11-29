@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0062 — Lot — la CI de l'atelier sous Python 3.11 et 3.14 (B-0396)
 
-> statut : en cours · origine : J-2026-11-29-N · après : L-0061, T-0239 · lu : backlog@6ce41f5c · utilisation-début : 58 %, 8 %
+> statut : fait · origine : J-2026-11-29-N · après : L-0061, T-0239 · lu : backlog@6ce41f5c · utilisation-début : 58 %, 8 % · ref : ce commit · utilisation-fin : 76 %, 10 %
 
 Le quatrième des lots de JA-0006 que Théo fait mener avant la pause
 (D-0247), le troisième depuis la revue de cap 13 : B-0396, sur la
