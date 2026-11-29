@@ -10,3 +10,9 @@ de l'atelier hors du gabarit. Une tâche, T-0239 : le workflow, son test
 (`tests/test_versions_de_python.py`) et l'architecture.
 Il ajoute à la CI de l'atelier, un format que d'autres parties lisent :
 revue adversariale (`socle-review`).
+
+## Revues
+
+### Passe 1 — 2026-11-29
+
+Commits : a86b205c..8e46c369
