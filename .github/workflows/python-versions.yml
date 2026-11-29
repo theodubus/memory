@@ -1,0 +1,47 @@
+# Atelier seul (ADR-0123) : la CI du socle aussi sous Python 3.11, le
+# plancher qu'ADR-0001 promet, et sous 3.14, le Python de la machine de
+# Théo, en parallèle de `socle.yml`, qui la fait sous 3.12. Hors du
+# produit : l'installeur ne le pose dans aucun projet. Ses déclencheurs sont
+# ceux de `socle.yml`, et sa matrice garde le plancher du lanceur, ce que
+# `tests/test_versions_de_python.py` vérifie.
+name: Versions de Python
+
+on:
+  push:
+    branches-ignore: ["proto/**"]
+    tags: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+  # `mutation.vivante` lit l'état du balayage planifié et sa dernière
+  # exécution.
+  actions: read
+
+jobs:
+  socle:
+    name: Socle sous Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      # Chaque version dit son verdict, même quand l'autre échoue.
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Tout l'historique : les contrôles comparent à la base et vérifient
+          # que chaque commit cité existe.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      # La même commande que `socle.yml` : les capacités de l'adaptateur,
+      # tous les contrôles contre la base et l'auto-test, sous cette version.
+      - name: Socle
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .socle/socle ci --base "$BASE"

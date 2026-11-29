@@ -358,3 +358,13 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > Moi je veux mettre en pause le socle une fois que je pourrais avancer sur chess facilement sans gêne majeure (me prends pas au mot comme d'habitude sur le "sans gêne majeure" essaye de comprendre l'état que doit avoir le socle pour avancer correctement sur un projet, ce qui serait un "état satisfaisant")
 
 — J-2026-11-28-E, sur le tri du relevé d'après de chess, qui n'avait retenu pour une mise à jour que ce qui bloquerait chess.
+
+## C-0032 — La feuille de route se colle telle quelle, la sortie de la commande, jamais résumée
+
+> statut : en vigueur · source : J-2026-11-29-Q · date : 2026-11-29
+
+> non mais encore une fois c'est quoi ça ??? pourquoi à chaque fois tu résume alors que la consigne "donne la sortie telle quelle" est donnée et claire
+>
+> surtout que tu viens juste de dire avoir fait la correction
+
+— J-2026-11-29-Q, sur la feuille de route que l'agent avait réduite à trois lignes dans le récap de la clôture de L-0062.
