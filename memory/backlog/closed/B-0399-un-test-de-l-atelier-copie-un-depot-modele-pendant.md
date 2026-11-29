@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0399 — Un test de l'atelier copie un dépôt modèle pendant que la maintenance automatique de git y écrit : la CI échoue au hasard
 
-> statut : ouvert · origine : J-2026-11-29-T · lu : backlog@dfc70941
+> statut : fait · origine : J-2026-11-29-T · lu : backlog@dfc70941 · ref : ce commit
 
 Vu en CI le 29 novembre, sur l'exécution de la pull request de
 `60967e37` (run 46273211277), qui ne changeait que la mémoire : le test
@@ -21,4 +21,4 @@ modèle de la même façon : `tests/test_hooks.py`,
 
 ## Satisfait quand
 
-- [ ] aucun test de l'atelier ne copie un dépôt où la maintenance automatique de git peut écrire pendant la copie
+- [x] aucun test de l'atelier ne copie un dépôt où la maintenance automatique de git peut écrire pendant la copie
