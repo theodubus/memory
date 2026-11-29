@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0257-les-tests-test-le-skill-socle-batch-colle-le-forma.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-29"
+canal = "conversation"
+citation = "question 2 oui"
+empreinte = "sha256:ccc5ebc9df35441ecb80f801d4bf904925b2b47cb326329519b5a5cae35e4053"

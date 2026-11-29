@@ -16,6 +16,7 @@ from pathlib import Path
 from socle import (checks_ratchet as controles_cliquet, checks_tests as controles_tests, config,
                    context as contexte, installer as installeur)
 from socle.report import Rapport
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 BATCH = "engine/socle/templates/skills/socle-batch/SKILL.md"
@@ -82,7 +83,7 @@ class _Depot(unittest.TestCase):
     def setUpClass(cls):
         racine = Path(tempfile.mkdtemp(prefix="socle-skills-amont-"))
         cls.modele = racine
-        git(racine, "init", "-q", "-b", "main")
+        depots_modeles.initialiser(racine)
         (racine / "calc.py").write_text("X = 1\n")
         (racine / "tests").mkdir()
         (racine / "tests/__init__.py").write_text("")

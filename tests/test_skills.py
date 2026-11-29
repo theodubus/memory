@@ -1436,6 +1436,33 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             self.assertNotIn("un lot par session" if nom == "HELP.md" else "one batch per session", texte.lower())
 
 
+class TestLaQuestionDIntentionSeComprendSeule(unittest.TestCase):
+    """T-0241 (B-0398, D-0255) : le skill `socle-request` du produit dit que
+    la question d'intention ne demande que l'intention, en mots qui se
+    comprennent sans le code ni le raisonnement de l'agent, et qu'un choix
+    de voie réversible et mesurable revient à l'agent, en ADR."""
+
+    ATTENDUS = {
+        "SKILL.md": ["Elle ne demande que l'intention, ce que l'humain veut obtenir, et dit ce qui se passe "
+                     "aujourd'hui, en mots qui se comprennent sans le code ni le raisonnement de l'agent.",
+                     "Un choix de voie réversible et mesurable ne s'y pose pas : il revient à l'agent, qui l'écrit "
+                     "en ADR."],
+        "SKILL.en.md": ["It asks only for the intent, what the human wants to obtain, and says what happens today, "
+                        "in words understood without the code or the agent's reasoning.",
+                        "A reversible and measurable choice of approach is not asked there: it falls to the agent, "
+                        "which writes it as an ADR."],
+    }
+
+    def test_le_gabarit_le_dit_dans_les_deux_langues_sous_sa_conception_a_trancher(self):
+        dossier = MOTEUR / "socle/templates/skills/socle-request"
+        for nom, phrases in self.ATTENDUS.items():
+            texte = (dossier / nom).read_text(encoding="utf-8")
+            titre = "## Une conception à trancher" if nom == "SKILL.md" else "## A design to settle"
+            section = " ".join(texte.split(titre, 1)[1].split("\n## ", 1)[0].split())
+            for phrase in phrases:
+                self.assertIn(phrase, section, nom)
+
+
 class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
     """T-0206 (B-0354, D-0218) : les skills du produit et la section du socle
     d'`AGENTS.md`, chargés en entier à chaque usage, gardent leur plafond et
