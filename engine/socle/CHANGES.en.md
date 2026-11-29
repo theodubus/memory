@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-29-e — The question of intent is understood without the code, and a reversible choice of approach falls to the agent
+
+The `socle-request` skill, section “A design to settle”, asked the question
+of intent for the need as the agent understands it, the choice that remains
+and its recommendation, without saying that it must stand on its own: the
+human received questions that assumed the code or the agent's reasoning,
+and choices of approach the agent could make alone. The skill now says that
+it asks only for the intent, what the human wants to obtain, and says what
+happens today, in words understood without the code or the agent's
+reasoning; a reversible and measurable choice of approach is not asked
+there, it falls to the agent, which writes it as an ADR.
+
+To do: nothing; the `socle-request` skill is a protected copy, in the
+installer's request.
+
 ## 2026-11-29-d — Under Python 3.11, a Python project with no test warns, as under 3.12
 
 Under Python 3.11, `unittest` succeeds on an empty test folder (“Ran 0

@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-29-e — La question d'intention se comprend sans le code, et un choix de voie réversible revient à l'agent
+
+Le skill `socle-request`, section « Une conception à trancher », demandait
+à la question d'intention le besoin tel que l'agent le comprend, le choix
+qui reste et sa recommandation, sans dire qu'elle doit se comprendre seule :
+l'humain recevait des questions qui supposaient le code ou le raisonnement
+de l'agent, et des choix de voie que l'agent pouvait prendre seul. Le skill
+dit désormais qu'elle ne demande que l'intention, ce que l'humain veut
+obtenir, et dit ce qui se passe aujourd'hui, en mots qui se comprennent
+sans le code ni le raisonnement de l'agent ; un choix de voie réversible
+et mesurable ne s'y pose pas, il revient à l'agent, qui l'écrit en ADR.
+
+À faire : rien ; le skill `socle-request` est une copie protégée, dans la
+demande de l'installeur.
+
 ## 2026-11-29-d — Sous Python 3.11, un projet Python sans test avertit, comme sous 3.12
 
 Sous Python 3.11, `unittest` réussit sur un dossier de tests vide (« Ran 0

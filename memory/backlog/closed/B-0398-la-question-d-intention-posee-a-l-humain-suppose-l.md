@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0398 — La question d'intention posée à l'humain suppose le code et le raisonnement de l'agent, et lui laisse des choix de voie réversibles
 
-> statut : ouvert · origine : J-2026-11-29-T · ref : D-0255, B-0387, J-2026-11-29-E · lu : backlog@dfc70941
+> statut : fait · origine : J-2026-11-29-T · ref : D-0255, B-0387, J-2026-11-29-E, ce commit · lu : backlog@dfc70941
 
 Le point 3 de la revue de cap 14 (J-2026-11-29-S), retenu par Théo
 (D-0255). En sept jours, Théo a écrit cinq fois ne pas comprendre une
@@ -16,5 +16,5 @@ le raisonnement de l'agent ; « Pour toi » seul porte cette exigence.
 
 ## Satisfait quand
 
-- [ ] le skill `socle-request` du produit dit que la question d'intention ne demande que l'intention du besoin et dit ce qui se passe aujourd'hui, en mots qui ne supposent ni le code ni le raisonnement de l'agent
-- [ ] il dit qu'un choix de voie réversible et mesurable revient à l'agent, en ADR, et ne se pose pas à l'humain
+- [x] le skill `socle-request` du produit dit que la question d'intention ne demande que l'intention du besoin et dit ce qui se passe aujourd'hui, en mots qui ne supposent ni le code ni le raisonnement de l'agent
+- [x] il dit qu'un choix de voie réversible et mesurable revient à l'agent, en ADR, et ne se pose pas à l'humain
