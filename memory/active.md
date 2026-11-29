@@ -8,7 +8,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 Les corrections du relevé d'après de chess se mènent avant la pause
 (D-0247), qui attend l'état satisfaisant de C-0031@d3a29a9d, ses cinq
 critères dans JA-0006 (D-0249). L-0062 est clos (J-2026-11-29-P) :
-B-0396 fait, par ADR-0123, la CI aussi sous 3.11 et 3.14. JA-0006 garde
+B-0396 fait, par ADR-0123, la CI aussi sous 3.11 et 3.14 ; la fusion
+n'attend plus le travail sous 3.14, dont le verdict se lit à l'annonce
+du lot suivant (C-0033, ADR-0124, J-2026-11-29-R). JA-0006 garde
 B-0394 et B-0395. Mode : le prompt à copier (D-0173).
 
 ## Prochaines étapes

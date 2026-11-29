@@ -15,7 +15,7 @@ sans entrer dans le code, sa page d'accueil (`engine/README.md`) et le guide d'u
 | Fichiers du projet | memory/, .socle/policy.toml, .socle/adapter.toml, .socle/guardrails.toml | le projet, selon la politique |
 | Étages d'application | `.claude/settings.json`, `.socle/git-hooks/`, `.github/workflows/socle.yml` (et le balayage de mutation hebdomadaire, quand l'adaptateur en déclare un), `.github/CODEOWNERS` | l'installeur ; fichiers protégés |
 | Distribution (ce dépôt seul) | le dépôt public `theodubus/socle`, sous MIT : le moteur sous `socle/`, et `engine/README.md` pour README ; publié par `.github/workflows/distribution.yml` à chaque fusion sur `main` (D-0056, D-0057) | le workflow, avec un jeton qui n'écrit que là |
-| Versions de Python (ce dépôt seul) | `.github/workflows/python-versions.yml` : la CI du socle aussi sous Python 3.11, le plancher qu'ADR-0001 promet, et 3.14, le Python de la machine de Théo, en parallèle de `socle.yml` sous 3.12 ; aux mêmes déclencheurs, que `tests/test_versions_de_python.py` vérifie (ADR-0123) | l'atelier ; le gabarit ne change pas, aucun projet ne le reçoit |
+| Versions de Python (ce dépôt seul) | `.github/workflows/python-versions.yml` : la CI du socle aussi sous Python 3.11, le plancher qu'ADR-0001 promet, et 3.14, le Python de la machine de Théo, en parallèle de `socle.yml` sous 3.12 ; aux mêmes déclencheurs, que `tests/test_versions_de_python.py` vérifie (ADR-0123) ; la fusion par l'agent n'attend pas le travail sous 3.14, dont le verdict se lit au lot suivant (ADR-0124) | l'atelier ; le gabarit ne change pas, aucun projet ne le reçoit |
 
 Les trois étages appellent le même moteur : `python3 .socle/socle hook …`
 pour l'agent et pour git, `python3 .socle/socle ci` pour la CI.
