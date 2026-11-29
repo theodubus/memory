@@ -3031,8 +3031,8 @@ def noter_le_jugement_avant_commit(racine: Path) -> None:
 
 def commit_a_juger(racine: Path) -> bool:
     """Le commit d'agent qui se prépare n'est pas celui que le hook avant
-    commit a jugé : `git revert`, `git cherry-pick`, `git merge`, `git
-    rebase --continue` ne le lancent pas (ADR-0121, point 2). La note se
+    commit a jugé : `git revert`, `git cherry-pick`, `git merge` et `git
+    rebase` ne le lancent pas (ADR-0121, point 2). La note se
     lit et se retire. Faux hors d'un dépôt, où rien ne se commite."""
     juge = _ce_que_le_commit_enregistre(racine)
     if juge is None:
@@ -3065,6 +3065,19 @@ def base_du_commit(racine: Path) -> str | None:
         if apres:
             return apres
     return outils.base_de_travail(racine)
+
+
+def rebase_en_cours(racine: Path) -> bool:
+    """Un rebase est en cours : `git rebase` lance prepare-commit-msg à
+    chaque commit qu'il rejoue, sans le hook avant commit ; ces commits se
+    jugent au push, qui juge la plage qui part (ADR-0121, point 5). Juger
+    chacun ferait refuser le deuxième comme un second commit de la même
+    commande."""
+    for etat in ("rebase-merge", "rebase-apply"):
+        chemin = outils.git(racine, "rev-parse", "--path-format=absolute", "--git-path", etat, check=False).strip()
+        if chemin and Path(chemin).is_dir():
+            return True
+    return False
 
 
 def juger_avant_commit(projet: config.Projet, etage: str) -> int:
@@ -3279,19 +3292,21 @@ def git_prepare_commit_msg(projet: config.Projet, fichier: str, source: str = ""
     """Sur un commit fait dans une session d'agent (`CLAUDECODE` dans
     l'environnement), ajoute `Socle-Agent`, `Socle-Hooks` et
     `Socle-Hooks-Since-Commit`. Un commit d'agent que le hook avant commit
-    n'a pas jugé (`git revert`, `git cherry-pick`, `git merge`, `git rebase
-    --continue`) se juge ici comme il l'aurait jugé, puis, sauf celui de
-    `git merge`, que git fait suivre de commit-msg, son message comme le
-    juge commit-msg (ADR-0121)."""
+    n'a pas jugé (`git revert`, `git cherry-pick`, `git merge`) se juge ici
+    comme il l'aurait jugé, puis, sauf celui de `git merge`, que git fait
+    suivre de commit-msg, son message comme le juge commit-msg (ADR-0121) ;
+    pas un commit qu'un rebase rejoue, que le push juge."""
     # Le compte depuis le commit précédent se lit avant de tracer celui-ci.
     depuis = compter_depuis_le_commit(projet.racine, os.environ.get("CLAUDE_CODE_SESSION_ID"))
-    a_juger = bool(os.environ.get("CLAUDECODE")) and commit_a_juger(projet.racine)
+    # La note se lit et se retire d'abord, même pendant un rebase.
+    a_juger = bool(os.environ.get("CLAUDECODE")) and commit_a_juger(projet.racine) \
+        and not rebase_en_cours(projet.racine)
     if a_juger and juger_avant_commit(projet, ETAGE_PREPARE):
-        print(trad("socle — ce commit n'est pas passé par le hook avant commit (`git revert`, `git cherry-pick`, "
-                   "`git merge` ou `git rebase --continue` ne le lancent pas) : prepare-commit-msg l'a jugé comme "
-                   "lui. Ses changements restent dans l'index : une fois corrigé, `git commit`, dans une commande "
-                   "à part, le reprend ; une suite de commits, `git cherry-pick --continue` ou `git revert "
-                   "--continue`."), file=sys.stderr)
+        print(trad("socle — ce commit n'est pas passé par le hook avant commit (`git revert`, `git cherry-pick` "
+                   "ou `git merge` ne le lancent pas) : prepare-commit-msg l'a jugé comme lui. Ses changements "
+                   "restent dans l'index : une fois corrigé, `git commit`, dans une commande à part, le reprend ; "
+                   "dans une suite de commits, `git cherry-pick --continue` ou `git revert --continue` reprend "
+                   "ensuite les suivants."), file=sys.stderr)
         return 1
     tracer(projet.racine, "git-prepare-commit-msg", "", worktree(projet.racine))
     _ecrire_les_trailers(projet, fichier, source, depuis)

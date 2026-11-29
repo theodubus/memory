@@ -539,14 +539,14 @@ commit (`Dispense-test: f — <raison>`) ; un correctif apporte un test qui
 échoue sur le commit précédent.
 
 **Ce que jugent les hooks git.** Le hook avant commit juge chaque `git
-commit` ; commit-msg, son message. `git revert`, `git cherry-pick`, `git
-merge` et `git rebase --continue` ne lancent pas le hook avant commit :
+commit` ; commit-msg, son message. `git revert`, `git cherry-pick` et
+`git merge` ne lancent pas le hook avant commit :
 pour un commit d'agent, prepare-commit-msg rend le même jugement, puis,
 sauf pour `git merge`, que git fait suivre de commit-msg, celui de son
 message ; refusé, le commit laisse ses changements dans l'index, et `git
 commit` le reprend. Un commit de fusion se juge contre la base qu'il aura
-une fois fait. `git rebase` sans conflit et `git am` ne lancent aucun de
-ces hooks : leurs commits se jugent au push, par le hook avant envoi, qui
+une fois fait. Pendant un `git rebase`, prepare-commit-msg ne juge rien,
+et `git am` ne lance aucun de ces hooks : leurs commits se jugent au push, par le hook avant envoi, qui
 juge la plage qui part, puis en CI. Les commits de l'humain ne passent
 que par les hooks que git lance.
 

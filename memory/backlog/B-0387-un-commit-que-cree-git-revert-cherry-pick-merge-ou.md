@@ -31,16 +31,19 @@ voit au push au lieu du commit, et les avertissements de commit-msg
 (ADR-0098) : il se trompe, il ne contourne pas.
 
 - *Arrêté au commit* : un commit d'agent que le hook avant commit n'a pas
-  jugé (`git revert`, `git cherry-pick`, `git merge`, `git rebase
-  --continue`) passe le même jugement que lui (des hooks non chargés, un
+  jugé (`git revert`, `git cherry-pick`, `git merge`) passe le même
+  jugement que lui (des hooks non chargés, un
   second commit dans la même commande, les contrôles rapides de l'index)
   et, sauf `git merge`, que commit-msg (une fuite de la mémoire privée
   dans son message ; les avertissements).
-- *Peut attendre le push* : `git rebase` sans conflit et `git am`, qui ne
-  lancent aucun de ces hooks, et un message édité dans l'éditeur après
+- *Peut attendre le push* : `git rebase`, qui lance prepare-commit-msg à
+  chaque commit rejoué, mais dont juger chaque commit arrêterait le
+  rebase au deuxième (la revue de L-0061), `git am`, qui n'en lance
+  aucun, et un message édité dans l'éditeur après
   prepare-commit-msg : le hook avant envoi juge la plage qui part,
   `prive.fuites` lisant ses messages, puis la CI.
-- *Ne doit pas casser* : un commit normal, jugé une fois ; une fusion
+- *Ne doit pas casser* : un commit normal, jugé une fois ; le rebase
+  d'une branche de plusieurs commits ; une fusion
   légitime de la branche par défaut, que la base d'avant la fusion
   refusait à tort ; les commits de l'humain, inchangés.
 - *Hors du modèle* : un agent qui écrirait lui-même la note du hook avant

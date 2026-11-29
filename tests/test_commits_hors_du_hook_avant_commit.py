@@ -307,6 +307,31 @@ class TestCommitsQueLeHookAvantCommitNAPasVus(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("memoire.preuves", r.stdout + r.stderr)
 
+    def test_un_rebase_d_agent_de_plusieurs_commits_passe_et_se_juge_au_push(self):
+        """`git rebase` lance prepare-commit-msg à chaque commit qu'il rejoue,
+        sans le hook avant commit : prepare-commit-msg ne juge rien pendant un
+        rebase (`rebase_en_cours`), que le push juge, sans quoi le deuxième
+        commit rejoué serait refusé comme un second commit de la même
+        commande (la revue de L-0061)."""
+        actif = self.racine / "memory/active.md"
+        for i in range(3):
+            actif.write_text(actif.read_text() + f"\nUn essai, le {i}.\n")
+            self.git("add", "-A")
+            self.commande()
+            self.git("commit", "-q", "-m", f"Essai {i}", agent=True)
+        self.git("checkout", "-q", "main")
+        (self.racine / "docs").mkdir(exist_ok=True)
+        self.canonique.write_text(self.canonique.read_text() + "\n## F-0001 — Un fait\n\n> statut : supposé\n")
+        self.commit_sans_hooks("main avance")
+        self.git("checkout", "-q", "travail")
+        self.origine()
+        self.assertFalse(hooks.rebase_en_cours(self.racine))
+        self.commande()
+        r = self.git("rebase", "main", agent=True, check=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.git("rev-list", "--count", "main..travail").stdout.strip(), "3")
+        self.assertEqual(self.sujet(), "Essai 2")
+
     def test_hors_d_une_fusion_la_base_est_celle_de_la_branche(self):
         from socle import utils as outils
 

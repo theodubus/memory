@@ -16,20 +16,21 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 ## 2026-11-29-c — An agent commit from git revert, cherry-pick or merge is judged at commit, and a merge against its base after the merge
 
-`git revert`, `git cherry-pick`, `git merge` and `git rebase --continue`
-do not run the pre-commit hook, and the first three do not run
-commit-msg either, except `git merge`: a defect they brought was seen
+`git revert`, `git cherry-pick` and `git merge` do not run the
+pre-commit hook, nor, except `git merge`, commit-msg: a defect they brought was seen
 only at push, and a revert's commit took the pass of the agent's filter
 that the next commit expected. The pre-commit hook now records what it
 judged of an agent commit; prepare-commit-msg judges the one it did not
 see go by, the same way (the one-commit-per-command rule, the quick
 checks), then its message as commit-msg does, except for `git merge`.
 Refused, the commit leaves its changes in the index: `git commit`, in a
-separate command, resumes it, or `git cherry-pick --continue` for a
-series of commits. During a merge, the index is judged against the base
+separate command, resumes it, then, in a series of commits, `git
+cherry-pick --continue` or `git revert --continue` resumes the next ones.
+During a merge, the index is judged against the base
 the merge commit will have, not the one before the merge, which wrongly
-refused merging the default branch into a branch started earlier. `git
-rebase` without conflict and `git am` are still judged at push. The
+refused merging the default branch into a branch started earlier. The
+commits `git rebase` replays, which prepare-commit-msg does not judge,
+and those of `git am` are still judged at push. The
 human's commits do not change.
 
 To do: nothing; the git hooks call the engine, which the update copies.

@@ -15,3 +15,6 @@ Il change un garde-fou : revue adversariale.
 ### Passe 1 — 2026-11-29
 
 Commits : 23fbcbc1..dba23859
+
+- Bloquant : `git rebase` lance prepare-commit-msg à chaque commit rejoué ; le rebase d'agent d'une branche de plusieurs commits était refusé au deuxième (second commit de la même commande) ; prepare-commit-msg ne juge plus rien pendant un rebase, que le push juge
+- Ouvre : rien

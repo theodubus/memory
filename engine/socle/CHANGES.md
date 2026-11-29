@@ -17,21 +17,22 @@ avant elles.
 
 ## 2026-11-29-c — Un commit d'agent de git revert, cherry-pick ou merge se juge au commit, et une fusion contre sa base d'après
 
-`git revert`, `git cherry-pick`, `git merge` et `git rebase --continue`
-ne lancent pas le hook avant commit, et les trois premiers pas
-commit-msg, sauf `git merge` : un défaut qu'ils apportaient ne se voyait
+`git revert`, `git cherry-pick` et `git merge` ne lancent pas le hook
+avant commit, ni, sauf `git merge`, commit-msg : un défaut qu'ils apportaient ne se voyait
 qu'au push, et le commit d'un revert prenait le passage du filtre de
 l'agent que le commit suivant attendait. Le hook avant commit note
 désormais ce qu'il a jugé d'un commit d'agent ; prepare-commit-msg juge
 celui qu'il n'a pas vu passer, comme lui (la règle d'un commit par
 commande, les contrôles rapides), puis son message comme commit-msg,
 sauf pour `git merge`. Refusé, le commit laisse ses changements dans
-l'index : `git commit`, dans une commande à part, le reprend, ou `git
-cherry-pick --continue` pour une suite de commits. Pendant une fusion,
+l'index : `git commit`, dans une commande à part, le reprend, puis,
+dans une suite de commits, `git cherry-pick --continue` ou `git revert
+--continue` reprend les suivants. Pendant une fusion,
 l'index se juge contre la base qu'aura le commit de fusion, et non celle
 d'avant la fusion, qui refusait à tort la fusion de la branche par
-défaut dans une branche partie plus tôt. `git rebase` sans conflit et
-`git am` restent jugés au push. Les commits de l'humain ne changent pas.
+défaut dans une branche partie plus tôt. Les commits que rejoue `git
+rebase`, que prepare-commit-msg ne juge pas, et ceux de `git am` restent
+jugés au push. Les commits de l'humain ne changent pas.
 
 À faire : rien ; les hooks git appellent le moteur, que la mise à jour recopie.
 
