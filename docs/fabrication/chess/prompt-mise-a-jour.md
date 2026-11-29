@@ -42,6 +42,10 @@ Ta version date du 28 novembre. L'installeur t'imprimera les notes de version qu
 2. Un texte qui cite un chemin protégé. La section du socle de ton AGENTS.md dit désormais qu'il s'écrit par l'outil d'écriture ou d'édition, pas par un script en ligne, que le hook refuse : un refus et un appel de plus, vus deux fois chez toi (ton constat 3 du 28 novembre). (2026-11-29-b)
 3. Les commits que le hook avant commit ne voit pas. git revert, git cherry-pick et git merge ne lancent pas ce hook : pour ton commit d'agent, prepare-commit-msg le juge désormais comme lui, la règle d'un commit par commande comprise, puis son message comme commit-msg (sauf une fusion, que git fait suivre de commit-msg). Refusé, le commit laisse ses changements dans l'index : git commit, dans une commande à part, le reprend. Une fusion se juge contre la base qu'aura son commit, et la fusion de la branche par défaut dans ta branche n'est plus refusée à tort. les commits que rejoue git rebase et ceux de git am restent jugés au push (ton constat 2 du 28 novembre). (2026-11-29-c)
 
+### La vérification
+
+1. Un projet Python sans test, sous Python 3.11. verify avertit désormais qu'aucun test n'existe encore aussi quand la commande de tests réussit sans en lancer aucun, comme unittest sous 3.11 (« Ran 0 tests »), et plus seulement quand elle échoue ; rien ne change pour chess, qui a ses tests. (2026-11-29-d)
+
 ## La mise à jour
 
 1. Si le clone est superficiel (git rev-parse --is-shallow-repository répond true), complète son historique : git fetch --unshallow.

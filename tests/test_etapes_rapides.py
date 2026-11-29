@@ -484,6 +484,30 @@ class TestSansAucunTest(unittest.TestCase):
         verification.executer_etapes(projet, True, rapport)
         self.assertTrue(rapport.erreurs("verify.tests"))
 
+    def test_un_succes_sans_aucun_test_avertit_aussi(self):
+        """B-0396 : sous Python 3.11, unittest réussit sur un dossier de
+        tests vide (« Ran 0 tests », code 0), là où 3.12 échoue sur « NO TESTS
+        RAN » ; l'adaptateur le reconnaît de même. Un succès qui a lancé des
+        tests reste un succès, sans avertissement."""
+        racine = Path(tempfile.mkdtemp(prefix="socle-sans-test-311-"))
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=racine, check=True)
+        (racine / "calc.py").write_text("x = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(racine, "python", "@essai", source=MOTEUR)
+        projet = config.Projet.charger(racine)
+        trait = "-" * 70
+        for compte, avertit in ((0, True), (3, False)):
+            # La sortie de unittest sous 3.11, rejouée : code 0.
+            (racine / "simule.py").write_text(
+                "import sys\n"
+                f"sys.stderr.write('\\n{trait}\\nRan {compte} tests in 0.000s\\n\\nOK\\n')\n")
+            projet.adaptateur["capabilities"]["tests"]["command"] = "python3 simule.py"
+            rapport = Rapport()
+            verification.executer_etapes(projet, True, rapport)
+            self.assertEqual(rapport.erreurs("verify.tests"), [], compte)
+            self.assertEqual("aucun test trouvé" in rapport.texte(), avertit, compte)
+
 
 class TestSansCode(unittest.TestCase):
     """B-0089 : un projet neuf s'installe avant son premier fichier, et la

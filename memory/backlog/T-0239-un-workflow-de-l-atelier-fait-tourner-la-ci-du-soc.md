@@ -9,6 +9,10 @@ parallèles, aux déclencheurs de `socle.yml` ; son test ; l'architecture
 le nomme (ADR-0123). Puis la mesure, sur la CI du commit
 poussé.
 
+Le premier passage sous 3.11 trouve un défaut du plancher, corrigé dans
+la tâche parce qu'il bloque son dernier critère : un projet Python sans
+test n'y avertit pas (J-2026-11-29-O, note `2026-11-29-d`).
+
 ## Fait quand
 
 - [ ] `tests/test_versions_de_python.py` vérifie les déclencheurs de `socle.yml`, le plancher du lanceur et 3.14 dans la matrice, la commande de `socle.yml` dans chaque travail

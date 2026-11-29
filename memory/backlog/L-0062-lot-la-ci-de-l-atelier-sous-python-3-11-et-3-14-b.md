@@ -16,3 +16,5 @@ revue adversariale (`socle-review`).
 ### Passe 1 — 2026-11-29
 
 Commits : a86b205c..8e46c369
+
+- Ouvre : rien
