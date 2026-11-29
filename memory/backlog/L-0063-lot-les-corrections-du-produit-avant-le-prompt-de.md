@@ -22,3 +22,9 @@ remises par l'installeur en mode amont. T-0240 change un contrôle de fin
 de tour, un garde-fou : revue adversariale (`socle-review`). La question
 d'intention de B-0397, le refus qui n'arrive qu'après l'affichage, est
 posée à Théo à l'annonce du lot.
+
+## Revues
+
+### Passe 1 — 2026-11-29
+
+Commits : fb11616b..5742651e
