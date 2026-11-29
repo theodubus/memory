@@ -20,13 +20,14 @@ The agent hook refuses an inline script whose text cites a protected
 path, since it cannot tell where it writes, and its refusal gives the way:
 the write tool. But nothing said it before the refusal, and the agent
 that wrote a memory entry that way paid one refusal and one extra call.
-The socle's section of AGENTS.md now says it, where it speaks of writing
-the memory: a text that cites a protected path is written with the
-agent's write or edit tool, not by an inline script. The hook does not
-change. To make room for it, two rules said twice are now said once: the
-specification before the code of a need whose design is not settled, in
-the requests and in the `socle-batch` skill, and the question widget, in
-“Never”.
+The socle's section of AGENTS.md now says it, in “Never”, with writing
+to a protected file: a text that cites a protected path is not written by
+an inline script, but with the agent's write or edit tool. The hook does
+not change. To make room for it, the section tightens without losing a
+rule: the question widget is forbidden only once, in “Never”, and the
+delivery says in one sentence that before its code, a need writes its
+specification if it is not settled, its threat model if it adds or
+changes a guardrail.
 
 To do: nothing; the installer rewrites the section.
 

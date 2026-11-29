@@ -45,9 +45,7 @@ through, with `refutation`), `validated` (with `validation : D-NNNN`, after
 the human's answer). Full format: `@@MOTEUR@@/socle/FORMAT.md`.
 An identifier is computed (`python3 .socle/socle new <type> "title"`), it is
 never guessed. In case of conflict, the order of authority is: the code and
-the tests, then the canonical memory, then the journal. A text that cites a
-protected path is written with the write or edit tool, not by an inline
-script.
+the tests, then the canonical memory, then the journal.
 
 **Private memory**, if the policy chooses one (`[private] mode`): nothing private is copied to public, neither a `P…` identifier, nor its content, nor in a commit message, a pull request or a comment; unavailable (the state says so), nothing is concluded about what depends on it. How to work with it: the skill `socle-private-memory`.
 
@@ -134,9 +132,10 @@ the backlog (`socle new batch`) and run following the `socle-batch`
 skill. Before the push of a batch that adds or changes a guardrail, a format
 other parts read, or more than 150 lines of code and tests, it has it
 reviewed by a reviewer without context, against the “Done when” of its
-tasks; another batch, it rereads itself (the `socle-review` skill). A need that adds
-or changes a guardrail writes its threat model (its `## Threat model` section,
-or the decision it cites). Only blocking findings are fixed in the batch;
+tasks; another batch, it rereads itself (the `socle-review` skill). Before its code, a need
+writes its specification if it is not settled, its threat model if it adds
+or changes a guardrail (its `## Threat model` section, or the decision it
+cites). Only blocking findings are fixed in the batch;
 another goes to the backlog if it matters and was seen in real use, or
 if its effect would be irreversible; otherwise it is dismissed, and comes
 back if seen. In the backlog, it becomes a task
@@ -170,7 +169,7 @@ guardrails (`proto/` by default).
 ### Never
 
 - complete a head SHA, invent an identifier or a reference;
-- write to a protected file (policy, adapter, engine lock, hooks, CI, human answers);
+- write to a protected file (policy, adapter, engine lock, hooks, CI, human answers), nor by an inline script a text that cites its path: the write or edit tool writes it;
 - answer on the human's behalf (`socle answer` without `--relayed` and a quote), or run `socle approve` or `socle private install`, which are for the human only;
 - bypass a hook (`--no-verify`);
 - ask the human a question in the agent's question widget.

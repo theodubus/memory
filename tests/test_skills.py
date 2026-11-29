@@ -1555,10 +1555,9 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
     def test_la_section_dit_comment_ecrire_un_texte_qui_cite_un_chemin_protege(self):
         # B-0393 : l'agent essayait un script en ligne, que le hook refuse,
         # faute d'avoir lu la voie avant le refus.
-        attendus = {"fr": "Un texte qui cite un chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas "
-                          "par un script en ligne.",
-                    "en": "A text that cites a protected path is written with the write or edit tool, not by an "
-                          "inline script."}
+        attendus = {"fr": "ni par un script en ligne un texte qui cite son chemin : l'outil d'écriture ou d'édition "
+                          "l'écrit ;",
+                    "en": "nor by an inline script a text that cites its path: the write or edit tool writes it;"}
         for lg, attendu in attendus.items():
             self.assertIn(attendu, " ".join(self.section(lg).split()), lg)
 

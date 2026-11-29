@@ -21,13 +21,15 @@ Le hook de l'agent refuse un script en ligne dont le texte cite un chemin
 protégé, faute de savoir où il écrit, et son refus dit la voie : l'outil
 d'écriture. Mais rien ne la disait avant le refus, et l'agent qui
 écrivait ainsi une entrée de la mémoire payait un refus et un appel de
-plus. La section du socle d'AGENTS.md le dit désormais, là où elle
-parle d'écrire la mémoire : un texte qui cite un chemin protégé s'écrit
-par l'outil d'écriture ou d'édition de l'agent, pas par un script en
-ligne. Le hook ne change pas. Pour lui faire place, deux règles dites deux
-fois ne le sont plus qu'une : la spécification avant le code d'un besoin
-dont la conception n'est pas tranchée, aux demandes et dans le skill
-`socle-batch`, et le widget de questions, dans « Ne jamais ».
+plus. La section du socle d'AGENTS.md le dit désormais, dans « Ne
+jamais », avec l'écriture d'un fichier protégé : un texte qui cite un
+chemin protégé ne s'écrit pas par un script en ligne, mais par l'outil
+d'écriture ou d'édition de l'agent. Le hook ne change pas. Pour lui faire
+place, la section se resserre sans perdre de règle : le widget de
+questions n'est plus interdit qu'une fois, dans « Ne jamais », et la
+livraison dit en une phrase qu'avant son code, un besoin écrit sa
+spécification s'il n'est pas tranché, son modèle de menace s'il pose ou
+change un garde-fou.
 
 À faire : rien ; l'installeur récrit la section.
 

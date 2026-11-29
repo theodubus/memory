@@ -47,9 +47,7 @@ avec `refutation`), `validé` (avec `validation : D-NNNN`, après la réponse
 de l'humain). Format complet : `@@MOTEUR@@/socle/FORMAT.md`.
 Un identifiant se calcule (`python3 .socle/socle new <type> "titre"`), il ne
 se devine pas. En cas de conflit, l'ordre d'autorité est : le code et les
-tests, puis la mémoire canonique, puis le journal. Un texte qui cite un
-chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas par un
-script en ligne.
+tests, puis la mémoire canonique, puis le journal.
 
 **Mémoire privée**, si la politique en choisit une (`[private] mode`) : rien de privé ne se recopie en public, ni un identifiant `P…`, ni son contenu, ni dans un message de commit, une pull request ou un commentaire ; indisponible (l'état le dit), on ne conclut pas sur ce qui en dépend. Comment y travailler : le skill `socle-private-memory`.
 
@@ -101,7 +99,7 @@ qu'on le demande :
 La lecture se prouve : une décision, une demande ou une entrée du backlog
 nouvelles citent ce qu'elles ont lu avec son empreinte (`ADR-NNNN@xxxxxxxx`,
 `lu : decisions@…`, `lu : backlog@…`) ; une consigne, partout. Une empreinte périmée ou inventée est
-refusée ; il faut relire l'entrée. `socle new` pose l'empreinte de l'index.
+refusée : relire l'entrée. `socle new` pose l'empreinte de l'index.
 
 ### Les skills
 
@@ -138,8 +136,9 @@ s'applique à elle, jamais celui en cours. Il se garde au backlog
 change un garde-fou, un format que d'autres parties lisent, ou plus de
 150 lignes de code et de tests, il le fait relire par un relecteur sans
 contexte, contre le « Fait quand » de ses tâches ; un autre lot, il le
-relit lui-même (le skill `socle-review`). Un besoin qui pose ou change un
-garde-fou écrit son modèle de menace (sa section `## Modèle de menace`, ou la décision
+relit lui-même (le skill `socle-review`). Avant son code, un besoin écrit sa
+spécification s'il n'est pas tranché, son modèle de menace s'il pose ou
+change un garde-fou (sa section `## Modèle de menace`, ou la décision
 qu'il cite). Seuls les constats bloquants se corrigent dans le lot ; un
 autre va au backlog s'il est important et vu en usage réel, ou d'effet
 irréversible ; sinon il s'écarte, et revient s'il est vu. Au backlog, il devient une tâche si sa
@@ -173,7 +172,7 @@ des garde-fous (`proto/` par défaut).
 ### Ne jamais
 
 - compléter un SHA de tête, inventer un identifiant ou une référence ;
-- écrire dans un fichier protégé (politique, adaptateur, verrou du moteur, hooks, CI, réponses humaines) ;
+- écrire dans un fichier protégé (politique, adaptateur, verrou du moteur, hooks, CI, réponses humaines), ni par un script en ligne un texte qui cite son chemin : l'outil d'écriture ou d'édition l'écrit ;
 - répondre à la place de l'humain (`socle answer` sans `--relayed` ni citation), ou lancer `socle approve` ou `socle private install`, réservés à l'humain ;
 - contourner un hook (`--no-verify`) ;
 - poser une question à l'humain dans le widget de questions de l'agent.
