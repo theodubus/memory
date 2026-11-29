@@ -20,6 +20,10 @@ Le relevé d'après montre aussi que deux mesures ne se comparent que sur
 la même durée : 56 refus sur deux semaines d'un côté, 3 sur une séance
 de l'autre.
 
+Le 29 novembre, le relevé d'après suivant redemande ce classement, avec
+le même piège : un texte de commande qui cite `git commit`, compté comme
+un commit (J-2026-11-29-AF).
+
 ## Satisfait quand
 
 - [ ] une commande rend, pour une séance donnée, ses refus par contrôle et ses appels d'outil par nature, et un test le montre
