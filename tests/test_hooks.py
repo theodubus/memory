@@ -423,10 +423,14 @@ class TestHooksNonCharges(unittest.TestCase):
         message.write_text("Premier\n")
         with self.sous(CLAUDECODE="1", CLAUDE_CODE_SESSION_ID="s"):
             self.assertIsNone(hooks.filtre_absent(self.projet))
+            # Le hook avant commit a accepté chacun de ces commits : sa note le
+            # dit à prepare-commit-msg, qui ne les rejuge pas (ADR-0121).
+            hooks.noter_le_jugement_avant_commit(self.racine)
             hooks.git_prepare_commit_msg(self.projet, str(message))
             self.assertIsNone(hooks.filtre_absent(projet_autre))
             self.assertEqual(hooks.filtre_absent(self.projet), "PreToolUse=0")
             message.write_text("Second\n")
+            hooks.noter_le_jugement_avant_commit(autre)
             hooks.git_prepare_commit_msg(projet_autre, str(message))
             self.assertEqual(hooks.filtre_absent(projet_autre), "PreToolUse=0")
         self.assertEqual(config.lire_trace(self.racine)[-1].split("\t")[3], str(autre.resolve()))

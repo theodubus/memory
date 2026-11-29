@@ -1,6 +1,6 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-11-29T08:23:04Z · branche : ccr-475aaaff-unksus · chaîne : 0
+> écrite : 2026-11-29T11:37:18Z · branche : claude/sweet-mayer-4q93wb · chaîne : 0
 
-Ce qui attend : la CI de la pull request de la branche ccr-475aaaff-unksus verte puis sa fusion par l'agent (L-0060 clos, J-2026-11-29-G) ; le lot de B-0387, la voie A en ADR sauf objection de Théo (J-2026-11-29-E), son modèle de menace d'abord ; B-0396 ; puis la mise à jour de chess avec B-0394 et T-0235.
+Ce qui attend : la CI de la pull request de la branche claude/sweet-mayer-4q93wb verte puis sa fusion par l'agent (L-0061 clos, J-2026-11-29-M) ; le lot de B-0396, la CI sous 3.11 et 3.14, sa conception d'abord ; la revue de cap 14 à sa clôture ; puis la mise à jour de chess avec B-0394 et T-0235.
