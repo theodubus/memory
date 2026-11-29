@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0064 — Lot — le prompt de la mise à jour de chess (T-0235, T-0243)
 
-> statut : en cours · origine : J-2026-11-29-AB · après : L-0063, T-0235, T-0243 · lu : backlog@dfc70941 · utilisation-début : 45 %, 17 %
+> statut : fait · origine : J-2026-11-29-AB · après : L-0063, T-0235, T-0243 · lu : backlog@dfc70941 · utilisation-début : 45 %, 17 % · ref : ce commit · utilisation-fin : 54 %, 18 %
 
 Le sixième des lots de JA-0006 que Théo fait mener avant la pause
 (D-0247) : le prompt de la mise à jour de chess, d'un coup
