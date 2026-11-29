@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0388 — memoire.references lit une référence de commit au milieu d'un mot : le champ étage et contrôle du journal des hooks, recopié, est refusé comme un SHA
 
-> statut : ouvert · origine : J-2026-11-28-D · lu : backlog@68df6bf7
+> statut : fait · origine : J-2026-11-28-D · lu : backlog@68df6bf7 · ref : ce commit
 
 Le constat 5 du relevé d'après de chess
 (`docs/fabrication/chess/cout-et-frictions-2026-11-28.md`). Le journal
@@ -18,5 +18,5 @@ aussi. Seul l'étage git-pre-commit le fait parmi ceux du journal.
 
 ## Satisfait quand
 
-- [ ] le champ d'un refus du journal des hooks, recopié dans une entrée de la mémoire, n'est pas lu comme une référence
-- [ ] une référence en début de mot, après une espace, une parenthèse ou un accent grave, reste lue et vérifiée
+- [x] le champ d'un refus du journal des hooks, recopié dans une entrée de la mémoire, n'est pas lu comme une référence
+- [x] une référence en début de mot, après une espace, une parenthèse ou un accent grave, reste lue et vérifiée

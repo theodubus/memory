@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0393 — Un agent écrit encore par un script en ligne un texte qui cite un chemin protégé : un refus et un appel de plus par séance, que rien ne prévient
 
-> statut : ouvert · origine : J-2026-11-28-E · ref : C-0031, ADR-0098 · lu : backlog@0cf60489
+> statut : fait · origine : J-2026-11-28-E · ref : C-0031, ADR-0098, ce commit · lu : backlog@0cf60489
 
 Le constat 3 du relevé d'après de chess
 (`docs/fabrication/chess/cout-et-frictions-2026-11-28.md`), écarté le
@@ -20,4 +20,4 @@ mémoire qui cite un chemin protégé.
 
 ## Satisfait quand
 
-- [ ] la section installée d'AGENTS.md dit, avant tout refus, qu'un texte qui cite un chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas par un script en ligne
+- [x] la section installée d'AGENTS.md dit, avant tout refus, qu'un texte qui cite un chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas par un script en ligne

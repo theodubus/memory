@@ -127,6 +127,59 @@ class TestReferences(unittest.TestCase):
     def test_accent_grave_fermant_n_ouvre_pas_de_reference(self):
         self.assertEqual(memoire.references("les références `commit:` et aux identifiants `x`"), [])
 
+    def test_le_champ_d_un_refus_du_journal_des_hooks_n_est_pas_une_reference(self):
+        # B-0388 : le quatrième champ d'un refus de l'étage git-pre-commit,
+        # recopié tel quel ou entre accents graves, se lisait comme un commit.
+        for texte in ("refus git-pre-commit:hooks.filtre, puis git-pre-commit:memoire.references",
+                      "le refus `git-pre-commit:hooks.filtre`", "un_commit:abc1234 et prefile:x/y.md"):
+            self.assertEqual(memoire.references(texte), [], texte)
+
+    def test_le_controle_ne_refuse_pas_le_champ_recopie_dans_une_entree(self):
+        # B-0388, au niveau du contrôle : une entrée du journal qui classe un
+        # refus par son champ passe ; un commit inexistant, cité en début de
+        # mot à côté, reste refusé.
+        import contextlib
+        import io
+        import os
+        import subprocess
+        import tempfile
+
+        from socle import context as contexte, installer as installeur
+
+        racine = Path(tempfile.mkdtemp(prefix="socle-b0388-"))
+        env = {**os.environ, "HOME": str(racine), "GIT_CONFIG_NOSYSTEM": "1"}
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=racine, check=True, env=env)
+        (racine / "calc.py").write_text("X = 1\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(racine, "python", "@essai", source=Path(__file__).resolve().parent.parent / "engine")
+        journal = next((racine / "memory" / "journal").glob("*.md"))
+        journal.write_text(journal.read_text(encoding="utf-8") + (
+            "\n## J-2026-11-29-Z — Les refus de la séance\n\n"
+            "Deux refus git-pre-commit:hooks.filtre, un `git-pre-commit:memoire.references`, un "
+            "`git-pre-push:docs.copie` ; voir commit:abcdef0.\n"), encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=racine, check=True, env=env)
+        rapport = contexte.executer(contexte.Contexte(config.Projet.charger(racine), etage="ci", base=None),
+                                    ids=["memoire.references"])
+        fautes = [c.message for c in rapport.constats if c.controle == "memoire.references"]
+        self.assertFalse([f for f in fautes if "hooks.filtre" in f or "memoire.references" in f
+                          or "docs.copie" in f], fautes)
+        self.assertTrue([f for f in fautes if "abcdef0" in f], fautes)
+
+    def test_les_etages_de_la_trace_sont_ceux_qu_ecrivent_les_refus(self):
+        # Un étage nouveau dans `tracer_refus` rejoint `ETAGES_DE_LA_TRACE`,
+        # sans quoi son champ recopié se lirait comme un `depot:chemin`.
+        import re
+
+        source = (Path(__file__).resolve().parent.parent / "engine" / "socle" / "hooks.py").read_text(encoding="utf-8")
+        etages = set(re.findall(r'tracer_refus\([^,]+, "([^"]+)"', source))
+        self.assertTrue(etages)
+        self.assertLessEqual(etages, set(config.ETAGES_DE_LA_TRACE))
+
+    def test_une_reference_en_debut_de_mot_reste_lue(self):
+        refs = memoire.references("voir commit:3f2a9c1, `commit:4e5f6a7` et (fichier:docs/a.md) ; url:https://x.org")
+        self.assertEqual(refs, [("commit", "3f2a9c1"), ("commit", "4e5f6a7"), ("fichier", "docs/a.md"),
+                                ("url", "https://x.org")])
+
 
 class TestMotifs(unittest.TestCase):
     def test_etoile_ne_traverse_pas_les_repertoires(self):
