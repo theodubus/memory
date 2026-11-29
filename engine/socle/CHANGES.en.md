@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-29-f — The roadmap is judged under its title line: its whole output, not a summary
+
+The end of turn refused a roadmap copied in another form than its output,
+but judged nothing more as soon as the message carried its title line
+(“The roadmap of <project> — <day>”): the title followed by a summary
+passed. It now requires, after that line, the whole output of
+`socle roadmap`, as the command computes it at the same moment, with or
+without `--all`; what follows it, a summary included, is not judged. A
+summary, a cut output, or that of a memory changed since, is refused once
+(`Stop:feuille-resumee` in the hooks log), like a copied roadmap; the
+message that pastes the output need not repeat the recap.
+
+To do: nothing; the update copies the engine.
+
 ## 2026-11-29-e — The question of intent is understood without the code, and a reversible choice of approach falls to the agent
 
 The `socle-request` skill, section “A design to settle”, asked the question

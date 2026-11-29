@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-29-f — La feuille de route se juge sous sa ligne de titre : sa sortie entière, pas un résumé
+
+La fin de tour refusait une feuille de route recopiée sous une autre forme
+que sa sortie, mais ne jugeait plus rien dès que le message en portait la
+ligne de titre (« La suite de <projet> — <jour> ») : le titre suivi d'un
+résumé passait. Elle exige désormais, à la suite de cette ligne, la sortie
+entière de `socle roadmap`, telle que la commande la calcule au même
+moment, avec ou sans `--all` ; ce qui la suit, un résumé compris, ne se
+juge pas. Un résumé, une sortie coupée, ou celle d'une mémoire changée
+depuis, se refuse une fois (`Stop:feuille-resumee` dans le journal des
+hooks), comme une feuille recopiée ; le message qui colle la sortie n'a
+pas à redire le récap.
+
+À faire : rien ; la mise à jour recopie le moteur.
+
 ## 2026-11-29-e — La question d'intention se comprend sans le code, et un choix de voie réversible revient à l'agent
 
 Le skill `socle-request`, section « Une conception à trancher », demandait

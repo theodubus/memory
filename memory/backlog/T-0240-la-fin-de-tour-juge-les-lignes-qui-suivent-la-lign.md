@@ -11,6 +11,6 @@ amont.
 
 ## Fait quand
 
-- [ ] un message qui porte la ligne de titre de la feuille de route suivie d'un résumé est refusé à la fin du tour : son défaut injecté dans l'auto-test, et la sortie entière pour témoin sain
+- [x] un message qui porte la ligne de titre de la feuille de route suivie d'un résumé est refusé à la fin du tour : son défaut injecté dans l'auto-test, et la sortie entière pour témoin sain
 - [ ] le gabarit de `socle-batch`, en français et en anglais, nomme `socle roadmap --format markdown` et sa sortie entière, et un test le lit
-- [ ] la note de version le dit, en français et en anglais
+- [x] la note de version le dit, en français et en anglais

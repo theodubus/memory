@@ -812,6 +812,51 @@ class TestLaFeuilleRecopiee(unittest.TestCase):
             self.assertIsNotNone(suite.recopie(sortie.split("\n", 2)[2], self.jamais))
 
 
+class TestLaSortieEntiereSousSonTitre(unittest.TestCase):
+    """T-0240 (B-0397, D-0254) : sous sa ligne de titre, le message porte la
+    sortie entière, telle que la commande la calcule maintenant ; le titre
+    suivi d'un résumé, d'une sortie coupée ou d'une autre mémoire ne la
+    porte pas."""
+
+    @staticmethod
+    def jamais():
+        raise AssertionError("la mémoire n'avait pas à se lire")
+
+    def test_la_sortie_entiere_avec_ou_sans_tout_dans_ses_deux_rendus(self):
+        mem = backlog_de_la_maquette()
+        s = suite.calculer(mem)
+        for sortie in (suite.texte(s, nom="Fou", jour=JOUR), suite.markdown(s, nom="calc", jour=JOUR),
+                       suite.markdown(s, True, "agent-a6a731f5", JOUR),
+                       "Lot clos.\n\n" + suite.markdown(s, nom="Fou", jour=JOUR) + "\nEn bref : JA-0001." + RECAP,
+                       # Les espaces de fin d'une ligne ne se jugent pas.
+                       "\n".join(l + "  " for l in suite.texte(s, nom="Fou", jour=JOUR).splitlines())):
+            self.assertTrue(suite.porte_la_sortie(sortie, lambda: mem), sortie)
+
+    def test_le_titre_suivi_d_un_resume_d_une_sortie_coupee_ou_d_une_autre_memoire_ne_la_porte_pas(self):
+        mem = backlog_de_la_maquette()
+        sortie = suite.texte(suite.calculer(mem), nom="Fou", jour=JOUR)
+        titre, corps = sortie.split("\n", 1)
+        autre = suite.texte(suite.calculer(memoire_de()), nom="Fou", jour=JOUR)
+        for message in (titre + "\n\nLe premier jalon avance : [1/4] JA-0001." + RECAP,
+                        f"```text\n{titre}\n```\n\n{corps}",
+                        sortie.rsplit("\n", 1)[0],
+                        autre,
+                        # La sortie entière, mais pas à la suite de son titre.
+                        titre + "\n\nEn bref : JA-0001.\n" + corps):
+            self.assertTrue(suite.porte_le_titre(message), message)
+            self.assertFalse(suite.porte_la_sortie(message, lambda: mem), message)
+        # Sans ligne de titre, la mémoire ne se lit pas.
+        self.assertFalse(suite.porte_la_sortie(corps, self.jamais))
+
+    def test_dans_la_langue_du_projet(self):
+        with messages.dans("en"):
+            mem = backlog_de_la_maquette("en")
+            sortie = suite.markdown(suite.calculer(mem), nom="Fou", jour=JOUR)
+            self.assertTrue(suite.porte_la_sortie(sortie, lambda: mem))
+            self.assertFalse(suite.porte_la_sortie(sortie.split("\n", 2)[1] + "\n\nIn short: JA-0001.",
+                                                   lambda: mem))
+
+
 class TestLaFeuilleALaFinDuTour(Projet):
     """T-0231 (B-0392) : la fin de tour refuse un dernier message qui recopie
     la feuille de route sous une autre forme que sa sortie, que l'agent ait
@@ -941,6 +986,47 @@ class TestLaFeuilleALaFinDuTour(Projet):
                                                    "d'un lot, malgré un rappel"})
         self.assertFalse((self.racine / hooks.LOT_CLOS).is_file())
         self.assertEqual(self.fin("Rien à faire." + RECAP), {})
+
+    def test_la_ligne_de_titre_suivie_d_un_resume_est_refusee_la_sortie_entiere_passe(self):
+        """T-0240 (B-0397) : le titre seul ne suffit plus."""
+        titre = self.feuille().splitlines()[1]
+        self.assertTrue(titre.startswith("La suite de "), titre)
+        resume = "Lot clos.\n\n" + titre + "\n\nLe premier jalon avance : rien de bloqué." + RECAP
+        premier = self.fin(resume)
+        self.assertEqual(premier.get("decision"), "block", premier)
+        self.assertIn("Ton dernier message porte la ligne de titre de la feuille de route, mais pas, à sa suite, sa "
+                      "sortie entière, telle que la commande la calcule maintenant", premier["reason"])
+        self.assertIn("Colle telle quelle, en un seul appel, la sortie de "
+                      "`python3 .socle/socle roadmap --format markdown`", premier["reason"])
+        self.assertIn("Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route",
+                      premier["reason"])
+        self.assertEqual(self.refus()[-1], "Stop:feuille-resumee")
+        self.assertEqual(self.fin(self.feuille(), relance=True), {})
+        self.assertEqual(self.fin("Rien à faire." + RECAP), {})
+        self.assertIn("avec la feuille de route résumée sous sa ligne de titre",
+                      self.fin(resume, relance=True)["systemMessage"])
+
+    def test_une_sortie_que_la_memoire_a_changee_depuis_est_refusee(self):
+        ancienne = self.feuille()
+        self.poser("B-0004", titre="Ajouter sextuple")
+        self.commiter("un besoin de plus")
+        refus = self.fin("Voici la suite.\n\n" + ancienne + RECAP)
+        self.assertEqual(refus.get("decision"), "block", refus)
+        self.assertEqual(self.refus()[-1], "Stop:feuille-resumee")
+        self.assertEqual(self.fin("Voici la suite.\n\n" + self.feuille() + RECAP, relance=True), {})
+
+    def test_apres_la_cloture_d_un_lot_le_titre_resume_garde_la_marque(self):
+        from socle import hooks
+
+        self.assertEqual(self.socle("close", "L-0001")[0], 0)
+        marque = self.racine / hooks.LOT_CLOS
+        titre = self.feuille().splitlines()[1]
+        refus = self.fin("Lot clos.\n\n" + titre + "\n\nEn bref : JA-0001." + RECAP)
+        self.assertEqual(refus.get("decision"), "block", refus)
+        self.assertNotIn("vient d'être clos", refus["reason"])
+        self.assertTrue(marque.is_file())
+        self.assertEqual(self.fin(self.feuille(), relance=True), {})
+        self.assertFalse(marque.is_file())
 
     def test_la_cloture_d_une_tache_ne_demande_pas_la_feuille(self):
         from socle import hooks

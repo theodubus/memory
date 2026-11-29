@@ -23,6 +23,6 @@ se pose à Théo dans le lot qui prend ce besoin, selon B-0398.
 
 ## Satisfait quand
 
-- [ ] un dernier message qui porte la ligne de titre de la feuille de route, mais pas sa sortie, est refusé à la fin du tour, et un test le montre
+- [x] un dernier message qui porte la ligne de titre de la feuille de route, mais pas sa sortie, est refusé à la fin du tour, et un test le montre
 - [ ] le skill `socle-batch` du produit, en français et en anglais, fait lancer `socle roadmap --format markdown` au moment de donner la suite, et coller sa sortie entière
 - [ ] la question d'intention sur le refus qui n'arrive qu'après l'affichage est posée à Théo, et ce qu'il en retient est fait ou rangé
