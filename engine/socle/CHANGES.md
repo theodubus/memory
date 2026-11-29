@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-29-b — La section du socle d'AGENTS.md dit comment écrire un texte qui cite un chemin protégé
+
+Le hook de l'agent refuse un script en ligne dont le texte cite un chemin
+protégé, faute de savoir où il écrit, et son refus dit la voie : l'outil
+d'écriture. Mais rien ne la disait avant le refus, et l'agent qui
+écrivait ainsi une entrée de la mémoire payait un refus et un appel de
+plus. La section du socle d'AGENTS.md le dit désormais, là où elle
+parle d'écrire la mémoire : un texte qui cite un chemin protégé s'écrit
+par l'outil d'écriture ou d'édition de l'agent, pas par un script en
+ligne. Le hook ne change pas. Pour lui faire place, deux règles dites deux
+fois ne le sont plus qu'une : la spécification avant le code d'un besoin
+dont la conception n'est pas tranchée, aux demandes et dans le skill
+`socle-batch`, et le widget de questions, dans « Ne jamais ».
+
+À faire : rien ; l'installeur récrit la section.
+
 ## 2026-11-29-a — Le champ d'un refus du journal des hooks, recopié dans la mémoire, n'est plus lu comme une référence
 
 Le journal local des hooks classe chaque refus par un champ

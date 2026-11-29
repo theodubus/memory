@@ -47,7 +47,9 @@ avec `refutation`), `validé` (avec `validation : D-NNNN`, après la réponse
 de l'humain). Format complet : `@@MOTEUR@@/socle/FORMAT.md`.
 Un identifiant se calcule (`python3 .socle/socle new <type> "titre"`), il ne
 se devine pas. En cas de conflit, l'ordre d'autorité est : le code et les
-tests, puis la mémoire canonique, puis le journal.
+tests, puis la mémoire canonique, puis le journal. Un texte qui cite un
+chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas par un
+script en ligne.
 
 **Mémoire privée**, si la politique en choisit une (`[private] mode`) : rien de privé ne se recopie en public, ni un identifiant `P…`, ni son contenu, ni dans un message de commit, une pull request ou un commentaire ; indisponible (l'état le dit), on ne conclut pas sur ce qui en dépend. Comment y travailler : le skill `socle-private-memory`.
 
@@ -69,7 +71,7 @@ quand le contexte est perdu, et dont le lien se donne dans la conversation.
 L'humain répond dans la conversation ; l'agent consigne sa réponse mot pour
 mot, sans jamais la choisir, et la recopie au journal. Une décision qui
 demande du contexte, approuver un document compris, s'écrit toujours en
-demande ; jamais dans le widget de questions de l'agent. Ce que l'humain tranche
+demande. Ce que l'humain tranche
 dans la conversation, de lui-même ou sur une question courte posée dans le
 texte de la réponse, se consigne aussitôt de même, en séance. Comment : le
 skill `socle-request`. Un besoin dont la conception n'est pas tranchée pose
@@ -136,9 +138,8 @@ s'applique à elle, jamais celui en cours. Il se garde au backlog
 change un garde-fou, un format que d'autres parties lisent, ou plus de
 150 lignes de code et de tests, il le fait relire par un relecteur sans
 contexte, contre le « Fait quand » de ses tâches ; un autre lot, il le
-relit lui-même (le skill `socle-review`). Un besoin dont la conception n'est pas tranchée écrit sa
-spécification avant son code ; un besoin qui pose ou change un garde-fou,
-son modèle de menace (sa section `## Modèle de menace`, ou la décision
+relit lui-même (le skill `socle-review`). Un besoin qui pose ou change un
+garde-fou écrit son modèle de menace (sa section `## Modèle de menace`, ou la décision
 qu'il cite). Seuls les constats bloquants se corrigent dans le lot ; un
 autre va au backlog s'il est important et vu en usage réel, ou d'effet
 irréversible ; sinon il s'écarte, et revient s'il est vu. Au backlog, il devient une tâche si sa

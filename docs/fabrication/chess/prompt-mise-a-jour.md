@@ -39,6 +39,7 @@ Ta version date du 28 novembre. L'installeur t'imprimera les notes de version qu
 ### Les refus
 
 1. Le champ d'un refus, recopié. Le quatrième champ d'un refus du journal local des hooks, étage:contrôle, se cite désormais tel quel dans une entrée de la mémoire, nu ou entre accents graves : un type de référence (commit:, fichier:, url:…) ne s'ouvre qu'en début de mot, et un étage du journal n'est pas un dépôt (ton constat 5 du 28 novembre). Une référence après une espace, une parenthèse ou un accent grave reste vérifiée. (2026-11-29-a)
+2. Un texte qui cite un chemin protégé. La section du socle de ton AGENTS.md dit désormais qu'il s'écrit par l'outil d'écriture ou d'édition, pas par un script en ligne, que le hook refuse : un refus et un appel de plus, vus deux fois chez toi (ton constat 3 du 28 novembre). (2026-11-29-b)
 
 ## La mise à jour
 

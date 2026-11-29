@@ -14,6 +14,22 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-29-b — The socle's section of AGENTS.md says how to write a text that cites a protected path
+
+The agent hook refuses an inline script whose text cites a protected
+path, since it cannot tell where it writes, and its refusal gives the way:
+the write tool. But nothing said it before the refusal, and the agent
+that wrote a memory entry that way paid one refusal and one extra call.
+The socle's section of AGENTS.md now says it, where it speaks of writing
+the memory: a text that cites a protected path is written with the
+agent's write or edit tool, not by an inline script. The hook does not
+change. To make room for it, two rules said twice are now said once: the
+specification before the code of a need whose design is not settled, in
+the requests and in the `socle-batch` skill, and the question widget, in
+“Never”.
+
+To do: nothing; the installer rewrites the section.
+
 ## 2026-11-29-a — The field of a refusal in the hooks log, copied into the memory, is no longer read as a reference
 
 The local hooks log classifies each refusal by a `stage:check` field.

@@ -1552,6 +1552,16 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
             marge = plafond - len(texte.encode("utf-8"))
             self.assertGreaterEqual(marge, self.MARGE, (lg, marge))
 
+    def test_la_section_dit_comment_ecrire_un_texte_qui_cite_un_chemin_protege(self):
+        # B-0393 : l'agent essayait un script en ligne, que le hook refuse,
+        # faute d'avoir lu la voie avant le refus.
+        attendus = {"fr": "Un texte qui cite un chemin protégé s'écrit par l'outil d'écriture ou d'édition, pas "
+                          "par un script en ligne.",
+                    "en": "A text that cites a protected path is written with the write or edit tool, not by an "
+                          "inline script."}
+        for lg, attendu in attendus.items():
+            self.assertIn(attendu, " ".join(self.section(lg).split()), lg)
+
     def test_chaque_passage_sorti_se_lit_au_guide_et_plus_dans_son_texte(self):
         from socle import cli
         from socle.templates import gabarit
