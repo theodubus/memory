@@ -3047,6 +3047,26 @@ def commit_a_juger(racine: Path) -> bool:
     return vu != juge
 
 
+def base_du_commit(racine: Path) -> str | None:
+    """La base contre laquelle se juge l'index du commit qui se prépare :
+    celle de la branche (`base_de_travail`), ou, pendant une fusion
+    (`MERGE_HEAD`), celle qu'aura le commit de fusion une fois fait, `git
+    merge-base <branche par défaut> HEAD <MERGE_HEAD…>` (ADR-0121, point 4).
+    `HEAD` y est encore le commit d'avant la fusion : la base d'avant
+    jugerait ce que la fusion apporte comme un changement de la branche."""
+    fusion = outils.git(racine, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD", check=False).strip()
+    try:
+        fusionnes = Path(fusion).read_text(encoding="utf-8").split() if fusion else []
+    except OSError:
+        fusionnes = []
+    defaut = outils.branche_par_defaut(racine) if fusionnes else None
+    if defaut:
+        apres = outils.git(racine, "merge-base", defaut, "HEAD", *fusionnes, check=False).strip()
+        if apres:
+            return apres
+    return outils.base_de_travail(racine)
+
+
 def juger_avant_commit(projet: config.Projet, etage: str) -> int:
     """Le jugement du hook avant commit : la règle d'un commit par commande,
     puis les contrôles rapides de l'index. 1 s'il refuse, en le disant ;
@@ -3069,7 +3089,7 @@ def juger_avant_commit(projet: config.Projet, etage: str) -> int:
                        "filtre de l'agent ne passe qu'une fois par commande, et chaque commit d'agent doit le "
                        "passer : lancer ce commit dans une commande à part."), file=sys.stderr)
         return 1
-    base = outils.base_de_travail(projet.racine)
+    base = base_du_commit(projet.racine)
     # On juge ce qui sera commité : l'index, figé en arbre par `write-tree`,
     # et non les fichiers sur disque, qui peuvent cacher un défaut indexé ou
     # en montrer un qui ne sera pas commité.

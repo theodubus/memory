@@ -21,6 +21,8 @@ ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
+LANCEUR = ".socle/" + "socle"  # en morceaux : ce fichier ne lance rien
+
 SESSION = "session-essai"
 
 # Un fait mesuré sans preuve : `memoire.preuves`, un contrôle rapide de
@@ -206,6 +208,81 @@ class TestCommitsQueLeHookAvantCommitNAPasVus(unittest.TestCase):
                 contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(hooks.git_commit_msg(projet, str(self.racine / ".git/MERGE_MSG")), 1)
         self.assertEqual(self.dernier_refus()[3], "git-commit-msg:fuite")
+
+    # Les commits de fusion (T-0237) : la branche par défaut est `origin/main`,
+    # que `base_du_commit` lit.
+
+    def origine(self):
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+
+    def socle(self, *args):
+        return subprocess.run(["python3", str(self.racine / LANCEUR), *args], cwd=self.racine, capture_output=True,
+                              text=True, check=True).stdout
+
+    def test_un_commit_de_fusion_d_agent_se_juge_dans_prepare_commit_msg(self):
+        """`git merge` ne lance pas le hook avant commit : prepare-commit-msg
+        juge le commit de fusion, et refuse le défaut que la fusion apporte ;
+        corrigé, `git commit` conclut la fusion."""
+        self.git("checkout", "-q", "-b", "autre", "main")
+        self.canonique.write_text(self.canonique.read_text() + FAUX)
+        self.commit_sans_hooks("défaut")
+        self.git("checkout", "-q", "travail")
+        self.origine()
+        self.commande()
+        r = self.git("merge", "--no-ff", "--no-edit", "autre", agent=True, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("prepare-commit-msg l'a jugé comme lui", r.stderr)
+        self.assertIn("memoire.preuves", r.stderr)
+        self.assertEqual(self.sujet(), "Projet d'essai")
+        self.corriger()
+        self.commande()
+        self.git("commit", "-q", "--no-edit", agent=True)
+        self.assertEqual(self.git("rev-list", "--count", "--merges", "HEAD").stdout.strip(), "1")
+
+    def test_la_fusion_de_la_branche_par_defaut_se_juge_contre_la_base_d_apres(self):
+        """Une branche partie d'un `main` ancien fusionne le `main` actuel, qui
+        cite une version d'un fait que seul son historique porte : contre la
+        base d'avant la fusion, `memoire.lectures` la refusait à tort ; contre
+        celle que donne `base_du_commit`, elle passe, et le commit de fusion
+        de l'agent aussi."""
+        from socle import context as contexte, utils as outils
+
+        self.git("checkout", "-q", "main")
+        self.canonique.write_text(self.canonique.read_text() + "\n## F-0001 — Un fait\n\n> statut : supposé\n")
+        self.commit_sans_hooks("Un fait")
+        version = self.socle("show", "F-0001").split()[1]  # `F-0001@xxxxxxxx`
+        journal = self.racine / self.socle("new", "journal", "Le fait lu").split("\t")[-1].strip()
+        journal.write_text(journal.read_text().replace("<ce qui s'est passé, avec ses références>",
+                                                       f"> ref : {version}\n\nLe fait, lu."))
+        self.commit_sans_hooks("Le fait lu")
+        self.canonique.write_text(self.canonique.read_text().replace("— Un fait\n", "— Un fait précisé\n"))
+        self.commit_sans_hooks("Le fait précisé")
+        self.git("checkout", "-q", "travail")
+        self.origine()
+        self.git("merge", "-q", "--no-ff", "--no-commit", "main", hooks_git=False)
+
+        projet = config.Projet.charger(self.racine)
+        arbre = outils.arbre_de_l_index(self.racine)
+        avant = outils.base_de_travail(self.racine)
+        apres = hooks.base_du_commit(self.racine)
+        self.assertEqual(avant, self.git("rev-parse", "travail").stdout.strip())
+        self.assertEqual(apres, self.git("rev-parse", "main").stdout.strip())
+
+        def juger(base):
+            return contexte.executer(contexte.Contexte(projet, etage="git", base=base, tete=arbre, rapide=True))
+
+        self.assertIn("memoire.lectures", juger(avant).controles_en_echec())
+        self.assertTrue(juger(apres).reussi, juger(apres).controles_en_echec())
+
+        self.commande()
+        self.git("commit", "-q", "--no-edit", agent=True)
+        self.assertEqual(self.git("rev-list", "--count", "--merges", "HEAD").stdout.strip(), "1")
+
+    def test_hors_d_une_fusion_la_base_est_celle_de_la_branche(self):
+        from socle import utils as outils
+
+        self.origine()
+        self.assertEqual(hooks.base_du_commit(self.racine), outils.base_de_travail(self.racine))
 
 
 if __name__ == "__main__":
