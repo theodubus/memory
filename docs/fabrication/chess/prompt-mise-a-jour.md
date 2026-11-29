@@ -30,6 +30,16 @@ la main, pour que le coût fixe se compare sur la même base que les 37 %
 du 28 novembre (D-0253). Il liste un par un les appels que le socle a
 fait faire, avec ce que chacun a servi (B-0394, T-0243).
 
+Le 29 novembre, chess a suivi ce prompt et reçu toutes les notes jusqu'à
+`2026-11-29-f` (`docs/fabrication/chess/mise-a-jour-2026-11-29.md`) ;
+quatre de ses gênes étaient des fautes du prompt, corrigées ici
+(J-2026-11-29-AD) : la tâche seule recopie la section du relevé, le
+besoin y renvoyant ; la vérification des garde-fous vaut pour un projet
+sans constat toléré ; la porte, `socle ci` seul, qui couvre les deux
+autres commandes, se lance après la réponse à la demande. Le premier
+lot qui change ce que chess reçoit récrit « Ce qui change » depuis la
+note `2026-11-29-f`.
+
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour.
 
@@ -69,11 +79,11 @@ Ta version date du 28 novembre. L'installeur t'imprimera les notes de version qu
 4. Lis les notes de version que l'installeur imprime en entier, et fais ce que chacune demande. Puis lis le reste de ce qu'il dit, et vérifie :
    - sa ligne sur CODEOWNERS ;
    - python3 .socle/socle state : sa taille (python3 .socle/socle state | wc -c, sous 9 500), et s'il finit par une ligne « !! coupé » ;
-   - rien de changé dans ta politique ni dans ton adaptateur ; ta liste [adoption.tolerated] inchangée.
+   - rien de changé dans ta politique, ton adaptateur ni la section [adoption] de tes garde-fous, ses constats tolérés compris s'il en a.
 5. Suis les étapes « Et maintenant » de l'installeur, dans son ordre : la demande qui cite chaque fichier protégé changé avec son empreinte, poussée seule, puis les fichiers commités et poussés, pour que je les lise dans la pull request avant de répondre.
 6. Dans la même pull request, ouvre le besoin du relevé d'après et sa tâche (la section qui suit), et pousse-les.
-7. La porte, avant de me demander de fusionner : python3 .socle/socle verify --fast --redo, python3 .socle/socle ci et tools/verify.sh --rapide passent. Donne-moi les durées.
-8. Ouvre la pull request, et dis-moi ce qui me revient. Ne la fusionne pas : je la fusionne après avoir lu ton compte rendu.
+7. Ouvre la pull request, et dis-moi ce qui me revient.
+8. La porte, une fois ma réponse à la demande consignée et poussée : python3 .socle/socle ci passe. Il lance toutes les étapes de ton adaptateur, puis les contrôles contre la base et l'auto-test : il suffit seul. Avant ma réponse, il échoue sur protege.fichiers, par construction. Donne-moi sa durée. Ne fusionne pas la pull request : je la fusionne après avoir lu ton compte rendu.
 
 Rends-moi compte, court : les identifiants des notes de version qu'il t'a données en entier, et ce que tu en as fait ; sa ligne sur CODEOWNERS, mot pour mot ; la taille de l'état avant et après, et s'il est coupé ; les fichiers protégés changés ; l'identifiant du besoin du relevé d'après ; chaque refus du hook pendant la mise à jour, avec sa commande ; les lignes « CI » et « branche » de l'état après le push, et si l'état me donne une action ; tout ce qui t'a gêné.
 
@@ -81,7 +91,7 @@ Rends-moi compte, court : les identifiants des notes de version qu'il t'a donné
 
 Ton relevé du 28 novembre a mesuré une séance qui menait un lot ordinaire de deux tâches : 120 appels d'outil, dont 44 que le socle a fait faire (37 %), et 3 refus. Ses constats ont donné les corrections que porte cette version. Je veux maintenant savoir si le socle est dans un état satisfaisant : sur une séance ordinaire, ce qu'il fait payer reste à la mesure de ce qu'il apporte. Le relevé se fait sur ta première séance de travail qui mène un lot ordinaire une fois cette mise à jour fusionnée, dans la séance même, avant sa passation : la transcription de la séance et le journal local des hooks, .git/socle/hooks.log, se perdent avec son conteneur. Nomme ce journal sans accents graves dans tes messages : git ne le suit pas, et le contrôle des liens refuserait son chemin.
 
-Pour que cette séance le sache, le besoin et la tâche de l'étape 6 recopient cette section jusqu'à sa fin.
+Pour que cette séance le sache, la tâche de l'étape 6 recopie cette section jusqu'à sa fin, et le besoin y renvoie : un même paragraphe dans deux entrées est refusé.
 
 ### Les mesures
 

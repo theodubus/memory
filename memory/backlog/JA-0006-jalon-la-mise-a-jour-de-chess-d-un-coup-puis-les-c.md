@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # JA-0006 — Jalon — la mise à jour de chess d'un coup, puis les corrections du socle qu'elle montre
 
-> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390, B-0392, B-0393, B-0394, B-0395, B-0396, B-0397, B-0398, B-0399 · lu : backlog@18f4b4cb
+> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390, B-0392, B-0393, B-0394, B-0395, B-0396, B-0397, B-0398, B-0399, B-0400 · lu : backlog@18f4b4cb
 
 Le jalon d'après JA-0005, sur la décision de Théo du 21 novembre
 (D-0151, J-2026-11-21-B) : chess mis à jour d'un coup, une fois le
@@ -68,6 +68,12 @@ documentation, un message) ne retarde pas la pause.
 Théo retient ces cinq critères (D-0249) et le seuil du cinquième s'il ne
 grossit pas (D-0248) ; les appels peu utiles se repèrent (B-0394,
 J-2026-11-28-F).
+
+Le 29 novembre, chess est mis à jour sur le moteur de la pull
+request #128, toutes les notes jusqu'à `2026-11-29-f` ; sa gêne de la
+passation reprise sur la branche d'une autre session le rejoint en
+B-0400, ses quatre autres étant des fautes du prompt, corrigées
+(J-2026-11-29-AD).
 
 ## Fait quand
 

@@ -28,6 +28,11 @@ un clone jetable.
 - `docs/fabrication/chess/cout-et-frictions-2026-11-28.md` — le relevé d'après, sur
   une séance ordinaire après la mise à jour du 28 novembre, ses neuf
   constats et leur tri (B-0383).
+- `docs/fabrication/chess/mise-a-jour-2026-11-28.md` — le retour de la troisième mise
+  à jour, ses six gênes et leur tri.
+- `docs/fabrication/chess/mise-a-jour-2026-11-29.md` — le compte rendu de la
+  quatrième mise à jour, ses cinq gênes et leur tri : aucune remise à jour
+  (B-0400).
 - `docs/fabrication/chess/prompt-mise-a-jour.md` — le prompt de la mise à jour du socle sur
   chess, qui dit aussi ce qui a été ajouté et corrigé depuis l'installation.
 - `docs/fabrication/chess/prompt-installation.md` — les deux prompts de l'installation, à

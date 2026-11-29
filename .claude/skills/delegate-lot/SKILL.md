@@ -102,7 +102,11 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   il ne fait pas vérifier sur un clone fabriqué ce qu'un test joue déjà
   (J-2026-11-28-A) ; il fait nommer un fichier que git ne suit pas, le
   journal local des hooks par exemple, sans accents graves, que le
-  contrôle de fin de tour refuserait (J-2026-11-28-D).
+  contrôle de fin de tour refuserait (J-2026-11-28-D) ; un texte qu'il
+  fait recopier dans une entrée tient en 5 000 octets ; sa porte,
+  `socle ci` seul, suit la réponse à la demande des fichiers protégés
+  (J-2026-11-29-AD). La revue d'un lot qui le change le relit contre
+  ces règles.
 - Le prompt de mise à jour de chess ne se donne que sur une CI où
   `tests/test_mise_a_jour_rejouee.py` passe ; après la mise à jour de
   chess, sa constante `MOTEUR_DE_CHESS` avance au commit dont chess a reçu
