@@ -3070,7 +3070,7 @@ def base_du_commit(racine: Path) -> str | None:
 def rebase_en_cours(racine: Path) -> bool:
     """Un rebase est en cours : `git rebase` lance prepare-commit-msg à
     chaque commit qu'il rejoue, sans le hook avant commit ; ces commits se
-    jugent au push, qui juge la plage qui part (ADR-0121, point 5). Juger
+    jugent au push, qui juge la plage qui part (ADR-0122). Juger
     chacun ferait refuser le deuxième comme un second commit de la même
     commande."""
     for etat in ("rebase-merge", "rebase-apply"):

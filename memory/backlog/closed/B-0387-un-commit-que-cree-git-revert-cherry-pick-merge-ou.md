@@ -27,7 +27,7 @@ voit au push au lieu du commit, et les avertissements de commit-msg
 
 ## Modèle de menace
 
-Écrit à la conception (ADR-0121, J-2026-11-29-H). L'agent est coopératif
+Écrit à la conception (ADR-0121, J-2026-11-29-H) ; le rebase corrigé par ADR-0122. L'agent est coopératif
 (ADR-0098) : il se trompe, il ne contourne pas.
 
 - *Arrêté au commit* : un commit d'agent que le hook avant commit n'a pas

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0121 — Le hook prepare-commit-msg juge le commit d'agent que le hook avant commit n'a pas jugé ; un commit de fusion se juge contre sa base d'après la fusion ; rebase et am au push
 
-> statut : acceptée · date : 2026-11-29 · source : B-0387@b5ae20b9, J-2026-11-29-H@8e6734e5, J-2026-11-29-E@2d9ae83b, ADR-0098@3081a5ed, ADR-0115@26dbd522, J-2026-11-29-L@69bb0b61, L-0061@3a28b915 · lu : decisions@b9316323
+> statut : acceptée · date : 2026-11-29 · source : B-0387@b5ae20b9, J-2026-11-29-H@8e6734e5, J-2026-11-29-E@2d9ae83b, ADR-0098@3081a5ed, ADR-0115@26dbd522 · lu : decisions@b9316323
 
 ## Contexte
 
@@ -16,13 +16,9 @@ que le commit suivant attendait (B-0387@b5ae20b9). Rejoué ici le
 | `git commit` | pre-commit, prepare-commit-msg, commit-msg |
 | `git revert`, `git cherry-pick` | prepare-commit-msg |
 | `git merge`, sans conflit | prepare-commit-msg, commit-msg (et pre-merge-commit, que le socle ne pose pas) |
-| `git rebase` (son moteur par défaut), `git rebase --continue` | prepare-commit-msg, à chaque commit rejoué |
-| `git rebase --apply`, `git am` | aucun |
+| `git rebase --continue` après un conflit | prepare-commit-msg : il lance `git commit -n` |
+| `git rebase` sans conflit, `git am` | aucun |
 | la reprise d'un merge, d'un cherry-pick ou d'un revert après un conflit | pre-commit, prepare-commit-msg, commit-msg |
-
-La ligne du rebase est celle de la revue de L-0061 : le premier relevé
-avait rejoué un rebase qui n'avait rien à rejouer, et la disait sans
-aucun hook (J-2026-11-29-L).
 
 Le compte du filtre de l'agent repart à chaque prepare-commit-msg : un
 revert compte comme le commit d'avant. Le hook avant envoi juge ensuite
@@ -71,13 +67,10 @@ n'est que compté.
    commit de fusion : `git merge-base <branche par défaut> HEAD
    <MERGE_HEAD…>`, au lieu de celle d'avant la fusion ; la conclusion
    d'une fusion en conflit par `git commit` aussi.
-5. *Rebase et am, au push.* Pendant un rebase (`rebase-merge` ou
-   `rebase-apply` dans le dossier git), prepare-commit-msg ne juge rien :
-   `git rebase` le lance à chaque commit qu'il rejoue, et le juger ferait
-   refuser le deuxième comme un second commit de la même commande. `git
-   am` n'en lance aucun. Leurs commits se jugent au push, par le hook
-   avant envoi, qui juge la plage qui part, `prive.fuites` lisant ses
-   messages, puis en CI. Le guide le dit.
+5. *Rebase et am, au push.* `git rebase` sans conflit et `git am` ne
+   lancent aucun de ces hooks : leurs commits se jugent au push, par le
+   hook avant envoi, qui juge la plage qui part, `prive.fuites` lisant
+   ses messages, puis en CI. Le guide le dit.
 6. *L'humain inchangé.* Les commits de l'humain ne passent par rien de
    nouveau : `--no-verify` reste son contournement, que la CI rattrape.
 
@@ -87,14 +80,12 @@ peut plus refuser) ; déduire de la trace que pre-commit a tiré (un
 pre-commit refusé suivi d'un revert y passerait pour jugé, et la trace
 est commune aux worktrees) ; lire la ligne de commande du processus
 parent (elle dépend du système, et `git rebase --continue` lance un
-`git commit -n` qui ressemble à un commit) ; juger chaque commit d'un
-rebase (le rebase d'une branche de plusieurs commits s'arrêterait au
-deuxième, une commande par commit).
+`git commit -n` qui ressemble à un commit).
 
 ## Conséquences
 
-Un commit d'agent que crée `git revert`, `git cherry-pick` ou `git
-merge` se juge au commit, la règle d'un commit par
+Un commit d'agent que crée `git revert`, `git cherry-pick`, `git merge`
+ou `git rebase --continue` se juge au commit, la règle d'un commit par
 commande comprise : `git cherry-pick A..B` dans une seule commande
 s'arrête au second commit, que `git cherry-pick --continue`, dans une
 commande à part, reprend. Un commit normal n'est pas jugé deux fois, la
