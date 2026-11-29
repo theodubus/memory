@@ -368,3 +368,11 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > surtout que tu viens juste de dire avoir fait la correction
 
 — J-2026-11-29-Q, sur la feuille de route que l'agent avait réduite à trois lignes dans le récap de la clôture de L-0062.
+
+## C-0033 — Python 3.14 hors de l'attente : la fusion n'attend pas son travail
+
+> statut : en vigueur · source : J-2026-11-29-R · date : 2026-11-29
+
+> 3.14 hors de l'attente
+
+— J-2026-11-29-R, dans le message de reprise, après que la passation a nommé l'attente de la CI de la pull request avant sa fusion par l'agent : le travail sous Python 3.14, le plus lent, allongeait cette attente que D-0252 voulait inchangée.

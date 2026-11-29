@@ -12,6 +12,7 @@ RACINE = Path(__file__).resolve().parent.parent
 VERSIONS = RACINE / ".github/workflows/python-versions.yml"
 CI_DU_SOCLE = RACINE / ".github/workflows/socle.yml"
 LANCEUR = RACINE / "engine/socle/templates/launcher.py"
+SKILL_DE_L_ATELIER = RACINE / ".claude/skills/delegate-lot/SKILL.md"
 
 
 def bloc(texte: str, cle: str) -> list[str]:
@@ -58,6 +59,17 @@ class VersionsDePython(unittest.TestCase):
         self.assertIn(plancher, versions)
         self.assertIn("3.14", versions)
         self.assertNotIn("3.12", versions, "3.12 est déjà la version de socle.yml")
+
+    def test_la_fusion_laisse_de_cote_le_travail_sous_3_14_que_le_workflow_nomme(self):
+        # ADR-0124 (C-0033) : l'attente de la fusion laisse de côté le travail
+        # sous 3.14 par son nom ; un travail renommé n'y reviendrait pas sans
+        # bruit.
+        m = re.search(r"^\s+name:\s*(?P<nom>.*\$\{\{ matrix\.python \}\}.*)$", self.versions, re.M)
+        self.assertIsNotNone(m, "le nom du travail ne dit plus sa version")
+        travail = m.group("nom").strip().replace("${{ matrix.python }}", "3.14")
+        skill = " ".join(SKILL_DE_L_ATELIER.read_text(encoding="utf-8").split())
+        self.assertIn(f"l'attente laisse de côté le travail « {travail} » de `python-versions.yml`", skill)
+        self.assertIn("Un échec déjà connu sous 3.14 arrête la fusion.", skill)
 
     def test_chaque_version_lance_la_commande_de_la_ci_du_socle(self):
         self.assertIn("python-version: ${{ matrix.python }}", self.versions)

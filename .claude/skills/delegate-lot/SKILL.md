@@ -80,12 +80,19 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
 ## La livraison
 
 - L'agent fusionne lui-même sa pull request (D-0092). L'attente de la CI :
-  une boucle en arrière-plan qui attend que toutes les exécutions du
-  commit attendu soient conclues (`gh run list --commit <sha>`), puis dit
-  leurs conclusions ; la ligne « CI » de l'état suit la tête locale,
-  qu'un commit fait pendant l'attente déplace (J-2026-11-24-AS). Sans
-  `gh` authentifié, l'état le dit : un réveil à l'heure probable de la
-  fin, revérifié à chaque tour.
+  une boucle en arrière-plan qui attend que les exécutions du commit
+  attendu soient conclues (`gh run list --commit <sha>`), puis dit leurs
+  conclusions ; la ligne « CI » de l'état suit la tête locale, qu'un
+  commit fait pendant l'attente déplace (J-2026-11-24-AS). Sans `gh`
+  authentifié, l'état le dit : un réveil à l'heure probable de la fin,
+  revérifié à chaque tour.
+- Avant la fusion comme après, l'attente laisse de côté le travail
+  « Socle sous Python 3.14 » de `python-versions.yml`, le plus lent
+  (C-0033, ADR-0124) : de ce workflow, elle attend le travail sous 3.11
+  (`gh run view <id> --json jobs`). Un échec déjà connu sous 3.14 arrête
+  la fusion. Son verdict se lit à l'annonce du lot suivant, sur le commit
+  de fusion ; encore en cours, il se relit avant la fusion suivante. Un
+  échec devient un correctif, que le lot annoncé prend.
 - Après la fusion, vérifier que la distribution a tourné
   (`.github/workflows/distribution.yml`).
 - Un lot qui change ce qu'un projet reçoit à la mise à jour complète
