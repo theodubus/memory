@@ -625,14 +625,18 @@ class TestDeclencheurs(Projet):
     def test_le_skill_socle_batch_colle_le_format_compact_au_recap_de_la_cloture(self):
         from socle import installer as installeur
 
-        attendus = {"fr": "le récap de la clôture colle la sortie de `python3 .socle/socle roadmap`",
-                    "en": "the closing recap pastes the output of `python3 .socle/socle roadmap`"}
+        # T-0240 (B-0397, D-0257) : la commande exacte, et sa sortie entière.
+        attendus = {"fr": "le récap de la clôture colle, dans son bloc de code, la sortie entière de "
+                          "`python3 .socle/socle roadmap --format markdown`, lancée au moment de la donner, sans en "
+                          "résumer ni en récrire une ligne.",
+                    "en": "the closing recap pastes, in its code block, the whole output of "
+                          "`python3 .socle/socle roadmap --format markdown`, run when giving it, without summing up "
+                          "or rewriting a line of it."}
         for lg, phrase in attendus.items():
             installeur.poser_skills(self.racine, lg)
             texte = (self.racine / installeur.SKILLS / "socle-batch" / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn(phrase, " ".join(texte.split()), lg)
             self.assertLessEqual(len(texte.encode("utf-8")), 10000, lg)
-            self.assertNotIn("--format markdown", texte, lg)
 
     def test_les_instructions_disent_de_coller_le_format_detaille_quand_l_humain_demande_la_suite(self):
         from socle.templates import gabarit
@@ -729,8 +733,13 @@ class TestDeclencheurs(Projet):
         # récap ; dans un bloc de code, le hook de fin de tour ne les lit pas.
         from socle import installer as installeur
 
-        attendus = {"fr": "colle la sortie de `python3 .socle/socle roadmap` dans un bloc de code",
-                    "en": "pastes the output of `python3 .socle/socle roadmap` in a code block"}
+        # T-0240 (B-0397, D-0257) : la commande exacte, et sa sortie entière.
+        attendus = {"fr": "colle, dans son bloc de code, la sortie entière de "
+                          "`python3 .socle/socle roadmap --format markdown`, lancée au moment de la donner, sans en "
+                          "résumer ni en récrire une ligne.",
+                    "en": "pastes, in its code block, the whole output of "
+                          "`python3 .socle/socle roadmap --format markdown`, run when giving it, without summing up "
+                          "or rewriting a line of it."}
         for lg, phrase in attendus.items():
             installeur.poser_skills(self.racine, lg)
             texte = (self.racine / installeur.SKILLS / "socle-batch" / "SKILL.md").read_text(encoding="utf-8")

@@ -24,9 +24,13 @@ passed. It now requires, after that line, the whole output of
 without `--all`; what follows it, a summary included, is not judged. A
 summary, a cut output, or that of a memory changed since, is refused once
 (`Stop:feuille-resumee` in the hooks log), like a copied roadmap; the
-message that pastes the output need not repeat the recap.
+message that pastes the output need not repeat the recap. The
+`socle-batch` skill has the closing recap of a batch paste the whole
+output of `python3 .socle/socle roadmap --format markdown`, run when giving
+it.
 
-To do: nothing; the update copies the engine.
+To do: nothing; the update copies the engine, and the `socle-batch` skill
+is a protected copy, in the installer's request.
 
 ## 2026-11-29-e — The question of intent is understood without the code, and a reversible choice of approach falls to the agent
 

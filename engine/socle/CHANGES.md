@@ -26,9 +26,13 @@ moment, avec ou sans `--all` ; ce qui la suit, un résumé compris, ne se
 juge pas. Un résumé, une sortie coupée, ou celle d'une mémoire changée
 depuis, se refuse une fois (`Stop:feuille-resumee` dans le journal des
 hooks), comme une feuille recopiée ; le message qui colle la sortie n'a
-pas à redire le récap.
+pas à redire le récap. Le skill `socle-batch` fait coller, au récap de la
+clôture d'un lot, la sortie entière de
+`python3 .socle/socle roadmap --format markdown`, lancée au moment de la
+donner.
 
-À faire : rien ; la mise à jour recopie le moteur.
+À faire : rien ; la mise à jour recopie le moteur, et le skill
+`socle-batch` est une copie protégée, dans la demande de l'installeur.
 
 ## 2026-11-29-e — La question d'intention se comprend sans le code, et un choix de voie réversible revient à l'agent
 
