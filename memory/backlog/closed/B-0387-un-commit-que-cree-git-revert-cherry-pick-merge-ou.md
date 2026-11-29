@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0387 — Un commit que crée git revert, cherry-pick, merge ou rebase échappe au hook avant commit, et sauf merge à commit-msg
 
-> statut : ouvert · origine : J-2026-11-28-D · lu : backlog@68df6bf7
+> statut : fait · origine : J-2026-11-28-D · lu : backlog@68df6bf7 · ref : ce commit
 
 Le constat 2 du relevé d'après de chess
 (`docs/fabrication/chess/cout-et-frictions-2026-11-28.md`). Une même
@@ -51,6 +51,6 @@ voit au push au lieu du commit, et les avertissements de commit-msg
 
 ## Satisfait quand
 
-- [ ] un commit d'agent que crée `git revert`, `git cherry-pick` ou `git merge` passe les contrôles rapides du hook avant commit et ceux de commit-msg, ou est refusé, et un test le montre pour chacun
-- [ ] la règle d'un commit par commande compte aussi les commits de ces commandes
-- [ ] ce que fait `git rebase`, qui ne lance aucun de ces hooks, est dit, et jugé au plus tard avant le push
+- [x] un commit d'agent que crée `git revert`, `git cherry-pick` ou `git merge` passe les contrôles rapides du hook avant commit et ceux de commit-msg, ou est refusé, et un test le montre pour chacun
+- [x] la règle d'un commit par commande compte aussi les commits de ces commandes
+- [x] ce que fait `git rebase`, qui ne lance aucun de ces hooks, est dit, et jugé au plus tard avant le push
