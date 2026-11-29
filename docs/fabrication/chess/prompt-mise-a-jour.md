@@ -40,6 +40,7 @@ Ta version date du 28 novembre. L'installeur t'imprimera les notes de version qu
 
 1. Le champ d'un refus, recopié. Le quatrième champ d'un refus du journal local des hooks, étage:contrôle, se cite désormais tel quel dans une entrée de la mémoire, nu ou entre accents graves : un type de référence (commit:, fichier:, url:…) ne s'ouvre qu'en début de mot, et un étage du journal n'est pas un dépôt (ton constat 5 du 28 novembre). Une référence après une espace, une parenthèse ou un accent grave reste vérifiée. (2026-11-29-a)
 2. Un texte qui cite un chemin protégé. La section du socle de ton AGENTS.md dit désormais qu'il s'écrit par l'outil d'écriture ou d'édition, pas par un script en ligne, que le hook refuse : un refus et un appel de plus, vus deux fois chez toi (ton constat 3 du 28 novembre). (2026-11-29-b)
+3. Les commits que le hook avant commit ne voit pas. git revert, git cherry-pick, git merge et git rebase --continue ne lancent pas ce hook : pour ton commit d'agent, prepare-commit-msg le juge désormais comme lui, la règle d'un commit par commande comprise, puis son message comme commit-msg (sauf une fusion, que git fait suivre de commit-msg). Refusé, le commit laisse ses changements dans l'index : git commit, dans une commande à part, le reprend. Une fusion se juge contre la base qu'aura son commit, et la fusion de la branche par défaut dans ta branche n'est plus refusée à tort. git rebase sans conflit et git am restent jugés au push (ton constat 2 du 28 novembre). (2026-11-29-c)
 
 ## La mise à jour
 

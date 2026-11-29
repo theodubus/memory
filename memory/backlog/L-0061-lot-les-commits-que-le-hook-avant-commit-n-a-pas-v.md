@@ -9,3 +9,9 @@ les hooks git d'`engine/socle/hooks.py`, leurs tests
 (`tests/test_hooks.py`), l'auto-test (`engine/socle/selftest.py`), le
 guide et les notes de version : un même jugement, qui se relit ensemble.
 Il change un garde-fou : revue adversariale.
+
+## Revues
+
+### Passe 1 — 2026-11-29
+
+Commits : 23fbcbc1..dba23859
