@@ -278,6 +278,35 @@ class TestCommitsQueLeHookAvantCommitNAPasVus(unittest.TestCase):
         self.git("commit", "-q", "--no-edit", agent=True)
         self.assertEqual(self.git("rev-list", "--count", "--merges", "HEAD").stdout.strip(), "1")
 
+    def test_un_commit_qu_aucun_hook_du_commit_n_a_juge_se_juge_au_push(self):
+        """`git am` ne lance aucun des hooks du commit que le socle pose ; le
+        hook avant envoi juge la plage qui part, et refuse le défaut que ce
+        commit porte (ADR-0121, point 5)."""
+        origine = self.racine.parent / (self.racine.name + "-origine.git")
+        self.addCleanup(shutil.rmtree, origine, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(origine)], check=True)
+        self.git("remote", "add", "origin", str(origine))
+        self.git("push", "-q", "origin", "main", hooks_git=False)
+        self.git("fetch", "-q", "origin")
+        self.git("checkout", "-q", "-b", "autre", "main")
+        self.canonique.write_text(self.canonique.read_text() + FAUX)
+        self.commit_sans_hooks("défaut")
+        correctif = self.git("format-patch", "-1", "--stdout", "autre").stdout
+        self.git("checkout", "-q", "travail")
+        trace = len(config.lire_trace(self.racine))
+        self.commande()
+        r = subprocess.run(["git", "am", "-q"], cwd=self.racine, input=correctif, capture_output=True, text=True,
+                           env={**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")},
+                                "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": SESSION, "GIT_COMMITTER_NAME": "t",
+                                "GIT_COMMITTER_EMAIL": "t@t"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.sujet(), "défaut")
+        self.assertFalse([l for l in config.lire_trace(self.racine)[trace:] if "\tgit-" in l])
+        self.commande()
+        r = self.git("push", "-q", "origin", "travail", agent=True, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("memoire.preuves", r.stdout + r.stderr)
+
     def test_hors_d_une_fusion_la_base_est_celle_de_la_branche(self):
         from socle import utils as outils
 
