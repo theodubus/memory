@@ -8,5 +8,5 @@ Le quatrième des lots de JA-0006 que Théo fait mener avant la pause
 condition de Théo (D-0252), par la voie qu'ADR-0123 décide, un workflow
 de l'atelier hors du gabarit. Une tâche, T-0239 : le workflow, son test
 (`tests/test_versions_de_python.py`) et l'architecture.
-Aucun garde-fou posé ni changé, aucun format lu par d'autres, moins de
-150 lignes : l'orchestrateur relit lui-même son diff (`socle-review`).
+Il ajoute à la CI de l'atelier, un format que d'autres parties lisent :
+revue adversariale (`socle-review`).
