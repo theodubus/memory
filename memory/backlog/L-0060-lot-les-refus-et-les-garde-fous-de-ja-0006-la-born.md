@@ -12,3 +12,9 @@ d'AGENTS.md (les gabarits de `engine/socle/templates/`), qu'un texte qui
 cite un chemin protégé s'écrit par l'outil d'écriture. B-0387, les
 commits que créent `git revert`, `git cherry-pick` et `git merge`, aura
 son lot, sur la réponse de Théo à sa question d'intention.
+
+## Revues
+
+### Passe 1 — 2026-11-29
+
+Commits : fd35d2dc..7bb25774
