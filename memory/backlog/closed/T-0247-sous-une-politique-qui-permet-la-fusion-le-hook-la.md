@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0247 — Sous une politique qui permet la fusion, le hook laisse passer gh api PUT sur la fusion de la pull request dont la tête est le commit local poussé par ce clone
 
-> statut : ouvert · origine : J-2026-11-30-C · besoin : B-0406 · lu : backlog@f02c51dd · ref : D-0259
+> statut : fait · origine : J-2026-11-30-C · besoin : B-0406 · lu : backlog@f02c51dd · ref : D-0259, ce commit
 
 Sous une politique dont la liste `[irreversible] tools` ne refuse pas
 `mcp__github__merge_pull_request` (ADR-0103), le hook de l'agent laisse
@@ -18,6 +18,6 @@ version, française et anglaise, le disent.
 
 ## Fait quand
 
-- [ ] un test fait passer, sous une politique qui permet la fusion, `gh api -X PUT repos/<o>/<r>/pulls/1/merge -f sha=<tête poussée>`, et refuser la même commande sous la politique par défaut
-- [ ] un test refuse, sous une politique qui permet la fusion, la fusion sans `sha`, avec un `sha` qui n'est pas la tête, avec une tête que ce clone n'a pas poussée, vers un autre dépôt, avec `--input`, et un autre `PUT` que la fusion
-- [ ] l'auto-test injecte la fusion d'une autre tête sous une politique qui la permet, et un témoin sain y fait passer celle de la tête poussée
+- [x] un test fait passer, sous une politique qui permet la fusion, `gh api -X PUT repos/<o>/<r>/pulls/1/merge -f sha=<tête poussée>`, et refuser la même commande sous la politique par défaut
+- [x] un test refuse, sous une politique qui permet la fusion, la fusion sans `sha`, avec un `sha` qui n'est pas la tête, avec une tête que ce clone n'a pas poussée, vers un autre dépôt, avec `--input`, et un autre `PUT` que la fusion
+- [x] l'auto-test injecte la fusion d'une autre tête sous une politique qui la permet, et un témoin sain y fait passer celle de la tête poussée
