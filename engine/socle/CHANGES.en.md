@@ -14,6 +14,22 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-30-c — The body of a test with destructured parameters, like Playwright's, is read whole
+
+In a brace block (`block = "braces"`), the body of a test began at the
+first brace of its line. For `test('…', async ({ page }) => {`, that was
+the one of `{ page }`, the destructuring of the fixtures that Playwright
+requires: the body read came down to ` page }) => {`, and `tests.creux`
+refused the test as without assertion, while it had some. Between
+parentheses, a brace opened after `(`, `,`, `=`, `:` or `[` now opens a
+value, not the body: a destructured parameter and its default value
+(`({ a, b } = {})`), an object passed as an argument (the details of a
+Playwright test, `test('…', { tag: '@fast' }, …)`), a type. The body of a
+function passed as an argument follows `=>`, `)` or a word, as before.
+
+To do: nothing; a test that `tests.creux` wrongly refused, or that an
+exemption kept, is now read with its assertions.
+
 ## 2026-11-30-b — On the update of a project without a recognized manifest, the copied engine no longer makes Python detected
 
 Without a recognized manifest (no `package.json`, no `pyproject.toml`, no

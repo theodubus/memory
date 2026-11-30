@@ -175,5 +175,64 @@ class TestFormesCourantes(unittest.TestCase):
         self.assertEqual(self.lire("python", texte), {"test_un": True, "test_vide": False, "test_deux": True})
 
 
+class TestParametresDestructures(unittest.TestCase):
+    """B-0409, T-0249 : relevé dans turtle_survival (D-0261). Le corps d'un
+    test commençait à la première accolade de sa ligne, celle de la
+    déstructuration des fixtures de Playwright (`async ({ page }) => {`) :
+    le corps lu se réduisait à ` page }) => {`, et le test passait pour
+    creux. Une accolade ouverte dans les parenthèses des paramètres n'est
+    pas le corps."""
+
+    def fonctions(self, texte) -> dict[str, tests_lecture.Fonction]:
+        return {f.nom: f for f in tests_lecture.extraire(texte, "x.spec.js", cfg("javascript"))}
+
+    def affirme(self, texte) -> dict[str, bool]:
+        c = cfg("javascript")
+        assertion = re.compile(c["assertion"])
+        fonctions = tests_lecture.extraire(texte, "x.spec.js", c)
+        aides = tests_lecture.aides_qui_affirment(fonctions, assertion, c)
+        return {f.nom: tests_lecture.affirme(f, assertion, aides, c) for f in fonctions if f.est_test}
+
+    def test_les_fixtures_de_playwright_sur_une_ligne(self):
+        f = self.fonctions("test('x', async ({ page }) => { expect(1).toBe(1) })\n")["x"]
+        self.assertEqual(f.lignes_corps, [" expect(1).toBe(1) })"])
+        self.assertEqual(self.affirme("test('x', async ({ page }) => { expect(1).toBe(1) })\n"), {"x": True})
+
+    def test_les_fixtures_de_playwright_sur_plusieurs_lignes(self):
+        texte = "test('x', async ({ page }) => {\n  await page.goto('/')\n  expect(1).toBe(1)\n})\n"
+        f = self.fonctions(texte)["x"]
+        self.assertEqual(f.lignes_corps, ["  await page.goto('/')", "  expect(1).toBe(1)", "})"])
+        self.assertEqual(f.fin, 4)
+        self.assertEqual(self.affirme(texte), {"x": True})
+
+    def test_une_valeur_par_defaut_destructuree(self):
+        texte = "it('x', async ({ a, b } = {}) => {\n  expect(a).toBe(b)\n})\n"
+        self.assertEqual(self.fonctions(texte)["x"].lignes_corps, ["  expect(a).toBe(b)", "})"])
+        self.assertEqual(self.affirme(texte), {"x": True})
+
+    def test_une_fonction_aux_parametres_destructures(self):
+        texte = "function f({ a }) {\n  expect(a).toBe(1)\n}\n"
+        f = self.fonctions(texte)["f"]
+        self.assertEqual(f.lignes_corps, ["  expect(a).toBe(1)", "}"])
+        self.assertEqual(f.fin, 3)
+
+    def test_un_corps_en_expression(self):
+        texte = "function aide(page) {\n  expect(page).toBeTruthy()\n}\ntest('x', ({ page }) => aide(page));\n"
+        f = self.fonctions(texte)["x"]
+        self.assertEqual(f.lignes_corps, ["test('x', ({ page }) => aide(page));"])
+        self.assertEqual(self.affirme(texte), {"x": True})
+
+    def test_les_details_d_un_test_de_playwright(self):
+        texte = "test('x', { tag: '@rapide' }, async ({ page }) => {\n  expect(1).toBe(1)\n})\n"
+        self.assertEqual(self.fonctions(texte)["x"].lignes_corps, ["  expect(1).toBe(1)", "})"])
+
+    def test_le_cas_simple_se_lit_comme_avant(self):
+        texte = "test('x', () => {\n  expect(1).toBe(1)\n})\ntest('vide', () => {\n  f()\n})\n"
+        fonctions = self.fonctions(texte)
+        self.assertEqual(fonctions["x"].lignes_corps, ["  expect(1).toBe(1)", "})"])
+        self.assertEqual(fonctions["vide"].lignes_corps, ["  f()", "})"])
+        self.assertEqual(self.affirme(texte), {"x": True, "vide": False})
+
+
 if __name__ == "__main__":
     unittest.main()

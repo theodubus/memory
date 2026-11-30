@@ -15,6 +15,23 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-30-c — Le corps d'un test aux paramètres déstructurés, comme ceux de Playwright, se lit en entier
+
+Dans un bloc à accolades (`block = "braces"`), le corps d'un test
+commençait à la première accolade de sa ligne. Pour
+`test('…', async ({ page }) => {`, c'était celle de `{ page }`, la
+déstructuration des fixtures que Playwright exige : le corps lu se
+réduisait à ` page }) => {`, et `tests.creux` refusait le test comme sans
+assertion, alors qu'il en contenait. Entre parenthèses, une accolade
+ouverte après `(`, `,`, `=`, `:` ou `[` ouvre désormais une valeur, pas le
+corps : un paramètre déstructuré et sa valeur par défaut
+(`({ a, b } = {})`), un objet passé en argument (les détails d'un test de
+Playwright, `test('…', { tag: '@rapide' }, …)`), un type. Le corps d'une
+fonction passée en argument suit `=>`, `)` ou un mot, comme avant.
+
+À faire : rien ; un test que `tests.creux` refusait à tort, ou qu'une
+exemption gardait, se lit désormais avec ses assertions.
+
 ## 2026-11-30-b — À la mise à jour d'un projet sans manifeste reconnu, le moteur copié ne fait plus détecter Python
 
 Sans manifeste reconnu (ni `package.json`, ni `pyproject.toml`, ni un
