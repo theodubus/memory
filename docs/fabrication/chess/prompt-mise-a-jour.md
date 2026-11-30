@@ -48,16 +48,29 @@ section du relevé : le prompt ne les fait plus ouvrir, et la section en
 sort ; son texte reste dans l'historique de ce fichier, au commit de
 L-0064.
 
+Le 30 novembre, chess a suivi ce prompt et reçu toutes les notes jusqu'à
+`2026-11-30-a`, dans sa pull request 335 (J-2026-11-30-J). Le lot L-0066
+le récrit depuis (D-0261) : « Ce qui change » porte les notes
+`2026-11-30-b` à `2026-11-30-d`, les trois défauts relevés dans
+turtle_survival. Le prompt dit aussi qu'il ne vaut que pour la mise à
+jour : l'agent de turtle_survival en avait recopié des phrases dans ses
+consignes durables (J-2026-11-30-I).
+
 ````text
-Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour.
+Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt ne vaut que pour cette mise à jour : n'en écris rien dans tes consignes durables.
 
 ## Ce qui change depuis ta version
 
-Ta version date du 29 novembre : tu as toutes les notes de version jusqu'à 2026-11-29-f. L'installeur t'imprimera celles que ta copie n'a pas ; ce qui suit dit ce qu'elles changent pour chess, et chaque point finit par les identifiants des notes qu'il couvre. Le détail d'une note se lit dans .socle/engine/socle/CHANGES.md.
+Ta version date du 30 novembre, ta pull request 335 : tu as toutes les notes de version jusqu'à 2026-11-30-a. L'installeur t'imprimera celles que ta copie n'a pas ; ce qui suit dit ce qu'elles changent pour chess, et chaque point finit par les identifiants des notes qu'il couvre. Le détail d'une note se lit dans .socle/engine/socle/CHANGES.md.
 
-### La livraison
+### L'installeur
 
-1. La fusion de ta pull request sans le serveur GitHub. Ta politique te permet de fusionner ta propre pull request : jusqu'ici, seul l'outil du serveur GitHub de ta session le pouvait, et le hook refusait gh api en PUT comme toute action externe. Une session neuve peut ne plus avoir ce serveur : seul gh api y joint alors GitHub. Sous ta politique, le hook laisse désormais passer gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<ta tête>, à trois conditions : le propriétaire et le dépôt de ton origine, en toutes lettres (pas {owner}/{repo}) ; un seul champ sha, égal en entier à ton commit de tête (git rev-parse HEAD) ; ce commit, que ton clone a poussé. GitHub ne fusionne alors que la pull request dont c'est la tête ; les conditions de la fusion ne changent pas (ta pull request seulement, CI verte sur ta tête, revue faite, aucune demande en attente sur son contenu). Le refus dit la condition qui manque. gh pr merge, tout autre PUT, PATCH ou DELETE par gh api et la fusion sous une politique qui ne la permet pas restent refusés. Si une fusion par gh api t'est refusée alors que les trois conditions tiennent, rapporte-moi la commande et le refus mot pour mot. (2026-11-30-a)
+1. La détection du langage. Sans manifeste reconnu, l'installeur concluait à Python sur les fichiers du moteur copié sous .socle/ ; il ne compte plus que ceux du projet, et un projet équipé dont rien ne dit le langage garde son adaptateur. Chess a son Cargo.toml : rien n'y change pour toi. (2026-11-30-b)
+2. Remplacer ton adaptateur. .socle/adapter.toml est protégé : relancé avec --adapter <fichier.toml> de son langage et d'un autre texte, l'installeur le garde, et dit chaque fichier protégé à citer avec son empreinte nouvelle, l'adaptateur et les workflows du socle quand ils en changent. Une demande qui les cite, chacun sur sa ligne, et donne à lire le fichier, que je valide ; puis l'installeur relancé depuis le projet avec le même --adapter (python3 .socle/socle install --target . --adapter <fichier.toml>) le remplace, sans que tu écrives un fichier protégé ni que la CI rougisse entre deux gestes. Pas pour cette mise à jour : ton adaptateur reste tel quel. (2026-11-30-d)
+
+### Les tests
+
+3. Le corps d'un test JavaScript. Le lecteur de tests prenait la déstructuration de ses paramètres (async ({ page }) => {, ou un objet passé avant lui) pour le début de son corps, et tests.creux pouvait refuser comme sans assertion un test qui en a. Il ne la prend plus. Si un test de ton interface n'était toléré, ou réécrit, que pour cela, dis-le-moi. (2026-11-30-c)
 
 ## La mise à jour
 
