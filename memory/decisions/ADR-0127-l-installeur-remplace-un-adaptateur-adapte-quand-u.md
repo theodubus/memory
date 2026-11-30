@@ -98,10 +98,7 @@ Un projet équipé change d'adaptateur en deux passages de l'installeur et
 une réponse de l'humain, sans écriture d'un fichier protégé par l'agent ni
 CI rouge entre deux gestes. Le guide (« Démarrer », et la mise à jour), la
 ligne `!!` de l'installeur et une note de version le disent ; l'auto-test
-injecte le remplacement sans demande validée, un test celui sous une
-validation d'une autre empreinte, et le témoin de l'auto-test fait passer
-en CI celui qu'une demande validée approuve. Une entrée que le verrou
-garde sous `[installed]` pour un fichier que la demande couvre se garde
-telle quelle : le verrou ne change pas. Pour
+injecte le remplacement sous une validation d'une autre empreinte, et son
+témoin fait passer en CI celui qu'une demande validée approuve. Pour
 défaire : retirer la branche de l'installeur qui remplace ; le fichier se
 garde alors à nouveau, et la voie de turtle_survival redevient la seule.
