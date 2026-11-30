@@ -222,6 +222,20 @@ class TestParametresDestructures(unittest.TestCase):
         self.assertEqual(f.lignes_corps, ["test('x', ({ page }) => aide(page));"])
         self.assertEqual(self.affirme(texte), {"x": True})
 
+    def test_un_corps_en_expression_sans_point_virgule(self):
+        # Revue de L-0066 : seul ou dernier de son fichier, il se lisait vide,
+        # ou s'étendait au test suivant.
+        texte = ("test('x', ({ page }) => expect(page).toBeTruthy())\n"
+                 "test('y', () => expect(1).toBe(1))\ntest('z', async ({ page }) => {\n  expect(2).toBe(2)\n})\n")
+        fonctions = self.fonctions(texte)
+        self.assertEqual(fonctions["x"].lignes_corps, ["test('x', ({ page }) => expect(page).toBeTruthy())"])
+        self.assertEqual(fonctions["y"].lignes_corps, ["test('y', () => expect(1).toBe(1))"])
+        self.assertEqual(fonctions["z"].lignes_corps, ["  expect(2).toBe(2)", "})"])
+        self.assertEqual(self.affirme("test('x', ({ page }) => expect(page).toBeTruthy())\n"), {"x": True})
+        # Une flèche en valeur par défaut, l'accolade du corps sur sa ligne.
+        texte = "function f(a = () => 1) {\n  expect(a()).toBe(1)\n}\n"
+        self.assertEqual(self.fonctions(texte)["f"].lignes_corps, ["  expect(a()).toBe(1)", "}"])
+
     def test_les_details_d_un_test_de_playwright(self):
         texte = "test('x', { tag: '@rapide' }, async ({ page }) => {\n  expect(1).toBe(1)\n})\n"
         self.assertEqual(self.fonctions(texte)["x"].lignes_corps, ["  expect(1).toBe(1)", "})"])

@@ -981,13 +981,16 @@ def _consigner_installes(cible: Path, avant: tuple[dict[str, str], set[str]], an
     lui, tel que la base ou un passage précédent l'avait laissé : changé par
     l'agent avant, il n'y entre pas, même fusionné ensuite. L'entrée d'un
     passage précédent reste tant qu'elle vaut. Ceux de `sauf`, qu'une demande
-    validée couvre déjà (ADR-0127), n'y entrent pas : le verrou n'en change
-    pas."""
+    validée couvre déjà (ADR-0127), gardent leur entrée d'avant telle quelle,
+    ou n'en ont pas : le verrou n'en change pas. Périmée, elle ne fait rien
+    reconnaître."""
     empreintes, changes_avant = avant
     anciens = ancien.get("installed") if isinstance(ancien.get("installed"), dict) else {}
-    installes = {c: h for c, h in sorted(_empreintes_protegees(cible).items())
+    installes = {c: h for c, h in _empreintes_protegees(cible).items()
                  if c not in sauf and (anciens.get(c) == h or (empreintes.get(c) != h and (
                      c not in changes_avant or empreintes.get(c) == anciens.get(c))))}
+    installes |= {c: anciens[c] for c in sauf if isinstance(anciens.get(c), str)}
+    installes = dict(sorted(installes.items()))
     if not installes:
         return
     p = cible / config.FORMAT_ACTUEL.lock

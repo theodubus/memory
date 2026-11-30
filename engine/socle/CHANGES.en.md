@@ -44,7 +44,10 @@ parentheses, a brace opened after `(`, `,`, `=`, `:` or `[` now opens a
 value, not the body: a destructured parameter and its default value
 (`({ a, b } = {})`), an object passed as an argument (the details of a
 Playwright test, `test('…', { tag: '@fast' }, …)`), a type. The body of a
-function passed as an argument follows `=>`, `)` or a word, as before.
+function passed as an argument follows `=>`, `)` or a word, as before. An
+arrow without braces and without `;`, ending on its line
+(`test('…', () => expect(x).toBe(1))`), is read as its whole statement:
+it was read empty, or ran on into the next test.
 
 To do: nothing; a test that `tests.creux` wrongly refused, or that an
 exemption kept, is now read with its assertions.

@@ -47,7 +47,10 @@ ouverte après `(`, `,`, `=`, `:` ou `[` ouvre désormais une valeur, pas le
 corps : un paramètre déstructuré et sa valeur par défaut
 (`({ a, b } = {})`), un objet passé en argument (les détails d'un test de
 Playwright, `test('…', { tag: '@rapide' }, …)`), un type. Le corps d'une
-fonction passée en argument suit `=>`, `)` ou un mot, comme avant.
+fonction passée en argument suit `=>`, `)` ou un mot, comme avant. Une
+flèche sans accolades et sans `;`, finie à sa ligne
+(`test('…', () => expect(x).toBe(1))`), se lit comme son instruction
+entière : elle se lisait vide, ou s'étendait au test suivant.
 
 À faire : rien ; un test que `tests.creux` refusait à tort, ou qu'une
 exemption gardait, se lit désormais avec ses assertions.

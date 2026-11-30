@@ -72,10 +72,14 @@ def _bloc_accolades(lignes: list[str], i: int, litteraux: str = LITTERAUX,
     d'`AVANT_UNE_VALEUR` n'est pas le corps : elle se saute jusqu'à sa
     fermante (B-0409). Sans accolade avant la fin de l'instruction (un `;`
     hors de toute parenthèse ou crochet : `fn f(x: [u8; 4]) {` en a un
-    dedans), le corps est l'instruction elle-même : une flèche sans
-    accolades de JavaScript."""
+    dedans ; ou, après une flèche `=>`, une ligne qui finit par la
+    parenthèse qui ferme la dernière ouverte), le corps est l'instruction
+    elle-même : une flèche sans accolades de JavaScript."""
     profondeur, debut, colonne, parentheses, valeur, precedent = 0, None, 0, 0, 0, ""
+    fleche = False
     for j in range(i, len(lignes)):
+        if debut is None and not valeur and fleche and parentheses <= 0 and precedent == ")" and j > i:
+            return lignes[i:j], j - 1  # une flèche sans accolades ni `;`, finie à sa ligne
         for k, c in enumerate(_masquer(lignes[j], litteraux, commentaire)):
             if debut is not None:
                 profondeur += (c == "{") - (c == "}")
@@ -94,8 +98,12 @@ def _bloc_accolades(lignes: list[str], i: int, litteraux: str = LITTERAUX,
                 valeur = 1
             elif c == "{":
                 debut, colonne, profondeur = j, k, 1
+            elif c == ">" and precedent == "=":
+                fleche = True
             if not c.isspace():
                 precedent = c
+    if debut is None and not valeur and fleche and parentheses <= 0 and precedent == ")":
+        return lignes[i:], len(lignes) - 1
     return (_couper(lignes[debut:], colonne) if debut is not None else []), len(lignes) - 1
 
 

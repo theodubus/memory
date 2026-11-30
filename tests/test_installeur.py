@@ -1046,6 +1046,29 @@ class TestRemplacerLAdaptateur(JeuSansManifeste):
                              attendue, chemin)
         self.assertIn("node-version: 24", (self.racine / ".github/workflows/socle.yml").read_text(encoding="utf-8"))
 
+    def test_un_verrou_qui_les_porte_deja_ne_change_pas(self):
+        """Revue de L-0066 : une mise à jour passée a inscrit au verrou, sous
+        `[installed]`, le workflow de CI et l'adaptateur ; le second passage
+        récrivait le verrou sans leurs entrées, et il était à citer lui
+        aussi."""
+        from socle import fingerprint as empreinte
+
+        verrou = self.racine / config.FORMAT_ACTUEL.lock
+        entrees = "".join(f'"{c}" = "{empreinte.fichier(self.racine / c)}"\n'
+                          for c in (".github/workflows/socle.yml", ".socle/adapter.toml"))
+        verrou.write_text(verrou.read_text(encoding="utf-8").rstrip("\n") + "\n\n[installed]\n" + entrees,
+                          encoding="utf-8")
+        self.commit()
+        _, sortie, _ = self.installer(str(self.nouveau))
+        lignes = self.lignes_d_empreinte(sortie)
+        self.assertNotIn(config.FORMAT_ACTUEL.lock, lignes)
+        verrou_avant = verrou.read_text(encoding="utf-8")
+        self.assertIn('".github/workflows/socle.yml"', verrou_avant)
+        self.demande(*lignes.items())
+        _, sortie, _ = self.installer(str(self.nouveau))
+        self.assertIn(".socle/adapter.toml remplacé, sur la demande validée D-0001", sortie)
+        self.assertEqual(verrou.read_text(encoding="utf-8"), verrou_avant)
+
     def test_la_validation_se_juge_comme_au_controle_des_fichiers_proteges(self):
         from socle import checks_ratchet, context as contexte, utils as outils
 

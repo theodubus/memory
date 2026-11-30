@@ -18,3 +18,6 @@ mise à jour de chess et de turtle_survival, et `MOTEUR_DE_CHESS`
 ### Passe 1 — 2026-11-30
 
 Commits : 8336702f..7d0f2686
+
+- Bloquant : le second passage récrivait le verrou sans les entrées `[installed]` de l'adaptateur et des workflows que la demande couvre ; corrigé, elles se gardent telles quelles
+- Ouvre : rien
