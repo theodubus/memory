@@ -15,6 +15,26 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-30-d — Un projet équipé remplace son adaptateur adapté par l'installeur, sur une demande validée qui cite son empreinte
+
+Relancé sur un projet équipé avec `--adapter <fichier.toml>`, l'installeur
+gardait `.socle/adapter.toml`, que le projet avait adapté, et disait de
+proposer le changement à l'humain par une demande ; rien ne le faisait
+ensuite, l'agent n'écrivant jamais un fichier protégé, et l'humain
+n'ayant pas de terminal en session cloud. Il le remplace désormais par le
+fichier donné quand une demande validée cite son chemin et l'empreinte de
+ce fichier, celle que `protege.fichiers` accepterait. Sans elle, il le
+garde, et sa ligne `!!` dit chaque fichier protégé à citer avec son
+empreinte nouvelle : l'adaptateur, et les workflows du socle qui s'en
+génèrent quand le remplacement les change. La demande validée,
+l'installeur relancé depuis le projet avec le même `--adapter`
+(`python3 .socle/socle install --target . --adapter <fichier.toml>`)
+remplace l'adaptateur, et le verrou n'en change pas. Le guide le dit,
+« Remplacer l'adaptateur ».
+
+À faire : rien ; un projet qui garde une adaptation faute d'avoir pu la
+poser peut désormais la proposer à l'humain par cette voie.
+
 ## 2026-11-30-c — Le corps d'un test aux paramètres déstructurés, comme ceux de Playwright, se lit en entier
 
 Dans un bloc à accolades (`block = "braces"`), le corps d'un test

@@ -14,6 +14,25 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-30-d — An equipped project replaces its adapted adapter through the installer, under a validated request that cites its fingerprint
+
+Run again on an equipped project with `--adapter <file.toml>`, the
+installer kept `.socle/adapter.toml`, which the project had adapted, and
+said to propose the change to the human through a request; nothing then
+made it, the agent never writing a protected file, and the human having
+no terminal in a cloud session. It now replaces it with the given file
+when a validated request cites its path and that file's fingerprint, the
+one that `protege.fichiers` would accept. Without it, it keeps it, and its
+`!!` line names each protected file to cite with its new fingerprint: the
+adapter, and the socle's workflows generated from it when the replacement
+changes them. With the request validated, the installer run again from the
+project with the same `--adapter` (`python3 .socle/socle install --target
+. --adapter <file.toml>`) replaces the adapter, and the lock does not
+change. The guide says so, "Replacing the adapter".
+
+To do: nothing; a project that keeps an adaptation for want of being able
+to lay it can now propose it to the human this way.
+
 ## 2026-11-30-c — The body of a test with destructured parameters, like Playwright's, is read whole
 
 In a brace block (`block = "braces"`), the body of a test began at the
