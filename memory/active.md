@@ -26,7 +26,8 @@ nombre. Sa réponse se consigne en séance.
 2. Ensuite, la pause reprend : rien ne se mène, sauf un bloquant majeur
    que Théo rapporte de chess (C-0029@4ec7bc8f).
 3. À la reprise du socle : un lot de B-0400 à B-0403 (T-0244, T-0245 ;
-   B-0400 et B-0402 ensemble). Puis la clôture de JA-0006 selon la
+   B-0400 et B-0402 ensemble), et B-0407, le retour de chess du
+   30 novembre (verify --fast ne prédit pas le refus avant push). Puis la clôture de JA-0006 selon la
    réponse sur le critère 5, et une mise à jour de chess.
 4. Après JA-0006 : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188,
    B-0369.
