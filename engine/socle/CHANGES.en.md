@@ -14,6 +14,22 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-11-30-b — On the update of a project without a recognized manifest, the copied engine no longer makes Python detected
+
+Without a recognized manifest (no `package.json`, no `pyproject.toml`, no
+other), the installer concluded Python as soon as a `.py` file was in the
+repository, those of the engine copied under `.socle/` included: on the
+update of such a project, it announced “python (detected)” and laid
+`.socle/adapters/python.toml` in a project that has no Python. It now
+counts only the project's files, outside the socle, `.claude/` and the
+third-party paths. An equipped project whose language nothing tells, an
+adapter of its own, keeps its main adapter as it is on an update without
+`--adapter`. The line that an adapter removed by hand leaves in the lock,
+under `[installed]`, goes away on the next update.
+
+To do: nothing; the lock, protected, changes on the update and is cited
+in its request, with the other protected files it changes.
+
 ## 2026-11-30-a — Under a policy that allows the merge, the agent merges its pull request with `gh api`
 
 A policy that removes the merge from the `[irreversible] tools` list let

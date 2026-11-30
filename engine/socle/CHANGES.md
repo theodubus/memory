@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-11-30-b — À la mise à jour d'un projet sans manifeste reconnu, le moteur copié ne fait plus détecter Python
+
+Sans manifeste reconnu (ni `package.json`, ni `pyproject.toml`, ni un
+autre), l'installeur concluait à Python dès qu'un fichier `.py` était dans
+le dépôt, ceux du moteur copié sous `.socle/` compris : à la mise à jour
+d'un tel projet, il annonçait « python (détecté) » et posait
+`.socle/adapters/python.toml` dans un projet qui n'a pas de Python. Il ne
+compte désormais que les fichiers du projet, hors du socle, de `.claude/`
+et des chemins tiers. Un projet équipé dont rien ne dit le langage, un
+adaptateur qui lui est propre, garde à la mise à jour sans `--adapter` son
+adaptateur principal tel quel. La ligne qu'un adaptateur retiré à la main
+laisse au verrou, sous `[installed]`, s'en va à la mise à jour suivante.
+
+À faire : rien ; le verrou, protégé, change à la mise à jour et se cite
+dans sa demande, avec les autres fichiers protégés qu'elle change.
+
 ## 2026-11-30-a — Sous une politique qui permet la fusion, l'agent fusionne sa pull request par `gh api`
 
 Une politique qui retire la fusion de la liste `[irreversible] tools`

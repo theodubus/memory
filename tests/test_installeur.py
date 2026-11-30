@@ -913,6 +913,66 @@ class TestSousDossiers(unittest.TestCase):
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestSansManifesteReconnu(unittest.TestCase):
+    """B-0408, T-0248 : turtle_survival, un jeu en JavaScript sans
+    `package.json`, équipé d'un adaptateur qui lui est propre. Relancé sans
+    `--adapter`, l'installeur comptait les fichiers Python du moteur copié
+    sous `.socle/` et y posait un adaptateur Python (D-0261)."""
+
+    def setUp(self):
+        self.racine = depot({"index.html": "<script src=\"jeu.js\"></script>\n",
+                             "jeu.js": "export function pas(x) { return x + 1 }\n"})
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        propre = Path(tempfile.mkdtemp(prefix="socle-adaptateur-propre-"))
+        self.addCleanup(shutil.rmtree, propre, ignore_errors=True)
+        self.propre = propre / "jeu.toml"
+        self.propre.write_text((installeur.ADAPTATEURS / "javascript.toml").read_text(encoding="utf-8")
+                               + "\n# Propre au jeu.\n", encoding="utf-8")
+
+    def installer(self, *adaptateurs) -> tuple[int, str, str]:
+        sortie, erreurs = io.StringIO(), io.StringIO()
+        with redirect_stdout(sortie), redirect_stderr(erreurs):
+            code = installeur.installer(self.racine, list(adaptateurs) or "auto", "@essai", adoption=False,
+                                        source=MOTEUR)
+        return code, sortie.getvalue(), erreurs.getvalue()
+
+    def commit(self):
+        env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "SOCLE_HOOKS_OFF": "1"}
+        subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True, env=env)
+        subprocess.run(["git", "-c", "user.name=essai", "-c", "user.email=essai@exemple.org", "-c",
+                        "core.hooksPath=/dev/null", "commit", "-q", "-m", "essai"], cwd=self.racine, check=True,
+                       env=env)
+
+    def test_le_python_du_moteur_copie_ne_fait_pas_detecter_python(self):
+        code, _, erreurs = self.installer(str(self.propre))
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertTrue((self.racine / ".socle/engine/socle/cli.py").is_file())
+        self.assertIsNone(installeur.detecter_adaptateur(self.racine))
+        self.assertEqual(installeur.detecter_adaptateurs(self.racine), [])
+        # Un projet qui a ses propres fichiers Python les garde détectés.
+        (self.racine / "outils").mkdir()
+        (self.racine / "outils/niveaux.py").write_text("NIVEAUX = 3\n", encoding="utf-8")
+        self.assertEqual(installeur.detecter_adaptateur(self.racine), "python")
+
+    def test_la_mise_a_jour_sans_adapter_garde_le_sien_sans_poser_python(self):
+        code, _, erreurs = self.installer(str(self.propre))
+        self.assertIn(code, (0, 1), erreurs)
+        # Comme chez turtle_survival : l'adaptateur Python qu'une mise à jour
+        # avait posé, retiré à la main, sa ligne restée au verrou.
+        verrou = self.racine / config.FORMAT_ACTUEL.lock
+        verrou.write_text(verrou.read_text(encoding="utf-8").rstrip("\n") + "\n\n[installed]\n"
+                          '".socle/adapters/python.toml" = "sha256:0123456789abcdef"\n', encoding="utf-8")
+        self.commit()
+        code, sortie, erreurs = self.installer()
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertNotIn("python", sortie.split("\n", 2)[1], sortie)
+        self.assertFalse((self.racine / ".socle/adapters/python.toml").exists())
+        self.assertNotIn("python.toml", verrou.read_text(encoding="utf-8"))
+        self.assertEqual((self.racine / ".socle/adapter.toml").read_text(encoding="utf-8"),
+                         self.propre.read_text(encoding="utf-8"))
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestKotlinHorsJvm(unittest.TestCase):
     """B-0147, D-0191 : un module multiplateforme ou Android, que les
     commandes JVM de la copie `kotlin` ne servent pas, se dit à

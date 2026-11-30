@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0066 — Lot — trois défauts relevés dans turtle_survival : détection de Python, corps d'un test JavaScript, remplacement d'un adaptateur adapté (D-0261)
 
-> statut : ouvert · origine : J-2026-11-30-K · après : L-0065, T-0248, T-0249, T-0250 · lu : backlog@b92ae05c · ref : D-0261
+> statut : en cours · origine : J-2026-11-30-K · après : L-0065, T-0248, T-0249, T-0250 · lu : backlog@b92ae05c · ref : D-0261 · utilisation-début : 1 %, 22 %
 
 Les trois défauts que Théo fait corriger pendant la pause (D-0261),
 relevés dans turtle_survival : chacun reproduit par un test qui échoue,

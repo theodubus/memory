@@ -132,9 +132,11 @@ def detecter_langage(cible: Path) -> str | None:
 
 def detecter_adaptateur(cible: Path) -> str | None:
     """L'adaptateur maintenu qui convient au dépôt, déduit de ses fichiers ;
-    `None` si rien ne le dit : la question revient alors à l'humain."""
+    `None` si rien ne le dit : la question revient alors à l'humain. Les
+    fichiers du socle et de `.claude/` ne comptent pas : à la mise à jour,
+    le moteur copié sous `.socle/` ferait conclure à Python (B-0408)."""
     langage = detecter_langage(cible)
-    fichiers = outils.fichiers_courants(cible)
+    fichiers = _fichiers_du_projet(cible)
     if langage is None and any(f.endswith(".py") for f in fichiers):
         langage = "python"
     if langage != "python":
@@ -1376,12 +1378,18 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
     # (ADR-0051, point 6).
     demandes_ = [adaptateur] if isinstance(adaptateur, str) else list(adaptateur) or ["auto"]
     noms, detectes, nommes = [], False, set()
+    principal = cible / ch.adaptateur
     for n in demandes_:
         if n != "auto":
             noms += [n] if n not in noms else []
             nommes.add(n)
             continue
         trouves = detecter_adaptateurs(cible)
+        if not trouves and not noms and n == demandes_[-1] and principal.is_file():
+            # Un projet équipé dont rien ne dit le langage, un adaptateur qui
+            # lui est propre : la mise à jour garde son principal, tel quel
+            # (B-0408).
+            continue
         if not trouves and not noms and n == demandes_[-1]:
             connus = "|".join(sorted(x.stem for x in ADAPTATEURS.glob("*.toml")))
             print(trad("refus : langage non détecté (aucun de Cargo.toml, pyproject.toml, go.mod, pom.xml, "
@@ -1414,10 +1422,13 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
             de_fichier.add(nom)
     # Le principal : celui que le projet a déjà, sinon le premier nommé. Un
     # autre adaptateur du même langage que lui ne s'ajoute pas.
-    principal = cible / ch.adaptateur
     texte_principal = principal.read_text(encoding="utf-8") if principal.is_file() else ""
     langage_principal = (str(config.lire_toml(texte_principal).get("language") or "") if principal.is_file()
                          else charges[0][2])
+    if not charges:
+        # Rien de détecté ni de nommé, sur un projet équipé : son principal
+        # seul, gardé tel quel (B-0408).
+        charges.append((langage_principal or principal.stem, texte_principal, langage_principal, False))
     texte_adaptateur, nom_adaptateur = charges[0][1], charges[0][0]
     langages, autres, sans_langage = {langage_principal}, [], []
     # Les copies déjà posées pour les autres langages : un adaptateur de leur
