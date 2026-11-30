@@ -31,7 +31,7 @@ Jusqu'ici, sous une politique qui la permet, seul l'outil de fusion du serveur G
 1. Si le clone est superficiel (git rev-parse --is-shallow-repository répond true), complète son historique : git fetch --unshallow.
 2. Supprime un /tmp/socle resté d'avant, puis clone le socle à jour :
    git clone --depth 1 https://github.com/theodubus/socle /tmp/socle
-3. Sur une branche de travail neuve, partie de main, à la racine du dépôt :
+3. À la racine du dépôt, sur la branche de ta pull request ouverte s'il y en a une (une seule pull request ouverte à la fois), sinon sur une branche de travail neuve, partie de main :
    PYTHONPATH=/tmp/socle python3 -m socle install --target .
    Ne redonne ni l'adaptateur ni --owner : ceux du projet sont en place, et l'installeur les garde.
 4. Fais ce que demande chaque note de version que l'installeur imprime en entier. Lis ensuite le reste de sa sortie, et vérifie :
