@@ -21,6 +21,15 @@ Toucher au refus change un garde-fou : la spécification porte son modèle
 de menace (une fusion par `gh api` vers une autre branche que celle de
 l'agent, une autre pull request que la sienne, une CI pas verte).
 
+Une issue sans toucher au socle : le connecteur GitHub de claude.ai,
+connecté sur le compte, rendrait un outil de fusion à chaque session
+neuve de ce compte. Le hook ne reconnaît les outils irréversibles que
+sous le préfixe exact `mcp__github__` (`IRREVERSIBLES_OUTILS`, comparé
+par `re.fullmatch`) : un connecteur dont les outils portent un autre
+préfixe échapperait à tous ces refus, fusion comprise, même sous une
+politique qui ne la permet pas. Le nom de ses outils est à relever dans
+une session avant de compter sur lui.
+
 ## Satisfait quand
 
 - [ ] Dans une session sans le serveur GitHub, sous une politique qui permet
