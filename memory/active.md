@@ -24,7 +24,7 @@ Recommandé : en nombre. Sa réponse se consigne en séance.
 2. La pause reprend : rien ne se mène, sauf un bloquant majeur que Théo
    rapporte de chess (C-0029@4ec7bc8f).
 3. À la reprise : un lot de B-0400 à B-0403 (T-0244, T-0245 ; B-0400 et
-   B-0402 ensemble ; B-0400 tient compte d'ADR-0126), et B-0407. Puis la
+   B-0402 ensemble ; B-0400 tient compte d'ADR-0126), B-0407 et B-0408. Puis la
    clôture de JA-0006 selon la réponse sur le critère 5, et une mise à
    jour de chess.
 4. Après JA-0006 : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188,
