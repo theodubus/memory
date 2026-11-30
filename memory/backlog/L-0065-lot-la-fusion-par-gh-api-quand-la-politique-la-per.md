@@ -10,3 +10,9 @@ verte, sous une politique qui la permet), ses tests
 (`tests/test_garde.py`) et l'auto-test (`engine/socle/selftest.py`), le
 guide, le skill `socle-batch`, les notes de version, puis le prompt de
 la mise à jour de chess. Un garde-fou change : revue sans contexte.
+
+## Revues
+
+### Passe 1 — 2026-11-30
+
+Commits : 077d48c6..583c9a22
