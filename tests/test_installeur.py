@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -910,6 +911,193 @@ class TestSousDossiers(unittest.TestCase):
         ecarts = checks_tests.ecarts_au_contrat({"capabilities": {"format": {"absent": "rien"}}})
         self.assertIn("capacité « format » : ni `command`, ni `absent` avec `replacement`", ecarts)
         self.assertTrue(any("`[tests]`" in e for e in ecarts))
+
+
+class JeuSansManifeste(unittest.TestCase):
+    """Comme turtle_survival : un jeu en JavaScript sans `package.json`,
+    équipé d'un adaptateur qui lui est propre (D-0261)."""
+
+    def setUp(self):
+        self.racine = depot({"index.html": "<script src=\"jeu.js\"></script>\n",
+                             "jeu.js": "export function pas(x) { return x + 1 }\n"})
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        propre = Path(tempfile.mkdtemp(prefix="socle-adaptateur-propre-"))
+        self.addCleanup(shutil.rmtree, propre, ignore_errors=True)
+        self.propre = propre / "jeu.toml"
+        self.propre.write_text((installeur.ADAPTATEURS / "javascript.toml").read_text(encoding="utf-8")
+                               + "\n# Propre au jeu.\n", encoding="utf-8")
+
+    def installer(self, *adaptateurs) -> tuple[int, str, str]:
+        sortie, erreurs = io.StringIO(), io.StringIO()
+        with redirect_stdout(sortie), redirect_stderr(erreurs):
+            code = installeur.installer(self.racine, list(adaptateurs) or "auto", "@essai", adoption=False,
+                                        source=MOTEUR)
+        return code, sortie.getvalue(), erreurs.getvalue()
+
+    def commit(self):
+        env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "SOCLE_HOOKS_OFF": "1"}
+        subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True, env=env)
+        subprocess.run(["git", "-c", "user.name=essai", "-c", "user.email=essai@exemple.org", "-c",
+                        "core.hooksPath=/dev/null", "commit", "-q", "-m", "essai"], cwd=self.racine, check=True,
+                       env=env)
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestSansManifesteReconnu(JeuSansManifeste):
+    """B-0408, T-0248 : relancé sans `--adapter`, l'installeur comptait les
+    fichiers Python du moteur copié sous `.socle/` et posait un adaptateur
+    Python dans un projet qui n'en a pas."""
+
+    def test_le_python_du_moteur_copie_ne_fait_pas_detecter_python(self):
+        code, _, erreurs = self.installer(str(self.propre))
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertTrue((self.racine / ".socle/engine/socle/cli.py").is_file())
+        self.assertIsNone(installeur.detecter_adaptateur(self.racine))
+        self.assertEqual(installeur.detecter_adaptateurs(self.racine), [])
+        # Un projet qui a ses propres fichiers Python les garde détectés.
+        (self.racine / "outils").mkdir()
+        (self.racine / "outils/niveaux.py").write_text("NIVEAUX = 3\n", encoding="utf-8")
+        self.assertEqual(installeur.detecter_adaptateur(self.racine), "python")
+
+    def test_la_mise_a_jour_sans_adapter_garde_le_sien_sans_poser_python(self):
+        code, _, erreurs = self.installer(str(self.propre))
+        self.assertIn(code, (0, 1), erreurs)
+        # Comme chez turtle_survival : l'adaptateur Python qu'une mise à jour
+        # avait posé, retiré à la main, sa ligne restée au verrou.
+        verrou = self.racine / config.FORMAT_ACTUEL.lock
+        verrou.write_text(verrou.read_text(encoding="utf-8").rstrip("\n") + "\n\n[installed]\n"
+                          '".socle/adapters/python.toml" = "sha256:0123456789abcdef"\n', encoding="utf-8")
+        self.commit()
+        code, sortie, erreurs = self.installer()
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertNotIn("python", sortie.split("\n", 2)[1], sortie)
+        self.assertFalse((self.racine / ".socle/adapters/python.toml").exists())
+        self.assertNotIn("python.toml", verrou.read_text(encoding="utf-8"))
+        self.assertEqual((self.racine / ".socle/adapter.toml").read_text(encoding="utf-8"),
+                         self.propre.read_text(encoding="utf-8"))
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestRemplacerLAdaptateur(JeuSansManifeste):
+    """B-0410, T-0250, ADR-0127 : un projet équipé remplace l'adaptateur
+    qu'il a adapté par le fichier donné par `--adapter`, sur une demande
+    validée qui cite son chemin et l'empreinte de son texte ; sans elle,
+    l'installeur le garde et dit quoi demander."""
+
+    def setUp(self):
+        super().setUp()
+        code, _, erreurs = self.installer(str(self.propre))
+        self.assertIn(code, (0, 1), erreurs)
+        self.commit()
+        self.avant = (self.racine / ".socle/adapter.toml").read_text(encoding="utf-8")
+        # Le texte nouveau change aussi l'étape de CI qui s'en génère.
+        self.nouveau = self.propre.with_name("jeu-corrige.toml")
+        self.nouveau.write_text(self.avant.replace("node-version: 22", "node-version: 24"), encoding="utf-8")
+        self.assertNotEqual(self.nouveau.read_text(encoding="utf-8"), self.avant)
+
+    def demande(self, *lignes: tuple[str, str], reponse: str | None = "valider"):
+        """D-0001, qui cite chaque fichier de `lignes` à son empreinte, et sa
+        réponse."""
+        from socle import requests as demandes
+
+        chemin = self.racine / "memory/requests/D-0001-remplacer-l-adaptateur.md"
+        chemin.write_text("# D-0001 — Remplacer l'adaptateur du jeu\n\n> date : 2026-11-30\n\n## Question\n\n"
+                          "Remplacer l'adaptateur du jeu par jeu-corrige.toml ?\n\n## Réponses possibles\n\n"
+                          "- `valider` — il est remplacé.\n- `refuser` — il se garde.\n\n## Éléments cités\n\n"
+                          + "".join(f"`{c}` `{e}`\n" for c, e in lignes), encoding="utf-8")
+        if reponse:
+            d = next(x for x in demandes.toutes(self.racine, None) if x.id == "D-0001")
+            demandes.ecrire_reponse(self.racine, d, reponse, "", "Théo", "2026-11-30")
+
+    def lignes_d_empreinte(self, sortie: str) -> dict[str, str]:
+        bloc = sortie.split("jeu-corrige non posé", 1)[1].split("\n  - ", 1)[0]
+        return dict(re.findall(r"`([^`]+)` `(sha256:[0-9a-f]{16})`", bloc))
+
+    def test_sans_demande_validee_il_garde_et_dit_quoi_demander(self):
+        code, sortie, erreurs = self.installer(str(self.nouveau))
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertEqual((self.racine / ".socle/adapter.toml").read_text(encoding="utf-8"), self.avant)
+        self.assertIn("!! jeu-corrige non posé : .socle/adapter.toml existe déjà pour javascript, et se garde",
+                      sortie)
+        self.assertIn(f"`python3 .socle/socle install --target . --adapter {self.nouveau}`", sortie)
+        lignes = self.lignes_d_empreinte(sortie)
+        self.assertEqual(lignes[".socle/adapter.toml"],
+                         installeur.empreinte_du_texte(self.nouveau.read_text(encoding="utf-8")))
+        self.assertIn(".github/workflows/socle.yml", lignes)
+
+    def test_une_demande_validee_qui_cite_son_empreinte_le_remplace(self):
+        _, sortie, _ = self.installer(str(self.nouveau))
+        lignes = self.lignes_d_empreinte(sortie)
+        self.demande(*lignes.items())
+        verrou = self.racine / config.FORMAT_ACTUEL.lock
+        verrou_avant = verrou.read_text(encoding="utf-8")
+        code, sortie, erreurs = self.installer(str(self.nouveau))
+        # Couvert par sa demande, l'adaptateur n'entre pas au verrou sous
+        # `[installed]` : le verrou ne change pas, il n'est pas à citer.
+        self.assertEqual(verrou.read_text(encoding="utf-8"), verrou_avant)
+        self.assertIn(code, (0, 1), erreurs)
+        self.assertIn(".socle/adapter.toml remplacé, sur la demande validée D-0001", sortie)
+        self.assertNotIn("non posé", sortie)
+        self.assertEqual((self.racine / ".socle/adapter.toml").read_text(encoding="utf-8"),
+                         self.nouveau.read_text(encoding="utf-8"))
+        # Chaque fichier que la ligne `!!` disait à citer a l'empreinte dite.
+        for chemin, attendue in lignes.items():
+            self.assertEqual(installeur.empreinte_du_texte((self.racine / chemin).read_text(encoding="utf-8")),
+                             attendue, chemin)
+        self.assertIn("node-version: 24", (self.racine / ".github/workflows/socle.yml").read_text(encoding="utf-8"))
+
+    def test_un_verrou_qui_les_porte_deja_ne_change_pas(self):
+        """Revue de L-0066 : une mise à jour passée a inscrit au verrou, sous
+        `[installed]`, le workflow de CI et l'adaptateur ; le second passage
+        récrivait le verrou sans leurs entrées, et il était à citer lui
+        aussi."""
+        from socle import fingerprint as empreinte
+
+        verrou = self.racine / config.FORMAT_ACTUEL.lock
+        entrees = "".join(f'"{c}" = "{empreinte.fichier(self.racine / c)}"\n'
+                          for c in (".github/workflows/socle.yml", ".socle/adapter.toml"))
+        verrou.write_text(verrou.read_text(encoding="utf-8").rstrip("\n") + "\n\n[installed]\n" + entrees,
+                          encoding="utf-8")
+        self.commit()
+        _, sortie, _ = self.installer(str(self.nouveau))
+        lignes = self.lignes_d_empreinte(sortie)
+        self.assertNotIn(config.FORMAT_ACTUEL.lock, lignes)
+        verrou_avant = verrou.read_text(encoding="utf-8")
+        self.assertIn('".github/workflows/socle.yml"', verrou_avant)
+        self.demande(*lignes.items())
+        _, sortie, _ = self.installer(str(self.nouveau))
+        self.assertIn(".socle/adapter.toml remplacé, sur la demande validée D-0001", sortie)
+        self.assertEqual(verrou.read_text(encoding="utf-8"), verrou_avant)
+
+    def test_la_validation_se_juge_comme_au_controle_des_fichiers_proteges(self):
+        from socle import checks_ratchet, context as contexte, utils as outils
+
+        texte = self.nouveau.read_text(encoding="utf-8")
+        chemin = config.FORMAT_ACTUEL.adaptateur
+        self.assertIsNone(installeur.validation_du_remplacement(self.racine, chemin, texte))
+        lignes = dict(installeur.fichiers_du_remplacement(self.racine, config.FORMAT_ACTUEL, "fr", texte, []))
+        self.assertEqual(lignes[chemin], installeur.empreinte_du_texte(texte))
+        self.demande(*lignes.items())
+        self.assertEqual(installeur.validation_du_remplacement(self.racine, chemin, texte).id, "D-0001")
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent",
+                                base=outils.base_de_travail(self.racine))
+        self.assertEqual(checks_ratchet.validation_d_un_fichier(ctx, chemin, "sha256:0123456789abcdef",
+                                                                lignes[chemin]).id, "D-0001")
+        self.assertIsNone(checks_ratchet.validation_d_un_fichier(ctx, chemin, "sha256:0123456789abcdef"))
+        # Le workflow du balayage prépare les outils de l'adaptateur donné.
+        self.assertIn("node-version: 24", installeur.workflow_de_balayage([texte]))
+
+    def test_une_demande_en_attente_ou_d_une_autre_empreinte_le_garde(self):
+        empreinte = installeur.empreinte_du_texte(self.nouveau.read_text(encoding="utf-8"))
+        for cas, cite, reponse in (("en attente", empreinte, None), ("refusée", empreinte, "refuser"),
+                                   ("autre empreinte", "sha256:0123456789abcdef", "valider")):
+            with self.subTest(cas):
+                for f in (self.racine / "memory/requests").glob("D-0001-*"):
+                    f.unlink()
+                self.demande((".socle/adapter.toml", cite), reponse=reponse)
+                _, sortie, _ = self.installer(str(self.nouveau))
+                self.assertIn("jeu-corrige non posé", sortie)
+                self.assertEqual((self.racine / ".socle/adapter.toml").read_text(encoding="utf-8"), self.avant)
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")

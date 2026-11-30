@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0408 — À la mise à jour d'un projet sans manifeste reconnu, l'installeur détecte Python dans le moteur que le socle y a copié
 
-> statut : ouvert · origine : J-2026-11-30-I · lu : backlog@5646fa13 · ref : D-0261 · priorité : haute
+> statut : fait · origine : J-2026-11-30-I · lu : backlog@5646fa13 · ref : D-0261, ce commit · priorité : haute
 
 Vu à la mise à jour de turtle_survival, le 30 novembre : un jeu en
 JavaScript sans `package.json`, équipé avec un adaptateur qui lui est
@@ -23,4 +23,4 @@ pas encore : seule la mise à jour est touchée.
 
 ## Satisfait quand
 
-- [ ] La mise à jour d'un projet sans manifeste reconnu ni fichier Python à lui ne détecte ni ne pose d'adaptateur Python
+- [x] La mise à jour d'un projet sans manifeste reconnu ni fichier Python à lui ne détecte ni ne pose d'adaptateur Python
