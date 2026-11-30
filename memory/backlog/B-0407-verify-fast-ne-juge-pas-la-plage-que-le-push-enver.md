@@ -29,6 +29,10 @@ de `plage_poussee` le dit des dispenses et des validations plus
 anciennes de la branche). Le refus avant push reste juste ; c'est la
 vérification rapide qui ne le prédit pas.
 
+Vu une seconde fois le même jour, dans l'atelier (J-2026-11-30-F) : le
+hook avant push a refusé `memoire.ajout-seul` et `docs.correspondance`
+sur la plage qui part, que `verify --fast` laissait passer.
+
 À trancher dans sa spécification : où juger aussi la plage depuis le
 dernier push (la vérification rapide, le hook avant commit, le contrôle
 de fin de tour), et ce que ce second jugement coûte en temps.

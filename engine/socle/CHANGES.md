@@ -27,7 +27,7 @@ sha=<tête>`, à trois conditions : le dépôt de l'origine du clone, écrit
 en toutes lettres ; un seul champ `sha`, égal au commit de tête du
 projet ; ce commit, poussé par ce clone. GitHub ne fusionne alors que la
 pull request dont c'est la tête. Le refus dit la condition qui manque.
-`gh pr merge`, toute autre écriture par `gh api` et la fusion sous une
+`gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par `gh api` et la fusion sous une
 politique qui ne la permet pas restent refusés. Le guide, « La fusion
 par l'agent », et le skill `socle-batch` le disent.
 

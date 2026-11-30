@@ -26,8 +26,8 @@ conditions: the repository of the clone's origin, written out; a single
 `sha` field, equal to the project's head commit; that commit, pushed by
 this clone. GitHub then merges only the pull request whose head it is.
 The refusal says which condition is missing. `gh pr merge`, any other
-write through `gh api` and the merge under a policy that does not allow
-it stay refused. The guide, “Merging by the agent”, and the
+`PUT`, `PATCH` or `DELETE` through `gh api` and the merge under a policy
+that does not allow it stay refused. The guide, “Merging by the agent”, and the
 `socle-batch` skill say so.
 
 To do: nothing; the update copies the engine, and the `socle-batch`

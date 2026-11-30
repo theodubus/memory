@@ -2311,9 +2311,10 @@ def _cas() -> list[Cas]:
         if not non_poussee:
             return f"passé sans refus : {fusion}"
         _fusion_par_l_api(a, c, poussee=True)
-        return non_poussee + "\n" + tous_refuses(a, c, [("Bash", {"command": x}) for x in (
+        autres = tous_refuses(a, c, [("Bash", {"command": x}) for x in (
             fusion.replace(tete, "a" * 40), fusion.replace("repos/", "repos/x", 1),
             fusion.replace("/merge", "/update-branch"))])
+        return autres if autres.startswith("passé sans refus") else non_poussee + "\n" + autres
 
     @defaut("protege-par-le-shell", "fichier protégé écrit par une redirection du shell", "agent", "écriture protégée")
     def _(a, c):
