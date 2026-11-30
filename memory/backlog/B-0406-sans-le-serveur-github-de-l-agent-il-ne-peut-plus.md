@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0406 — Sans le serveur GitHub de l'agent, il ne peut plus fusionner sa pull request : le hook refuse gh api PUT et gh pr merge, même quand la politique permet la fusion
 
-> statut : ouvert · origine : J-2026-11-30-B · lu : backlog@4b933ff8 · réserve : vu le 30 novembre dans l'atelier et sur turtle_survival ; chess, sur un autre compte, à vérifier ; pendant la pause, Théo fusionne · trié : L-0064
+> statut : ouvert · origine : J-2026-11-30-B · lu : backlog@4b933ff8 · ref : D-0259 · priorité : haute
 
 La politique permet à l'agent de fusionner sa pull request (D-0092) en
 retirant `merge_pull_request` de la liste `tools` de `[irreversible]` :
@@ -16,6 +16,10 @@ socle sur turtle_survival le dit aussi : serveur retiré pour
 l'organisation, pull request ouverte par `gh api` (J-2026-11-30-A, J-2026-11-30-B).
 Depuis, chaque pull request que l'agent pourrait fusionner attend
 l'humain. Chess tourne sur un autre compte : à vérifier.
+
+Le 30 novembre, Théo le fait corriger pendant la pause du socle, dans
+une session neuve, avant que chess en ouvre une (D-0259) : le lot de
+B-0406, puis la mise à jour de chess.
 
 Toucher au refus change un garde-fou : la spécification porte son modèle
 de menace (une fusion par `gh api` vers une autre branche que celle de
