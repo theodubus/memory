@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0406 — Sans le serveur GitHub de l'agent, il ne peut plus fusionner sa pull request : le hook refuse gh api PUT et gh pr merge, même quand la politique permet la fusion
 
-> statut : ouvert · origine : J-2026-11-30-B · lu : backlog@4b933ff8 · ref : D-0259 · priorité : haute
+> statut : fait · origine : J-2026-11-30-B · lu : backlog@4b933ff8 · ref : D-0259, T-0247 · priorité : haute
 
 La politique permet à l'agent de fusionner sa pull request (D-0092) en
 retirant `merge_pull_request` de la liste `tools` de `[irreversible]` :
@@ -40,6 +40,6 @@ refus, fusion comprise, même sous une politique qui ne la permet pas.
 
 ## Satisfait quand
 
-- [ ] Dans une session sans le serveur GitHub, sous une politique qui permet
+- [x] Dans une session sans le serveur GitHub, sous une politique qui permet
   la fusion, l'agent fusionne sa propre pull request à CI verte ; sous une
   politique qui ne la permet pas, il est refusé comme aujourd'hui.

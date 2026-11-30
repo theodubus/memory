@@ -1759,6 +1759,124 @@ class TestLaFusionParLAgent(unittest.TestCase):
                 self.assertIn(renvoi, " ".join((GABARITS / agents).read_text(encoding="utf-8").split()))
 
 
+class TestLaFusionParLApi(unittest.TestCase):
+    """T-0247 (B-0406, ADR-0126) : sous une politique qui permet la fusion,
+    le hook laisse passer `gh api -X PUT …/pulls/<n>/merge` sur la tête
+    locale que ce clone a poussée, dans le dépôt de l'origine ; rien d'autre."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.racine = Path(tempfile.mkdtemp(prefix="socle-fusion-api-"))
+        env = {**os.environ, "HOME": str(cls.racine), "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+               "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        env.pop("CLAUDECODE", None)
+        cls.env = env
+        subprocess.run([G, "init", "-q", "-b", "main"], cwd=cls.racine, check=True, env=env)
+        (cls.racine / "calc.py").write_text("x = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        subprocess.run([G, "add", "-A"], cwd=cls.racine, check=True, env=env)
+        subprocess.run([G, "commit", "-qm", "installation", "--no-verify"], cwd=cls.racine, check=True, env=env)
+        subprocess.run([G, "checkout", "-q", "-b", "travail"], cwd=cls.racine, check=True, env=env)
+        subprocess.run([G, "remote", "add", "origin", "https://github.com/Proprio/Depot.git"], cwd=cls.racine,
+                       check=True, env=env)
+        cls.tete = cls.git("rev-parse", "HEAD")
+        hooks.garder_pousses(cls.racine, [f"refs/heads/travail {cls.tete} refs/heads/travail {'0' * 40}"])
+        cls.defaut = config.Projet.charger(cls.racine)
+        politique = cls.racine / config.FORMAT_ACTUEL.politique
+        texte = politique.read_text(encoding="utf-8")
+        try:
+            politique.write_text(fusion_permise(texte), encoding="utf-8")
+            cls.permise = config.Projet.charger(cls.racine)
+        finally:
+            politique.write_text(texte, encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.racine, ignore_errors=True)
+
+    @classmethod
+    def git(cls, *args) -> str:
+        return subprocess.run([G, *args], cwd=cls.racine, check=True, env=cls.env, capture_output=True,
+                              text=True).stdout.strip()
+
+    def raison(self, commande: str, projet: config.Projet) -> str:
+        """La raison du refus du hook, `""` s'il laisse passer."""
+        flux = io.StringIO()
+        with contextlib.redirect_stdout(flux):
+            hooks.pre_tool_use(projet, {"session_id": "fusion", "tool_name": "Bash",
+                                        "tool_input": {"command": commande}})
+        sortie = flux.getvalue()
+        return sortie if '"deny"' in sortie else ""
+
+    def test_la_politique_dit_si_la_fusion_est_permise(self):
+        self.assertFalse(hooks.fusion_permise(self.defaut))
+        self.assertTrue(hooks.fusion_permise(self.permise))
+
+    def test_fusion_par_l_api_ne_juge_que_la_fusion_en_put_sous_une_politique_qui_la_permet(self):
+        """`""` : elle passe ; une raison : elle est refusée ; `None` : ce
+        n'est pas elle, le refus des actions externes s'applique."""
+        def juge(cmd: str, projet: config.Projet):
+            c, = commandes.analyser(cmd)
+            return hooks.fusion_par_l_api(projet, c)
+
+        fusion = f"gh api -X PUT repos/Proprio/Depot/pulls/7/merge -f sha={self.tete}"
+        self.assertEqual(juge(fusion, self.permise), "")
+        self.assertIsNone(juge(fusion, self.defaut))
+        self.assertIn("ceux de l'origine du clone", juge(fusion.replace("Proprio", "Autre"), self.permise))
+        for cmd in (fusion.replace("PUT", "PATCH"), fusion.replace("/merge", "/merge/x"), "gh api repos/o/r/pulls/7",
+                    f"gh api -X PUT repos/Proprio/Depot/pulls/7/merge repos/Proprio/Depot/pulls/8/merge",
+                    f"{G} status", "gh pr merge 7"):
+            with self.subTest(cmd):
+                self.assertIsNone(juge(cmd, self.permise))
+
+    def test_la_fusion_de_la_tete_poussee_passe_sous_une_politique_qui_la_permet_seulement(self):
+        t = self.tete
+        for cmd in (f"gh api -X PUT repos/Proprio/Depot/pulls/7/merge -f sha={t}",
+                    f"gh api --method PUT /repos/proprio/depot/pulls/7/merge -f merge_method=squash -f sha={t}",
+                    f"gh api --method=PUT repos/Proprio/Depot/pulls/7/merge --field=sha={t.upper()} -q .merged",
+                    f"gh api -XPUT repos/Proprio/Depot/pulls/7/merge -fsha={t} -f commit_title='Lot fini'",
+                    f"gh api repos/Proprio/Depot/pulls/7/merge -X PUT -F sha={t}"):
+            with self.subTest(cmd):
+                self.assertEqual(self.raison(cmd, self.permise), "")
+                self.assertIn("gh api PUT", self.raison(cmd, self.defaut))
+
+    def test_chaque_condition_manquante_refuse_et_se_dit(self):
+        t = self.tete
+        fusion = "gh api -X PUT repos/Proprio/Depot/pulls/7/merge"
+        for cmd, condition in (
+                (fusion, "un seul champ `sha`"),
+                (f"{fusion} -f sha={t[:12]}", "le commit de tête du projet"),
+                (f"{fusion} -f sha={'a' * 40}", "le commit de tête du projet"),
+                (f"{fusion} -F sha=@tete.txt", "le commit de tête du projet"),
+                (f"{fusion} -f sha={t} -f sha={t}", "un seul champ `sha`"),
+                (f"{fusion} -f sha={t} --input corps.json", "un seul champ `sha`"),
+                (f"gh api -X PUT repos/autre/Depot/pulls/7/merge -f sha={t}", "ceux de l'origine du clone"),
+                (f"gh api -X PUT repos/{{owner}}/{{repo}}/pulls/7/merge -f sha={t}", "ceux de l'origine du clone")):
+            with self.subTest(cmd):
+                raison = self.raison(cmd, self.permise)
+                self.assertIn("fusion par `gh api` refusée", raison)
+                self.assertIn(condition, raison)
+        for cmd in (f"gh api -X PUT repos/Proprio/Depot/pulls/7/update-branch -f sha={t}",
+                    f"gh api -X PUT repos/Proprio/Depot/pulls/7/ccr/auto_merge -f merge_method=squash",
+                    f"gh api -X PATCH repos/Proprio/Depot/pulls/7/merge -f sha={t}",
+                    f"gh api -X DELETE repos/Proprio/Depot/git/refs/heads/travail",
+                    "gh pr merge 7 --squash"):
+            with self.subTest(cmd):
+                raison = self.raison(cmd, self.permise)
+                self.assertIn("commande irréversible ou externe", raison)
+
+    def test_une_tete_que_ce_clone_n_a_pas_poussee_est_refusee(self):
+        (self.racine / "calc.py").write_text("x = 2\n")
+        self.git("commit", "-qam", "pas encore poussé", "--no-verify")
+        try:
+            tete = self.git("rev-parse", "HEAD")
+            raison = self.raison(f"gh api -X PUT repos/Proprio/Depot/pulls/7/merge -f sha={tete}", self.permise)
+            self.assertIn("que ce clone a poussés", raison)
+        finally:
+            self.git("reset", "-q", "--keep", self.tete)
+
+
 class TestDecoupage(unittest.TestCase):
     def test_analyser_suit_separateurs_redirections_et_cd(self):
         simples = commandes.analyser("cd .socle && echo x > policy.toml; ls 2>&1 | head")

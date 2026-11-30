@@ -29,6 +29,15 @@ l'agent quand la session d'avant s'est arrêtée avant sa CI. Sans voie
 écrite, l'agent improvise, ou s'arrête pour demander, ce qui coûte un
 aller-retour à l'humain.
 
+Le 30 novembre, la revue de L-0065 le précise (J-2026-11-30-F) : dans
+une session sans le serveur GitHub, la voie de chess et de l'atelier
+ne passe plus par l'agent. La fusion par `gh api` (ADR-0126) n'est
+permise que sur une tête que ce clone a poussée ; celle de la pull
+request d'une autre session ne l'est pas, et le refus, « le pousser
+d'abord », n'ouvre rien. La voie que le skill dira en tient compte :
+l'humain fusionne, ou la session d'avant fusionne avant de passer la
+main.
+
 ## Satisfait quand
 
 - [ ] le skill `socle-handoff` du produit, en français et en anglais, et la section du socle du gabarit d'`AGENTS.md`, disent ce que fait une session dont la garde accepte une passation portée par la pull request d'une branche où elle ne pousse pas, que la politique permette à l'agent de fusionner ou non
