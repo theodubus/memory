@@ -12,3 +12,9 @@ garde-fou : sa spécification et son modèle de menace d'abord, son défaut
 injecté, et une revue sans contexte pour le lot. Puis les prompts de
 mise à jour de chess et de turtle_survival, et `MOTEUR_DE_CHESS`
 (B-0368), au moteur que la mise à jour de chess du 30 novembre a reçu.
+
+## Revues
+
+### Passe 1 — 2026-11-30
+
+Commits : 8336702f..7d0f2686
