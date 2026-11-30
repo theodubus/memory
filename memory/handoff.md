@@ -1,6 +1,6 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-11-29T19:20:12Z · branche : claude/charming-newton-9knc3h · chaîne : 0
+> écrite : 2026-11-30T10:39:57Z · branche : ccr-ac055dc8-a480k2 · chaîne : 0
 
-Ce qui attend : la fusion de la pull request de cette branche par l'agent, sa CI verte ; la réponse de Théo sur la mesure du critère 5 de JA-0006 (en nombre d'appels par lot, ou en part) ; puis la pause du socle (D-0258) : rien ne se mène sauf un bloquant majeur rapporté de chess.
+Ce qui attend : la fusion par Théo de la PR #131 (l'agent ne peut pas la fusionner, B-0406), sa CI verte ; puis, dans une session neuve, le lot de B-0406 que Théo fait mener pendant la pause (D-0259), avant que chess ouvre une session neuve ; la réponse de Théo sur la mesure du critère 5 de JA-0006.
