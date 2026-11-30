@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0410 — Un projet équipé n'a pas de voie pour remplacer un adaptateur qu'il a adapté, en session cloud
 
-> statut : ouvert · origine : J-2026-11-30-K · lu : backlog@b92ae05c · ref : D-0261 · priorité : haute
+> statut : fait · origine : J-2026-11-30-K · lu : backlog@b92ae05c · ref : D-0261, ce commit · priorité : haute
 
 Relevé dans turtle_survival, que Théo fait corriger pendant la pause
 (D-0261). Relancé sur un projet équipé avec `--adapter <fichier.toml>`,
@@ -23,5 +23,5 @@ Un garde-fou change : la spécification porte son modèle de menace.
 
 ## Satisfait quand
 
-- [ ] En session cloud, un projet équipé remplace son adaptateur adapté par un autre, donné par `--adapter`, sur une décision de l'humain, sans écriture d'un fichier protégé par l'agent ni CI rouge entre deux gestes
-- [ ] Le guide et le message de l'installeur disent cette voie, et ce que l'installeur fait sans elle
+- [x] En session cloud, un projet équipé remplace son adaptateur adapté par un autre, donné par `--adapter`, sur une décision de l'humain, sans écriture d'un fichier protégé par l'agent ni CI rouge entre deux gestes
+- [x] Le guide et le message de l'installeur disent cette voie, et ce que l'installeur fait sans elle
