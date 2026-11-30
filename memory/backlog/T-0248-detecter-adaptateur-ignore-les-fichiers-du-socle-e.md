@@ -11,3 +11,4 @@ française et anglaise.
 ## Fait quand
 
 - [ ] un test met à jour un projet sans manifeste reconnu, dont seul `.socle/` porte des fichiers Python, et n'y voit ni détecter ni poser d'adaptateur Python ; un projet qui a ses propres fichiers Python le garde détecté
+- [ ] un test met à jour un projet dont le verrou garde dans `[installed]` la ligne d'un adaptateur Python retiré à la main, comme chez turtle_survival : la ligne s'en va, l'adaptateur ne revient pas, et la note de version dit que le verrou, protégé, change dans la demande de la mise à jour (D-0261)
