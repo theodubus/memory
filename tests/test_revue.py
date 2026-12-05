@@ -528,6 +528,39 @@ class TestContenusApprouves(_Lot):
             self.assertIn("(le lot change `docs/vue.md` : voici sa version d'avant le lot", approuve, court)
             self.assertNotIn("Changé par le lot.", approuve, court)
 
+    def test_un_sujet_binaire_inchange_ne_se_dit_ni_change_ni_cite(self):
+        # Relevé par turtle_survival (J-2026-12-05-A) : un GIF sujet d'une décision de séance, que le lot ne
+        # touche pas, se disait changé, sa taille comptée en caractères de remplacement : l'arbre se lisait par
+        # `read_text`, qui traduit les fins de ligne `\r`, la version d'avant par `git show`, qui ne les traduit
+        # pas.
+        gif = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\r\n\xff\xfe\r\x00\x00\x2c" * 40 + b";"
+        (self.racine / "docs").mkdir(exist_ok=True)
+        (self.racine / "docs/anim.gif").write_bytes(gif)
+        (self.racine / "memory/requests").mkdir(exist_ok=True)
+        (self.racine / "memory/requests/D-0001-la-vue-proposee-la-valider.md").write_text(
+            self.SEANCE.replace("sujet : docs/vue.md", "sujet : docs/anim.gif"))
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "l'animation validée en séance")
+        git(self.racine, "push", "-q", "-u", "origin", "travail")
+        (self.racine / "calc.py").write_text("def double(x):\n    return x * 2\n")
+        (self.racine / "memory/backlog/B-0001-doubler.md").write_text(
+            SUJET.format(statut="fait").replace("origine : ADR-0001", "origine : D-0001"))
+        git(self.racine, "commit", "-qam", "le lot")
+        for court in (False, True):
+            texte = revue.dossier(self.projet, court=court)
+            approuve = texte[texte.index("## Ce qu'approuvent les décisions de séance"):]
+            self.assertIn("### D-0001 — `docs/anim.gif`", approuve, court)
+            self.assertNotIn("le lot change", approuve, court)
+            self.assertIn(f"(`docs/anim.gif` : fichier binaire de {len(gif)} octets, que le dossier ne cite "
+                          "pas : le lire dans le dépôt)", approuve, court)
+            self.assertNotIn("GIF89a", approuve, court)
+        # Changé par le lot, il se dit changé, sans plus être cité.
+        (self.racine / "docs/anim.gif").write_bytes(gif + b"\x00")
+        git(self.racine, "commit", "-qam", "le lot change l'animation")
+        approuve = revue.dossier(self.projet)
+        self.assertIn("(le lot change `docs/anim.gif`", approuve)
+        self.assertIn(f"fichier binaire de {len(gif)} octets", approuve)
+
     def test_au_dela_de_la_borne_le_chemin_seul(self):
         self.lot_qui_sert_la_seance("x" * (revue.PLAFOND_SUJET + 1))
         texte = revue.dossier(self.projet)
