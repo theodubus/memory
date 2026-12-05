@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-05-h — Une passation portée par la pull request d'une autre session a sa voie
+
+Quand la garde accepte une passation portée par la branche d'une autre
+session, où la session neuve ne pousse pas (une session cloud ne pousse
+que sur la sienne), rien ne disait que faire de la pull request de la
+session d'avant. Le skill `socle-handoff` le dit : la session la
+fusionne si la politique le
+permet à l'agent et que l'outil GitHub de la session le peut, puis
+relance la garde ; sinon, elle part sa branche de celle-ci, y retire la
+passation, et n'ouvre sa pull request qu'après la fusion de l'autre par
+l'humain.
+
+À faire : rien ; le skill `socle-handoff` remis par l'installeur le dit.
+
 ## 2026-12-05-g — Les réveils de reprise se retirent à la fin d'un tour qui attend l'humain sans lot en cours ; ceux d'une session archivée se désactivent sans demander
 
 Les deux réveils de `socle-resume` restaient d'un tour à l'autre jusqu'au

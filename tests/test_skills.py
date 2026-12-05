@@ -1184,6 +1184,31 @@ class TestLaPassation(unittest.TestCase):
             for phrase in phrases:
                 self.assertIn(phrase, texte, (lg, phrase))
 
+    def test_la_pull_request_portee_par_la_branche_d_une_autre_session(self):
+        """T-0266 (B-0400) : sur la branche d'une autre session, où elle ne
+        pousse pas, la session neuve fusionne la pull request si la
+        politique et son outil le permettent, et relance la garde ; sinon,
+        elle part sa branche d'elle, y retire la passation, et n'ouvre la
+        sienne qu'après la fusion par l'humain. Le skill le dit, dans les
+        deux langues ; la section d'`AGENTS.md`, sans marge pour une phrase
+        de plus, laisse la voie au skill et à la garde."""
+        self.lire({
+            "fr": ["Portée par la branche d'une autre session, où la session neuve ne pousse pas (une session "
+                   "cloud ne pousse que sur la sienne), la pull request reste celle de la session d'avant.",
+                   "la session la fusionne d'abord, puis relance `git fetch --prune origin` et la garde, qui trouve "
+                   "la passation sur la branche par défaut.",
+                   "Sinon, elle se place sur cette branche, part la sienne d'elle, et y retire la passation au "
+                   "premier commit, poussé aussitôt ; elle n'ouvre aucune pull request tant que l'autre est ouverte",
+                   "La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas poussée."],
+            "en": ["Carried by another session's branch, where the new session does not push (a cloud session "
+                   "pushes only to its own), the pull request remains the previous session's.",
+                   "the session merges it first, then reruns `git fetch --prune origin` and the guard, which finds "
+                   "the handoff on the default branch.",
+                   "Otherwise, it places itself on that branch, starts its own from it, and removes the handoff "
+                   "there in its first commit, pushed at once; it opens no pull request while the other is open",
+                   "Merging through `gh api` remains refused on a head this clone did not push."],
+        })
+
 
 class TestLaRevue(unittest.TestCase):
     """B-0214 : le skill de la revue, posé dans les deux langues, donne au

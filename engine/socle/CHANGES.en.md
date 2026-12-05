@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-05-h — A handoff carried by another session's pull request has its way
+
+When the guard accepts a handoff carried by another session's branch,
+where the new session does not push (a cloud session pushes only to its
+own), nothing said what to do with the previous session's pull request.
+The `socle-handoff` skill says it: the session merges it if the policy allows the agent to and the
+session's GitHub tool can, then reruns the guard; otherwise, it starts
+its branch from that one, removes the handoff there, and opens its pull
+request only after the human merges the other one.
+
+To do: nothing; the `socle-handoff` skill the installer puts back says
+so.
+
 ## 2026-12-05-g — The resume wake-ups are removed at the end of a turn that waits for the human with no batch in progress; those of an archived session are disabled without asking
 
 The two wake-ups of `socle-resume` remained from one turn to the next

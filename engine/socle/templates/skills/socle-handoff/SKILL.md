@@ -150,6 +150,19 @@ demander : elle devient la sienne. Elle la fusionne si la politique le
 permet à l'agent, aux conditions de `socle-batch` ; sinon l'humain la
 fusionne.
 
+Portée par la branche d'une autre session, où la session neuve ne pousse
+pas (une session cloud ne pousse que sur la sienne), la pull request
+reste celle de la session d'avant. Si la politique permet à l'agent de
+fusionner et que l'outil GitHub de la session le peut, CI verte sur sa
+tête, la session la fusionne d'abord, puis relance `git fetch --prune
+origin` et la garde, qui trouve la passation sur la branche par défaut.
+Sinon, elle se place sur cette branche, part la sienne d'elle, et y
+retire la passation au premier commit, poussé aussitôt ; elle n'ouvre
+aucune pull request tant que l'autre est ouverte : « Pour toi » demande à
+l'humain de la fusionner, avec son lien, et la sienne s'ouvre ensuite.
+La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas
+poussée.
+
 ## Voir et arrêter
 
 Le dernier message de la session créée dit ce qu'elle a fait, pourquoi la chaîne s'arrête
