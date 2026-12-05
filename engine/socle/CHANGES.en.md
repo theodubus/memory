@@ -41,6 +41,18 @@ cancelled only at the human's request.
 
 To do: nothing; the `socle-resume` skill the installer puts back says so.
 
+## 2026-12-05-e — The handoff guard says when the previous session went on after its handoff without rewriting it
+
+When another remote branch carried, after the handoff's time, commits
+that touch the memory without being in its head, `socle handoff check`
+refused saying “another session is working on the project”, even when
+all those commits descended from the handoff's commit: the previous
+session had gone on, on another branch or in the default branch after
+the merge, without rewriting its handoff. The refusal now says so;
+parallel work is still reported as before.
+
+To do: nothing.
+
 ## 2026-12-05-d — The scheduled handoff's week ceiling is set in the policy, up to no bound at all
 
 `socle handoff write --scheduled` moved the next session's departure back

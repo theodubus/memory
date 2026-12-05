@@ -4475,6 +4475,12 @@ MESSAGES: dict[str, str] = {
     "dernier : {sha} {sujet}) : une autre session travaille sur le projet":
         "{branche} carries {n} commit(s) dated after {heure} that touch {memoire}/ without being in {tete} (the "
         "latest: {sha} {sujet}): another session is working on the project",
+    "{branche} porte {n} commit(s) daté(s) d'après {heure} qui touche(nt) {memoire}/ et descend(ent) de {tete}, le "
+    "commit de la passation (le dernier : {sha} {sujet}) : la session d'avant a continué après sa passation sans la "
+    "réécrire, et celle-ci n'est plus à jour":
+        "{branche} carries {n} commit(s) dated after {heure} that touch {memoire}/ and descend from {tete}, the "
+        "handoff's commit (the latest: {sha} {sujet}): the previous session went on after its handoff without "
+        "rewriting it, and the handoff is no longer up to date",
     "{tete} porte parmi ses ancêtres {n} commit(s) écrit(s) après {heure} qui touche(nt) {memoire}/ (le dernier : "
     "{sha} {sujet}) : une autre session a travaillé sur le projet depuis la passation":
         "{tete} carries among its ancestors {n} commit(s) written after {heure} that touch {memoire}/ (the latest: "
@@ -4814,6 +4820,8 @@ MESSAGES: dict[str, str] = {
         "batch already in progress set in progress again, its usage at the start rewritten",
     "lot passé en cours sans l'utilisation des fenêtres à son départ":
         "batch set in progress without the usage of the windows at its start",
+    "session neuve d'une passation que la session qui part a continuée sur une autre branche, sans la réécrire":
+        "new session of a handoff that the leaving session continued on another branch, without rewriting it",
     "session programmée d'un lot qui ne tient dans aucune fenêtre entière":
         "scheduled session of a batch that fits in no whole window",
     "session programmée sous un plafond de la semaine que la politique règle hors d'un pourcentage de plus de 0 à "

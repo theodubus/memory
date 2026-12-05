@@ -33,7 +33,9 @@ message de l'humain.
   quelqu'un a poussé sur sa branche depuis la passation, ou si une autre
   branche distante porte un commit daté d'après elle qui touche la mémoire
   sans être un ancêtre de la tête passée : une autre session travaille sur
-  le projet, puisqu'un agent sous le socle écrit toujours sa mémoire.
+  le projet, puisqu'un agent sous le socle écrit toujours sa mémoire ; ou,
+  quand ces commits descendent tous de la tête passée, la session d'avant
+  a continué après sa passation sans la réécrire.
 """
 
 from __future__ import annotations
@@ -478,6 +480,13 @@ def _ancetre(racine: Path, a: str, b: str) -> bool:
     return outils.git_reussit(racine, "merge-base", "--is-ancestor", a, b)
 
 
+def _descendent(racine: Path, tete: str, branche: str, shas: list[str]) -> bool:
+    """Si chacun de ces commits de `branche` descend de `tete` : sur le
+    chemin d'ascendance de l'une à l'autre (un appel git)."""
+    chemin = set(outils.git(racine, "rev-list", "--ancestry-path", f"{tete}..{branche}", check=False).split())
+    return bool(shas) and all(sha in chemin for sha in shas)
+
+
 def _retraits(racine: Path, chemin: str) -> list[tuple[str, int, str]]:
     """Les commits des branches distantes qui retirent la passation : leur
     SHA, leur date et le texte retiré, lu dans leur diff (un appel git)."""
@@ -683,7 +692,9 @@ def juger(projet: config.Projet, ref: str, tete: str, depuis: datetime | None = 
     depuis), ou si une autre branche distante porte un commit, hors des
     fusions, daté d'après `depuis` (par défaut, la date de `tete`), qui
     touche la mémoire sans être un ancêtre de `tete` (une autre session
-    travaille). Une pull request fusionnée par un commit de fusion pendant
+    travaille ; quand tous descendent de `tete`, le refus dit que la
+    session d'avant a continué après sa passation sans la réécrire,
+    B-0412). Une pull request fusionnée par un commit de fusion pendant
     l'attente fait de `tete` un ancêtre de la branche par défaut : la
     session repart de celle-ci ; fusionnée par squash, son commit refuse.
     Avec `ancetres`, quand `tete` est le commit de la branche par défaut qui
@@ -718,7 +729,15 @@ def juger(projet: config.Projet, ref: str, tete: str, depuis: datetime | None = 
                             "--format=%H%x00%ct%x00%s", branche, f"^{tete}", "--", memoire_, check=False)
         commits = [c.split("\0") for c in sortie.splitlines() if c.count("\0") == 2]
         commits = [(sha, sujet) for sha, date, sujet in commits if int(date) > seuil]
-        if commits:
+        if commits and _descendent(racine, tete, branche, [sha for sha, _ in commits]):
+            # Tous descendent de la tête passée : la session d'avant a
+            # continué après sa passation, sans la réécrire (B-0412).
+            refus.append(trad("{branche} porte {n} commit(s) daté(s) d'après {heure} qui touche(nt) {memoire}/ et "
+                              "descend(ent) de {tete}, le commit de la passation (le dernier : {sha} {sujet}) : la "
+                              "session d'avant a continué après sa passation sans la réécrire, et celle-ci n'est plus "
+                              "à jour", branche=branche, n=len(commits), heure=quand, memoire=projet.chemins.memoire,
+                              tete=tete[:10], sha=commits[0][0][:10], sujet=commits[0][1]))
+        elif commits:
             refus.append(trad("{branche} porte {n} commit(s) daté(s) d'après {heure} qui touche(nt) {memoire}/ sans "
                               "être dans {tete} (le dernier : {sha} {sujet}) : une autre session travaille sur le "
                               "projet", branche=branche, n=len(commits), heure=quand, memoire=projet.chemins.memoire,

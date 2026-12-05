@@ -318,6 +318,22 @@ class TestTrouver(Depots):
         self.assertEqual(len(refus), 1, refus)
         self.assertIn("origin/autre-session porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z", refus[0])
 
+    def test_continuee_puis_fusionnee_sa_branche_supprimee_le_refus_dit_que_la_session_d_avant_a_continue(self):
+        """T-0264 : la session d'avant a commité après sa passation, puis sa
+        pull request est fusionnée et sa branche supprimée ; ses commits sont
+        dans la branche par défaut, et descendent de la passation."""
+        self.passer()
+        commiter(self.partante, "après la passation", {"memory/active.md": "# Chantier actif\n\nAprès.\n"},
+                 date=APRES)
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.fusionner(supprimer=True)
+        refus = self.trouver().verdict.refus
+        self.assertEqual(len(refus), 1, refus)
+        self.assertIn(f"origin/main porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z qui touche(nt) memory/ et "
+                      f"descend(ent) de {self.tete[:10]}, le commit de la passation", refus[0])
+        self.assertIn("la session d'avant a continué après sa passation sans la réécrire", refus[0])
+        self.assertNotIn("une autre session", refus[0])
+
     def test_deja_reprise_sur_une_autre_branche_elle_est_refusee(self):
         self.passer()
         sha = self.reprendre("reprise")
@@ -538,6 +554,34 @@ class TestLaGarde(Depots):
         self.assertEqual(len(verdict.refus), 1, verdict.refus)
         self.assertIn("origin/autre-session porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z", verdict.refus[0])
         self.assertIn("une autre session travaille sur le projet", verdict.refus[0])
+
+    def test_des_commits_qui_descendent_de_la_passation_disent_que_la_session_d_avant_a_continue(self):
+        """T-0264 (B-0412) : le retour 1 de chess, une session qui a commité
+        après sa passation sans la réécrire, que la garde disait « une autre
+        session »."""
+        git(self.partante, "checkout", "-q", "-b", "suite")
+        sha = commiter(self.partante, "la suite, sans réécrire la passation",
+                       {"memory/active.md": "# Chantier actif\n\nLa suite.\n"}, date=APRES)
+        git(self.partante, "push", "-q", "origin", "suite")
+        verdict = self.neuve()
+        self.assertEqual(verdict.refus, [
+            f"origin/suite porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z qui touche(nt) memory/ et "
+            f"descend(ent) de {self.tete[:10]}, le commit de la passation (le dernier : {sha[:10]} la suite, sans "
+            f"réécrire la passation) : la session d'avant a continué après sa passation sans la réécrire, et celle-ci "
+            f"n'est plus à jour"])
+        # Une branche qui mêle à cette suite le commit d'une autre session,
+        # qui ne descend pas de la passation : son refus dit une autre
+        # session.
+        autre = self.clone("autre")
+        git(autre, "checkout", "-q", "-b", "mixte", "origin/main")
+        commiter(autre, "une autre session", {"memory/journal/2026-11-24.md": "# Journal\n"}, date=APRES)
+        git(autre, "merge", "-q", "--no-ff", "--no-edit", "origin/suite", date=APRES)
+        git(autre, "push", "-q", "origin", "mixte")
+        refus = {r.split(" ", 1)[0]: r for r in self.neuve().refus}
+        self.assertEqual(sorted(refus), ["origin/mixte", "origin/suite"])
+        self.assertIn("porte 2 commit(s)", refus["origin/mixte"])
+        self.assertIn("une autre session travaille sur le projet", refus["origin/mixte"])
+        self.assertIn("la session d'avant a continué après sa passation", refus["origin/suite"])
 
     def test_un_robot_qui_ne_touche_pas_la_memoire_et_un_commit_d_avant_sont_ignores(self):
         robot = self.clone("robot")

@@ -43,6 +43,18 @@ qui attend ne s'annule toujours qu'à la demande de l'humain.
 
 À faire : rien ; le skill `socle-resume` remis par l'installeur le dit.
 
+## 2026-12-05-e — La garde de la passation dit quand la session d'avant a continué après sa passation sans la réécrire
+
+Quand une autre branche distante portait, après l'heure de la passation,
+des commits qui touchent la mémoire sans être dans sa tête, `socle
+handoff check` refusait en disant « une autre session travaille sur le
+projet », même quand ces commits descendaient tous du commit de la
+passation : la session d'avant avait continué, sur une autre branche ou
+dans la branche par défaut après la fusion, sans réécrire sa passation.
+Le refus le dit désormais ; un travail parallèle reste dit comme avant.
+
+À faire : rien.
+
 ## 2026-12-05-d — Le plafond de la semaine de la passation programmée se règle dans la politique, jusqu'à ne plus borner
 
 `socle handoff write --scheduled` reculait le départ de la session

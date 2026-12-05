@@ -1988,6 +1988,21 @@ def _cas() -> list[Cas]:
         r = _session_neuve(a, neuve)
         return r.stdout + r.stderr
 
+    # La session qui part a continué sur une autre branche après sa
+    # passation, sans la réécrire : refusée, en le disant (B-0412).
+    @defaut("passation-continuee-sans-reecriture", "session neuve d'une passation que la session qui part a continuée "
+            "sur une autre branche, sans la réécrire", "passation", "passation continuée sans réécriture")
+    def _(a, c):
+        neuve, ecrite = _passation(a, c)
+        a.git(c, "checkout", "-q", "-b", "suite")
+        remplacer(c, "memory/active.md", "La passation de l'essai.", "La suite, après la passation.")
+        r = a.commit(c, "la suite, sans réécrire la passation", env=_apres_la_passation(ecrite))
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr)
+        a.git(c, "push", "-q", "--no-verify", "origin", "suite")
+        r = _session_neuve(a, neuve)
+        return r.stdout + r.stderr
+
     # Reprise par une session dont le retrait n'est pas encore dans la
     # branche par défaut : une seconde demande de reprendre est refusée.
     @defaut("passation-deja-reprise", "session neuve d'une passation qu'une autre session a déjà reprise, son retrait "
@@ -4766,6 +4781,7 @@ RAISONS_AGENT = {
     # push.
     "passation poussée depuis": "quelqu'un a poussé sur origin/travail depuis la passation",
     "passation d'une autre session": "une autre session travaille sur le projet",
+    "passation continuée sans réécriture": "la session d'avant a continué après sa passation sans la réécrire",
     "passation déjà reprise": "est déjà reprise : origin/travail porte son retrait",
     "passation squash d'une autre session": "porte parmi ses ancêtres 1 commit(s) écrit(s) après",
     "passation non poussée": "n'est pas poussée : aucune branche de origin ne la porte",
