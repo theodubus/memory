@@ -996,6 +996,24 @@ class TestLaFeuilleALaFinDuTour(Projet):
         self.assertFalse((self.racine / hooks.LOT_CLOS).is_file())
         self.assertEqual(self.fin("Rien à faire." + RECAP), {})
 
+    def test_une_cloture_defaite_avant_la_fin_du_tour_n_exige_pas_la_feuille(self):
+        """Relevé par chess (J-2026-12-05-A) : `socle close` d'un lot, puis
+        la clôture défaite avant la fin du tour (le fichier du lot restauré),
+        la fin de tour exigeait la feuille de route d'une clôture qui n'avait
+        pas eu lieu. Elle juge le statut du lot dans l'arbre."""
+        import subprocess
+
+        from socle import hooks
+
+        self.assertEqual(self.socle("close", "L-0001")[0], 0)
+        marque = self.racine / hooks.LOT_CLOS
+        self.assertTrue(marque.is_file())
+        # La clôture défaite : le lot rendu à son fichier d'avant, en cours.
+        subprocess.run(["git", "reset", "-q", "--hard"], cwd=self.racine, check=True)
+        subprocess.run(["git", "clean", "-fdq", "memory/backlog"], cwd=self.racine, check=True)
+        self.assertEqual(self.fin("Clôture défaite, la revue d'abord." + RECAP), {})
+        self.assertFalse(marque.is_file())
+
     def test_la_ligne_de_titre_suivie_d_un_resume_est_refusee_la_sortie_entiere_passe(self):
         """T-0240 (B-0397) : le titre seul ne suffit plus."""
         titre = self.feuille().splitlines()[1]

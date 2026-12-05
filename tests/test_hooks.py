@@ -268,6 +268,38 @@ class TestPrepareCommitMsg(unittest.TestCase):
         self.assertNotIn("diff --git", haut)
         self.assertIn("diff --git", bas)
 
+    def test_les_lignes_en_diese_d_un_message_donne_restent_du_corps(self):
+        """Relevé par chess (J-2026-12-05-A) : avec `git commit -F`, git garde
+        les lignes qui commencent par `#` ; prepare-commit-msg les prenait
+        pour des commentaires et posait les trailers avant elles, le bloc de
+        trailers n'était plus le dernier paragraphe, et `hooks.trace`
+        refusait le push. Un message donné (`-m`, `-F`) garde ses lignes en
+        place, trailers à la fin ; sous l'éditeur, seuls les commentaires du
+        bas restent sous les trailers, que git retire."""
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        from socle import config, utils as outils
+
+        racine = Path(tempfile.mkdtemp())
+        projet = config.Projet(racine=racine)
+        corps = "Sujet\n\nUne ligne\n#[ignore] au milieu\nsuite\n\n#[ignore] à la fin\n"
+        donne, edite = racine / "MSG1", racine / "MSG2"
+        donne.write_text(corps)
+        edite.write_text("Sujet\n\nUne ligne\n#[ignore] au milieu\n\n# Please enter the commit message\n# for "
+                         "your changes.\n")
+        with mock.patch.dict(os.environ, {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "s"}):
+            self.assertEqual(hooks.git_prepare_commit_msg(projet, str(donne), "message"), 0)
+            self.assertEqual(hooks.git_prepare_commit_msg(projet, str(edite)), 0)
+        texte = donne.read_text()
+        self.assertTrue(texte.startswith(corps.rstrip("\n") + "\n\nSocle-Agent: claude-code\n"), texte)
+        self.assertIn("socle-hooks", outils.trailers(texte))
+        texte = edite.read_text()
+        self.assertTrue(texte.startswith("Sujet\n\nUne ligne\n#[ignore] au milieu\n\nSocle-Agent:"), texte)
+        self.assertTrue(texte.endswith("\n\n# Please enter the commit message\n# for your changes.\n"), texte)
+
     def test_le_compte_depuis_le_commit_se_lit_avant_de_tracer_celui_ci(self):
         """B-0058 : le commit compte les tirs depuis le précédent, et non
         depuis sa propre ligne de trace, qui le rendrait toujours nul."""
