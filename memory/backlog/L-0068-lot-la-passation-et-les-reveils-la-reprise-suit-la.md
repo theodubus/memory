@@ -19,3 +19,9 @@ donnera dans la session suivante (J-2026-12-05-G), et rejoint le lot
 suivant. T-0267 en sort aussi : le sous-agent l'a arrêtée, parce
 qu'imprimer une étape de plus change la valeur attendue d'un test
 existant, qu'une demande doit d'abord autoriser.
+
+## Revues
+
+### Passe 1 — 2026-12-05
+
+Commits : 9a2cdf7d..bde4010b
