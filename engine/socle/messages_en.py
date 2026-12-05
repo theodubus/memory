@@ -4735,6 +4735,19 @@ MESSAGES: dict[str, str] = {
         "`socle handoff check`: --usage and --cost go with `write --scheduled`",
     "départ : {heure} (`run_once_at`) — utilisation {utilisation} ; coût {cout}":
         "departure: {heure} (`run_once_at`) — usage {utilisation}; cost {cout}",
+    "départ : {heure} (`run_once_at`) — utilisation {utilisation} ; coût {cout} ; plafond de la semaine {plafond} "
+    "({cle})":
+        "departure: {heure} (`run_once_at`) — usage {utilisation}; cost {cout}; week ceiling {plafond} ({cle})",
+    "{cle} de la politique vaut {valeur} : un pourcentage, plus de 0 et au plus 100 (100 : la semaine ne borne pas) ; "
+    "l'humain le corrige dans `.socle/policy.toml`":
+        "the policy's {cle} is {valeur}: a percentage, more than 0 and at most 100 (100: the week sets no bound); the "
+        "human corrects it in `.socle/policy.toml`",
+    "{fenetre} : {u} + {c} = {total}, sans plafond : {cle} vaut 100 dans la politique":
+        "{fenetre}: {u} + {c} = {total}, no ceiling: {cle} is 100 in the policy",
+    "{fenetre} : {u} + {c} = {total}, au-delà de {plafond}, le plafond de la semaine ({cle} de la politique ; 100 : "
+    "la semaine ne borne pas) : le départ suit sa remise à zéro, à {remise}":
+        "{fenetre}: {u} + {c} = {total}, beyond {plafond}, the week's ceiling (the policy's {cle}; 100: the week sets "
+        "no bound): the departure follows its reset, at {remise}",
     "  l'heure de départ écrite, {heure}, est passée : la minute qui suit":
         "  the written departure time, {heure}, has passed: the next minute",
     "départ : {heure} — {motifs}":
@@ -4803,6 +4816,13 @@ MESSAGES: dict[str, str] = {
         "batch set in progress without the usage of the windows at its start",
     "session programmée d'un lot qui ne tient dans aucune fenêtre entière":
         "scheduled session of a batch that fits in no whole window",
+    "session programmée sous un plafond de la semaine que la politique règle hors d'un pourcentage de plus de 0 à "
+    "100":
+        "scheduled session under a week ceiling that the policy sets outside a percentage of more than 0 up to 100",
+    "une session programmée sous un plafond de la semaine réglé à 100 dans la politique, sa semaine à 90 %, écrit sa "
+    "passation, qui ne recule pas son départ et note le plafond (B-0419)":
+        "a scheduled session under a week ceiling set to 100 in the policy, its week at 90%, writes its handoff, "
+        "which does not move its departure back and notes the ceiling (B-0419)",
     "session programmée sans coût estimé, faute d'un lot clos mesuré ou de `--cost`":
         "scheduled session without an estimated cost, for want of a measured closed batch or of `--cost`",
     "session programmée sans l'utilisation des fenêtres, d'où se calcule son heure de départ":

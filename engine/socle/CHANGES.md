@@ -43,6 +43,30 @@ qui attend ne s'annule toujours qu'à la demande de l'humain.
 
 À faire : rien ; le skill `socle-resume` remis par l'installeur le dit.
 
+## 2026-12-05-d — Le plafond de la semaine de la passation programmée se règle dans la politique, jusqu'à ne plus borner
+
+`socle handoff write --scheduled` reculait le départ de la session
+suivante à la remise à zéro de la semaine dès que l'utilisation de la
+semaine plus le coût estimé du lot passait 75 %, sans réglage : un départ
+cinq jours plus tard pour une suite de quelques minutes, chez l'humain qui
+change lui-même de compte quand le quota manque. La politique règle
+désormais ce plafond, `[handoff] week_ceiling` (un pourcentage, de plus
+de 0 à 100 ; 75 sans réglage, comme avant) ; à 100, la semaine ne borne
+pas. Une autre valeur refuse la passation programmée, en le disant. La
+passation note le plafond que la politique règle
+(`· plafond-semaine : 100 %`), `socle handoff check` le redit, et le
+motif d'une semaine qui recule le départ nomme la clé. Les gabarits de la
+politique la portent en commentaire ; le skill `socle-handoff`, le guide
+et `FORMAT.md` la disent.
+
+À faire : dire à l'humain, dans le récap de la mise à jour, que le
+plafond de la semaine de la passation programmée se règle désormais dans
+la politique (`[handoff] week_ceiling`, 75 par défaut ; 100 : la semaine
+ne borne pas), utile s'il change lui-même de compte quand le quota manque.
+La politique est à lui seul : il écrit la ligne et l'approuve comme tout
+changement protégé ; le diff de la politique, à cette mise à jour, montre
+les lignes commentées du gabarit.
+
 ## 2026-12-05-c — La fin de tour n'exige plus la feuille de route d'une clôture de lot défaite dans le tour
 
 Après `socle close` d'un lot, la fin de tour exigeait la feuille de route

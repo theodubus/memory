@@ -788,6 +788,49 @@ class TestLeDepart(unittest.TestCase):
             self.assertIn("le découper", str(refus.exception))
         self.assertEqual(passation.juger_depart(HEURE, fenetres(0, 0), (90, 75)).heure, SUIVANTE)
 
+    def test_sous_un_plafond_regle_a_100_une_semaine_a_90_ne_recule_pas_le_depart(self):
+        """T-0258 (B-0419) : le retour 4 de chess, un départ cinq jours plus
+        tard pour une suite de quelques minutes. La politique règle le
+        plafond de la semaine ; à 100, la semaine ne borne pas."""
+        d = passation.juger_depart(HEURE, fenetres(26, 90), (20, 5), (90.0, 100.0))
+        self.assertEqual(d.heure, SUIVANTE)
+        self.assertEqual(d.motifs, ["cinq heures : 26 % + 20 = 46 %, sous 90 %",
+                                    "semaine : 90 % + 5 = 95 %, sans plafond : `[handoff] week_ceiling` vaut 100 dans "
+                                    "la politique"])
+        # Au-delà même de 100 %, rien ne recule.
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(26, 98), (20, 5), (90.0, 100.0)).heure, SUIVANTE)
+        # Sans réglage, la même semaine recule le départ, et le dit en nommant
+        # la clé qui le règle.
+        d = passation.juger_depart(HEURE, fenetres(26, 90), (20, 5))
+        self.assertEqual(d.heure, REMISE_SEMAINE + timedelta(minutes=5))
+        self.assertEqual(d.motifs[1], "semaine : 90 % + 5 = 95 %, au-delà de 75 %, le plafond de la semaine "
+                                      "(`[handoff] week_ceiling` de la politique ; 100 : la semaine ne borne pas) : le "
+                                      "départ suit sa remise à zéro, à 2026-11-26T12:05:00Z")
+        # Un plafond plus bas recule ce que 75 % laisse partir ; un coût qui
+        # le passe ne tient dans aucune fenêtre entière.
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(26, 50), (20, 5), (90.0, 50.0)).heure,
+                         REMISE_SEMAINE + timedelta(minutes=5))
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.juger_depart(HEURE, fenetres(0, 0), (20, 30), (90.0, 25.0))
+        self.assertIn("(semaine : 30 points) ne tient dans aucune fenêtre entière, qui en laisse 25 au plus",
+                      str(refus.exception))
+
+    def test_les_gabarits_de_la_politique_nomment_le_plafond_de_la_semaine(self):
+        """T-0258 : en commentaire, son défaut ; décommentée, la ligne le
+        règle."""
+        import tomllib
+
+        modeles = Path(passation.__file__).resolve().parent / "templates"
+        ligne = "\n# [handoff]\n# week_ceiling = 75\n"
+        for nom in ("policy.toml", "policy.en.toml"):
+            texte = (modeles / nom).read_text(encoding="utf-8")
+            self.assertIn(ligne, texte, nom)
+            projet = config.Projet(racine=Path("."))
+            projet.politique = tomllib.loads(texte)
+            self.assertIsNone(passation.plafond_de_la_semaine(projet), nom)
+            projet.politique = tomllib.loads(texte.replace(ligne, "\n[handoff]\nweek_ceiling = 75\n"))
+            self.assertEqual(passation.plafond_de_la_semaine(projet), passation.PLAFONDS[1], nom)
+
     def test_l_heure_a_programmer_n_est_jamais_dans_le_passe(self):
         self.assertEqual(passation.minute_qui_suit(HEURE), SUIVANTE)
         self.assertEqual(passation.minute_qui_suit(HEURE + timedelta(seconds=59)), SUIVANTE + timedelta(minutes=1))
@@ -902,6 +945,65 @@ class TestLaPassationProgrammee(Depots):
         illisible = self.texte().replace("départ : 2026-11-24T10:45:00Z", "départ : bientôt")
         self.assertIsNone(memoire.lire_passation(illisible)[0])
         self.assertIn("la passation n'a pas d'heure de `départ` lisible", memoire.lire_passation(illisible)[1][0])
+
+    def regler(self, plafond: str):
+        """La politique de la session qui part règle le plafond de la
+        semaine (`[handoff] week_ceiling`), commitée."""
+        commiter(self.partante, "la politique", {".socle/policy.toml": f"[handoff]\nweek_ceiling = {plafond}\n"})
+
+    def test_la_politique_regle_le_plafond_de_la_semaine_et_la_passation_le_note(self):
+        """T-0258 (B-0419) : sous un plafond réglé à 100, une semaine à 90 %
+        part la minute qui suit, et la passation note le plafond retenu."""
+        self.regler("100")
+        self.assertEqual(passation.plafond_de_la_semaine(self.projet(self.partante)), 100.0)
+        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(26, 90), cout=(20, 5))
+        self.assertEqual(p.depart, SUIVANTE)
+        self.assertEqual(self.texte().split("\n\n")[1].splitlines()[1],
+                         "> départ : 2026-11-24T10:06:00Z · utilisation : 26 % @ 2026-11-24T10:40:00Z, 90 % @ "
+                         "2026-11-26T12:05:00Z · coût : 20 % (--cost), 5 % (--cost) · plafond-semaine : 100 %")
+        lue = memoire.lire_passation(self.texte())[0]
+        self.assertEqual(lue.plafond, "100 %")
+        self.assertEqual(memoire.texte_passation(lue, "fr"), self.texte())
+        self.assertIn("· week-ceiling : 100 %", memoire.texte_passation(lue, "en"))
+        self.assertEqual(memoire.lire_passation(memoire.texte_passation(lue, "en"))[0].plafond, "100 %")
+        # Un plafond plus bas que 75 % recule le départ, noté de même.
+        self.regler("62.5")
+        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(26, 60), cout=(20, 5))
+        self.assertEqual((p.depart, p.plafond), (REMISE_SEMAINE + timedelta(minutes=5), "62.5 %"))
+        self.assertIn("au-delà de 62.5 %, le plafond de la semaine (`[handoff] week_ceiling` de la politique",
+                      p.motifs[1])
+
+    def test_un_plafond_de_la_semaine_illisible_est_refuse(self):
+        for valeur in ('"75 %"', "0", "-5", "150", "true", "[90]"):
+            with self.subTest(valeur=valeur):
+                self.regler(valeur)
+                with self.assertRaises(passation.PassationRefusee) as refus:
+                    passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
+                                     utilisation=LIBRES, cout=COUT)
+                self.assertIn("`[handoff] week_ceiling` de la politique vaut ", str(refus.exception))
+                self.assertIn("un pourcentage, plus de 0 et au plus 100", str(refus.exception))
+        self.assertFalse((self.partante / "memory/handoff.md").exists())
+        # La passation que l'humain fait reprendre ne lit pas le plafond.
+        p = passation.ecrire(self.projet(self.partante), maintenant=HEURE)
+        self.assertEqual((p.depart, p.plafond), (None, ""))
+
+    def test_check_imprime_le_plafond_que_la_passation_note(self):
+        self.regler("100")
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"26@{int((maintenant + timedelta(hours=1)).timestamp())},"
+                 f"90@{int((maintenant + timedelta(days=2)).timestamp())}")
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "20,5")
+        self.assertEqual((code, erreur), (0, ""))
+        self.assertIn("semaine : 90 % + 5 = 95 %, sans plafond : `[handoff] week_ceiling` vaut 100 dans la politique",
+                      sortie)
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        self.assertIn("; coût 20 % (--cost), 5 % (--cost) ; plafond de la semaine 100 % (`[handoff] week_ceiling`)",
+                      sortie)
 
     def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
         commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),

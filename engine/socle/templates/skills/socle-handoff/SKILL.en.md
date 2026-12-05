@@ -40,8 +40,10 @@ at a bound.
 
 A session starts only if its batch's estimated cost fits in what
 remains of the five-hour window, the tidying-up margin included, and
-never on a week beyond 75%: otherwise, its time moves back to the reset
-of that window, plus five minutes. The command computes this time: with
+never on a week beyond 75% (the default of `[handoff] week_ceiling`,
+which the policy sets; at 100, the week sets no bound): otherwise, its
+time moves back to the reset of that window, plus five minutes. The
+command computes this time: with
 `--scheduled`, `--usage <five hours>@<reset>,<week>@<reset>`, the usage
 in % (each window's `utilization`, a fraction, times 100) and the reset
 in seconds since 1970 or as an ISO time, in UTC, read as for the

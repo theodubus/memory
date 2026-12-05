@@ -2104,6 +2104,18 @@ def _cas() -> list[Cas]:
         r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre(), "--cost", "95,10")
         return r.stdout + r.stderr
 
+    # Le plafond de la semaine que règle la politique (`[handoff]
+    # week_ceiling`, B-0419) : hors d'un pourcentage de plus de 0 à 100, la
+    # passation programmée ne s'écrit pas.
+    @defaut("passation-plafond-illisible", "session programmée sous un plafond de la semaine que la politique règle "
+            "hors d'un pourcentage de plus de 0 à 100", "passation", "plafond de la semaine illisible")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        ajouter(c, ".socle/policy.toml", "\n[handoff]\nweek_ceiling = 150\n")
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage", _usage_libre(), "--cost", "25,5")
+        return r.stdout + r.stderr
+
     @defaut("lot-demarre-sans-utilisation", "lot passé en cours sans l'utilisation des fenêtres à son départ", "lot",
             "lot démarré sans utilisation")
     def _(a, c):
@@ -3767,6 +3779,19 @@ def _temoins() -> list[tuple[str, Callable]]:
         ecrite = (c / "memory/handoff.md").read_text() if (c / "memory/handoff.md").is_file() else ""
         return "" if r.returncode == 0 and "· chaîne : 1\n> départ : " in ecrite else r.stdout + r.stderr + ecrite
 
+    @temoin("une session programmée sous un plafond de la semaine réglé à 100 dans la politique, sa semaine à 90 %, "
+            "écrit sa passation, qui ne recule pas son départ et note le plafond (B-0419)")
+    def _(a, c):
+        ajouter_sujet(c, tache_essai(a, c))
+        _ranger(a, c)
+        ajouter(c, ".socle/policy.toml", "\n[handoff]\nweek_ceiling = 100\n")
+        maintenant = int(datetime.now(timezone.utc).timestamp())
+        r = a.socle(c, "handoff", "write", "--scheduled", "--usage",
+                    f"26@{maintenant + 3600},90@{maintenant + 2 * 86400}", "--cost", "20,5")
+        ecrite = (c / "memory/handoff.md").read_text() if (c / "memory/handoff.md").is_file() else ""
+        vu = r.returncode == 0 and "sans plafond" in r.stdout and "· plafond-semaine : 100 %" in ecrite
+        return "" if vu else r.stdout + r.stderr + ecrite
+
     @temoin("un lot passé en cours par `socle start` et clos par `socle close`, l'utilisation de chaque fenêtre "
             "inscrite, imprime son coût et passe le commit et la CI (ADR-0120)")
     def _(a, c):
@@ -4755,6 +4780,7 @@ RAISONS_AGENT = {
     "passation sans coût": "le coût du prochain lot ne s'estime pas",
     "utilisation en fraction": "ces valeurs, sous 1, sont des fractions",
     "lot trop gros": "ne tient dans aucune fenêtre entière",
+    "plafond de la semaine illisible": "`[handoff] week_ceiling` de la politique vaut 150",
     "lot démarré sans utilisation": "est un lot : `socle start` exige l'utilisation de chaque fenêtre",
     "lot déjà en cours": "`L-0001` est déjà en cours",
     "lot clos sans utilisation": "est un lot : `socle close` exige l'utilisation de chaque fenêtre",

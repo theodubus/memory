@@ -40,8 +40,10 @@ et à une borne.
 
 Une session ne part que si le coût estimé de son lot tient dans ce qui
 reste de la fenêtre de cinq heures, la marge du rangement comprise, et
-jamais sur une semaine au-delà de 75 % : sinon, son heure recule à la
-remise à zéro de cette fenêtre, plus cinq minutes. La commande calcule
+jamais sur une semaine au-delà de 75 % (le défaut de `[handoff]
+week_ceiling`, que la politique règle ; à 100, la semaine ne borne pas) :
+sinon, son heure recule à la remise à zéro de cette fenêtre, plus cinq
+minutes. La commande calcule
 cette heure : avec `--scheduled`, `--usage <cinq heures>@<remise à
 zéro>,<semaine>@<remise à zéro>`, l'utilisation en % (`utilization` de
 chaque fenêtre, une fraction, fois 100) et la remise à zéro en secondes

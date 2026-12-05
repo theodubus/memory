@@ -315,7 +315,9 @@ crée lui-même la session suivante, qui paraît aussitôt dans votre liste
 de sessions avec son titre et son heure de départ, et programme son
 prompt ; jamais si le coût de son lot ne tient pas dans ce qui reste de
 la fenêtre de cinq heures, ni sur une semaine à 75 % : elle attend alors
-la remise à zéro. Cette heure, la commande qui écrit la passation la
+la remise à zéro. Ce plafond de la semaine se règle dans la politique
+(`[handoff] week_ceiling`) ; à 100, la semaine ne borne pas, si vous
+changez vous-même de compte quand le quota manque. Cette heure, la commande qui écrit la passation la
 calcule elle-même, sur l'utilisation des deux fenêtres que l'agent lit
 dans Claude Code et le coût mesuré des derniers lots : l'agent inscrit
 l'utilisation de chaque fenêtre au départ et à la clôture d'un lot

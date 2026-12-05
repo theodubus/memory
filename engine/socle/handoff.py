@@ -17,6 +17,9 @@ message de l'humain.
   passe, en % (la fraction de la plateforme, fois 100), et le coût estimé du lot : le
   plus grand des trois derniers lots clos mesurés, que `socle start` et
   `socle close` inscrivent sur la ligne du lot, ou celui que l'agent donne.
+  Le plafond de la semaine se règle dans la politique (`[handoff]
+  week_ceiling`, 75 % sans réglage ; à 100, la semaine ne borne pas), que la
+  passation note alors.
 - `check`, sans argument : parmi les passations que l'origine connaît (à la
   tête d'une branche distante, ou qu'un commit d'une branche distante a
   retirées), la plus récente. Reprise par une session dont le retrait n'est
@@ -70,8 +73,15 @@ class PassationRefusee(Exception):
 # Les deux fenêtres, dans l'ordre des arguments `--usage` et `--cost`.
 FENETRES = (a_traduire("cinq heures"), a_traduire("semaine"))
 # Ce que chaque fenêtre laisse à un lot : la limite des cinq heures moins la
-# marge du rangement, dix points ; 75 % de la semaine.
+# marge du rangement, dix points ; 75 % de la semaine, que la politique
+# règle (`plafond_de_la_semaine`, B-0419).
 PLAFONDS = (90.0, 75.0)
+SEMAINE = 1
+# La clé de la politique qui règle le plafond de la semaine ; à 100, la
+# semaine ne borne pas : l'humain qui change lui-même de compte quand le
+# quota manque n'attend pas sa remise à zéro.
+CLE_DU_PLAFOND = "`[handoff] week_ceiling`"
+SANS_PLAFOND = 100.0
 # Le départ suit la remise à zéro de la fenêtre qui bloque de cinq minutes.
 APRES_LA_REMISE = timedelta(minutes=5)
 # Les lots clos les plus récents sur lesquels s'estime le prochain.
@@ -242,24 +252,41 @@ class Depart:
     motifs: list[str]
 
 
+def plafond_de_la_semaine(projet: config.Projet) -> float | None:
+    """Le plafond de la semaine que règle la politique (`[handoff]
+    week_ceiling`), en % ; `None` sans réglage, celui de `PLAFONDS`. Refusé,
+    par `PassationRefusee`, hors d'un nombre de plus de 0 à 100."""
+    v = projet.pol("handoff", "week_ceiling")
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v <= SANS_PLAFOND:
+        raise PassationRefusee(trad("{cle} de la politique vaut {valeur} : un pourcentage, plus de 0 et au plus 100 "
+                                    "(100 : la semaine ne borne pas) ; l'humain le corrige dans `.socle/policy.toml`",
+                                    cle=CLE_DU_PLAFOND, valeur=repr(v)))
+    return float(v)
+
+
 def juger_depart(maintenant: datetime, utilisation: tuple[tuple[float, datetime], tuple[float, datetime]],
-                 cout: tuple[float, float]) -> Depart:
+                 cout: tuple[float, float], plafonds: tuple[float, float] = PLAFONDS) -> Depart:
     """L'heure de départ (ADR-0120) : la minute qui suit si l'utilisation
     plus le coût tient sous le plafond de chaque fenêtre, bornes comprises ;
     sinon la remise à zéro de la fenêtre qui bloque plus cinq minutes, à
     l'heure de laquelle chaque fenêtre se rejuge, celle dont la remise à
-    zéro est passée à zéro. Refusé, par `PassationRefusee`, pour un coût
-    qui ne tient dans aucune fenêtre entière."""
-    for nom, c, plafond in zip(FENETRES, cout, PLAFONDS):
-        if c > plafond:
+    zéro est passée à zéro. Une fenêtre au plafond de 100 ne bloque jamais
+    (B-0419). Refusé, par `PassationRefusee`, pour un coût qui ne tient
+    dans aucune fenêtre entière."""
+    for nom, c, plafond in zip(FENETRES, cout, plafonds):
+        if plafond < SANS_PLAFOND and c > plafond:
             raise PassationRefusee(trad("le coût estimé du lot ({fenetre} : {cout} points) ne tient dans aucune "
                                         "fenêtre entière, qui en laisse {plafond} au plus, la marge comprise : le "
                                         "découper en lots plus petits", fenetre=trad(nom), cout=_nombre(c),
                                         plafond=_nombre(plafond)))
 
     def tient(k: int, t: datetime) -> bool:
+        if plafonds[k] >= SANS_PLAFOND:
+            return True
         u, remise = utilisation[k]
-        return round((0.0 if remise <= t else u) + cout[k], 6) <= PLAFONDS[k]
+        return round((0.0 if remise <= t else u) + cout[k], 6) <= plafonds[k]
 
     t = minute_qui_suit(maintenant)
     while not all(tient(k, t) for k in range(len(FENETRES))):
@@ -268,11 +295,20 @@ def juger_depart(maintenant: datetime, utilisation: tuple[tuple[float, datetime]
         t = max(_a_la_minute(utilisation[k][1] + APRES_LA_REMISE) for k in range(len(FENETRES))
                 if not tient(k, t))
     motifs = []
-    for nom, (u, remise), c, plafond in zip(FENETRES, utilisation, cout, PLAFONDS):
+    for k, (nom, (u, remise), c, plafond) in enumerate(zip(FENETRES, utilisation, cout, plafonds)):
         total = round(u + c, 6)
-        if total <= plafond:
+        if plafond >= SANS_PLAFOND:
+            motifs.append(trad("{fenetre} : {u} + {c} = {total}, sans plafond : {cle} vaut 100 dans la politique",
+                               fenetre=trad(nom), u=_pc(u), c=_nombre(c), total=_pc(total), cle=CLE_DU_PLAFOND))
+        elif total <= plafond:
             motifs.append(trad("{fenetre} : {u} + {c} = {total}, sous {plafond}", fenetre=trad(nom),
                                u=_pc(u), c=_nombre(c), total=_pc(total), plafond=_pc(plafond)))
+        elif k == SEMAINE:
+            # Le départ qui recule sur la semaine nomme la clé qui le règle.
+            motifs.append(trad("{fenetre} : {u} + {c} = {total}, au-delà de {plafond}, le plafond de la semaine "
+                               "({cle} de la politique ; 100 : la semaine ne borne pas) : le départ suit sa remise à "
+                               "zéro, à {remise}", fenetre=trad(nom), u=_pc(u), c=_nombre(c), total=_pc(total),
+                               plafond=_pc(plafond), cle=CLE_DU_PLAFOND, remise=remise.strftime(FORMAT_HEURE)))
         else:
             motifs.append(trad("{fenetre} : {u} + {c} = {total}, au-delà de {plafond} : le départ suit sa remise à "
                                "zéro, à {remise}", fenetre=trad(nom), u=_pc(u), c=_nombre(c), total=_pc(total),
@@ -400,18 +436,23 @@ def ecrire(projet: config.Projet, chaine: int = 0, attente: str | None = None, p
         # Un lot privé ne se nomme pas dans la passation, publique.
         cout = tuple(e[0] for e in estime)
         sources = [langue.mot(langue.TEXTES, "lot-prive", lg) if e[1].prive else e[1].id for e in estime]
+    # Le plafond de la semaine que règle la politique : la passation le
+    # note, et seulement lui ; sans réglage, elle reste telle qu'avant.
+    semaine = plafond_de_la_semaine(projet) if programmee else None
     quand = (maintenant or datetime.now(timezone.utc)).astimezone(timezone.utc).replace(microsecond=0)
     chemin = racine / projet.chemins.passation
     avant = memoire.lire_passation(chemin.read_text(encoding="utf-8"))[0] if chemin.is_file() else None
     if avant and avant.ecrite >= quand:
         quand = avant.ecrite + timedelta(seconds=1)
-    depart = juger_depart(quand, utilisation, cout) if programmee else None
+    depart = juger_depart(quand, utilisation, cout,
+                          PLAFONDS if semaine is None else (PLAFONDS[0], semaine)) if programmee else None
     attente = (attente or "").strip().rstrip(".") or langue.mot(langue.TEXTES, "rien", lg)
     chiffres = {}
     if depart:
         chiffres = {"depart": depart.heure, "motifs": tuple(depart.motifs),
                     "utilisation": ", ".join(f"{_pc(u, lg)} @ {r.strftime(FORMAT_HEURE)}" for u, r in utilisation),
-                    "cout": ", ".join(f"{_pc(c, lg)} ({s})" for c, s in zip(cout, sources))}
+                    "cout": ", ".join(f"{_pc(c, lg)} ({s})" for c, s in zip(cout, sources)),
+                    "plafond": "" if semaine is None else _pc(semaine, lg)}
     p = memoire.Passation(quand, branche, chaine,
                           langue.mot(langue.TEXTES, "attente-passation", lg).format(attente=attente), **chiffres)
     outils.ecrire(chemin, memoire.texte_passation(p, lg))

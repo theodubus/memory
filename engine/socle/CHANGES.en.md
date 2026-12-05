@@ -41,6 +41,29 @@ cancelled only at the human's request.
 
 To do: nothing; the `socle-resume` skill the installer puts back says so.
 
+## 2026-12-05-d — The scheduled handoff's week ceiling is set in the policy, up to no bound at all
+
+`socle handoff write --scheduled` moved the next session's departure back
+to the week's reset as soon as the week's usage plus the batch's
+estimated cost passed 75%, with no setting: a departure five days later
+for a few minutes' continuation, for a human who switches accounts
+themselves when the quota runs out. The policy now sets this ceiling,
+`[handoff] week_ceiling` (a percentage, from more than 0 to 100; 75
+without the setting, as before); at 100, the week sets no bound. Any
+other value refuses the scheduled handoff, saying so. The handoff notes
+the ceiling the policy sets (`· week-ceiling : 100%`), `socle handoff
+check` repeats it, and the reason of a week that moves the departure back
+names the key. The policy templates carry it as a comment; the
+`socle-handoff` skill, the guide and `FORMAT.md` state it.
+
+To do: tell the human, in the update's recap, that the scheduled
+handoff's week ceiling is now set in the policy (`[handoff]
+week_ceiling`, 75 by default; 100: the week sets no bound), useful if
+they switch accounts themselves when the quota runs out. The policy is
+theirs alone: they write the line and approve it like any protected
+change; the policy diff, at this update, shows the template's commented
+lines.
+
 ## 2026-12-05-c — The end of turn no longer requires the roadmap after a batch closure undone within the turn
 
 After `socle close` of a batch, the end of turn required the roadmap even
