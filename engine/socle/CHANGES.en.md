@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-05-g — The resume wake-ups are removed at the end of a turn that waits for the human with no batch in progress; those of an archived session are disabled without asking
+
+The two wake-ups of `socle-resume` remained from one turn to the next
+until a session that hands over tidied up: a session that ended waiting
+for the human kept its own, which fired days later in an archived
+session, and the next session could only report them. A turn that ends
+waiting for the human, with no batch in progress nor bounded wait, now
+removes its own, and the next turn that acts re-arms them; those of an
+archived session of the same repository, a session disables without
+asking, and its recap says so. A waiting scheduled handoff is still
+cancelled only at the human's request.
+
+To do: nothing; the `socle-resume` skill the installer puts back says so.
+
 ## 2026-12-05-c — The end of turn no longer requires the roadmap after a batch closure undone within the turn
 
 After `socle close` of a batch, the end of turn required the roadmap even

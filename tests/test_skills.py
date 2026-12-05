@@ -435,7 +435,7 @@ class TestLaReprise(unittest.TestCase):
         # passent au guide, « Pourquoi ces règles ».
         for lg, fin, non, apres, attente, reveil, guide, raisons in (
                 ("fr", "## À la fin de chaque tour", "Ne pas reprendre", "\n3. ",
-                 ("Les réveils restent : la fin d'un tour n'en retire aucun. Pendant une attente à heure bornée "
+                 ("une CI attendue. Pendant une attente à heure bornée "
                   "(un rappel, une commande en arrière-plan, une CI), jusqu'au tour de l'événement, chacun est "
                   "repoussé après cette heure s'il tombait avant.",
                   "Un tour coupé ou refusé ne retire rien"),
@@ -444,9 +444,8 @@ class TestLaReprise(unittest.TestCase):
                  ("chacun repoussé après cette heure s'il tombait avant : refusé, ce tour se reprend à la levée.",
                   "sans y toucher ni réarmer : relancé sur le même arbre, il laisse conclure.")),
                 ("en", "## At the end of every turn", "Do not resume", "\n3. ",
-                 ("The wake-ups remain: the end of a turn removes none. During a wait with a bounded time "
-                  "(a reminder, a background command, a CI), until the event's turn, each is pushed back after that "
-                  "time if it fell before.",
+                 ("an awaited CI. During a wait with a bounded time (a reminder, a background command, a CI), until "
+                  "the event's turn, each is pushed back after that time if it fell before.",
                   "A turn cut off or refused removes nothing"),
                  "If the human had interrupted the work and the end-of-turn check refuses on failing checks, say so "
                  "in one line, without touching it or re-arming.", "HELP.en.md",
@@ -496,24 +495,34 @@ class TestLaReprise(unittest.TestCase):
             self.assertNotIn("since the cut", section, lg)
 
     def test_les_reveils_d_une_session_archivee_se_disent_a_l_humain(self):
-        """T-0127 (B-0301) : ils ne se désactivent qu'à sa demande, et il
-        sait où les retrouver lui-même : le skill le dit, et le guide le lui
-        dit (T-0206)."""
+        """T-0255 (B-0416) : ceux d'une session archivée du même dépôt se
+        désactivent sans demander, le récap le disant ; une passation qui
+        attend ne s'annule qu'à la demande de l'humain, qui sait où
+        retrouver les réveils lui-même : le skill le dit, et le guide le lui
+        dit (T-0127, T-0206)."""
         from socle import cli
 
         for lg, debut, jamais, attendus, retrouver, guide, ou in (
                 ("fr", "## Au début de chaque tour", "## Ce que l'agent ne fait jamais",
                  ("Au premier tour de la session, ou perdus par un compactage : `list_triggers`",
-                  "Ceux d'une session archivée (`get_session` : `SESSION_STATUS_ARCHIVED`) se disent à l'humain "
-                  "avec leurs heures, et ne se désactivent (`update_trigger`, `enabled: false`) qu'à sa demande."),
-                 ("toucher au réveil d'une autre session sans que l'humain le demande",
+                  "Ceux de ces deux noms, pour ce dépôt, dont la session est archivée (`get_session` : "
+                  "`SESSION_STATUS_ARCHIVED`) se désactivent (`update_trigger`, `enabled: false`) sans demander : "
+                  "leur session ne reprendra rien ; le récap le dit, avec leurs heures.",
+                  "Une passation qui attend (« Passation — <dépôt> ») se dit à l'humain avec son heure, et ne "
+                  "s'annule qu'à sa demande."),
+                 ("toucher au réveil d'une autre session sans que l'humain le demande, hors ceux d'une session "
+                  "archivée du même dépôt",
                   "la liste des tâches programmées de son compte (claude.ai/code/routines)"), "HELP.md",
                  "la liste des tâches programmées de son compte (claude.ai/code/routines)"),
                 ("en", "## At the start of every turn", "## What the agent never does",
                  ("At the session's first turn, or lost to a compaction: `list_triggers`",
-                  "Those of an archived session (`get_session`: `SESSION_STATUS_ARCHIVED`) are told to the human "
-                  "with their times, and are disabled (`update_trigger`, `enabled: false`) only at their request."),
-                 ("touch another session's wake-up without the human asking",
+                  "Those with these two names, for this repository, whose session is archived (`get_session`: "
+                  "`SESSION_STATUS_ARCHIVED`) are disabled (`update_trigger`, `enabled: false`) without asking: "
+                  "their session will resume nothing; the recap says so, with their times.",
+                  "A handoff that is waiting (\"Handoff — <repository>\") is told to the human with its time, and "
+                  "is cancelled only at their request."),
+                 ("touch another session's wake-up without the human asking, except those of an archived session "
+                  "of the same repository",
                   "the list of scheduled tasks of their account (claude.ai/code/routines)"), "HELP.en.md",
                  "the list of scheduled tasks of their account (claude.ai/code/routines)")):
             texte = self.lire(lg)
@@ -528,10 +537,13 @@ class TestLaReprise(unittest.TestCase):
     def test_les_reveils_restent_d_un_tour_a_l_autre(self):
         """T-0215 (B-0376, D-0235, point 6) : un tour qui trouve ses réveils
         à la bonne heure n'appelle aucun outil de réveil ; la fin d'un tour
-        n'en retire aucun ; un réveil sans objet se vérifie et se dit en une
-        ligne, sans reprendre ni réarmer ; sans `list_events`, l'heure de la
-        fenêtre nommée se lit dans `get_session`, et la borne ne se repousse
-        pas. Le guide dit pourquoi."""
+        n'en retire aucun tant qu'il reste du travail à reprendre, mais un
+        tour qui finit en attendant l'humain, sans lot en cours ni attente
+        bornée, retire les siens (T-0255, B-0416) ; un réveil sans objet se
+        vérifie et se dit en une ligne, sans reprendre ni réarmer ; sans
+        `list_events`, l'heure de la fenêtre nommée se lit dans
+        `get_session`, et la borne ne se repousse pas. Le guide dit
+        pourquoi, et socle-batch le redit au tour qui attend la fusion."""
         from socle import cli
 
         for lg, quand, texte_seul, debut, intact, fin, retrait, reveil, sans_objet, borne, guide, raison in (
@@ -540,8 +552,12 @@ class TestLaReprise(unittest.TestCase):
                  "Un réveil laissé à la bonne heure, pour le même lot, ne se touche pas : le tour n'appelle aucun "
                  "outil de réveil.",
                  "## À la fin de chaque tour",
-                 ("la fin d'un tour n'en retire aucun", "Ils ne se retirent (`delete_trigger`) qu'au rangement "
-                  "d'une session qui passe la main, ou quand l'humain dit d'arrêter."),
+                 ("Les réveils restent tant qu'il reste du travail à reprendre : un lot en cours dans l'état, un "
+                  "sous-agent ou une commande en arrière-plan, une CI attendue.",
+                  "Un tour qui finit en attendant l'humain, sans lot en cours ni attente bornée, retire les siens "
+                  "(`delete_trigger`) : rien n'y est à reprendre, et le tour suivant qui agit les réarme.",
+                  "Ils se retirent aussi au rangement d'une session qui passe la main, et quand l'humain dit "
+                  "d'arrêter."),
                  "## Au réveil",
                  "Répondre alors pourquoi en une ligne, puis les lignes de fin du projet, sans reprendre le "
                  "travail : le réveil restant reste, et cette réponse n'arme rien.",
@@ -555,8 +571,12 @@ class TestLaReprise(unittest.TestCase):
                  "A wake-up left at the right time, for the same batch, is not touched: the turn calls no wake-up "
                  "tool.",
                  "## At the end of every turn",
-                 ("the end of a turn removes none", "They are removed (`delete_trigger`) only when a session that "
-                  "hands over tidies up, or when the human says to stop."),
+                 ("The wake-ups remain as long as work remains to resume: a batch in progress in the state, a "
+                  "subagent or a background command, an awaited CI.",
+                  "A turn that ends waiting for the human, with no batch in progress nor bounded wait, removes its "
+                  "own (`delete_trigger`): nothing in it is to resume, and the next turn that acts re-arms them.",
+                  "They are also removed when a session that hands over tidies up, and when the human says to "
+                  "stop."),
                  "## On waking",
                  "Then answer why in one line, then the project's closing lines, without resuming the work: the "
                  "remaining wake-up stays, and this answer arms nothing.",
@@ -582,6 +602,21 @@ class TestLaReprise(unittest.TestCase):
             self.assertNotIn("Before the final answer", texte, lg)
             texte_guide = " ".join((Path(cli.__file__).parent / guide).read_text(encoding="utf-8").split())
             self.assertIn(raison, texte_guide, lg)
+            self.assertNotIn("la fin d'un tour n'en retire aucun", texte, lg)
+            self.assertNotIn("the end of a turn removes none", texte, lg)
+        gabarits = Path(cli.__file__).parent / "templates" / "skills" / "socle-batch"
+        for lg, guide, pourquoi, lot, fusion in (
+                ("fr", "HELP.md", "Un tour qui finit en attendant l'humain, sans lot en cours ni attente bornée, "
+                                  "retire pourtant les siens", "SKILL.md",
+                 "Le tour qui finit en attendant la fusion par l'humain, le lot clos, retire ses réveils (skill "
+                 "`socle-resume`)."),
+                ("en", "HELP.en.md", "A turn that ends waiting for the human, with no batch in progress nor bounded "
+                                     "wait, still removes its own", "SKILL.en.md",
+                 "The turn that ends waiting for the human's merge, the batch closed, removes its wake-ups (skill "
+                 "`socle-resume`).")):
+            texte_guide = " ".join((Path(cli.__file__).parent / guide).read_text(encoding="utf-8").split())
+            self.assertIn(pourquoi, texte_guide, lg)
+            self.assertIn(fusion, " ".join((gabarits / lot).read_text(encoding="utf-8").split()), lg)
 
     def test_un_sous_agent_ne_touche_a_aucun_reveil(self):
         for lg, regle in (("fr", "Un sous-agent ne touche à aucun réveil"), ("en", "A subagent\ntouches no wake-up")):
@@ -591,19 +626,21 @@ class TestLaReprise(unittest.TestCase):
         """T-0081 (D-0174) : la vérification du réveil appelle la garde de la
         passation, la tête distante lue avant son `git fetch` et l'heure de la
         coupure ; au premier tour, une passation programmée qui attend se dit
-        à l'humain, comme les réveils d'une session archivée, et ne s'annule
-        qu'à sa demande."""
+        à l'humain, et ne s'annule qu'à sa demande (les réveils d'une session
+        archivée du même dépôt, eux, se désactivent sans demander : T-0255)."""
         for lg, reveil, non, garde, avant, debut, attente in (
                 ("fr", "## Au réveil", "Ne pas reprendre",
                  "si la garde refuse : `git fetch`, puis `python3 .socle/socle handoff check --ref origin/<branche> "
                  "--head <sa tête avant le fetch> --since <la coupure, si connue>` ;", "puis comparer",
                  "## Au début de chaque tour",
-                 "qu'à sa demande. Une passation qui attend (« Passation — <dépôt> ») de même."),
+                 "Une passation qui attend (« Passation — <dépôt> ») se dit à l'humain avec son heure, et ne "
+                 "s'annule qu'à sa demande."),
                 ("en", "## On waking", "Do not resume",
                  "if the guard refuses: `git fetch`, then `python3 .socle/socle handoff check --ref origin/<branch> "
                  "--head <its head before the fetch> --since <the cut, if known>`;", "then compare",
                  "## At the start of every turn",
-                 "only at their request. A handoff that is waiting (\"Handoff — <repository>\") likewise.")):
+                 "A handoff that is waiting (\"Handoff — <repository>\") is told to the human with its time, and is "
+                 "cancelled only at their request.")):
             texte = self.lire(lg)
             cas = " ".join(texte.split(reveil, 1)[1].split(non, 1)[1].split("\n\n", 1)[0].split())
             self.assertIn(garde, cas, lg)

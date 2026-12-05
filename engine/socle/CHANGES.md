@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-05-g — Les réveils de reprise se retirent à la fin d'un tour qui attend l'humain sans lot en cours ; ceux d'une session archivée se désactivent sans demander
+
+Les deux réveils de `socle-resume` restaient d'un tour à l'autre jusqu'au
+rangement d'une session qui passe la main : une session qui finissait en
+attendant l'humain gardait les siens, qui tiraient des jours plus tard
+dans une session archivée, et la session suivante ne pouvait que les
+signaler. Un tour qui finit en attendant l'humain, sans lot en cours ni
+attente bornée, retire désormais les siens, et le tour suivant qui agit
+les réarme ; ceux d'une session archivée du même dépôt, une session les
+désactive sans demander, et son récap le dit. Une passation programmée
+qui attend ne s'annule toujours qu'à la demande de l'humain.
+
+À faire : rien ; le skill `socle-resume` remis par l'installeur le dit.
+
 ## 2026-12-05-c — La fin de tour n'exige plus la feuille de route d'une clôture de lot défaite dans le tour
 
 Après `socle close` d'un lot, la fin de tour exigeait la feuille de route

@@ -164,4 +164,5 @@ A failed turn or a restarted container in the created session may give a
 turn back to the one that scheduled it. It says so in one line and does
 nothing else.
 
-The wake-ups of `socle-resume` remain, in both modes.
+The wake-ups of `socle-resume` remain, in both modes, as long as work
+remains to resume.

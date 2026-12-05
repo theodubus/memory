@@ -168,4 +168,5 @@ Un tour en échec ou un conteneur redémarré dans la session créée peut
 rendre un tour à celle qui l'a programmée. Elle le dit en une ligne et
 ne fait rien d'autre.
 
-Les réveils de `socle-resume` restent, dans les deux modes.
+Les réveils de `socle-resume` restent, dans les deux modes, tant qu'il
+reste du travail à reprendre.
