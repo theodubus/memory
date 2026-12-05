@@ -8,10 +8,10 @@ Réécrit et borné ; ce qui en sort va au journal.
 Le 5 décembre, Théo fait reprendre le socle (D-0263), après la pause du
 29 novembre (D-0258), sur seize retours de chess et trois de
 turtle_survival, non bloquants. Chacun vérifié dans le code et rangé
-dans JA-0006, sauf un en réserve (J-2026-12-05-A). Lot L-0067 : les trois
-correctifs reproduits (B-0413, B-0414, B-0415), sa revue adversariale
-avant le push, puis sa fusion. Mode : le prompt à copier
-(C-0003@b3e65851).
+dans JA-0006, sauf un en réserve (J-2026-12-05-A). L-0067, les trois
+correctifs reproduits (B-0413, B-0414, B-0415), est clos et relu sans
+bloquant (J-2026-12-05-B) ; sa pull request se fusionne. Mode : le
+prompt à copier (C-0003@b3e65851).
 
 Question posée à Théo le 29 novembre, sans réponse : le critère 5 de
 JA-0006 se juge-t-il en nombre d'appels du socle par lot plutôt qu'en
@@ -19,7 +19,7 @@ part ? Recommandé : en nombre.
 
 ## Prochaines étapes
 
-1. L-0067 relu, poussé, fusionné ; la mise à jour de chess et de
+1. La pull request de L-0067 fusionnée ; la mise à jour de chess et de
    turtle_survival attend les lots suivants.
 2. Les lots de JA-0006, formés à la reprise sur tout le backlog ouvert :
    la passation et les réveils (B-0400, B-0402, B-0412 et T-0264,
