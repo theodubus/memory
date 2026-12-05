@@ -14,6 +14,14 @@ passation ; les remises à zéro des deux fenêtres que porte la passation,
 encore à venir, pour les réveils de reprise. Avec sa note de version,
 française et anglaise.
 
+Avant son lot, une demande : toute étape de plus change la valeur
+attendue de `test_la_commande_ecrit_la_passation_puis_la_trouve_et_juge_sa_garde`
+(`tests/test_passation.py`), dont un `assertEqual` fige les quatre lignes
+de la garde acceptée ; le sous-agent de L-0068 l'a arrêtée là. À
+trancher dans la même conception : une session locale encore sur la
+branche par défaut n'est pas sur la branche d'une autre session, et peut
+se placer sur celle de la passation.
+
 ## Fait quand
 
 - [ ] Un test de la garde acceptée voit chaque étape, sur la branche de travail et sur celle d'une autre session

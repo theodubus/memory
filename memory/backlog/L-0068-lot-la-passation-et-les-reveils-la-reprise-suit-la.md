@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0068 — Lot — la passation et les réveils : la reprise suit la garde, la pull request d'une autre session, le plafond de la semaine, les réveils d'un tour qui attend
 
-> statut : en cours · origine : J-2026-12-05-D · lu : backlog@a3551626 · après : L-0067, T-0255, T-0258, T-0264, T-0266, T-0267 · utilisation-début : 1 %, 73 %
+> statut : en cours · origine : J-2026-12-05-D · lu : backlog@a3551626 · après : L-0067, T-0255, T-0258, T-0264, T-0266 · utilisation-début : 1 %, 73 %
 
 Le premier thème du travail prêt de JA-0006 que nomme J-2026-12-05-D :
 la passation et les réveils. Ses six tâches changent la même reprise et
@@ -16,4 +16,6 @@ revue adversariale.
 
 T-0268 sort du lot : elle attend la réponse de Théo à D-0265, qu'il
 donnera dans la session suivante (J-2026-12-05-G), et rejoint le lot
-suivant.
+suivant. T-0267 en sort aussi : le sous-agent l'a arrêtée, parce
+qu'imprimer une étape de plus change la valeur attendue d'un test
+existant, qu'une demande doit d'abord autoriser.
