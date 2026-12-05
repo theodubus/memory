@@ -25,7 +25,8 @@ part ? Recommandé : en nombre.
    la passation et les réveils (B-0400, B-0402, B-0412 et T-0264,
    B-0416, B-0419) ; les portes (B-0407 et T-0263, B-0424 après son
    modèle de menace) ; le pilotage (B-0417, B-0418, B-0421, B-0423,
-   B-0425, B-0422) ; B-0401, B-0403, B-0411. B-0412 et B-0420 posent
+   B-0425, B-0422) ; B-0401, B-0403, B-0411 ; B-0426, la fenêtre de
+   compactage, fondée (D-0264). B-0412 et B-0420 posent
    d'abord leur question d'intention ; T-0259 et T-0261 leur demande, des
    valeurs attendues changeant.
 3. Puis la clôture de JA-0006, et une mise à jour de chess et de

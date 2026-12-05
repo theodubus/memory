@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0264-le-compactage-a-400-000-jetons-par-defaut-de-claud.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-05"
+canal = "conversation"
+citation = "Si, le 400k est fondé, cette session a plus car j'ai mis / autocompact 1m\n\nAujourd'hui claude code créée la limite a 400k par defaut"
+empreinte = "sha256:a904336d254537e121354c367ec11af946c7417ace2a2ce7df98f6480626c180"
