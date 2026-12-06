@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0268 — La reprise suit la garde sans charger socle-handoff ; socle-resume prend ses remises à zéro encore à venir et ne liste pas les réveils d'une session réveillée par sa passation
 
-> statut : ouvert · origine : J-2026-12-05-D · besoin : B-0402 · lu : backlog@a3551626 · après : D-0265
+> statut : ouvert · origine : J-2026-12-05-D · besoin : B-0402 · lu : backlog@a3551626 · après : D-0265, T-0267
 
 La section du socle des gabarits `AGENTS.md` et `AGENTS.en.md` : un
 premier message qui demande de reprendre lance `git fetch --prune origin`
