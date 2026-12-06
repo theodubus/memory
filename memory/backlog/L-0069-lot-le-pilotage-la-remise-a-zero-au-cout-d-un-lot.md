@@ -13,3 +13,9 @@ rien de prêt (T-0262), dans `socle state` et la feuille de route
 (`engine/socle/memory.py`, `engine/socle/state.py`,
 `engine/socle/roadmap.py`). Aucune ne doit changer de valeur attendue : celle qui en
 changerait une s'arrête là et pose sa demande.
+
+## Revues
+
+### Passe 1 — 2026-12-06
+
+Commits : 9bbf1e40..93d6c86d
