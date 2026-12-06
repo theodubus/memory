@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-06-d — A next milestone with nothing ready and nothing awaited is flagged
+
+When no need of the next milestone had a ready task nor anything awaited
+from the human, the state said “what falls to the human: nothing”, and the
+roadmap showed under “Now” a ready task of another need: the agent ran
+batches outside the milestones, and the human was not asked. The state now
+flags it, and so does the roadmap with no batch in progress, before the
+ready task: “JA-NNNN: nothing ready,
+nothing awaited — split its needs, or ask for what is missing”. A ready or
+in-progress task of one of its needs, a request it waits on, or an entry
+for the human or blocked silences it.
+
+To do: when the flag shows, split the milestone's needs into tasks, or
+make the request for what is missing.
+
 ## 2026-12-06-c — With no batch in progress, the state says so and gives the commands that start one
 
 When no batch was in progress, the state said nothing about it, and the

@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-06-d — Un prochain jalon sans rien de prêt ni rien d'attendu se signale
+
+Quand aucun besoin du prochain jalon n'avait de tâche prête ni rien
+d'attendu de l'humain, l'état disait « ce qui revient à l'humain : rien »,
+et la feuille de route montrait sous « Maintenant » une tâche prête d'un
+autre besoin : l'agent menait des lots hors des jalons, et l'humain
+n'était pas questionné. L'état le signale désormais, et la feuille de
+route sans lot en cours, avant la tâche prête : « JA-NNNN : rien de prêt, rien
+d'attendu — découper ses besoins, ou demander ce qui manque ». Une tâche
+prête ou en cours d'un de ses besoins, une demande qu'il attend, ou une
+entrée pour l'humain ou bloquée le font taire.
+
+À faire : quand le signal paraît, découper les besoins du jalon en tâches,
+ou poser la demande de ce qui manque.
+
 ## 2026-12-06-c — Sans lot en cours, l'état le dit et donne les commandes qui en démarrent un
 
 Quand aucun lot n'était en cours, l'état n'en disait rien, et l'agent
