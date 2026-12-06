@@ -27,5 +27,6 @@ corrigés (J-2026-12-06-A, ADR-0130). Mode : le prompt à copier
    T-0267 et T-0268 une fois D-0269 répondue ; T-0259 et T-0261 une fois
    D-0266 et D-0267 répondues.
 4. Puis la clôture de JA-0006, et une mise à jour de chess et de
-   turtle_survival ; après : B-0101, JA-0003 (B-0391), B-0104, B-0158,
+   turtle_survival, leurs prompts complétés d'abord de toutes les notes
+   depuis 2026-12-05-a (J-2026-12-06-F) ; après : B-0101, JA-0003 (B-0391), B-0104, B-0158,
    B-0188, B-0369.
