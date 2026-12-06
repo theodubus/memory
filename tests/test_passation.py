@@ -107,13 +107,15 @@ class Depots(unittest.TestCase):
     def projet(self, racine: Path) -> config.Projet:
         return config.Projet.charger(racine)
 
-    def neuve(self, ref: str = "origin/travail", tete: str | None = None, depuis: datetime | None = HEURE):
-        """La session neuve : clonée maintenant, `git fetch`, puis la garde."""
+    def neuve(self, ref: str = "origin/travail", tete: str | None = None, depuis: datetime | None = HEURE,
+              passation_: bool = False):
+        """La session neuve : clonée maintenant, `git fetch`, puis la garde ;
+        avec `passation_`, celle d'une passation dont `tete` est le commit."""
         neuve = self.dossier / "neuve"
         if not neuve.is_dir():
             neuve = self.clone("neuve")
         git(neuve, "fetch", "-q", "--prune", "origin")
-        return passation.juger(self.projet(neuve), ref, tete or self.tete, depuis)
+        return passation.juger(self.projet(neuve), ref, tete or self.tete, depuis, passation=passation_)
 
     def fusionner(self, squash: bool = False, supprimer: bool = False):
         """La pull request du lot fusionnée sur GitHub : par un commit de
@@ -563,7 +565,7 @@ class TestLaGarde(Depots):
         sha = commiter(self.partante, "la suite, sans réécrire la passation",
                        {"memory/active.md": "# Chantier actif\n\nLa suite.\n"}, date=APRES)
         git(self.partante, "push", "-q", "origin", "suite")
-        verdict = self.neuve()
+        verdict = self.neuve(passation_=True)
         self.assertEqual(verdict.refus, [
             f"origin/suite porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z qui touche(nt) memory/ et "
             f"descend(ent) de {self.tete[:10]}, le commit de la passation (le dernier : {sha[:10]} la suite, sans "
@@ -577,11 +579,24 @@ class TestLaGarde(Depots):
         commiter(autre, "une autre session", {"memory/journal/2026-11-24.md": "# Journal\n"}, date=APRES)
         git(autre, "merge", "-q", "--no-ff", "--no-edit", "origin/suite", date=APRES)
         git(autre, "push", "-q", "origin", "mixte")
-        refus = {r.split(" ", 1)[0]: r for r in self.neuve().refus}
+        refus = {r.split(" ", 1)[0]: r for r in self.neuve(passation_=True).refus}
         self.assertEqual(sorted(refus), ["origin/mixte", "origin/suite"])
         self.assertIn("porte 2 commit(s)", refus["origin/mixte"])
         self.assertIn("une autre session travaille sur le projet", refus["origin/mixte"])
         self.assertIn("la session d'avant a continué après sa passation", refus["origin/suite"])
+
+    def test_a_la_reprise_des_commits_qui_descendent_de_la_tete_disent_une_autre_session(self):
+        """T-0264 : la garde de la reprise (`--ref`, `--head`) juge une tête
+        qui n'est pas le commit d'une passation ; une branche partie d'elle
+        est le travail d'une autre session, que son refus dit."""
+        git(self.partante, "checkout", "-q", "-b", "suite")
+        sha = commiter(self.partante, "partie de la tête", {"memory/active.md": "# Chantier actif\n\nLa suite.\n"},
+                       date=APRES)
+        git(self.partante, "push", "-q", "origin", "suite")
+        self.assertEqual(self.neuve().refus, [
+            f"origin/suite porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z qui touche(nt) memory/ sans être "
+            f"dans {self.tete[:10]} (le dernier : {sha[:10]} partie de la tête) : une autre session travaille sur le "
+            f"projet"])
 
     def test_un_robot_qui_ne_touche_pas_la_memoire_et_un_commit_d_avant_sont_ignores(self):
         robot = self.clone("robot")

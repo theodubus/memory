@@ -846,7 +846,9 @@ vérification et une ligne, et la vérification au réveil le rend sans
 danger. Un tour qui finit en attendant l'humain, sans lot en cours ni
 attente bornée, retire pourtant les siens : gardés, ils tiraient des
 jours plus tard dans une session finie, et la session suivante ne pouvait
-que les signaler. Les réveils qu'a laissés une session archivée du même
+que les signaler ; et un tour n'en arme qu'en laissant du travail à
+reprendre : un lot en cours, un sous-agent, une commande en arrière-plan,
+une CI attendue. Les réveils qu'a laissés une session archivée du même
 dépôt, une session les désactive d'elle-même, et le dit. Au réveil d'un travail que l'humain avait interrompu, l'agent
 dit en une ligne que le contrôle de fin de tour refuse sur des contrôles
 en échec, sans y toucher ni réarmer : relancé sur le même arbre, il laisse

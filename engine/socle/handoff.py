@@ -27,15 +27,15 @@ message de l'humain.
   fusionnée, aucune n'attend ; sinon, sa garde, ses trois arguments tirés du
   dépôt. La passation de ce clone que l'origine n'a pas, ou un changement
   non commité, la fait refuser : c'est la vérification de la session qui
-  part, après son push.
+  part, après son push. Quand les commits d'une autre branche qui la rendent
+  caduque descendent tous du commit de la passation, le refus dit que la
+  session d'avant a continué sans la réécrire.
 - `check --ref --head [--since]` : la garde seule, comme la reprise après
   une limite d'usage la donne. La session neuve ne travaille pas si
   quelqu'un a poussé sur sa branche depuis la passation, ou si une autre
   branche distante porte un commit daté d'après elle qui touche la mémoire
   sans être un ancêtre de la tête passée : une autre session travaille sur
-  le projet, puisqu'un agent sous le socle écrit toujours sa mémoire ; ou,
-  quand ces commits descendent tous de la tête passée, la session d'avant
-  a continué après sa passation sans la réécrire.
+  le projet, puisqu'un agent sous le socle écrit toujours sa mémoire.
 """
 
 from __future__ import annotations
@@ -616,7 +616,7 @@ def trouver(projet: config.Projet) -> Trouvee:
                           "{defaut} : `git fetch {distant}` d'abord", heure=p.heure, ref=ref,
                           defaut=defaut or trad("la branche par défaut"), distant=DISTANT))
         return Trouvee(p, Verdict(refus))
-    verdict = juger(projet, ref, tete, p.ecrite, ancetres=ancetres)
+    verdict = juger(projet, ref, tete, p.ecrite, ancetres=ancetres, passation=True)
     if refus:
         verdict = Verdict(refus + verdict.refus)
     return Trouvee(p, verdict)
@@ -686,15 +686,15 @@ def ligne_etat(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue]
 
 
 def juger(projet: config.Projet, ref: str, tete: str, depuis: datetime | None = None,
-          ancetres: bool = False) -> Verdict:
+          ancetres: bool = False, passation: bool = False) -> Verdict:
     """La garde d'une passation, dans la session neuve après `git fetch` :
     refusée si la tête de `ref` n'est plus `tete` (quelqu'un a poussé
     depuis), ou si une autre branche distante porte un commit, hors des
     fusions, daté d'après `depuis` (par défaut, la date de `tete`), qui
     touche la mémoire sans être un ancêtre de `tete` (une autre session
-    travaille ; quand tous descendent de `tete`, le refus dit que la
-    session d'avant a continué après sa passation sans la réécrire,
-    B-0412). Une pull request fusionnée par un commit de fusion pendant
+    travaille ; avec `passation`, quand `tete` est le commit d'une
+    passation et que tous descendent de lui, le refus dit que la session
+    d'avant a continué sans la réécrire, B-0412). Une pull request fusionnée par un commit de fusion pendant
     l'attente fait de `tete` un ancêtre de la branche par défaut : la
     session repart de celle-ci ; fusionnée par squash, son commit refuse.
     Avec `ancetres`, quand `tete` est le commit de la branche par défaut qui
@@ -729,9 +729,11 @@ def juger(projet: config.Projet, ref: str, tete: str, depuis: datetime | None = 
                             "--format=%H%x00%ct%x00%s", branche, f"^{tete}", "--", memoire_, check=False)
         commits = [c.split("\0") for c in sortie.splitlines() if c.count("\0") == 2]
         commits = [(sha, sujet) for sha, date, sujet in commits if int(date) > seuil]
-        if commits and _descendent(racine, tete, branche, [sha for sha, _ in commits]):
-            # Tous descendent de la tête passée : la session d'avant a
-            # continué après sa passation, sans la réécrire (B-0412).
+        if commits and passation and _descendent(racine, tete, branche, [sha for sha, _ in commits]):
+            # Tous descendent du commit de la passation : la session d'avant
+            # a continué sans la réécrire (B-0412). La reprise (`--ref`,
+            # `--head`) juge une autre tête, et garde le refus d'une autre
+            # session (ADR-0130).
             refus.append(trad("{branche} porte {n} commit(s) daté(s) d'après {heure} qui touche(nt) {memoire}/ et "
                               "descend(ent) de {tete}, le commit de la passation (le dernier : {sha} {sujet}) : la "
                               "session d'avant a continué après sa passation sans la réécrire, et celle-ci n'est plus "

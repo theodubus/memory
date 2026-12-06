@@ -826,7 +826,9 @@ of a sitting; a wake-up that fires with nothing to resume costs less, one
 check and one line, and the check on waking makes it harmless. A turn
 that ends waiting for the human, with no batch in progress nor bounded
 wait, still removes its own: kept, they fired days later in a finished
-session, and the next session could only report them. The wake-ups left
+session, and the next session could only report them; and a turn arms
+them only when it leaves work to resume: a batch in progress, a subagent,
+a background command, an awaited CI. The wake-ups left
 by an archived session of the same repository, a session disables on its
 own, and says so. On waking
 from work the human had interrupted, the agent says in one line that the

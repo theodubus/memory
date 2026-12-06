@@ -25,3 +25,10 @@ existant, qu'une demande doit d'abord autoriser.
 ### Passe 1 — 2026-12-05
 
 Commits : 9a2cdf7d..bde4010b
+
+- Bloquant : la garde de la reprise (`--ref`, `--head`) attribuait à « la session d'avant » une branche partie de sa tête (T-0264)
+- Bloquant : la pull request d'une autre session se fusionnait sur la seule CI verte, et restait « celle de la session d'avant » (T-0266, D-0174)
+- Bloquant : la seconde voie ne gardait pas `prune-branches` après la fusion de l'autre pull request (T-0266)
+- Bloquant : au réveil qui ne reprend pas, le réveil restant restait sans rien à reprendre (T-0255)
+- Bloquant : chaque tour qui agit armait ses réveils, deux appels par échange que D-0235 avait retirés (T-0255)
+- Ouvre : rien

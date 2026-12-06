@@ -16,8 +16,10 @@ checked and told in one line; it never restarts the agent.
 In a Claude Code cloud session only, where the tools `send_later`,
 `update_trigger`, `delete_trigger`, `list_triggers` and `get_session`
 exist. Elsewhere, this skill does not apply. A text-only answer touches
-no wake-up; a turn where the agent runs a command, writes a file or
-launches a subagent arms the missing one. A subagent
+no wake-up; a turn that acts arms the missing one only if it leaves work
+to resume: it leads a batch (the state shows one in progress), launches a
+subagent or a background command, or awaits a CI. A turn that answers the
+human with none of these arms none, even if it runs commands. A subagent
 touches no wake-up: it neither arms, moves nor removes one.
 
 ## The two wake-ups
@@ -78,8 +80,8 @@ Once, before or with its first action:
    (`update_trigger`, with `run_once_at` and `prompt`); the one whose
    time is right gets the text only if the batch changed.
 2. The missing wake-up is armed: `send_later`, with `at` (the reset plus
-   five minutes, never in the past), `name` and `message`. Never two
-   wake-ups for the same window.
+   five minutes, never in the past), `name` and `message`, when the turn
+   arms one ("When"). Never two wake-ups for the same window.
 
 ## When launching a subagent
 
@@ -95,7 +97,7 @@ a CI), until the event's turn, each is pushed back after that time if it
 fell before. A turn cut off or refused removes nothing. A turn that ends
 waiting for the human, with no batch in progress nor bounded wait,
 removes its own (`delete_trigger`): nothing in it is to resume, and the
-next turn that acts re-arms them. They are also removed when a session
+next turn that leaves some re-arms them. They are also removed when a session
 that hands over tidies up, and when the human says to stop.
 
 ## On waking: check first
@@ -132,8 +134,9 @@ A message that starts with "Resume after limit":
    - if the branch's pull request was merged or closed since.
 
    Then answer why in one line, then the project's closing lines,
-   without resuming the work: the remaining wake-up stays, and this answer
-   arms nothing.
+   without resuming the work: the remaining wake-up stays only if work
+   remains to resume ("At the end of every turn"), otherwise it is
+   removed, and this answer arms nothing.
    If the human had interrupted the work and the end-of-turn check
    refuses on failing checks, say so in one line, without touching it or
    re-arming.

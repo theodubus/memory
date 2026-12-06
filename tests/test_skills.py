@@ -555,12 +555,13 @@ class TestLaReprise(unittest.TestCase):
                  ("Les réveils restent tant qu'il reste du travail à reprendre : un lot en cours dans l'état, un "
                   "sous-agent ou une commande en arrière-plan, une CI attendue.",
                   "Un tour qui finit en attendant l'humain, sans lot en cours ni attente bornée, retire les siens "
-                  "(`delete_trigger`) : rien n'y est à reprendre, et le tour suivant qui agit les réarme.",
+                  "(`delete_trigger`) : rien n'y est à reprendre, et le prochain tour qui en laisse les réarme.",
                   "Ils se retirent aussi au rangement d'une session qui passe la main, et quand l'humain dit "
                   "d'arrêter."),
                  "## Au réveil",
                  "Répondre alors pourquoi en une ligne, puis les lignes de fin du projet, sans reprendre le "
-                 "travail : le réveil restant reste, et cette réponse n'arme rien.",
+                 "travail : le réveil restant ne reste que s'il reste du travail à reprendre (« À la fin de chaque "
+                 "tour »), sinon il se retire, et cette réponse n'arme rien.",
                  ("`get_session` sans argument donne, quand il porte `rate_limit_info`, l'heure de la seule "
                   "fenêtre que nomme `rateLimitType`", "Un réveil à la borne ne s'y repousse ni au début d'un "
                   "tour ni au lancement d'un sous-agent"),
@@ -574,12 +575,13 @@ class TestLaReprise(unittest.TestCase):
                  ("The wake-ups remain as long as work remains to resume: a batch in progress in the state, a "
                   "subagent or a background command, an awaited CI.",
                   "A turn that ends waiting for the human, with no batch in progress nor bounded wait, removes its "
-                  "own (`delete_trigger`): nothing in it is to resume, and the next turn that acts re-arms them.",
+                  "own (`delete_trigger`): nothing in it is to resume, and the next turn that leaves some re-arms them.",
                   "They are also removed when a session that hands over tidies up, and when the human says to "
                   "stop."),
                  "## On waking",
                  "Then answer why in one line, then the project's closing lines, without resuming the work: the "
-                 "remaining wake-up stays, and this answer arms nothing.",
+                 "remaining wake-up stays only if work remains to resume (\"At the end of every turn\"), otherwise "
+                 "it is removed, and this answer arms nothing.",
                  ("`get_session` without argument gives, when it carries `rate_limit_info`, the time of the only "
                   "window that `rateLimitType` names", "A wake-up at the bound is not pushed back to it, neither "
                   "at the start of a turn nor when launching a subagent"),
@@ -1194,18 +1196,24 @@ class TestLaPassation(unittest.TestCase):
         de plus, laisse la voie au skill et à la garde."""
         self.lire({
             "fr": ["Portée par la branche d'une autre session, où la session neuve ne pousse pas (une session "
-                   "cloud ne pousse que sur la sienne), la pull request reste celle de la session d'avant.",
-                   "la session la fusionne d'abord, puis relance `git fetch --prune origin` et la garde, qui trouve "
-                   "la passation sur la branche par défaut.",
+                   "cloud ne pousse que sur la sienne), la pull request devient la sienne de même, sans qu'elle y "
+                   "pousse.",
+                   "la session la fusionne d'abord, aux conditions de `socle-batch` : CI verte sur sa tête, qu'elle "
+                   "donne, revue du dernier lot faite, aucune demande en attente sur son contenu ; puis elle relance "
+                   "`git fetch --prune origin` et la garde, qui trouve la passation sur la branche par défaut.",
                    "Sinon, elle se place sur cette branche, part la sienne d'elle, et y retire la passation au "
-                   "premier commit, poussé aussitôt ; elle n'ouvre aucune pull request tant que l'autre est ouverte",
+                   "premier commit, poussé aussitôt ; elle n'ouvre aucune pull request, et ne lance "
+                   "`prune-branches`, qu'après la fusion de l'autre",
                    "La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas poussée."],
             "en": ["Carried by another session's branch, where the new session does not push (a cloud session "
-                   "pushes only to its own), the pull request remains the previous session's.",
-                   "the session merges it first, then reruns `git fetch --prune origin` and the guard, which finds "
-                   "the handoff on the default branch.",
+                   "pushes only to its own), the pull request becomes its own all the same, without its pushing "
+                   "there.",
+                   "the session merges it first, under the conditions of `socle-batch`: CI green on its head, which "
+                   "it gives, the last batch's review done, no request pending on its content; then it reruns `git "
+                   "fetch --prune origin` and the guard, which finds the handoff on the default branch.",
                    "Otherwise, it places itself on that branch, starts its own from it, and removes the handoff "
-                   "there in its first commit, pushed at once; it opens no pull request while the other is open",
+                   "there in its first commit, pushed at once; it opens no pull request, and runs no "
+                   "`prune-branches`, until the other is merged",
                    "Merging through `gh api` remains refused on a head this clone did not push."],
         })
 

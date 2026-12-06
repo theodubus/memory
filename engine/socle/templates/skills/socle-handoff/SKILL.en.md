@@ -149,16 +149,18 @@ becomes its own. It merges it if the policy allows the agent to, under
 the conditions of `socle-batch`; otherwise the human merges it.
 
 Carried by another session's branch, where the new session does not push
-(a cloud session pushes only to its own), the pull request remains the
-previous session's. If the policy allows the agent to merge and the
-session's GitHub tool can, CI green on its head, the session merges it
-first, then reruns `git fetch --prune origin` and the guard, which finds
-the handoff on the default branch. Otherwise, it places itself on that
-branch, starts its own from it, and removes the handoff there in its
-first commit, pushed at once; it opens no pull request while the other
-is open: "For you" asks the human to merge it, with its link, and its
-own opens afterwards. Merging through `gh api` remains refused on a head
-this clone did not push.
+(a cloud session pushes only to its own), the pull request becomes its
+own all the same, without its pushing there. If the policy allows the
+agent to merge and the session's GitHub tool can, the session merges it
+first, under the conditions of `socle-batch`: CI green on its head, which
+it gives, the last batch's review done, no request pending on its
+content; then it reruns `git fetch --prune origin` and the guard, which
+finds the handoff on the default branch. Otherwise, it places itself on
+that branch, starts its own from it, and removes the handoff there in its
+first commit, pushed at once; it opens no pull request, and runs no
+`prune-branches`, until the other is merged: "For you" asks the human to
+merge it, with its link. Merging through `gh api` remains refused on a
+head this clone did not push.
 
 ## Seeing and stopping
 

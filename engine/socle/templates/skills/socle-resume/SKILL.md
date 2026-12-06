@@ -16,8 +16,11 @@ dit en une ligne ; il ne relance jamais l'agent.
 Dans une session cloud de Claude Code seulement, où existent `send_later`,
 `update_trigger`, `delete_trigger`, `list_triggers` et `get_session` ;
 ailleurs, ce skill ne s'applique pas. Une réponse en texte seul ne touche
-à aucun réveil ; un tour qui lance une commande, écrit un fichier ou lance
-un sous-agent arme celui qui manque.
+à aucun réveil ; un tour qui agit n'arme celui qui manque que s'il laisse
+du travail à reprendre : il mène un lot (l'état en dit un en cours), lance
+un sous-agent ou une commande en arrière-plan, ou attend une CI. Un tour
+qui répond à l'humain sans rien de cela n'en arme aucun, même s'il lance
+des commandes.
 Un sous-agent ne touche à aucun réveil : ni armer, ni déplacer, ni retirer.
 
 ## Les deux réveils
@@ -81,8 +84,9 @@ Une fois, avant ou avec sa première action :
    celui dont l'heure est bonne ne reçoit le texte que si le lot a
    changé.
 2. Le réveil qui manque s'arme : `send_later`, avec `at` (la remise à
-   zéro plus cinq minutes, jamais dans le passé), `name` et `message`.
-   Jamais deux réveils de la même fenêtre.
+   zéro plus cinq minutes, jamais dans le passé), `name` et `message`,
+   quand le tour en arme (« Quand »). Jamais deux réveils de la même
+   fenêtre.
 
 ## Au lancement d'un sous-agent
 
@@ -99,7 +103,7 @@ arrière-plan, une CI), jusqu'au tour de l'événement, chacun est repoussé
 après cette heure s'il tombait avant. Un tour coupé ou refusé ne retire
 rien. Un tour qui finit en attendant l'humain, sans lot en cours ni
 attente bornée, retire les siens (`delete_trigger`) : rien n'y est à
-reprendre, et le tour suivant qui agit les réarme. Ils se retirent aussi
+reprendre, et le prochain tour qui en laisse les réarme. Ils se retirent aussi
 au rangement d'une session qui passe la main, et quand l'humain dit
 d'arrêter.
 
@@ -137,8 +141,9 @@ Un message qui commence par « Reprise après limite » :
    - si la pull request de la branche a été fusionnée ou fermée depuis.
 
    Répondre alors pourquoi en une ligne, puis les lignes de fin du
-   projet, sans reprendre le travail : le réveil restant reste, et cette
-   réponse n'arme rien.
+   projet, sans reprendre le travail : le réveil restant ne reste que s'il
+   reste du travail à reprendre (« À la fin de chaque tour »), sinon il se
+   retire, et cette réponse n'arme rien.
    Si l'humain avait interrompu le travail et que le contrôle de fin de
    tour refuse sur des contrôles en échec, le dire en une ligne, sans y
    toucher ni réarmer.

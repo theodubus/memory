@@ -19,10 +19,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 When the guard accepts a handoff carried by another session's branch,
 where the new session does not push (a cloud session pushes only to its
 own), nothing said what to do with the previous session's pull request.
-The `socle-handoff` skill says it: the session merges it if the policy allows the agent to and the
-session's GitHub tool can, then reruns the guard; otherwise, it starts
-its branch from that one, removes the handoff there, and opens its pull
-request only after the human merges the other one.
+The `socle-handoff` skill says it: that pull request becomes its own;
+the session merges it if the policy allows the agent to and the
+session's GitHub tool can, under the conditions of `socle-batch` (CI
+green on its head, review done, no request pending on its content), then
+reruns the guard; otherwise, it starts its branch from that one, removes
+the handoff there, and opens its pull request, or runs `prune-branches`,
+only after the human merges the other one.
 
 To do: nothing; the `socle-handoff` skill the installer puts back says
 so.
@@ -34,8 +37,11 @@ until a session that hands over tidied up: a session that ended waiting
 for the human kept its own, which fired days later in an archived
 session, and the next session could only report them. A turn that ends
 waiting for the human, with no batch in progress nor bounded wait, now
-removes its own, and the next turn that acts re-arms them; those of an
-archived session of the same repository, a session disables without
+removes its own, and a turn arms them only when it leaves work to
+resume (a batch in progress, a subagent or a background command, an
+awaited CI); on a wake-up that does not resume, the remaining wake-up is
+removed likewise; those of an archived session of the same repository,
+a session disables without
 asking, and its recap says so. A waiting scheduled handoff is still
 cancelled only at the human's request.
 
@@ -48,8 +54,10 @@ that touch the memory without being in its head, `socle handoff check`
 refused saying “another session is working on the project”, even when
 all those commits descended from the handoff's commit: the previous
 session had gone on, on another branch or in the default branch after
-the merge, without rewriting its handoff. The refusal now says so;
-parallel work is still reported as before.
+the merge, without rewriting its handoff. The refusal of `socle handoff
+check` without arguments now says so; parallel work, and the guard of
+the resumption after a usage limit (`--ref`, `--head`), are still
+reported as before.
 
 To do: nothing.
 
