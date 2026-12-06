@@ -708,9 +708,13 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         """T-0256 (B-0417) : la remise à zéro de chaque fenêtre, au départ
         comme à la clôture, fait d'un lot à cheval sur deux fenêtres un coût
         inconnu plutôt que faux."""
-        for lg, phrase in {"fr": "chacune suivie de `@<remise à zéro>` quand elle est connue, comme à la clôture",
-                           "en": "each followed by `@<reset>` when known, as at closing"}.items():
-            self.assertIn(phrase, " ".join(self.texte(lg).split()), lg)
+        for lg, phrases in {"fr": ["chacune suivie de `@<remise à zéro>` quand elle est connue, comme à la clôture",
+                                   "lui avec `--usage`, chaque fenêtre avec sa remise à zéro comme au départ"],
+                            "en": ["each followed by `@<reset>` when known, as at closing",
+                                   "it with `--usage`, each window with its reset as at the start"]}.items():
+            texte = " ".join(self.texte(lg).split())
+            for phrase in phrases:
+                self.assertIn(phrase, texte, lg)
 
     def test_il_dit_la_consommation_le_changement_de_session_et_l_apres_fusion(self):
         """B-0220 : après la fusion, rien ne se pousse sans travail neuf ;

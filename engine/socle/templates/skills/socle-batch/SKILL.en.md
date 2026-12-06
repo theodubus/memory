@@ -94,7 +94,8 @@ agent. A batch leaves only once its blocking findings are fixed.
 5. The active work and the journal are written before the merge, in the
    last commit of the pull request, with the batch's closure: its tasks
    closed, then it, each by `python3 .socle/socle close <ID>`, it with
-   `--usage`, whose output gives the batch's cost, which the journal notes, then
+   `--usage`, each window with its reset as at the start, whose output gives
+   the batch's cost, which the journal notes, then
    `python3 .socle/socle archive` files the lifted directives; the reserve
    is sorted when the state says so; a task its review opens joins the
    next batch whose rule applies, otherwise a new batch in its need's

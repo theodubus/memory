@@ -93,7 +93,8 @@ part qu'après la correction de ses bloquants.
 5. Le chantier actif et le journal s'écrivent avant la fusion, dans le
    dernier commit de la pull request, avec la clôture du lot : ses tâches
    closes puis lui, chacun par `python3 .socle/socle close <ID>`, lui avec
-   `--usage`, dont la sortie donne le coût du lot, que le journal note, puis
+   `--usage`, chaque fenêtre avec sa remise à zéro comme au départ, dont la
+   sortie donne le coût du lot, que le journal note, puis
    `python3 .socle/socle archive` range les consignes levées ; la réserve
    se trie quand l'état le dit ; une tâche que sa revue ouvre rejoint le
    prochain lot dont la règle s'applique, sinon un lot neuf dans le jalon
