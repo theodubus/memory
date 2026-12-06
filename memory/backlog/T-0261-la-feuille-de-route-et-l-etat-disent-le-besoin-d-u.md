@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0261 — La feuille de route et l'état disent le besoin d'une tâche prête, et la feuille le nombre des autres prêtes de ce besoin
 
-> statut : ouvert · origine : J-2026-12-05-A · besoin : B-0423 · lu : backlog@c68c35ac
+> statut : ouvert · origine : J-2026-12-05-A · besoin : B-0423 · lu : backlog@c68c35ac · après : D-0267
 
 `rendu` et `Forme` (roadmap.py) portent le besoin de la tâche prête et le
 compte des autres ; la ligne « tâche prête » de l'état (memory.py) ajoute

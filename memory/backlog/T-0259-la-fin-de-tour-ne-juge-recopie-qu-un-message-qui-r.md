@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0259 — La fin de tour ne juge recopie qu'un message qui reprend la forme de la feuille : ses rangs numérotés ou ses comptes
 
-> statut : ouvert · origine : J-2026-12-05-A · besoin : B-0421 · lu : backlog@c68c35ac
+> statut : ouvert · origine : J-2026-12-05-A · besoin : B-0421 · lu : backlog@c68c35ac · après : D-0266
 
 `recopie` ne juge qu'un message qui reprend la forme de la sortie : des
 lignes de rang numérotées qui nomment des étapes, ou des comptes `[n/m]`.
