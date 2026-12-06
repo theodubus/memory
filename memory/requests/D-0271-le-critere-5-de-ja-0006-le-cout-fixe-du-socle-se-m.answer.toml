@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0271-le-critere-5-de-ja-0006-le-cout-fixe-du-socle-se-m.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-06"
+canal = "conversation"
+citation = "Ok pour la mesure en nombre plutôt qu'en part"
+empreinte = "sha256:4066fb5fd8232c005481a1e9668a307fc295dab1560b99102a60d6fcf3a3e1c7"

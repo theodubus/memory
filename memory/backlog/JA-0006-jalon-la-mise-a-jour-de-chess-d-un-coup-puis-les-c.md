@@ -81,6 +81,11 @@ trois appels, et le 5 en part, tenu en nombre (44 appels du socle, puis
 32). Ses constats le rejoignent en B-0401 à B-0403 ; la mesure du
 critère 5 est posée à Théo (J-2026-11-29-AF).
 
+Le 6 décembre, Théo retient la mesure du critère 5 en nombre d'appels
+du socle par lot, sur des lots comparables, plutôt qu'en part de la
+séance (D-0271, J-2026-12-06-E) : le coût fixe ne grossit pas d'une
+version à l'autre quand ce nombre ne grossit pas.
+
 ## Fait quand
 
 - [ ] chess est mis à jour, et les corrections du socle que sa mise à jour a montrées sont closes
