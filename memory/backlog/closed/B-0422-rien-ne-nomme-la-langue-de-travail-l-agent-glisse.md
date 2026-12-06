@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0422 — Rien ne nomme la langue de travail : l'agent glisse vers celle des relances de l'outil
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : L-0069
 
 Le retour 9 de chess (J-2026-12-05-A), vu le 4 décembre et relevé par
 l'humain : dans un projet tout en français, une session a écrit en
@@ -17,4 +17,4 @@ d'`AGENTS.md`.
 
 ## Satisfait quand
 
-- [ ] Les instructions d'un projet équipé disent en tête la langue de ses messages, récaps, demandes et mémoire
+- [x] Les instructions d'un projet équipé disent en tête la langue de ses messages, récaps, demandes et mémoire

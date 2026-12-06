@@ -356,6 +356,32 @@ class TestLaForme(unittest.TestCase):
                          "```text\nLa suite de calc — 27 novembre\n\nMaintenant : rien en cours\n\n"
                          "En réserve : 1 besoin\n```\n")
 
+    def test_le_prochain_jalon_sans_rien_se_signale_avant_la_tache_prete_hors_du_jalon(self):
+        """T-0262 (B-0425) : un prochain jalon sans tâche prête ni rien
+        d'attendu de l'humain se dit sous « Maintenant », avant la tâche
+        prête d'ailleurs ; une tâche prête du jalon le fait taire."""
+        base = (entree("B-0001"), entree("B-0002"), entree("JA-0001", meta="après : B-0001"),
+                entree("T-0002", meta="besoin : B-0002"))
+        lignes = suite.texte(suite.calculer(memoire_de(*base)), nom="calc", jour=JOUR).splitlines()
+        self.assertEqual(lignes[2:6], ["Maintenant",
+                                       "   ! L'entrée JA-0001 (JA-0001) : rien de prêt,",
+                                       "     rien d'attendu — découper ses besoins, ou",
+                                       "     demander ce qui manque"])
+        self.assertEqual(lignes[6], "   prête : L'entrée T-0002 (T-0002)")
+        # Sans tâche prête nulle part, le signal tient seul « Maintenant ».
+        seul = suite.texte(suite.calculer(memoire_de(*base[:3])), nom="calc", jour=JOUR).splitlines()
+        self.assertEqual(seul[2:4], ["Maintenant", "   ! L'entrée JA-0001 (JA-0001) : rien de prêt,"])
+        servi = suite.texte(suite.calculer(memoire_de(*base, entree("T-0001", meta="besoin : B-0001"))))
+        self.assertNotIn("rien de prêt", servi)
+        # Un lot en cours hors du jalon : la feuille ne le dit pas, l'état si.
+        lot = entree("L-0001", "en cours", meta="après : T-0002")
+        self.assertNotIn("rien de prêt", suite.texte(suite.calculer(memoire_de(*base, lot))))
+        self.assertIn("JA-0001 : rien de prêt, rien d'attendu — découper ses besoins, ou demander ce qui manque",
+                      memoire.lignes_ordre(memoire_de(*base, lot)))
+        with messages.dans("en"):
+            self.assertIn("\n   ! L'entrée JA-0001 (JA-0001): nothing ready,\n",
+                          suite.markdown(suite.calculer(memoire_de(*base))))
+
     def test_un_lot_en_cours_nomme_ses_besoins_puis_leurs_taches(self):
         """D-0230 : « Maintenant » nomme le lot, puis chaque besoin qu'il
         mène, dans l'ordre de ses tâches, puis les tâches ouvertes de ce

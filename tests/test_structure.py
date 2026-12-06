@@ -705,5 +705,73 @@ class TestAtelier(unittest.TestCase):
         self.assertEqual((lot.id, memoire.dependances(lot)), ("L-0001", ["T-0001"]))
 
 
+class TestLeJalonSansRien(unittest.TestCase):
+    """T-0262 (B-0425) : chez chess, le prochain jalon n'avait ni tâche prête
+    ni tâche pour l'humain, et l'agent menait des lots hors des jalons sans
+    que l'humain le sache ; l'état le signale avant la tâche prête."""
+
+    SIGNAL = "JA-0001 : rien de prêt, rien d'attendu — découper ses besoins, ou demander ce qui manque"
+
+    def lignes(self, *en_plus: tuple[str, str]) -> list[str]:
+        return memoire.lignes_ordre(memoire_de(
+            entree("B-0001"), entree("B-0002"), entree("JA-0001", meta="après : B-0001"),
+            entree("T-0002", meta="besoin : B-0002"), *en_plus))
+
+    def test_l_etat_signale_le_jalon_sans_rien_avant_la_tache_prete_hors_du_jalon(self):
+        lignes = self.lignes()
+        self.assertEqual(lignes[:3], ["prochain jalon : JA-0001 — L'entrée JA-0001 ; besoins ouverts : B-0001",
+                                      self.SIGNAL, "tâche prête : T-0002 — L'entrée T-0002"])
+        with messages.dans("en"):
+            self.assertIn("JA-0001: nothing ready, nothing awaited — split its needs, or ask for what is missing",
+                          self.lignes())
+
+    def test_une_tache_prete_en_cours_ou_pour_l_humain_ou_une_demande_le_font_taire(self):
+        temoins = {
+            "une tâche prête": [entree("T-0001", meta="besoin : B-0001")],
+            "une tâche en cours": [entree("T-0001", "en cours", meta="besoin : B-0001")],
+            "une tâche pour l'humain": [entree("T-0001", meta="besoin : B-0001 · pour : humain · après : T-0002")],
+            "une tâche qui attend une demande": [entree("T-0001", meta="besoin : B-0001 · après : D-0001")],
+        }
+        demande = ("memory/requests/D-0001-essai.md", "<!-- socle: couche=demandes zone=publique -->\n"
+                                                      "# D-0001 — Une demande\n\n> date : 2026-11-16\n")
+        for nom, en_plus in temoins.items():
+            with self.subTest(nom):
+                self.assertNotIn(self.SIGNAL, self.lignes(*en_plus, demande))
+        # Une tâche qui attend autre chose qu'une demande n'est pas prête :
+        # le jalon reste sans rien.
+        self.assertIn(self.SIGNAL, self.lignes(entree("T-0001", meta="besoin : B-0001 · après : T-0002")))
+        # Un besoin du jalon pour l'humain, ou bloqué : rien à signaler.
+        for besoin in (entree("B-0001", meta="pour : humain"), entree("B-0001", "bloqué")):
+            mem = memoire_de(besoin, entree("B-0002"), entree("JA-0001", meta="après : B-0001"),
+                             entree("T-0002", meta="besoin : B-0002"))
+            self.assertNotIn(self.SIGNAL, memoire.lignes_ordre(mem))
+
+
+class TestSansLotEnCours(unittest.TestCase):
+    """T-0245 (B-0403) : chez chess, sans lot en cours, l'agent cherchait
+    comment en former un ; l'état le dit, avec les commandes."""
+
+    def test_l_etat_dit_l_absence_de_lot_et_les_commandes_jamais_quand_un_lot_est_en_cours(self):
+        from socle import state as etat
+
+        besoin, tache = entree("B-0001"), entree("T-0001", meta="besoin : B-0001")
+        former = ("lot : aucun en cours — en former un : `python3 .socle/socle new batch \"Lot …\"`, puis le "
+                  "démarrer : `python3 .socle/socle start L-NNNN --usage <cinq heures>,<semaine>`")
+        self.assertEqual(etat.ligne_sans_lot(memoire_de(besoin, tache)), former)
+        self.assertIn(f"  {former}", [l for _, b in etat._backlog(memoire_de(besoin, tache)) for l in b])
+        with messages.dans("en"):
+            self.assertTrue(etat.ligne_sans_lot(memoire_de(besoin, tache)).startswith(
+                "batch: none in progress — form one: `python3 .socle/socle new batch \"Batch …\"`"))
+        # Un lot formé, pas encore démarré : la commande qui le démarre.
+        forme = memoire_de(besoin, tache, entree("L-0001", meta="après : T-0001"))
+        self.assertEqual(etat.ligne_sans_lot(forme), "lot : aucun en cours — démarrer L-0001 : "
+                                                     "`python3 .socle/socle start L-0001 --usage <cinq heures>,<semaine>`")
+        # Un lot en cours : rien ; ni rien sans tâche prête.
+        en_cours = memoire_de(besoin, tache, entree("L-0001", "en cours", meta="après : T-0001"))
+        self.assertIsNone(etat.ligne_sans_lot(en_cours))
+        self.assertNotIn("lot : aucun en cours", "\n".join(l for _, b in etat._backlog(en_cours) for l in b))
+        self.assertIsNone(etat.ligne_sans_lot(memoire_de(besoin)))
+
+
 if __name__ == "__main__":
     unittest.main()

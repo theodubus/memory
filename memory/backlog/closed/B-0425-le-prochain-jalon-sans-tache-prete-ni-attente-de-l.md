@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0425 — Le prochain jalon sans tâche prête ni attente de l'humain ne se signale pas : l'agent travaille ailleurs, l'humain n'est pas questionné
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : L-0069
 
 Le retour 12 de chess (J-2026-12-05-A), relevé par l'humain le
 4 décembre. Le jalon des réseaux de chess s'entraîne sur sa carte
@@ -17,4 +17,4 @@ route prend la première tâche prête de tout le backlog, et
 
 ## Satisfait quand
 
-- [ ] L'état et la feuille de route signalent un prochain jalon dont aucun besoin n'a de tâche prête ni de tâche pour l'humain
+- [x] L'état et la feuille de route signalent un prochain jalon dont aucun besoin n'a de tâche prête ni de tâche pour l'humain

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0403 — Sans lot en cours, l'état ne dit pas comment en former un
 
-> statut : ouvert · origine : J-2026-11-29-AF · lu : backlog@4c9c2114
+> statut : fait · origine : J-2026-11-29-AF · lu : backlog@4c9c2114 · ref : L-0069
 
 Le constat 3 du relevé d'après de chess du 29 novembre, rattaché au
 critère 5 de JA-0006, le coût fixe
@@ -12,4 +12,4 @@ vivent les lots et la syntaxe de la commande, pour un ou deux appels.
 
 ## Satisfait quand
 
-- [ ] sans lot en cours, l'état le dit, avec les commandes qui forment et démarrent un lot
+- [x] sans lot en cours, l'état le dit, avec les commandes qui forment et démarrent un lot

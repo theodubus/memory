@@ -686,6 +686,36 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         for lg in ("fr", "en"):
             self.assertIsNone(atelier.search(self.texte(lg)), lg)
 
+    def test_l_apres_d_un_lot_neuf_ne_nomme_un_lot_ouvert_que_s_il_doit_etre_clos_avant_lui(self):
+        """T-0257 (B-0418) : un lot nommé dans l'`après` d'un lot neuf, la
+        clôture refuse de clore celui-ci avant lui ; le lot d'avant n'y entre
+        plus d'office, ni dans le skill, ni dans le squelette de `socle new`."""
+        from socle import language as langue
+
+        attendus = {"fr": "son `après :` ses tâches, et un lot ouvert seulement s'il doit être clos avant lui",
+                    "en": "then `after:` its tasks, and an open batch only if it must be closed before it"}
+        for lg, phrase in attendus.items():
+            texte = " ".join(self.texte(lg).split())
+            self.assertIn(phrase, texte, lg)
+            self.assertNotIn("le lot d'avant et ses tâches", texte, lg)
+            self.assertNotIn("the previous batch and its tasks", texte, lg)
+        self.assertIn("son `après` nomme ses tâches, et un lot ouvert seulement s'il doit être clos avant lui",
+                      langue.SQUELETTES["fr"]["L"])
+        self.assertIn("its `after` names its tasks, and an open batch only if it must be closed before it",
+                      langue.SQUELETTES["en"]["L"])
+
+    def test_le_depart_d_un_lot_note_la_remise_a_zero_de_chaque_fenetre(self):
+        """T-0256 (B-0417) : la remise à zéro de chaque fenêtre, au départ
+        comme à la clôture, fait d'un lot à cheval sur deux fenêtres un coût
+        inconnu plutôt que faux."""
+        for lg, phrases in {"fr": ["chacune suivie de `@<remise à zéro>` quand elle est connue, comme à la clôture",
+                                   "lui avec `--usage`, chaque fenêtre avec sa remise à zéro comme au départ"],
+                            "en": ["each followed by `@<reset>` when known, as at closing",
+                                   "it with `--usage`, each window with its reset as at the start"]}.items():
+            texte = " ".join(self.texte(lg).split())
+            for phrase in phrases:
+                self.assertIn(phrase, texte, lg)
+
     def test_il_dit_la_consommation_le_changement_de_session_et_l_apres_fusion(self):
         """B-0220 : après la fusion, rien ne se pousse sans travail neuf ;
         le chantier actif et le journal s'écrivent avant."""
@@ -1648,6 +1678,18 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
             self.assertTrue(texte.startswith("# memory"), lg)
             marge = plafond - len(texte.encode("utf-8"))
             self.assertGreaterEqual(marge, self.MARGE, (lg, marge))
+
+    def test_la_section_dit_en_tete_la_langue_de_travail(self):
+        """T-0260 (B-0422) : chez chess, une session écrivait en anglais ses
+        messages et son récap, poussée par les relances de l'outil ; la
+        section du socle dit la langue avant sa première sous-section."""
+        attendus = {"fr": "Messages, récaps, demandes et mémoire : en français, même si l'outil relance en anglais.",
+                    "en": "Messages, recaps, requests and memory: in English, even if the tool prompts in another "
+                          "language."}
+        for lg, attendu in attendus.items():
+            section = self.section(lg).split(config.DEBUT_SOCLE, 1)[1]
+            tete = section.split("\n### ", 1)[0]
+            self.assertIn(attendu, " ".join(tete.split()), lg)
 
     def test_la_section_dit_comment_ecrire_un_texte_qui_cite_un_chemin_protege(self):
         # B-0393 : l'agent essayait un script en ligne, que le hook refuse,
