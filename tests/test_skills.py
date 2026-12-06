@@ -1667,6 +1667,18 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
             marge = plafond - len(texte.encode("utf-8"))
             self.assertGreaterEqual(marge, self.MARGE, (lg, marge))
 
+    def test_la_section_dit_en_tete_la_langue_de_travail(self):
+        """T-0260 (B-0422) : chez chess, une session écrivait en anglais ses
+        messages et son récap, poussée par les relances de l'outil ; la
+        section du socle dit la langue avant sa première sous-section."""
+        attendus = {"fr": "Messages, récaps, demandes et mémoire : en français, même si l'outil relance en anglais.",
+                    "en": "Messages, recaps, requests and memory: in English, even if the tool prompts in another "
+                          "language."}
+        for lg, attendu in attendus.items():
+            section = self.section(lg).split(config.DEBUT_SOCLE, 1)[1]
+            tete = section.split("\n### ", 1)[0]
+            self.assertIn(attendu, " ".join(tete.split()), lg)
+
     def test_la_section_dit_comment_ecrire_un_texte_qui_cite_un_chemin_protege(self):
         # B-0393 : l'agent essayait un script en ligne, que le hook refuse,
         # faute d'avoir lu la voie avant le refus.

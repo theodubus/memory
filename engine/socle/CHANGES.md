@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-06-b — La section du socle d'AGENTS.md dit en tête la langue de travail
+
+Dans un projet tout en français, une session écrivait en anglais ses
+messages d'étape et son récap, entraînée par les relances de l'outil, en
+anglais : rien dans les instructions ne nommait la langue. La section du
+socle d'`AGENTS.md` dit désormais en tête la langue des messages, des
+récaps, des demandes et de la mémoire, celle de la mémoire du projet. Pour
+lui faire place sous son budget, deux phrases s'allègent sans rien perdre :
+l'état dérivé ne détaille plus ce qu'il imprime, et le reste de la mémoire
+se lit « dès qu'il sert ».
+
+À faire : rien ; la section du socle, régénérée par l'installeur, le dit.
+
 ## 2026-12-06-a — L'après d'un lot neuf ne nomme plus le lot d'avant d'office
 
 Le skill `socle-batch` faisait mettre dans l'`après :` d'un lot neuf « le
