@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0272-revue-de-cap-15-suggestion-1-livrer-maintenant-a-c.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = ""
+par = "Théo"
+date = "2026-12-06"
+canal = "conversation"
+citation = "Proposition 1. De 1 non, on termine d'implementer les retours avant de livrer une mise à jour, ce jalon se prolongera tant qu'on aura pas atteint une certaine stabilité sur le socle. De 2 depuis la dernière mise à jour sur chaque projet j'ai juste fourni 2-3 retours ponctuels puis des gros retours hier, je vois pas en quoi se presser a livrer alors que tous les retours sont pas pris en compte est bénéfique, il faut juste supprimer/mettre a jour les notes en fonction de ce qui est pertinent pour chaque projet. On termine de prendre les retours en compte puis ENSUITE on mettra a jour les prompts et les projets (peut être que j'ai mal compris ra proposition mais je vois pas l'intérêt)"
+empreinte = "sha256:537bde64623e351932c9d74c396ac8ee61803f92bd50e5a5c4b7619303d1ff9e"
