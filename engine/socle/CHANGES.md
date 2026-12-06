@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-06-c — Sans lot en cours, l'état le dit et donne les commandes qui en démarrent un
+
+Quand aucun lot n'était en cours, l'état n'en disait rien, et l'agent
+cherchait comment en former un. Quand une tâche est prête, `socle state`
+le dit désormais sous le backlog : « lot : aucun en cours », avec la
+commande qui démarre le prochain lot s'il est formé, sinon celles qui en
+forment un puis le démarrent (`socle new batch`, `socle start`).
+
+À faire : rien.
+
 ## 2026-12-06-b — La section du socle d'AGENTS.md dit en tête la langue de travail
 
 Dans un projet tout en français, une session écrivait en anglais ses

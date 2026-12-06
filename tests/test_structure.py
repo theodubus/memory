@@ -705,5 +705,31 @@ class TestAtelier(unittest.TestCase):
         self.assertEqual((lot.id, memoire.dependances(lot)), ("L-0001", ["T-0001"]))
 
 
+class TestSansLotEnCours(unittest.TestCase):
+    """T-0245 (B-0403) : chez chess, sans lot en cours, l'agent cherchait
+    comment en former un ; l'état le dit, avec les commandes."""
+
+    def test_l_etat_dit_l_absence_de_lot_et_les_commandes_jamais_quand_un_lot_est_en_cours(self):
+        from socle import state as etat
+
+        besoin, tache = entree("B-0001"), entree("T-0001", meta="besoin : B-0001")
+        former = ("lot : aucun en cours — en former un : `python3 .socle/socle new batch \"Lot …\"`, puis le "
+                  "démarrer : `python3 .socle/socle start L-NNNN --usage <cinq heures>,<semaine>`")
+        self.assertEqual(etat.ligne_sans_lot(memoire_de(besoin, tache)), former)
+        self.assertIn(f"  {former}", [l for _, b in etat._backlog(memoire_de(besoin, tache)) for l in b])
+        with messages.dans("en"):
+            self.assertTrue(etat.ligne_sans_lot(memoire_de(besoin, tache)).startswith(
+                "batch: none in progress — form one: `python3 .socle/socle new batch \"Batch …\"`"))
+        # Un lot formé, pas encore démarré : la commande qui le démarre.
+        forme = memoire_de(besoin, tache, entree("L-0001", meta="après : T-0001"))
+        self.assertEqual(etat.ligne_sans_lot(forme), "lot : aucun en cours — démarrer L-0001 : "
+                                                     "`python3 .socle/socle start L-0001 --usage <cinq heures>,<semaine>`")
+        # Un lot en cours : rien ; ni rien sans tâche prête.
+        en_cours = memoire_de(besoin, tache, entree("L-0001", "en cours", meta="après : T-0001"))
+        self.assertIsNone(etat.ligne_sans_lot(en_cours))
+        self.assertNotIn("lot : aucun en cours", "\n".join(l for _, b in etat._backlog(en_cours) for l in b))
+        self.assertIsNone(etat.ligne_sans_lot(memoire_de(besoin)))
+
+
 if __name__ == "__main__":
     unittest.main()

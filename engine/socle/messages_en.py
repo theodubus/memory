@@ -4843,4 +4843,10 @@ MESSAGES: dict[str, str] = {
     "(ADR-0120)":
         "a scheduled session whose cost is estimated on a measured closed batch writes its handoff, without "
         "`--cost` (ADR-0120)",
+    "lot : aucun en cours — démarrer {id} : `python3 .socle/socle start {id} --usage <cinq heures>,<semaine>`":
+        "batch: none in progress — start {id}: `python3 .socle/socle start {id} --usage <five hours>,<week>`",
+    "lot : aucun en cours — en former un : `python3 .socle/socle new batch \"Lot …\"`, puis le démarrer : "
+    "`python3 .socle/socle start L-NNNN --usage <cinq heures>,<semaine>`":
+        "batch: none in progress — form one: `python3 .socle/socle new batch \"Batch …\"`, then start it: "
+        "`python3 .socle/socle start L-NNNN --usage <five hours>,<week>`",
 }

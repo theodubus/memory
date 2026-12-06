@@ -14,6 +14,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-06-c — With no batch in progress, the state says so and gives the commands that start one
+
+When no batch was in progress, the state said nothing about it, and the
+agent looked for how to form one. When a task is ready, `socle state` now
+says so under the backlog: “batch: none in progress”, with the command
+that starts the next batch if it is formed, otherwise those that form one
+and then start it (`socle new batch`, `socle start`).
+
+To do: nothing.
+
 ## 2026-12-06-b — The socle section of AGENTS.md states the working language at its top
 
 In a project written entirely in French, a session wrote its step
