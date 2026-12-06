@@ -18,8 +18,8 @@ the same files, the same guardrail or the same tests.
    before the batch; the rest goes to the next batch
    not in progress whose rule applies, and the recap states each
    placement. It is kept in the backlog: `python3 .socle/socle new batch
-   "Batch …"`, then `after:` the previous batch and its tasks; its body
-   says what brings them together. A whole that one session does not
+   "Batch …"`, then `after:` its tasks, and an open batch only if it must
+   be closed before it; its body says what brings them together. A whole that one session does not
    carry through is formed as a milestone, its batches under it.
 2. Read each task (`python3 .socle/socle show <ID>`) and estimate the
    batch's cost: if it does not fit in what remains of the window, split

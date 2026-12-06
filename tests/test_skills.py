@@ -686,6 +686,24 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         for lg in ("fr", "en"):
             self.assertIsNone(atelier.search(self.texte(lg)), lg)
 
+    def test_l_apres_d_un_lot_neuf_ne_nomme_un_lot_ouvert_que_s_il_doit_etre_clos_avant_lui(self):
+        """T-0257 (B-0418) : un lot nommé dans l'`après` d'un lot neuf, la
+        clôture refuse de clore celui-ci avant lui ; le lot d'avant n'y entre
+        plus d'office, ni dans le skill, ni dans le squelette de `socle new`."""
+        from socle import language as langue
+
+        attendus = {"fr": "son `après :` ses tâches, et un lot ouvert seulement s'il doit être clos avant lui",
+                    "en": "then `after:` its tasks, and an open batch only if it must be closed before it"}
+        for lg, phrase in attendus.items():
+            texte = " ".join(self.texte(lg).split())
+            self.assertIn(phrase, texte, lg)
+            self.assertNotIn("le lot d'avant et ses tâches", texte, lg)
+            self.assertNotIn("the previous batch and its tasks", texte, lg)
+        self.assertIn("son `après` nomme ses tâches, et un lot ouvert seulement s'il doit être clos avant lui",
+                      langue.SQUELETTES["fr"]["L"])
+        self.assertIn("its `after` names its tasks, and an open batch only if it must be closed before it",
+                      langue.SQUELETTES["en"]["L"])
+
     def test_il_dit_la_consommation_le_changement_de_session_et_l_apres_fusion(self):
         """B-0220 : après la fusion, rien ne se pousse sans travail neuf ;
         le chantier actif et le journal s'écrivent avant."""

@@ -17,8 +17,9 @@ les mêmes fichiers, garde-fous ou tests.
    comportement nomme le test qui affirme le contraire, sa demande posée
    aussitôt, avant le lot ; le reste va au prochain lot pas en cours dont la
    règle s'applique, et le récap dit chaque placement. Il se garde au
-   backlog (`python3 .socle/socle new batch "Lot …"`), son `après :` le lot
-   d'avant et ses tâches ; son corps dit ce qui les réunit. Un ensemble
+   backlog (`python3 .socle/socle new batch "Lot …"`), son `après :` ses
+   tâches, et un lot ouvert seulement s'il doit être clos avant lui ; son
+   corps dit ce qui les réunit. Un ensemble
    qu'une session ne mène pas se forme en jalon, ses lots dessous.
 2. Lire chaque tâche (`python3 .socle/socle show <ID>`) et estimer le
    coût du lot : s'il ne tient pas dans ce qui reste de la fenêtre, le

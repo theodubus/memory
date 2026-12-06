@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-06-a — The after of a new batch no longer names the previous batch by default
+
+The `socle-batch` skill had the `after:` of a new batch list “the previous
+batch and its tasks”; since closing refuses to close a batch before a
+batch it waits on, a batch formed while the previous one was still
+waiting (for a CI, for runners) could not be closed without rewriting its
+`after`. The skill, and the skeleton that `socle new batch` lays down, now
+say: its tasks, and an open batch only if it must be closed before it.
+
+To do: nothing; the `socle-batch` skill the installer puts back says so.
+
 ## 2026-12-05-h — A handoff carried by another session's pull request has its way
 
 When the guard accepts a handoff carried by another session's branch,

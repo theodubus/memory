@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-06-a — L'après d'un lot neuf ne nomme plus le lot d'avant d'office
+
+Le skill `socle-batch` faisait mettre dans l'`après :` d'un lot neuf « le
+lot d'avant et ses tâches » ; la clôture refusant de clore un lot avant un
+lot qu'il attend, un lot formé pendant que le précédent attendait encore
+(une CI, des runners) ne se clôturait pas sans réécrire son `après`. Le
+skill, et le squelette que pose `socle new batch`, disent désormais : ses
+tâches, et un lot ouvert seulement s'il doit être clos avant lui.
+
+À faire : rien ; le skill `socle-batch` remis par l'installeur le dit.
+
 ## 2026-12-05-h — Une passation portée par la pull request d'une autre session a sa voie
 
 Quand la garde accepte une passation portée par la branche d'une autre
