@@ -28,7 +28,9 @@ les mêmes fichiers, garde-fous ou tests.
    coût estimé), et le passer `en cours` : `python3 .socle/socle start
    <ID> --usage <cinq heures>,<semaine>`, l'utilisation de chaque fenêtre
    en % (son `utilization`, une fraction, fois 100 ; skill
-   `socle-resume`), ou `unknown`.
+   `socle-resume`), chacune suivie de `@<remise à zéro>` quand elle est
+   connue, comme à la clôture : un lot à cheval sur deux fenêtres a
+   alors un coût inconnu, pas faux ; ou `unknown`.
 3. En session cloud, armer les réveils (skill `socle-resume`).
 4. Partir d'une branche de travail propre et poussée.
 

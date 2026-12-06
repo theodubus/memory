@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-06-e — Le coût d'un lot à cheval sur deux fenêtres se dit inconnu
+
+`socle start` et `socle close --usage` ne prenaient que l'utilisation de
+chaque fenêtre : un lot mené sur plusieurs fenêtres de cinq heures
+notait l'écart comme son coût (« +57 points »), faux au journal et dans
+l'estimation du départ d'une session programmée. Chaque pourcentage peut
+désormais porter la remise à zéro de sa fenêtre, comme pour `handoff
+write` (`--usage 26@1764370800,40@2026-12-01T08:00:00Z`), notée sur la
+ligne de l'entrée (`26 % @ 2025-11-28T23:00:00Z`). Deux remises notées
+qui diffèrent font de cette fenêtre un coût inconnu, que la clôture dit
+et que l'estimation laisse ; sans remise, rien ne change.
+
+À faire : rien ; le skill `socle-batch` remis par l'installeur dit de
+donner la remise à zéro au départ et à la clôture d'un lot.
+
 ## 2026-12-06-d — Un prochain jalon sans rien de prêt ni rien d'attendu se signale
 
 Quand aucun besoin du prochain jalon n'avait de tâche prête ni rien

@@ -952,6 +952,21 @@ class TestLEstimation(unittest.TestCase):
         self.assertEqual((cinq_heures, lot_5h.id), (25.0, "L-0002"))
         self.assertEqual((semaine, lot_semaine.id), (6.0, "L-0003"))
 
+    def test_un_lot_sur_deux_fenetres_n_entre_pas_dans_l_estimation(self):
+        """T-0256 (B-0417) : deux remises à zéro notées qui diffèrent font une
+        fenêtre inconnue, que l'estimation laisse ; une remise d'un seul bout,
+        ou la même aux deux, laisse l'écart compter."""
+        mem = memoire_de(
+            lot_mesure("L-0001", "10 % @ 2026-12-06T12:30:00Z, 40 %", "50 % @ 2026-12-06T17:30:00Z, 45 %"),
+            lot_mesure("L-0002", "10 % @ 2026-12-06T17:30:00Z, 40 %", "30 % @ 2026-12-06T17:30:00Z, 46 %"),
+            lot_mesure("L-0003", "10 % @ 2026-12-06T17:30:00Z, 40 %", "25 %, 42 %"))
+        self.assertEqual(passation.cout_mesure(mem.entree("L-0001")), (None, 5.0))
+        self.assertEqual(passation.cout_mesure(mem.entree("L-0002")), (20.0, 6.0))
+        self.assertEqual(passation.cout_mesure(mem.entree("L-0003")), (15.0, 2.0))
+        (cinq_heures, lot_5h), (semaine, lot_semaine) = passation.estimer(mem)
+        self.assertEqual((cinq_heures, lot_5h.id), (20.0, "L-0002"))
+        self.assertEqual((semaine, lot_semaine.id), (6.0, "L-0002"))
+
     def test_sans_lot_clos_mesure_aucune_estimation(self):
         self.assertEqual(passation.estimer(memoire_de(entree("L-0001", "fait"))), (None, None))
         cinq_heures, semaine = passation.estimer(memoire_de(lot_mesure("L-0001", "80, 10", "5, 15")))

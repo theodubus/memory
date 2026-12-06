@@ -308,9 +308,13 @@ sont refusées comme une fraction) ou `--usage unknown`, qu'ils exigent
 d'un lot, écrivent l'utilisation de chaque
 fenêtre sur la ligne de métadonnées, au départ et à la fin :
 `utilisation-début : 26 %, 40 %`, `utilisation-fin : 44 %, 45 %` (en
-anglais, `usage-start : 26%, 40%`), ou `inconnue`. Le coût d'un lot, que
+anglais, `usage-start : 26%, 40%`), ou `inconnue`. Chaque pourcentage
+peut porter la remise à zéro de sa fenêtre, comme pour `handoff write`
+(`--usage 26@1764370800,40@2026-12-01T08:00:00Z`), notée après lui en
+heure ISO : `26 % @ 2025-11-28T23:00:00Z`. Le coût d'un lot, que
 sa clôture imprime, est l'écart, fenêtre par fenêtre ; une fenêtre
-inconnue à un bout, ou remise à zéro pendant le lot, ne compte pas. Le
+inconnue à un bout, remise à zéro pendant le lot, ou dont les deux
+remises notées diffèrent (le lot court sur deux fenêtres), ne compte pas. Le
 plus grand coût des trois derniers lots clos mesurés, par fenêtre,
 estime celui du prochain (ADR-0120). Une action que seul
 l'humain peut faire porte `pour : humain` : elle figure dans « ce qui revient

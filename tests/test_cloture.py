@@ -293,6 +293,27 @@ class TestLUtilisationDUnLot(Cloture):
         self.assertIn("coût de `L-0001` : inconnu, faute de l'utilisation de chaque fenêtre", sortie)
         self.assertEqual(self.erreurs(), [])
 
+    def test_deux_remises_a_zero_differentes_donnent_un_cout_inconnu(self):
+        """T-0256 (B-0417) : chez chess, un lot mené sur plusieurs fenêtres de
+        cinq heures notait « +57 points » ; `start` et `close` notent la remise
+        à zéro de chaque fenêtre, et deux remises différentes font un coût
+        inconnu, même quand l'écart est positif."""
+        code, sortie = self.socle("start", "L-0001", "--usage", "10@2026-12-06T17:30:00Z,40@1796760000")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("· utilisation-début : 10 % @ 2026-12-06T17:30:00Z, 40 % @ 2026-12-08T20:00:00Z\n",
+                      self.lot.read_text())
+        self.assertEqual(self.socle("close", "T-0001")[0], 0)
+        code, sortie = self.socle("close", "L-0001", "--usage", "30@2026-12-06T22:30:00Z,45@2026-12-08T20:00:00Z")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("coût de `L-0001` : cinq heures inconnu, le lot courant sur deux fenêtres (10 % → 30 %), qui ne "
+                      "compte pas, semaine +5 points (40 % → 45 %)", sortie)
+        self.assertIn("· utilisation-fin : 30 % @ 2026-12-06T22:30:00Z, 45 % @ 2026-12-08T20:00:00Z\n",
+                      self.lot_clos.read_text())
+        self.assertEqual(self.erreurs(), [])
+        code, sortie = self.socle("start", "B-0001", "--usage", "10@hier,40")
+        self.assertEqual(code, 1)
+        self.assertIn("chacun peut porter sa remise à zéro (`26@1764370800,40@2026-12-01T08:00:00Z`)", sortie)
+
     def test_une_autre_entree_l_accepte_sans_l_exiger(self):
         code, sortie = self.socle("start", "B-0001")
         self.assertEqual(code, 0, sortie)

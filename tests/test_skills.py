@@ -704,6 +704,14 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         self.assertIn("its `after` names its tasks, and an open batch only if it must be closed before it",
                       langue.SQUELETTES["en"]["L"])
 
+    def test_le_depart_d_un_lot_note_la_remise_a_zero_de_chaque_fenetre(self):
+        """T-0256 (B-0417) : la remise à zéro de chaque fenêtre, au départ
+        comme à la clôture, fait d'un lot à cheval sur deux fenêtres un coût
+        inconnu plutôt que faux."""
+        for lg, phrase in {"fr": "chacune suivie de `@<remise à zéro>` quand elle est connue, comme à la clôture",
+                           "en": "each followed by `@<reset>` when known, as at closing"}.items():
+            self.assertIn(phrase, " ".join(self.texte(lg).split()), lg)
+
     def test_il_dit_la_consommation_le_changement_de_session_et_l_apres_fusion(self):
         """B-0220 : après la fusion, rien ne se pousse sans travail neuf ;
         le chantier actif et le journal s'écrivent avant."""

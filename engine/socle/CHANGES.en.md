@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-06-e — The cost of a batch straddling two windows is said to be unknown
+
+`socle start` and `socle close --usage` took only the usage of each
+window: a batch run over several five-hour windows recorded the gap as
+its cost (“+57 points”), wrong in the journal and in the estimate of a
+scheduled session's start. Each percentage can now carry its window's
+reset, as for `handoff write` (`--usage
+26@1764370800,40@2026-12-01T08:00:00Z`), noted on the entry's line
+(`26% @ 2025-11-28T23:00:00Z`). Two noted resets that differ make that
+window's cost unknown, which closing says and the estimate leaves out;
+without a reset, nothing changes.
+
+To do: nothing; the `socle-batch` skill the installer puts back says to
+give the reset when starting and closing a batch.
+
 ## 2026-12-06-d — A next milestone with nothing ready and nothing awaited is flagged
 
 When no need of the next milestone had a ready task nor anything awaited
