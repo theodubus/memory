@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0268-b-0412-une-passation-rendue-caduque-par-un-push-se.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-06"
+canal = "conversation"
+citation = "3. (a)"
+empreinte = "sha256:b2b5a2e0e054330f9706f8dd081fc5be0506156c3ca53d9bd6c88f00ec8cfed7"

@@ -394,7 +394,10 @@ et attend aussi ce qu'il attend.
 
 L'état en calcule ce qui vient ensuite : le prochain jalon, ouvert,
 qu'aucun jalon ouvert ne précède, avec ses besoins et ses demandes encore
-ouverts ; le prochain lot, ouvert, qu'aucun lot ouvert ne précède, celui
+ouverts, et, quand il n'a rien de prêt ni rien d'attendu (ni tâche prête
+ou en cours de ses besoins, ni demande que lui ou l'une d'elles attend, ni
+entrée pour l'humain ou bloquée), une ligne qui le signale, avant les
+tâches prêtes, que la feuille de route redit sans lot en cours ; le prochain lot, ouvert, qu'aucun lot ouvert ne précède, celui
 qui est en cours d'abord, et où en est chacune de ses tâches et de ses
 demandes ; les tâches prêtes, ouvertes et pas encore en cours, dont tout
 ce qu'elles attendent est clos ou répondu, celles des besoins du prochain
