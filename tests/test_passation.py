@@ -967,6 +967,23 @@ class TestLEstimation(unittest.TestCase):
         self.assertEqual((cinq_heures, lot_5h.id), (20.0, "L-0002"))
         self.assertEqual((semaine, lot_semaine.id), (6.0, "L-0002"))
 
+    def test_la_mesure_se_lit_et_s_ecrit_avec_ou_sans_remise_a_zero(self):
+        """T-0256 : `lire_mesure` lit `--usage` et la ligne de l'entrée, une
+        remise à zéro par fenêtre ou aucune ; `texte_mesure` écrit la ligne
+        qu'elle relit."""
+        remise = datetime(2026, 12, 6, 17, 30, tzinfo=timezone.utc)
+        self.assertEqual(passation.lire_mesure("26@1796578200,40"), ((26.0, remise), (40.0, None)))
+        self.assertEqual(passation.lire_mesure("26,40"), ((26.0, None), (40.0, None)))
+        self.assertIsNone(passation.lire_mesure("unknown"))
+        for lg, attendu in {"fr": "26 % @ 2026-12-06T17:30:00Z, 40 %", "en": "26% @ 2026-12-06T17:30:00Z, 40%"}.items():
+            texte = passation.texte_mesure(passation.lire_mesure("26@2026-12-06T17:30:00Z,40"), lg)
+            self.assertEqual(texte, attendu, lg)
+            self.assertEqual(passation.lire_mesure(texte), ((26.0, remise), (40.0, None)), lg)
+        self.assertEqual(passation.texte_mesure(None, "fr"), "inconnue")
+        for illisible in ("26@hier,40", "26", "26@1796578200@1,40"):
+            with self.assertRaises(ValueError, msg=illisible):
+                passation.lire_mesure(illisible)
+
     def test_sans_lot_clos_mesure_aucune_estimation(self):
         self.assertEqual(passation.estimer(memoire_de(entree("L-0001", "fait"))), (None, None))
         cinq_heures, semaine = passation.estimer(memoire_de(lot_mesure("L-0001", "80, 10", "5, 15")))
