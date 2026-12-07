@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0428 — En mode amont, un test qui ne perd que des phrases de la section du socle d'AGENTS.md, du guide ou des étapes de reprise de la garde passe tests.attendus sans validation, comme un gabarit de skill
 
-> statut : ouvert · origine : J-2026-12-07-U · lu : backlog@0778d979
+> statut : fait · origine : J-2026-12-07-U · lu : backlog@0778d979 · ref : J-2026-12-07-AC
 
 La suggestion 1 de la revue de cap 16, retenue par Théo (D-0279,
 J-2026-12-07-Q). Depuis B-0353 (ADR-0110), en mode amont, un test qui ne
@@ -104,6 +104,6 @@ Laissé ouvert, et pourquoi c'est accepté :
 
 ## Satisfait quand
 
-- [ ] En mode amont, un test qui ne perd que des phrases de la section du socle du gabarit d'`AGENTS.md` ou du guide passe `tests.attendus` sans validation
-- [ ] Le texte d'une étape de la garde change sans qu'aucun test ne change ; l'étape choisie dans un cas reste sous validation
-- [ ] Un test qui perd une phrase d'un verdict de contrôle, ou d'un format que Théo a validé, reste refusé sans validation
+- [x] En mode amont, un test qui ne perd que des phrases de la section du socle du gabarit d'`AGENTS.md` ou du guide passe `tests.attendus` sans validation
+- [x] Le texte d'une étape de la garde change sans qu'aucun test ne change ; l'étape choisie dans un cas reste sous validation
+- [x] Un test qui perd une phrase d'un verdict de contrôle, ou d'un format que Théo a validé, reste refusé sans validation
