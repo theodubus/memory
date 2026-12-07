@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0430 — tests.attendus compte la documentation changée d'un test parmi ses valeurs attendues, et avertit qu'elle exige une validation humaine
 
-> statut : ouvert · origine : J-2026-12-07-AG · lu : backlog@e6ef5532
+> statut : fait · origine : J-2026-12-07-AG · lu : backlog@e6ef5532 · ref : ce commit
 
 Vu à la revue de L-0074 (J-2026-12-07-AG) : `lits()`
 (`engine/socle/checks_tests.py`) compte la documentation qui ouvre le
@@ -33,4 +33,4 @@ chose sur sa ligne, ou qui n'ouvre pas le corps, n'est pas ôtée.
 
 ## Satisfait quand
 
-- [ ] Un test dont seule la documentation change ne fait pas avertir `tests.attendus`
+- [x] Un test dont seule la documentation change ne fait pas avertir `tests.attendus`
