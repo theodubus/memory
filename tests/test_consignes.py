@@ -209,6 +209,68 @@ class TestCopie(Depot):
         self.assertEqual(self.copies(), [])
 
 
+
+class TestCopieRangee(Depot):
+    """T-0251 (B-0411) : `socle archive` range au journal le texte exact
+    d'une consigne levée ; sa source, une entrée d'un autre fichier du
+    journal, ne le fait plus refuser par `docs.copie`, sans issue, le journal
+    étant en ajout seul. Seules ses lignes citées sont exemptées (ADR-0133)."""
+
+    PAROLE = TestCopie.PAROLE
+    SOURCE = f"\n## J-2026-11-20-A — Théo donne une consigne\n\n> {PAROLE}\n"
+    consignes = consigne(3, statut="levée · levée-par : D-0007", source="J-2026-11-20-A", texte=f"> {PAROLE}")
+
+    def setUp(self):
+        super().setUp()
+        self.journal.write_text(JOURNAL + self.SOURCE)
+        self.assertGreaterEqual(len(self.PAROLE), 200)
+        # Rangée le mois suivant, dans un autre fichier que sa source.
+        ranges = archivage.ranger_consignes(config.Projet.charger(self.racine), "2026-12-01")
+        self.assertEqual(ranges, [("C-0003", "memory/journal/2026-12.md")])
+        self.rangee = self.racine / "memory/journal/2026-12.md"
+        self.assertIn(f"> {self.PAROLE}", self.rangee.read_text())
+
+    def copies(self) -> list[str]:
+        return self.constats(controles_docs.copie)
+
+    def test_la_citation_d_une_consigne_rangee_reprend_sa_source_sans_refus(self):
+        self.assertEqual(self.copies(), [])
+
+    def test_sans_citations_des_consignes_rangees_ne_vide_que_leurs_lignes_citees(self):
+        texte = self.rangee.read_text() + f"\n## J-2026-12-01-B — Une autre entrée\n\n> {self.PAROLE}\n"
+        apres = controles_docs.sans_citations_des_consignes_rangees("memory/journal/2026-12.md", texte)
+        avant_l, apres_l = texte.splitlines(), apres.splitlines()
+        self.assertEqual(len(apres_l), len(avant_l))
+        videes = [a for a, b in zip(avant_l, apres_l) if a != b]
+        # La métadonnée et la citation de la consigne rangée ; ni son titre,
+        # ni la citation de l'entrée suivante.
+        self.assertEqual(len(videes), 2, videes)
+        self.assertTrue(videes[0].startswith("> statut : levée"), videes)
+        self.assertEqual(videes[1], f"> {self.PAROLE}")
+        self.assertEqual(apres_l[-1], f"> {self.PAROLE}")
+        self.assertIn("### C-0003 — La consigne numéro 3", apres)
+
+    def test_un_paragraphe_non_cite_recopie_d_un_autre_fichier_reste_refuse(self):
+        (self.racine / "docs").mkdir()
+        (self.racine / "docs/notes.md").write_text(f"# Notes\n\n{self.PAROLE}\n")
+        # Dans la consigne rangée, hors de ses lignes citées.
+        self.rangee.write_text(self.rangee.read_text() + f"\n{self.PAROLE}\n")
+        erreurs = self.copies()
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("paragraphe identique aussi présent", erreurs[0])
+
+    def test_une_citation_hors_d_une_consigne_rangee_reste_refusee(self):
+        (self.racine / "docs").mkdir()
+        (self.racine / "docs/notes.md").write_text(f"# Notes\n\n> {self.PAROLE}\n")
+        erreurs = self.copies()
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("paragraphe identique aussi présent", erreurs[0])
+        # La source au journal et la doc vivante se jugent, l'une nommée par
+        # le refus, l'autre son lieu ; la consigne rangée, non.
+        nommes = [c for c in ("memory/journal/2026-11.md", "docs/notes.md") if c in erreurs[0]]
+        self.assertEqual(len(nommes), 1, erreurs)
+        self.assertNotIn("2026-12.md", erreurs[0])
+
 class TestLevee(Depot):
     def preuves(self) -> list[str]:
         return self.constats(controles_memoire.preuves, base=False)

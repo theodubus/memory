@@ -1,6 +1,6 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-12-07T13:44:27Z · branche : claude/reprends-rzjcfh · chaîne : 0
+> écrite : 2026-12-07T15:11:47Z · branche : ccr-42ab1ce3-qesuhn · chaîne : 0
 
-Ce qui attend : le lot suivant de JA-0006 : T-0244, T-0251, T-0271, puis la revue de cap ; le changement de session suit la taille du lot suivant (C-0034, J-2026-12-07-I) ; la passation part dans la pull request de D-0276, que l'agent fusionne, CI verte.
+Ce qui attend : la revue de cap (direction-review), troisième lot depuis la quinzième, puis le lot suivant de JA-0006 : T-0263, B-0424, T-0265, B-0427 et B-0400 à découper ; la passation part dans la pull request de L-0072, que l'agent fusionne, CI verte.

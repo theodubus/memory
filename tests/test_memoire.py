@@ -227,3 +227,69 @@ class TestFichierJournal(unittest.TestCase):
         p.garde_fous = {"budgets": {"memory/journal/*.md": {"max_bytes": 100}}}
         self.assertEqual(p.budget_octets("memory/journal/2026-10.md"), 100)
         self.assertIsNone(p.budget_octets("memory/active.md"))
+
+
+class TestMargeDuJournal(unittest.TestCase):
+    """T-0244 : `socle new journal` garde à l'entrée qu'il pose la marge d'une
+    entrée remplie, 8 000 octets ; à 2 000, l'entrée se posait dans un
+    fichier qui ne la tiendrait pas, et le refus de budget venait après."""
+
+    @classmethod
+    def setUpClass(cls):
+        import contextlib
+        import io
+        import shutil
+        import tempfile
+
+        from socle import installer as installeur
+        from tests.test_bascule import git
+
+        cls.dossier = Path(tempfile.mkdtemp(prefix="socle-marge-journal-"))
+        cls.addClassCleanup(shutil.rmtree, cls.dossier, ignore_errors=True)
+        cls.racine = cls.dossier / "projet"
+        cls.racine.mkdir()
+        git(cls.racine, "init", "-q", "-b", "main")
+        (cls.racine / "calc.py").write_text("x = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(cls.racine, "python", "@essai",
+                                 source=Path(__file__).resolve().parent.parent / "engine")
+
+    def poser(self, reste: int) -> str:
+        """Remplit le fichier du mois jusqu'à `reste` octets de son budget,
+        pose une entrée par `socle new journal`, et rend le nom du fichier
+        qui la reçoit."""
+        import contextlib
+        import io
+        from datetime import date
+
+        from socle import cli
+
+        projet = config.Projet.charger(self.racine)
+        mois = date.today().isoformat()[:7]
+        dossier = self.racine / projet.chemins.journal
+        for f in dossier.glob(f"{mois}*.md"):
+            f.unlink()
+        budget = projet.budget_octets(f"{projet.chemins.journal}/{mois}.md")
+        self.assertIsNotNone(budget)
+        entete = f"<!-- socle: couche=journal zone=publique -->\n# Journal — {mois}\n"
+        (dossier / f"{mois}.md").write_text(entete + "x" * (budget - reste - len(entete.encode("utf-8"))) + "\n",
+                                            encoding="utf-8")
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(sortie):
+            code = cli.main(["--root", str(self.racine), "new", "journal", "Une entrée"])
+        self.assertEqual(code, 0, sortie.getvalue())
+        return Path(sortie.getvalue().strip().splitlines()[-1].split("\t")[-1]).name
+
+    def test_a_moins_de_8000_octets_du_budget_l_entree_ouvre_le_fichier_suivant(self):
+        from datetime import date
+
+        mois = date.today().isoformat()[:7]
+        # 5 000 octets de reste tenaient le squelette et 2 000 de marge.
+        self.assertEqual(self.poser(5000), f"{mois}-2.md")
+
+    def test_au_dela_de_8000_octets_du_budget_l_entree_reste_dans_le_courant(self):
+        from datetime import date
+
+        mois = date.today().isoformat()[:7]
+        self.assertEqual(self.poser(9500), f"{mois}.md")
+

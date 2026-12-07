@@ -293,22 +293,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 — J-2026-11-26-L, sur le récap qui lui donnait `ccr-0451fbf2-5mg4au` à supprimer en disant le refus du proxy cloud.
 
-## C-0026 — Session unité de budget : sous 150 000 jetons, elle enchaîne les lots, sinon elle range
-
-> statut : levée · levée-par : D-0276 · source : D-0194, D-0195, D-0210 · date : 2026-11-26
-
-> […] Oui je retiens cette réforme
-
-— D-0194 : la réforme de l'organisation, dont la session unité de budget.
-
-> Je valide
-
-— D-0195 : la page `docs/fabrication/organisation-proportionnee.md` et ses seuils.
-
-> Valider D120
-
-— D-0210, la seule demande alors en attente : le seuil de contexte baissé de 300 000 à 150 000 jetons, sur les mesures de l'usage.
-
 ## C-0028 — En mode manuel, enchaîner dans la même session quand Théo le demande : avancer sans lui si possible
 
 > statut : en vigueur · source : D-0226, D-0229, J-2026-11-27-I · date : 2026-11-27
