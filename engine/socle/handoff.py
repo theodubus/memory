@@ -721,6 +721,41 @@ def alerte_retard(projet: config.Projet, toutes: dict[tuple[datetime, str], Conn
                 "(`socle handoff check`, après `git fetch`).", tete=tete[:10], ref=ref, lus=lus)
 
 
+def caduque(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue] | None = None
+            ) -> tuple[str, str, str] | None:
+    """La passation en attente que des commits poussés après elle, sans la
+    réécrire, rendent caduque, d'après le clone tel qu'il est (B-0412,
+    T-0269) : sa branche distante la porte encore, mais sa tête n'est plus le
+    commit qui l'a écrite, et la garde de la session suivante la refusera.
+    Rend cette branche, ce commit et la tête ; `None` quand aucune n'attend,
+    ou qu'elle est à jour."""
+    c = _derniere(connues(projet) if toutes is None else toutes)
+    if c is None or c.retraits:
+        return None
+    racine, ref = projet.racine, f"{DISTANT}/{c.passation.branche}"
+    if ref not in c.tetes:
+        return None
+    ecrite = _ecrite_par(racine, ref, c.passation, projet.chemins.passation)
+    actuelle = outils.resoudre(racine, ref)
+    if ecrite is None or ecrite == actuelle:
+        return None
+    return ref, ecrite, actuelle
+
+
+def alerte_caduque(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue] | None = None) -> str | None:
+    """L'avertissement de la fin de tour quand la passation en attente est
+    caduque (`caduque`) : il dit la voie, sans rien refuser (D-0268)."""
+    r = caduque(projet, toutes)
+    if r is None:
+        return None
+    ref, ecrite, actuelle = r
+    n = outils.git(projet.racine, "rev-list", "--count", f"{ecrite}..{actuelle}", check=False).strip() or "?"
+    return trad("La passation en attente sur {ref} est caduque : {n} commit(s) poussé(s) après elle (la tête : "
+                "{actuelle}) ne la réécrivent pas, et la garde de la session suivante la refusera. Réécrire la "
+                "passation (`python3 .socle/socle handoff write`) dans un commit poussé, puis relancer la garde "
+                "(`python3 .socle/socle handoff check`).", ref=ref, n=n, actuelle=actuelle[:10])
+
+
 def ligne_etat(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue] | None = None) -> str | None:
     """La ligne de l'état, d'après le clone tel qu'il est : la passation qui
     attend, la plus récente que l'origine connaît, sans retrait ; `None`

@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-c — La fin de tour avertit d'une passation rendue caduque
+
+Un commit poussé après une passation, sans la réécrire, la rendait
+caduque sans rien dire, et la garde de la session suivante la refusait :
+une reprise perdue. La fin de tour en avertit désormais l'humain, sans
+rien refuser, quand la branche distante d'une passation en attente porte
+des commits poussés après elle, et dit la voie : réécrire la passation
+(`python3 .socle/socle handoff write`) dans un commit poussé, puis
+relancer la garde (`python3 .socle/socle handoff check`).
+
+À faire : rien.
+
 ## 2026-12-07-b — La reprise suit la garde sans charger le skill socle-handoff
 
 Sur une demande de reprendre, l'agent chargeait le skill `socle-handoff`

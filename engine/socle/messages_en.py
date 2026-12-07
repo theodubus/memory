@@ -4518,6 +4518,12 @@ MESSAGES: dict[str, str] = {
         "no handoff is waiting: do what a new session does, and say so in the first message",
     "Étapes de la reprise :":
         "Resumption steps:",
+    "La passation en attente sur {ref} est caduque : {n} commit(s) poussé(s) après elle (la tête : {actuelle}) ne la "
+    "réécrivent pas, et la garde de la session suivante la refusera. Réécrire la passation (`python3 .socle/socle "
+    "handoff write`) dans un commit poussé, puis relancer la garde (`python3 .socle/socle handoff check`).":
+        "The handoff waiting on {ref} is stale: {n} commit(s) pushed after it (the head: {actuelle}) do not rewrite "
+        "it, and the next session's guard will refuse it. Rewrite the handoff (`python3 .socle/socle handoff "
+        "write`) in a pushed commit, then run the guard again (`python3 .socle/socle handoff check`).",
     "Sitôt placée, avant tout autre travail : les instructions, les skills et les hooks chargés au démarrage sont "
     "ceux d'avant, et changent dans {liste} ; lire ce qui change (`git diff {tete} {place} -- {chemins}`), et s'y "
     "tenir.":
@@ -4866,6 +4872,10 @@ MESSAGES: dict[str, str] = {
         "batch set in progress without the usage of the windows at its start",
     "session neuve d'une passation que la session qui part a continuée sur une autre branche, sans la réécrire":
         "new session of a handoff that the leaving session continued on another branch, without rewriting it",
+    "fin de tour après un commit poussé sur la branche d'une passation en attente, sans la réécrire":
+        "end of turn after a commit pushed on the branch of a waiting handoff, without rewriting it",
+    "une passation réécrite dans le commit poussé après elle : la fin de tour n'avertit pas qu'elle est caduque":
+        "a handoff rewritten in the commit pushed after it: the end of turn does not warn that it is stale",
     "session programmée d'un lot qui ne tient dans aucune fenêtre entière":
         "scheduled session of a batch that fits in no whole window",
     "session programmée sous un plafond de la semaine que la politique règle hors d'un pourcentage de plus de 0 à "

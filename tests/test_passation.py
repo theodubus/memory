@@ -754,6 +754,44 @@ class TestLaCommande(Depots):
         self.assertIn("Resumption steps:\n1. The open pull request of travail becomes the session's own", sortie)
 
 
+class TestLaPassationCaduque(Depots):
+    """T-0269 (B-0412, D-0268) : une passation en attente que des commits
+    poussés après elle, sans la réécrire, rendent caduque ; la fin de tour
+    en avertit, sans rien refuser (le hook `Stop`, éprouvé par l'auto-test
+    du socle)."""
+
+    def test_un_commit_pousse_apres_elle_sans_la_reecrire_la_rend_caduque(self):
+        self.passer()
+        projet = self.projet(self.partante)
+        self.assertIsNone(passation.caduque(projet))
+        self.assertIsNone(passation.alerte_caduque(projet))
+        # Commité sans être poussé : l'origine la porte encore à jour.
+        apres = commiter(self.partante, "après", {"memory/active.md": "# Chantier actif\n\nAprès.\n"}, date=APRES)
+        self.assertIsNone(passation.caduque(projet))
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.assertEqual(passation.caduque(projet), ("origin/travail", self.tete, apres))
+        self.assertEqual(passation.alerte_caduque(projet), (
+            "La passation en attente sur origin/travail est caduque : 1 commit(s) poussé(s) après elle (la tête : "
+            f"{apres[:10]}) ne la réécrivent pas, et la garde de la session suivante la refusera. Réécrire la "
+            "passation (`python3 .socle/socle handoff write`) dans un commit poussé, puis relancer la garde "
+            "(`python3 .socle/socle handoff check`)."))
+        with messages.dans("en"):
+            self.assertTrue(passation.alerte_caduque(projet).startswith(
+                "The handoff waiting on origin/travail is stale: 1 commit(s) pushed after it"))
+        # Réécrite dans un commit poussé : à jour.
+        passation.ecrire(projet, attente="la suite", maintenant=APRES + timedelta(minutes=1))
+        commiter(self.partante, "la passation réécrite", {}, date=APRES + timedelta(minutes=1))
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.assertIsNone(passation.caduque(projet))
+
+    def test_reprise_ou_absente_rien_n_est_caduc(self):
+        self.assertIsNone(passation.caduque(self.projet(self.partante)))
+        self.passer()
+        self.reprendre()
+        git(self.partante, "fetch", "-q", "origin")
+        self.assertIsNone(passation.caduque(self.projet(self.partante)))
+
+
 CHAINE = "Chaîne : 1 si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."
 
 

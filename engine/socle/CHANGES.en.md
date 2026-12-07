@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-c — The end of turn warns of a handoff made stale
+
+A commit pushed after a handoff, without rewriting it, made it stale
+without a word, and the next session's guard refused it: a lost
+resumption. The end of turn now warns the human, without refusing
+anything, when the remote branch of a waiting handoff carries commits
+pushed after it, and states the way: rewrite the handoff (`python3
+.socle/socle handoff write`) in a pushed commit, then run the guard
+again (`python3 .socle/socle handoff check`).
+
+To do: nothing.
+
 ## 2026-12-07-b — The resumption follows the guard without loading the socle-handoff skill
 
 On a request to resume, the agent loaded the whole `socle-handoff`

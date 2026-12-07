@@ -14,4 +14,4 @@ française et anglaise.
 
 ## Fait quand
 
-- [ ] Un test : une passation poussée, puis un commit poussé qui ne la réécrit pas, font avertir la fin de tour ; la passation réécrite dans ce commit ne la fait pas avertir
+- [x] Un test : une passation poussée, puis un commit poussé qui ne la réécrit pas, font avertir la fin de tour ; la passation réécrite dans ce commit ne la fait pas avertir
