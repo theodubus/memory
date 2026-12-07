@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-a — La garde acceptée imprime chaque étape de la reprise
+
+Acceptée, `socle handoff check` n'imprimait que le premier commit et la
+chaîne : la session neuve chargeait le skill `socle-handoff` pour
+apprendre le reste. Elle imprime désormais, sous « Étapes de la
+reprise : », chaque étape numérotée : lire d'abord ce qui change des
+instructions, des skills et des hooks quand la tête locale est en retard
+sur la passation ; ce que devient la pull request, selon la branche où
+se trouve la session (la sienne, la branche par défaut, ou celle d'une
+autre session, où elle ne pousse pas) ; le premier commit ; `python3
+.socle/socle prune-branches` ; la chaîne ; et, pour une passation
+programmée, les heures des réveils de reprise, sur les remises à zéro
+qu'elle porte, encore à venir.
+
+À faire : rien ; la reprise suit ces étapes.
+
 ## 2026-12-06-e — Le coût d'un lot à cheval sur deux fenêtres se dit inconnu
 
 `socle start` et `socle close --usage` ne prenaient que l'utilisation de

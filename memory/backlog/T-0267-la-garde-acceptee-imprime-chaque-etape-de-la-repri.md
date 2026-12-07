@@ -24,5 +24,5 @@ se placer sur celle de la passation.
 
 ## Fait quand
 
-- [ ] Un test de la garde acceptée voit chaque étape, sur la branche de travail et sur celle d'une autre session
-- [ ] Un test voit une remise à zéro passée tue, et une à venir imprimée
+- [x] Un test de la garde acceptée voit chaque étape, sur la branche de travail et sur celle d'une autre session
+- [x] Un test voit une remise à zéro passée tue, et une à venir imprimée

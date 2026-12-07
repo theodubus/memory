@@ -4516,10 +4516,49 @@ MESSAGES: dict[str, str] = {
         "handoff: written at {heure} on {ref}, chain {n}",
     "aucune passation n'attend : faire ce que fait une session neuve, et le dire dans le premier message":
         "no handoff is waiting: do what a new session does, and say so in the first message",
-    "Premier commit : retirer {chemin}, puis le pousser aussitôt. Chaîne : {suite} si la session est réveillée par "
-    "la tâche programmée, 0 si l'humain a demandé la reprise.":
-        "First commit: remove {chemin}, then push it at once. Chain: {suite} if the session is woken by the "
-        "scheduled task, 0 if the human asked for the resumption.",
+    "Étapes de la reprise :":
+        "Resumption steps:",
+    "Sitôt placée, avant tout autre travail : les instructions, les skills et les hooks chargés au démarrage sont "
+    "ceux d'avant, et changent dans {liste} ; lire ce qui change (`git diff {tete} {place} -- {chemins}`), et s'y "
+    "tenir.":
+        "Once moved, before any other work: the instructions, skills and hooks loaded at startup are the old ones, "
+        "and change in {liste}; read what changes (`git diff {tete} {place} -- {chemins}`), and follow it.",
+    "La passation est dans {defaut} : la branche de la session en repart.":
+        "The handoff is in {defaut}: the session's branch starts again from it.",
+    "La pull request ouverte de {branche} devient celle de la session, qui y travaille.":
+        "The open pull request of {branche} becomes the session's own, which works on it.",
+    "{branche} est la branche d'une autre session, où celle-ci ne pousse pas : si l'outil GitHub de la session le "
+    "peut, fusionner d'abord sa pull request, CI verte sur sa tête, revue de son dernier lot faite, aucune demande en "
+    "attente sur son contenu ; puis `git fetch --prune {distant}` et relancer la garde, qui trouve la passation dans "
+    "{defaut}, et suivre ses étapes. Sinon, l'étape suivante.":
+        "{branche} is another session's branch, where this one does not push: if the session's GitHub tool can, "
+        "first merge its pull request, CI green on its head, review of its last batch done, no request pending on "
+        "its content; then `git fetch --prune {distant}` and run the guard again, which finds the handoff in "
+        "{defaut}, and follow its steps. Otherwise, the next step.",
+    "Partir la branche de la session de {ref}, sans ouvrir de pull request avant la fusion de celle de {branche}, que "
+    "« Pour toi » demande à l'humain, avec son lien.":
+        "Start the session's branch from {ref}, without opening a pull request before the merge of the one of "
+        "{branche}, which `For you:` asks of the human, with its link.",
+    "{branche} est la branche d'une autre session, où celle-ci ne pousse pas : partir la branche de la session de "
+    "{ref}, sans ouvrir de pull request avant la fusion de celle de {branche}, que « Pour toi » demande à l'humain, "
+    "avec son lien.":
+        "{branche} is another session's branch, where this one does not push: start the session's branch from "
+        "{ref}, without opening a pull request before the merge of the one of {branche}, which `For you:` asks of "
+        "the human, with its link.",
+    "Premier commit : retirer {chemin}, puis le pousser aussitôt.":
+        "First commit: remove {chemin}, then push it at once.",
+    "Puis `python3 .socle/socle prune-branches`, après la fusion de la pull request de {branche}.":
+        "Then `python3 .socle/socle prune-branches`, after the merge of the pull request of {branche}.",
+    "Puis `python3 .socle/socle prune-branches`.":
+        "Then `python3 .socle/socle prune-branches`.",
+    "Chaîne : {suite} si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise.":
+        "Chain: {suite} if the session is woken by the scheduled task, 0 if the human asked for the resumption.",
+    "Réveils de reprise (skill `socle-resume`), sans relire les événements de la session : {reveils}, chacun cinq "
+    "minutes après la remise à zéro que porte la passation.":
+        "Resumption wake-ups (skill `socle-resume`), without reading the session's events again: {reveils}, each "
+        "five minutes after the reset that the handoff carries.",
+    "{fenetre} à {heure}":
+        "{fenetre} at {heure}",
     "passation refusée — {raison}":
         "handoff refused — {raison}",
     "passation acceptée : se placer sur {ref} ({sha})":

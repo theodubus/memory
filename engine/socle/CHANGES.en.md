@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-a — The accepted guard prints each step of the resumption
+
+Accepted, `socle handoff check` printed only the first commit and the
+chain: the new session loaded the `socle-handoff` skill to learn the
+rest. It now prints, under “Resumption steps:”, each step, numbered:
+first read what changes in the instructions, skills and hooks when the
+local head is behind the handoff; what becomes of the pull request,
+depending on the branch the session is on (its own, the default branch,
+or another session's, where it does not push); the first commit;
+`python3 .socle/socle prune-branches`; the chain; and, for a scheduled
+handoff, the times of the resumption wake-ups, on the resets it
+carries that are still to come.
+
+To do: nothing; the resumption follows these steps.
+
 ## 2026-12-06-e — The cost of a batch straddling two windows is said to be unknown
 
 `socle start` and `socle close --usage` took only the usage of each

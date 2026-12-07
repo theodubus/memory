@@ -672,8 +672,11 @@ class TestLaCommande(Depots):
             f"passation : écrite à {p.heure} sur origin/travail, chaîne 0",
             f"passation acceptée : se placer sur origin/travail ({tete[:10]})",
             "Ce qui attend : rien de plus.",
-            "Premier commit : retirer memory/handoff.md, puis le pousser aussitôt. Chaîne : 1 si la session est "
-            "réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."])
+            "Étapes de la reprise :",
+            "1. La pull request ouverte de travail devient celle de la session, qui y travaille.",
+            "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
+            "3. Puis `python3 .socle/socle prune-branches`.",
+            "4. Chaîne : 1 si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."])
         # Poussé depuis : refusée, en disant pourquoi.
         commiter(self.partante, "après", {"memory/active.md": "# Chantier actif\n\nAprès.\n"})
         git(self.partante, "push", "-q", "origin", "travail")
@@ -748,6 +751,119 @@ class TestLaCommande(Depots):
         self.assertIn("First commit: remove memory/handoff.md, then push it at once.", sortie)
         self.assertEqual(ligne, "handoff: waiting on origin/travail, written at 2026-11-24T10:05:00Z — a request to "
                                 "resume (\"resume\") resumes it")
+        self.assertIn("Resumption steps:\n1. The open pull request of travail becomes the session's own", sortie)
+
+
+CHAINE = "Chaîne : 1 si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."
+
+
+class TestLesEtapes(Depots):
+    """T-0267 (D-0269) : la garde acceptée imprime chaque étape de la
+    reprise, numérotée, pour que la session neuve les suive sans charger le
+    skill `socle-handoff` ; la pull request suit la branche où elle est."""
+
+    def etapes(self, racine: Path) -> list[str]:
+        """Les étapes que `socle handoff check` imprime dans `racine`."""
+        sortie, erreur = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(erreur):
+            code = cli.main(["--root", str(racine), "handoff", "check"])
+        self.assertEqual((code, erreur.getvalue()), (0, ""))
+        lignes = sortie.getvalue().splitlines()
+        return lignes[lignes.index("Étapes de la reprise :") + 1:]
+
+    def test_sur_la_branche_de_travail_la_pull_request_devient_la_sienne(self):
+        """La branche de la passation, une branche locale qui la suit, la
+        branche par défaut ou une tête détachée se placent sur elle."""
+        self.passer()
+        neuve = self.clone("neuve")
+        attendues = ["1. La pull request ouverte de travail devient celle de la session, qui y travaille.",
+                     "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
+                     "3. Puis `python3 .socle/socle prune-branches`.", f"4. {CHAINE}"]
+        for place in (["main"], ["-b", "travail", "origin/travail"], ["-b", "locale", "--track", "origin/travail"],
+                      ["--detach", "origin/main"]):
+            with self.subTest(place=place):
+                git(neuve, "checkout", "-q", *place)
+                self.assertEqual(self.etapes(neuve), attendues)
+
+    def test_sur_la_branche_d_une_autre_session_la_voie_d_adr_0129(self):
+        self.passer()
+        neuve = self.clone("neuve")
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        self.assertEqual(self.etapes(neuve), [
+            "1. travail est la branche d'une autre session, où celle-ci ne pousse pas : partir la branche de la "
+            "session de origin/travail, sans ouvrir de pull request avant la fusion de celle de travail, que « Pour "
+            "toi » demande à l'humain, avec son lien.",
+            "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
+            "3. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull request de travail.",
+            f"4. {CHAINE}"])
+        # La politique permet à l'agent de fusionner : il fusionne d'abord, si
+        # l'outil de sa session le peut, puis relance la garde.
+        ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
+        etapes = self.etapes(neuve)
+        self.assertEqual(len(etapes), 5, etapes)
+        self.assertTrue(etapes[0].startswith(
+            "1. travail est la branche d'une autre session, où celle-ci ne pousse pas : si l'outil GitHub de la "
+            "session le peut, fusionner d'abord sa pull request, CI verte sur sa tête"), etapes[0])
+        self.assertIn("puis `git fetch --prune origin` et relancer la garde, qui trouve la passation dans "
+                      "origin/main, et suivre ses étapes. Sinon, l'étape suivante.", etapes[0])
+        self.assertEqual(etapes[1], "2. Partir la branche de la session de origin/travail, sans ouvrir de pull "
+                                    "request avant la fusion de celle de travail, que « Pour toi » demande à "
+                                    "l'humain, avec son lien.")
+        self.assertEqual(etapes[3], "4. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull "
+                                    "request de travail.")
+
+    def test_fusionnee_la_branche_de_la_session_repart_de_la_branche_par_defaut(self):
+        self.passer()
+        self.fusionner(supprimer=True)
+        neuve = self.clone("neuve")
+        attendues = ["1. La passation est dans origin/main : la branche de la session en repart.",
+                     "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
+                     "3. Puis `python3 .socle/socle prune-branches`.", f"4. {CHAINE}"]
+        self.assertEqual(self.etapes(neuve), attendues)
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        self.assertEqual(self.etapes(neuve), attendues)
+
+    def test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change(self):
+        """B-0374 : les instructions que la session a chargées au démarrage
+        sont celles d'avant la passation ; la première étape les fait lire."""
+        commiter(self.partante, "les instructions", {"AGENTS.md": "# Le projet\n\nAutrement.\n"}, date=AVANT)
+        self.passer()
+        neuve = self.clone("neuve")
+        tete = git(neuve, "rev-parse", "HEAD").strip()
+        etapes = self.etapes(neuve)
+        self.assertEqual(etapes[0], "1. Sitôt placée, avant tout autre travail : les instructions, les skills et les "
+                                    "hooks chargés au démarrage sont ceux d'avant, et changent dans `AGENTS.md` ; "
+                                    f"lire ce qui change (`git diff {tete[:10]} origin/travail -- AGENTS.md CLAUDE.md "
+                                    ".claude/`), et s'y tenir.")
+        self.assertEqual(etapes[1], "2. La pull request ouverte de travail devient celle de la session, qui y "
+                                    "travaille.")
+        # Placée, plus rien n'est en retard.
+        git(neuve, "checkout", "-q", "-b", "travail", "origin/travail")
+        self.assertTrue(self.etapes(neuve)[0].startswith("1. La pull request ouverte de travail"))
+
+    def test_les_reveils_sur_les_remises_a_zero_encore_a_venir(self):
+        """T-0268 : une session réveillée par sa passation programmée arme
+        ses réveils sur les remises à zéro qu'elle porte, encore à venir ;
+        une remise passée se tait."""
+        self.passer()
+        trouvee = self.trouver()
+        p = memoire.Passation(HEURE, "travail", 0, depart=SUIVANTE,
+                              utilisation="26 % @ 2026-11-24T10:40:00Z, 90 % @ 2026-11-26T12:05:00Z", cout="20 %, 5 %")
+        cinq = timedelta(minutes=5)
+        self.assertEqual(passation.reveils_de_reprise(p, HEURE),
+                         [("cinq heures", REMISE_5H + cinq), ("semaine", REMISE_SEMAINE + cinq)])
+        self.assertEqual(passation.reveils_de_reprise(p, REMISE_5H), [("semaine", REMISE_SEMAINE + cinq)])
+        self.assertEqual(passation.reveils_de_reprise(p, REMISE_SEMAINE), [])
+        self.assertEqual(passation.reveils_de_reprise(memoire.Passation(HEURE, "travail", 0), HEURE), [])
+        projet = self.projet(self.dossier / "neuve")
+        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE + timedelta(hours=1))[-1],
+                         "Réveils de reprise (skill `socle-resume`), sans relire les événements de la session : "
+                         "semaine à 2026-11-26T12:10:00Z, chacun cinq minutes après la remise à zéro que porte la "
+                         "passation.")
+        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=REMISE_SEMAINE)[-1], CHAINE)
+        with messages.dans("en"):
+            self.assertIn("five hours at 2026-11-24T10:45:00Z; week at 2026-11-26T12:10:00Z",
+                          passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE)[-1])
 
 
 # ADR-0120 (T-0232, B-0389, D-0245) : l'heure de départ d'une session
