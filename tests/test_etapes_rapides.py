@@ -439,11 +439,12 @@ class TestAutotestUneFois(unittest.TestCase):
         import argparse
         from unittest import mock
 
-        from socle import cli, context as contexte
+        from socle import cli, context as contexte, hooks
 
         appels = []
         with mock.patch.object(cli, "_projet", return_value=mock.Mock()), \
                 mock.patch.object(cli, "_base", return_value=None), \
+                mock.patch.object(hooks, "push_de_la_branche", return_value=[]), \
                 mock.patch.object(verification, "etapes_rapides",
                                   lambda projet, rapport, flux=None, refaire=False: appels.append(("rapides", refaire))), \
                 mock.patch.object(verification, "executer_etapes", lambda *a, **k: appels.append(("toutes", None))), \

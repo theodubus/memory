@@ -178,7 +178,10 @@ vérifiées.
   la branche par défaut. Une branche distante disparue sans fusion se juge
   depuis le dernier commit que ce clone y a poussé, que le hook garde,
   quand il laisse passer, dans `.git/socle/pushed.json` (B-0167,
-  ADR-0104). **Pendant une mise à jour pas encore commitée**, la copie du
+  ADR-0104). `verify --fast` juge la même plage, depuis la branche
+  distante d'`origin` jusqu'à l'arbre de travail, quand elle ne part pas
+  de la base de travail : le refus du push s'y voit avant le commit
+  (`push_de_la_branche`, B-0407). **Pendant une mise à jour pas encore commitée**, la copie du
   moteur changée dans l'arbre d'un projet installé, les deux hooks jugent
   aussi l'arbre d'où part le commit (le dernier commit) ou le push (la
   base) avec le même moteur, et n'en refusent que les constats que le
