@@ -123,6 +123,32 @@ class TestAtelierPartage(unittest.TestCase):
         self.assertEqual(len(set(clones)), 4)
         self.assertTrue((origines[0] / "memory/private/canonical.md").is_file())
 
+    def test_une_origine_en_mode_amont_porte_ses_phrases_et_le_test_qui_les_lit(self):
+        """T-0275 : l'origine des cas du juge des phrases en mode amont,
+        préparée une fois ; son test passe sur le moteur qu'elle porte."""
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        import socle
+
+        a = autotest.Atelier(Path(socle.__file__).resolve().parent.parent, False)
+        self.addCleanup(a.nettoyer)
+        a.preparer()
+        origine = a.origine_amont()
+        self.assertEqual(a.origine_amont(), origine)
+        c = a.clone_amont()
+        self.assertIn('mode = "amont"', (c / ".socle/engine.lock").read_text(encoding="utf-8"))
+        agents = (c / ".socle/engine/socle/templates/AGENTS.md").read_text(encoding="utf-8")
+        ne_jamais = agents[agents.index("### Ne jamais"):]
+        self.assertIn(autotest.PHRASES_AMONT["gardee"], ne_jamais)
+        self.assertNotIn(autotest.PHRASES_AMONT["libre"], ne_jamais)
+        self.assertIn(autotest.PHRASES_AMONT["format"],
+                      (c / ".socle/engine/socle/FORMAT.md").read_text(encoding="utf-8"))
+        r = subprocess.run([sys.executable, "-m", "unittest", "-q", "tests.test_textes"], cwd=c,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class TestEtagesSousLaCiExigee(unittest.TestCase):
     """D-0071 : les étages de l'atelier passent un environnement, où un `gh`

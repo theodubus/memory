@@ -99,9 +99,14 @@ class _Depot(unittest.TestCase):
                 installeur.installer(racine, "python", "@essai", mode=config.MODE_AMONT, source=racine / "engine")
             else:
                 installeur.installer(racine, "python", "@essai", source=MOTEUR)
+        cls.preparer(racine)
         git(racine, "add", "-A")
         git(racine, "commit", "-qm", "installation", "--no-verify")
         cls.sha = git(racine, "rev-parse", "HEAD").strip()
+
+    @classmethod
+    def preparer(cls, racine: Path):
+        """Ce qu'une classe ajoute au dépôt d'essai avant son commit."""
 
     @classmethod
     def tearDownClass(cls):
@@ -319,6 +324,191 @@ class TestEnModeProjet(_Depot):
         r = self.juger(controles_cliquet.proteges)
         self.assertIn(COPIE, [c.chemin for c in r.erreurs("protege.fichiers")])
         self.assertIsNone(controles_tests.juge_des_skills(ctx)([PHRASE]))
+
+
+# T-0275 (B-0428, D-0281) : le gabarit d'`AGENTS.md` et le guide sont des
+# textes de l'agent, comme un skill ; une phrase de leurs sections gardées,
+# d'un autre fichier du paquet ou d'un module du moteur reste sous
+# validation. Chaque phrase d'essai est posée dans le paquet du dépôt d'essai.
+AGENTS_LIBRE = "Une phrase libre du gabarit, pour l'essai."
+AGENTS_GARDEE = "Une phrase gardée du gabarit, pour l'essai."
+AUSSI_DU_GUIDE = "Une phrase gardée que le guide dit aussi."
+GUIDE_LIBRE = "Une phrase libre du guide, pour l'essai."
+DU_FORMAT = "Une phrase d'un format validé, pour l'essai."
+AGENTS_DU_MOTEUR = "Une phrase du gabarit que le moteur imprime."
+AUTREMENT = "Autrement dit, une phrase neuve de l'essai."
+
+TESTS_AGENTS = '''import unittest
+from pathlib import Path
+
+PAQUET = Path(__file__).resolve().parent.parent / "{paquet}"
+
+
+def agents():
+    return " ".join((PAQUET / "templates/AGENTS.md").read_text(encoding="utf-8").split())
+
+
+def guide():
+    return " ".join((PAQUET / "HELP.md").read_text(encoding="utf-8").split())
+
+
+class TestAgents(unittest.TestCase):
+    def test_le_gabarit_dit_la_phrase_libre(self):
+        self.assertIn("{libre}", agents())
+
+    def test_le_gabarit_dit_la_phrase_gardee(self):
+        self.assertIn("{gardee}", agents())
+
+    def test_le_guide_dit_la_phrase_gardee(self):
+        self.assertIn("{aussi}", guide())
+
+    def test_le_gabarit_dit_la_phrase_du_format(self):
+        self.assertIn("{format}", agents())
+
+    def test_le_gabarit_dit_la_phrase_du_moteur(self):
+        self.assertIn("{moteur}", agents())
+
+    def test_le_guide_dit_la_phrase_libre(self):
+        self.assertIn("{guide}", guide())
+'''
+
+
+def apres_le_titre(racine: Path, chemin: str, titre: str, phrases: list[str]):
+    """Les phrases, un paragraphe chacune, juste après le titre de section
+    qui commence par `titre`."""
+    p = racine / chemin
+    texte = p.read_text(encoding="utf-8")
+    m = re.search(rf"^{re.escape(titre)}.*$", texte, re.M)
+    assert m, (chemin, titre)
+    p.write_text(texte[:m.end()] + "\n\n" + "\n\n".join(phrases) + texte[m.end():], encoding="utf-8")
+
+
+class _DepotDesTextes(_Depot):
+    """Le dépôt d'essai, ses phrases posées dans le gabarit d'`AGENTS.md`, le
+    guide, `FORMAT.md` et un module du paquet, et le test qui les lit."""
+
+    PAQUET = "engine/socle"
+    FICHIER = "tests/test_agents.py"
+
+    @classmethod
+    def preparer(cls, racine: Path):
+        agents = f"{cls.PAQUET}/templates/AGENTS.md"
+        apres_le_titre(racine, agents, "### Les skills", [AGENTS_LIBRE, DU_FORMAT, AGENTS_DU_MOTEUR])
+        apres_le_titre(racine, agents, "### Ne jamais", [AGENTS_GARDEE, AUSSI_DU_GUIDE])
+        for chemin, phrases in (("HELP.md", [GUIDE_LIBRE, AUSSI_DU_GUIDE]), ("FORMAT.md", [DU_FORMAT])):
+            with open(racine / cls.PAQUET / chemin, "a", encoding="utf-8") as f:
+                f.write("".join(f"\n{p}\n" for p in phrases))
+        with open(racine / cls.PAQUET / "utils.py", "a", encoding="utf-8") as f:
+            f.write(f"\n_ESSAI_DU_GABARIT = {AGENTS_DU_MOTEUR!r}\n")
+        (racine / cls.FICHIER).write_text(TESTS_AGENTS.format(
+            paquet=cls.PAQUET, libre=AGENTS_LIBRE, gardee=AGENTS_GARDEE, aussi=AUSSI_DU_GUIDE, format=DU_FORMAT,
+            moteur=AGENTS_DU_MOTEUR, guide=GUIDE_LIBRE), encoding="utf-8")
+
+    def suivre(self, chemin: str, phrase: str):
+        """La phrase change dans un texte du paquet, et le test la suit."""
+        changer(self.racine, f"{self.PAQUET}/{chemin}", phrase, AUTREMENT)
+        changer(self.racine, self.FICHIER, phrase, AUTREMENT)
+
+    def erreurs(self) -> list[str]:
+        r = self.juger(controles_tests.attendus)
+        self.rapport = r
+        return [c.message for c in r.erreurs("tests.attendus")]
+
+
+class TestLesTextesDeLAgentEnModeAmont(_DepotDesTextes):
+    """En mode amont, un test qui ne perd que des phrases que le gabarit
+    d'`AGENTS.md` ou le guide a quittées passe sans validation ; une phrase
+    des sections « Politique d'autonomie » et « Ne jamais », d'un autre
+    fichier du paquet ou d'un module du moteur reste refusée."""
+
+    def test_une_assertion_qui_suit_le_gabarit_d_agents_passe_sans_validation(self):
+        self.suivre("templates/AGENTS.md", AGENTS_LIBRE)
+        self.assertEqual(self.erreurs(), [])
+        self.assertIn(f"il suit le gabarit `{self.PAQUET}/templates/AGENTS.md`, en mode amont", self.rapport.texte())
+
+    def test_une_assertion_qui_suit_le_guide_passe_sans_validation(self):
+        self.suivre("HELP.md", GUIDE_LIBRE)
+        self.assertEqual(self.erreurs(), [])
+        self.assertIn(f"il suit le gabarit `{self.PAQUET}/HELP.md`, en mode amont", self.rapport.texte())
+
+    def test_une_phrase_d_une_section_gardee_reste_refusee(self):
+        self.suivre("templates/AGENTS.md", AGENTS_GARDEE)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 1, fautes)
+        self.assertIn("test_le_gabarit_dit_la_phrase_gardee", fautes[0])
+
+    def test_une_phrase_d_une_section_gardee_que_le_guide_dit_aussi_reste_refusee(self):
+        """Lue à la base : la plage la retire de la section gardée et du
+        guide, que le test suit ; elle reste gardée."""
+        changer(self.racine, f"{self.PAQUET}/templates/AGENTS.md", AUSSI_DU_GUIDE, AUTREMENT)
+        self.suivre("HELP.md", AUSSI_DU_GUIDE)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 1, fautes)
+        self.assertIn("test_le_guide_dit_la_phrase_gardee", fautes[0])
+
+    def test_une_phrase_d_un_autre_fichier_du_paquet_reste_refusee(self):
+        self.suivre("templates/AGENTS.md", DU_FORMAT)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 1, fautes)
+        self.assertIn("test_le_gabarit_dit_la_phrase_du_format", fautes[0])
+
+    def test_une_phrase_d_un_module_du_moteur_reste_refusee(self):
+        self.suivre("templates/AGENTS.md", AGENTS_DU_MOTEUR)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 1, fautes)
+        self.assertIn("test_le_gabarit_dit_la_phrase_du_moteur", fautes[0])
+
+
+class TestLesSectionsGardees(unittest.TestCase):
+    def test_une_section_gardee_va_jusqu_au_titre_suivant_de_meme_niveau(self):
+        texte = ("## Socle\n\nA.\n\n### Politique d'autonomie (la politique)\n\nB.\n\n#### Détail\n\nC.\n\n"
+                 "### Demandes\n\nD.\n\n### Ne jamais\n\nE.\n")
+        gardees, reste = controles_tests.sections_gardees(texte)
+        self.assertEqual(gardees, ["### Politique d'autonomie (la politique)\n\nB.\n\n#### Détail\n\nC.\n\n",
+                                   "### Ne jamais\n\nE.\n"])
+        self.assertEqual(reste, "## Socle\n\nA.\n\n\n\x00\n### Demandes\n\nD.\n\n\n\x00\n")
+        self.assertEqual(controles_tests.sections_gardees("## Socle\n\nA.\n"), ([], "## Socle\n\nA.\n"))
+
+    def test_le_gabarit_d_agents_a_ses_deux_sections_gardees_dans_chaque_langue(self):
+        """Le titre d'une section gardée changé, la garde se perdrait : chaque
+        langue du gabarit a les deux."""
+        for nom, titres in (("AGENTS.md", ("### Politique d'autonomie", "### Ne jamais")),
+                            ("AGENTS.en.md", ("### Autonomy policy", "### Never"))):
+            with self.subTest(gabarit=nom):
+                gardees, reste = controles_tests.sections_gardees(
+                    (MOTEUR / "socle/templates" / nom).read_text(encoding="utf-8"))
+                self.assertEqual([g.split("\n")[0][:len(t)] for g, t in zip(gardees, titres)], list(titres))
+                self.assertEqual(len(gardees), 2)
+                self.assertFalse(any(g in reste for g in gardees))
+
+    def test_un_test_lit_le_gabarit_d_agents_ou_le_guide(self):
+        cfg = {"strings": r'"(?:\\.|[^"\\])*"', "function": r"^\s*def\s+(\w+)\s*\(", "marker_name": "^test",
+               "block": "indent"}
+        texte = ("def agents():\n    return open('engine/socle/templates/AGENTS.md').read()\n\n\n"
+                 "def test_par_l_aide():\n    assert 'une phrase' in agents()\n\n\n"
+                 "def test_par_le_guide():\n    assert 'une phrase' in open('HELP.md').read()\n\n\n"
+                 "def test_du_hook():\n    assert motif('une phrase') is None\n")
+        tests = {f.nom: f for f in controles_tests.tests_lecture.extraire(texte, "tests/test_x.py", cfg)}
+        self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_l_aide"], cfg))
+        self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_le_guide"], cfg))
+        self.assertFalse(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_du_hook"], cfg))
+
+
+class TestLesTextesDeLAgentEnModeProjet(_DepotDesTextes):
+    """En mode projet (chess), un test qui suit le gabarit d'`AGENTS.md` ou
+    le guide reste refusé sans validation : rien ne change."""
+
+    MODE = config.MODE_PROJET
+    PAQUET = ".socle/engine/socle"
+
+    def test_une_assertion_qui_suit_le_gabarit_d_agents_ou_le_guide_reste_refusee(self):
+        self.suivre("templates/AGENTS.md", AGENTS_LIBRE)
+        self.suivre("HELP.md", GUIDE_LIBRE)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 2, fautes)
+        self.assertIn("test_le_gabarit_dit_la_phrase_libre", " ".join(fautes))
+        self.assertIn("test_le_guide_dit_la_phrase_libre", " ".join(fautes))
+        self.assertIsNone(controles_tests.juge_des_skills(self.contexte())([AGENTS_LIBRE]))
 
 
 if __name__ == "__main__":

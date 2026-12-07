@@ -121,7 +121,11 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   `.claude/skills/` avant sa clôture : l'installeur relancé en mode amont,
   sans demande. La copie identique à son gabarit passe, comme les tests
   qui ne perdent que des phrases que le gabarit a quittées (D-0197,
-  ADR-0110) ; ce que l'installeur réécrit d'autre suit ses règles, la
+  ADR-0110), ou que le gabarit d'`AGENTS.md`, hors de « Politique
+  d'autonomie » et « Ne jamais », et le guide ont quittées (D-0281,
+  ADR-0136) ; le texte d'une étape de la reprise se change dans
+  `engine/socle/templates/handoff-steps.md` sans changer de test ; ce que
+  l'installeur réécrit d'autre suit ses règles, la
   section du socle d'`AGENTS.md` remise à son état commité.
 - Une valeur attendue à changer, un test à supprimer, un fichier protégé
   à rafraîchir, hors de ce qui précède : une demande dans le dépôt, relue à froid si elle passe
