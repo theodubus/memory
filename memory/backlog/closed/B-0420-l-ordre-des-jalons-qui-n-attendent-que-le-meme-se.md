@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0420 — L'ordre des jalons qui n'attendent que le même se choisit par leur identifiant, sans le dire, et oriente les tâches prêtes
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : ce commit
 
 Le retour 6 de chess (J-2026-12-05-A), vu le 3 décembre et relevé par
 l'humain. Deux jalons ne s'ordonnent que si l'un attend l'autre
@@ -21,5 +21,5 @@ aux jalons. Sa question d'intention se pose à Théo avant sa tâche.
 
 ## Satisfait quand
 
-- [ ] Un ordre de jalons que personne n'a choisi ne se montre pas comme décidé dans la feuille de route
-- [ ] L'humain ordonne deux jalons indépendants sans que l'un bloque l'autre
+- [x] Un ordre de jalons que personne n'a choisi ne se montre pas comme décidé dans la feuille de route
+- [x] L'humain ordonne deux jalons indépendants sans que l'un bloque l'autre
