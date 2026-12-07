@@ -409,7 +409,7 @@ entrée pour l'humain ou bloquée), une ligne qui le signale, avant les
 tâches prêtes, que la feuille de route redit sans lot en cours ; le prochain lot, ouvert, qu'aucun lot ouvert ne précède, celui
 qui est en cours d'abord, et où en est chacune de ses tâches et de ses
 demandes ; les tâches prêtes, ouvertes et pas encore en cours, dont tout
-ce qu'elles attendent est clos ou répondu, celles des besoins du prochain
+ce qu'elles attendent est clos ou répondu, chacune avec son besoin ouvert, celles des besoins du prochain
 jalon d'abord, puis par priorité ; à part, les prêtes de priorité basse,
 que l'agent prend quand c'est commode ; les besoins à fermer, ceux que
 `socle close` accepterait (ADR-0119) ; les besoins à découper, sans
@@ -426,7 +426,8 @@ session.
 seule forme pour l'humain : les lots en cours, dans leur ordre
 d'exécution, chacun après les lots qu'il attend de proche en proche, l'en
 cours d'abord à choix égal, avec les besoins que mène chacun et leurs
-premières tâches ouvertes, ou à défaut la première tâche prête ; les jalons ouverts dans leur ordre,
+premières tâches ouvertes, ou à défaut la première tâche prête, sous son besoin ouvert, avec le nombre
+des autres prêtes de ce besoin ; les jalons ouverts dans leur ordre,
 chacun avec ses besoins clos sur le total, seul le premier déplié en ses
 besoins (clos, servi par un lot en cours, autre) ; les entrées `pour :
 humain` et les demandes en attente ; les besoins ouverts qu'aucun jalon

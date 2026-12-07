@@ -150,7 +150,7 @@ class TestOrdre(unittest.TestCase):
         self.assertEqual(fr, [
             "prochain jalon : JA-0001 — L'entrée JA-0001 ; besoins ouverts : B-0001",
             "prochain lot : L-0001 — L'entrée L-0001 ; 0 close(s) sur 2 ; reste : T-0001 (prête), T-0003 (attend)",
-            "tâche prête : T-0001 — L'entrée T-0001 (priorité haute)",
+            "tâche prête : T-0001 — L'entrée T-0001 (besoin B-0001, priorité haute)",
             "prêtes aussi, de priorité basse : T-0002",
             "besoins à fermer, leurs tâches closes : B-0005",
             "besoins à découper en tâches : B-0003",
@@ -160,7 +160,7 @@ class TestOrdre(unittest.TestCase):
         with messages.dans("en"):
             en = memoire.lignes_ordre(mem)
         self.assertEqual(en[0], "next milestone: JA-0001 — L'entrée JA-0001; open needs: B-0001")
-        self.assertIn("ready task: T-0001 — L'entrée T-0001 (high priority)", en)
+        self.assertIn("ready task: T-0001 — L'entrée T-0001 (need B-0001, high priority)", en)
         for ligne in fr + en:
             self.assertNotRegex(ligne.lower(), r"\bsujets?\b|\btopics?\b")
 
