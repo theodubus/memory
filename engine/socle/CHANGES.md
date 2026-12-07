@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-i — Sur la branche d'une autre session sans pull request ouverte, la reprise ouvre la sienne
+
+Quand la passation est portée par la branche d'une autre session, la
+garde acceptée disait de ne pas ouvrir de pull request avant la fusion
+de celle de l'autre branche, que « Pour toi » demandait à l'humain. Sans
+pull request ouverte sur cette branche, la session attendait une fusion
+impossible. Les étapes de la garde, et le skill `socle-handoff`, disent
+désormais les deux voies : l'autre branche a une pull request ouverte,
+la session attend sa fusion ; elle n'en a pas, la session ouvre la
+sienne, qui porte aussi les commits de l'autre branche, et lance
+`prune-branches` après sa fusion.
+
+À faire : rien.
+
 ## 2026-12-07-h — Une consigne rangée au journal ne fait plus refuser sa copie
 
 `socle archive` range au journal une consigne levée avec son texte

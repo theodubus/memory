@@ -829,10 +829,12 @@ class TestLesEtapes(Depots):
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
         self.assertEqual(self.etapes(neuve), [
             "1. travail est la branche d'une autre session, où celle-ci ne pousse pas : partir la branche de la "
-            "session de origin/travail, sans ouvrir de pull request avant la fusion de celle de travail, que « Pour "
-            "toi » demande à l'humain, avec son lien.",
+            "session de origin/travail. Si travail a une pull request ouverte, n'en ouvrir aucune avant sa fusion, "
+            "que « Pour toi » demande à l'humain, avec son lien ; sinon, ouvrir celle de la session, qui porte aussi "
+            "les commits de travail.",
             "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
-            "3. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull request de travail.",
+            "3. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull request qui porte les commits "
+            "de travail.",
             f"4. {CHAINE}"])
         # La politique permet à l'agent de fusionner : il fusionne d'abord, si
         # l'outil de sa session le peut, puis relance la garde.
@@ -844,11 +846,37 @@ class TestLesEtapes(Depots):
             "session le peut, fusionner d'abord sa pull request, CI verte sur sa tête"), etapes[0])
         self.assertIn("puis `git fetch --prune origin` et relancer la garde, qui trouve la passation dans "
                       "origin/main, et suivre ses étapes. Sinon, l'étape suivante.", etapes[0])
-        self.assertEqual(etapes[1], "2. Partir la branche de la session de origin/travail, sans ouvrir de pull "
-                                    "request avant la fusion de celle de travail, que « Pour toi » demande à "
-                                    "l'humain, avec son lien.")
+        self.assertEqual(etapes[1], "2. Partir la branche de la session de origin/travail. Si travail a une pull "
+                                    "request ouverte, n'en ouvrir aucune avant sa fusion, que « Pour toi » demande "
+                                    "à l'humain, avec son lien ; sinon, ouvrir celle de la session, qui porte aussi "
+                                    "les commits de travail.")
         self.assertEqual(etapes[3], "4. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull "
-                                    "request de travail.")
+                                    "request qui porte les commits de travail.")
+
+    def test_sur_la_branche_d_une_autre_session_sans_pull_request_ouverte_la_session_ouvre_la_sienne(self):
+        """T-0271 : la branche d'une autre session qui n'a pas de pull request
+        ouverte ; les étapes ne font pas attendre une fusion impossible, en
+        français comme en anglais."""
+        self.passer()
+        neuve = self.clone("neuve")
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        for politique in ("", "[irreversible]\ntools = []\n"):
+            with self.subTest(fusion=bool(politique)):
+                if politique:
+                    ecrire(neuve, ".socle/policy.toml", politique)
+                francaises = self.etapes(neuve)
+                self.assertTrue(any("sinon, ouvrir celle de la session, qui porte aussi les commits de travail."
+                                    in e for e in francaises), francaises)
+                self.assertTrue(francaises[-2].endswith("après la fusion de la pull request qui porte les commits "
+                                                        "de travail."), francaises)
+                trouvee = self.trouver(neuve)
+                with messages.dans("en"):
+                    anglaises = passation.etapes(self.projet(neuve), trouvee.passation, trouvee.verdict,
+                                                 fusion=bool(politique))
+                self.assertTrue(any("otherwise, open the session's own, which also carries the commits of travail."
+                                    in e for e in anglaises), anglaises)
+                self.assertTrue(anglaises[-2].endswith("after the merge of the pull request that carries the "
+                                                       "commits of travail."), anglaises)
 
     def test_fusionnee_la_branche_de_la_session_repart_de_la_branche_par_defaut(self):
         self.passer()

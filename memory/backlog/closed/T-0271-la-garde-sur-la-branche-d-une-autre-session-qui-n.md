@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0271 — La garde, sur la branche d'une autre session qui n'a pas de pull request ouverte, fait ouvrir celle de la session au lieu d'attendre une fusion
 
-> statut : ouvert · origine : J-2026-12-07-H · besoin : B-0400 · lu : backlog@92c36a56 · ref : ADR-0129, ADR-0132
+> statut : fait · origine : J-2026-12-07-H · besoin : B-0400 · lu : backlog@92c36a56 · ref : ADR-0129, ADR-0132, ce commit
 
 Vu le 7 décembre (J-2026-12-07-H) : la passation était portée par
 `ccr-a9b1cd53-aeeimi`, dont la session n'avait ouvert aucune pull
@@ -18,4 +18,4 @@ anglaise.
 
 ## Fait quand
 
-- [ ] Un test : sur la branche d'une autre session, les étapes de la garde acceptée disent la voie sans pull request ouverte, en français et en anglais
+- [x] Un test : sur la branche d'une autre session, les étapes de la garde acceptée disent la voie sans pull request ouverte, en français et en anglais
