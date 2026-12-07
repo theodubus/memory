@@ -70,8 +70,8 @@ Une fois, avant ou avec sa première action :
 
 1. Les réveils laissés par un tour d'avant, sa conversation les montre,
    avec leur `trigger_id`. Une session réveillée par sa passation
-   programmée n'en a aucun, et ne les liste pas : la session d'avant a
-   retiré les siens. Au premier tour de la session, ou perdus par
+   programmée n'en a aucun à son premier tour, et ne les y liste pas : la
+   session d'avant a retiré les siens. Au premier tour de la session, ou perdus par
    un compactage : `list_triggers` avec `enabled: true` et `limit: 100` ;
    ceux de ces deux noms dont `persistent_session_id` est cette session
    sont les siens. Ceux de ces deux noms, pour ce dépôt, dont la session

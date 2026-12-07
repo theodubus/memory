@@ -1268,12 +1268,12 @@ class TestLaPassation(unittest.TestCase):
         for lg, phrases in {
                 "fr": ("Une session réveillée par sa passation programmée prend les heures des réveils que sa garde "
                        "a imprimées (« Réveils de reprise »), sans relire `list_events`",
-                       "Une session réveillée par sa passation programmée n'en a aucun, et ne les liste pas : la "
-                       "session d'avant a retiré les siens. Au premier tour de la session"),
+                       "Une session réveillée par sa passation programmée n'en a aucun à son premier tour, et ne les "
+                       "y liste pas : la session d'avant a retiré les siens. Au premier tour de la session"),
                 "en": ("A session woken by its scheduled handoff takes the wake-up times its guard printed "
                        "(\"Resumption wake-ups\"), without reading `list_events` again",
-                       "A session woken by its scheduled handoff has none, and does not list them: the previous "
-                       "session removed its own. At the session's first turn")}.items():
+                       "A session woken by its scheduled handoff has none at its first turn, and does not list them "
+                       "then: the previous session removed its own. At the session's first turn")}.items():
             installeur.poser_skills(self.racine, lg)
             texte = " ".join((self.racine / installeur.SKILLS / "socle-resume" / "SKILL.md").read_text(
                 encoding="utf-8").split())

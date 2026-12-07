@@ -67,7 +67,8 @@ Once, before or with its first action:
 
 1. The wake-ups left by an earlier turn, its conversation shows them,
    with their `trigger_id`. A session woken by its scheduled handoff has
-   none, and does not list them: the previous session removed its own.
+   none at its first turn, and does not list them then: the previous
+   session removed its own.
    At the session's first turn, or lost to a
    compaction: `list_triggers` with `enabled: true` and `limit: 100`;
    those with these two names whose `persistent_session_id` is this
