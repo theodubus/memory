@@ -117,16 +117,16 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   est donnée ; la tâche qui fera le changement la cite, et la couvre tant
   qu'elle est ouverte et que ce qu'elle nomme n'a pas bougé (D-0189).
 - Un lot qui change le gabarit d'un skill du produit
-  (`engine/socle/templates/skills/`) remet sa copie protégée de
-  `.claude/skills/` avant sa clôture : l'installeur relancé en mode amont,
-  sans demande. La copie identique à son gabarit passe, comme les tests
+  (`engine/socle/templates/skills/`) ou d'`AGENTS.md` remet, avant sa
+  clôture, la copie protégée de `.claude/skills/` ou la section du socle
+  de l'`AGENTS.md` de ce dépôt : l'installeur relancé en mode amont,
+  sans demande (B-0429). La copie identique à son gabarit passe, comme les tests
   qui ne perdent que des phrases que le gabarit a quittées (D-0197,
   ADR-0110), ou que le gabarit d'`AGENTS.md`, hors de « Politique
   d'autonomie » et « Ne jamais », et le guide ont quittées (D-0281,
   ADR-0136) ; le texte d'une étape de la reprise se change dans
   `engine/socle/templates/handoff-steps.md` sans changer de test ; ce que
-  l'installeur réécrit d'autre suit ses règles, la
-  section du socle d'`AGENTS.md` remise à son état commité.
+  l'installeur réécrit d'autre suit ses règles.
 - Une valeur attendue à changer, un test à supprimer, un fichier protégé
   à rafraîchir, hors de ce qui précède : une demande dans le dépôt, relue à froid si elle passe
   la moitié de son budget, poussée, son lien donné (J-2026-11-12-F). Sauf un changement mécanique de valeurs
