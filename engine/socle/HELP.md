@@ -229,7 +229,10 @@ de son besoin. Le dire à l'agent suffit, et il ne change pas une priorité
 que l'humain a donnée. Les tâches prêtes se rangent par priorité, et
 celles de priorité basse restent à part :
 l'agent ne les prend que s'ils sont commodes, et le dit en annonçant le
-lot.
+lot. Un jalon porte un rang, `rang : 1`, que vous posez : entre deux
+jalons qu'aucun `après` n'ordonne, le plus petit passe d'abord, sans
+bloquer l'autre. Deux jalons rangés par leur seul numéro, la feuille de
+route le dit, et l'agent vous en demande l'ordre.
 
 **Enchaîner.** Tant que rien ne revient à l'humain, l'agent enchaîne les
 tâches prêtes sans attendre de message. Avant de s'y lancer, il annonce le

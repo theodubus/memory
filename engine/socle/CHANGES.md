@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-f — Un jalon porte un rang ; deux jalons rangés par leur numéro se disent
+
+Deux jalons qu'aucun `après` n'ordonnait se rangeaient par leur numéro,
+sans le dire : la feuille de route montrait cet ordre comme décidé, et il
+choisissait le prochain jalon. Un jalon porte désormais un rang, `rang :
+1`, que l'humain pose : entre deux jalons qu'aucun `après` n'ordonne, le
+plus petit rang passe d'abord, puis un jalon qui en a un, sans que l'un
+bloque l'autre ; le prochain jalon et la feuille de route le suivent.
+Deux jalons qui se suivent sans `après` ni rang entre eux, l'état et la
+feuille de route disent qu'ils sont rangés par leur numéro.
+
+À faire : rien ; quand l'état dit des jalons rangés par leur numéro,
+l'agent en demande l'ordre à l'humain.
+
 ## 2026-12-07-d — La fin de tour laisse passer les jalons nommés en prose
 
 Sans la ligne de titre de la feuille de route, la fin de tour refusait

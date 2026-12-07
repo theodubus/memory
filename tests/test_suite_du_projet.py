@@ -186,6 +186,53 @@ class TestCalcul(unittest.TestCase):
         self.assertNotIn("ordre ambigu", suite.texte(suite.calculer(ordonne)))
 
 
+    def test_deux_jalons_independants_suivent_leur_rang_sans_rang_ils_se_disent_ranges_par_numero(self):
+        """T-0270 (D-0270) : un rang, que l'humain pose, ordonne deux jalons
+        qu'aucun `après` n'ordonne, sans que l'un bloque l'autre ; sans rang,
+        l'état et la feuille de route disent qu'ils sont rangés par leur
+        numéro."""
+        def jalons(rang3: str = "", rang4: str = "") -> memoire.Memoire:
+            return memoire_de(entree("B-0001"), entree("B-0002"), entree("B-0003"),
+                              entree("JA-0001", meta="après : B-0001"),
+                              entree("JA-0003", meta="après : JA-0001, B-0002" + rang3),
+                              entree("JA-0004", meta="après : JA-0001, B-0003" + rang4))
+
+        def ordre(mem):
+            g = memoire.Graphe(mem)
+            return g.dans_l_ordre(memoire.est_jalon), g.par_numero(memoire.est_jalon)
+
+        sans = jalons()
+        self.assertEqual(ordre(sans), (["JA-0001", "JA-0003", "JA-0004"], [("JA-0003", "JA-0004")]))
+        self.assertIn("jalons rangés par leur numéro : JA-0003 avant JA-0004, sans `après` ni rang entre eux — en "
+                      "demander l'ordre à l'humain, qui pose un rang", memoire.lignes_ordre(sans))
+        self.assertIn("Attention : JA-0003 et JA-0004 sont rangés par leur numéro, sans `après` ni rang entre eux — "
+                      "leur ordre reste à choisir, par un rang", " ".join(suite.texte(suite.calculer(sans)).split()))
+        # Un rang sur JA-0004 le fait passer d'abord, sans bloquer JA-0003 ;
+        # l'avertissement se tait.
+        range_ = jalons(rang4=" · rang : 1")
+        self.assertEqual(ordre(range_), (["JA-0001", "JA-0004", "JA-0003"], []))
+        self.assertNotIn("JA-0004", memoire.Graphe(range_).attend("JA-0003"))
+        self.assertEqual([j.entree.id for j in suite.calculer(range_).jalons], ["JA-0001", "JA-0004", "JA-0003"])
+        self.assertNotIn("rangés par leur numéro", suite.texte(suite.calculer(range_)))
+        self.assertFalse(any("rangés par leur numéro" in l for l in memoire.lignes_ordre(range_)))
+        # Deux rangs : le plus petit d'abord ; le même rang ne choisit rien.
+        self.assertEqual(ordre(jalons(" · rang : 2", " · rang : 1")), (["JA-0001", "JA-0004", "JA-0003"], []))
+        self.assertEqual(ordre(jalons(" · rang : 1", " · rang : 1"))[1], [("JA-0003", "JA-0004")])
+        # Un `après` les ordonne : rien à dire, et un rang ne le défait pas.
+        apres = memoire_de(entree("B-0001"), entree("B-0002"), entree("JA-0001", meta="après : B-0001 · rang : 2"),
+                           entree("JA-0002", meta="après : JA-0001, B-0002 · rang : 1"))
+        self.assertEqual(ordre(apres), (["JA-0001", "JA-0002"], []))
+        # Le prochain jalon suit le rang ; hors d'un jalon, un rang ne compte pas.
+        racines = memoire_de(entree("B-0001"), entree("B-0002"), entree("JA-0001", meta="après : B-0001"),
+                             entree("JA-0002", meta="après : B-0002 · rang : 1"))
+        self.assertEqual(memoire.ordre(racines).jalon.id, "JA-0002")
+        self.assertIsNone(memoire.rang(memoire_de(entree("B-0001", meta="rang : 1")).entree("B-0001")))
+        with messages.dans("en"):
+            self.assertIn("Warning: JA-0003 and JA-0004 are ranked by their number, with no `after` or rank "
+                          "between them — their order is yet to be chosen, by a rank",
+                          " ".join(suite.texte(suite.calculer(sans)).split()))
+
+
 class TestLaForme(unittest.TestCase):
     """T-0207 : la forme, point par point, comme la spécification les
     énumère, en ses deux rendus."""

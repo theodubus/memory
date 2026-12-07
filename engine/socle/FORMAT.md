@@ -394,11 +394,16 @@ jalon ne sont jamais prêts : seule une tâche se prend. Une priorité,
 `priorité : haute` ou `priorité : basse` (D-0062), se donne à un besoin ou
 à une tâche ; la normale ne s'écrit pas, et l'agent ne change pas celle
 que l'humain a donnée. Une tâche sans priorité prend celle de son besoin,
-et attend aussi ce qu'il attend.
+et attend aussi ce qu'il attend. Un jalon porte un rang, `rang : 1`, que
+l'humain pose et que l'agent ne change pas (D-0270) : entre deux jalons
+qu'aucun `après` n'ordonne, le plus petit rang passe d'abord, puis un
+jalon qui en a un avant celui qui n'en a pas, sans que l'un bloque
+l'autre ; à défaut, leur numéro les range.
 
 L'état en calcule ce qui vient ensuite : le prochain jalon, ouvert,
 qu'aucun jalon ouvert ne précède, avec ses besoins et ses demandes encore
-ouverts, et, quand il n'a rien de prêt ni rien d'attendu (ni tâche prête
+ouverts ; deux jalons qui s'y suivent rangés par leur seul numéro, sans
+`après` ni rang entre eux, dont l'agent demande l'ordre à l'humain ; et, quand il n'a rien de prêt ni rien d'attendu (ni tâche prête
 ou en cours de ses besoins, ni demande que lui ou l'une d'elles attend, ni
 entrée pour l'humain ou bloquée), une ligne qui le signale, avant les
 tâches prêtes, que la feuille de route redit sans lot en cours ; le prochain lot, ouvert, qu'aucun lot ouvert ne précède, celui
@@ -427,7 +432,8 @@ besoins (clos, servi par un lot en cours, autre) ; les entrées `pour :
 humain` et les demandes en attente ; les besoins ouverts qu'aucun jalon
 n'attend, comptés, et combien sont à placer. Une entrée bloquée y est signalée, et deux lots qui
 attendent un même lot sans que l'un attende l'autre : leur ordre n'est
-pas déduit, il est choisi par leur identifiant. Les besoins à découper et
+pas déduit, il est choisi par leur identifiant ; de même deux jalons qui
+se suivent rangés par leur seul numéro. Les besoins à découper et
 à fermer restent à l'état.
 
 Une tâche est faite quand sa section `## Fait quand` est cochée ; un
@@ -813,6 +819,7 @@ interne, que `socle show` dit dans la langue du projet.
 | champ `sujet` | sujet | about |
 | champ `apres` | après | after |
 | champ `priorite` | priorité | priority |
+| champ `rang` | rang | rank |
 | champ `besoin` | besoin | need |
 | champ `ancien` | ancien | former |
 | champ `reserve` | réserve | reserve |

@@ -220,7 +220,11 @@ test.
 need's. Telling the agent is enough, and it does not change a priority
 the human gave. The ready tasks are sorted by priority, and the
 low-priority ones stay apart: the agent takes them only
-when convenient, and says so when announcing the batch.
+when convenient, and says so when announcing the batch. A milestone
+carries a rank, `rank: 1`, that you set: between two milestones that no
+`after` orders, the smaller goes first, without blocking the other. Two
+milestones ranked by their number alone, the roadmap says so, and the
+agent asks you for their order.
 
 **Chaining.** As long as nothing is up to the human, the agent chains the
 ready tasks without waiting for a message. Before starting, it announces

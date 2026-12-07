@@ -125,6 +125,8 @@ class Suite:
     # Le prochain jalon, quand il n'a rien de prêt ni rien d'attendu de
     # l'humain (B-0425).
     jalon_sans_rien: memoire.Entree | None = None
+    # Les jalons qui se suivent rangés par leur seul numéro (D-0270).
+    jalons_par_numero: list[tuple[str, str]] = field(default_factory=list)
 
 
 def calculer(mem: memoire.Memoire) -> Suite:
@@ -167,6 +169,7 @@ def calculer(mem: memoire.Memoire) -> Suite:
         prete=next(iter([*o.prets, *o.basses]), None),
         reserve=reserve, a_placer=memoire.a_placer(g),
         jalon_sans_rien=o.jalon if o.jalon_sans_rien else None,
+        jalons_par_numero=o.jalons_par_numero,
     )
 
 
@@ -266,6 +269,8 @@ class Forme:
     a_placer: int = 0
     # Le prochain jalon sans rien de prêt ni d'attendu (B-0425).
     sans_rien: memoire.Entree | None = None
+    # Les jalons qui se suivent rangés par leur seul numéro (D-0270).
+    par_numero: list[tuple[str, str]] = field(default_factory=list)
 
 
 def forme(s: Suite, tout: bool = False) -> Forme:
@@ -309,7 +314,7 @@ def forme(s: Suite, tout: bool = False) -> Forme:
                  alertes=list(s.alertes), a_placer=sum(e.id in places for e in reserve),
                  # Sans lot en cours, là où la tâche prête s'affiche : le
                  # choix du prochain lot (B-0425).
-                 sans_rien=None if en_cours else s.jalon_sans_rien)
+                 sans_rien=None if en_cours else s.jalon_sans_rien, par_numero=list(s.jalons_par_numero))
 
 
 def _nombre(n: int, formes: tuple[str, str]) -> str:
@@ -348,6 +353,11 @@ def _attention(mot: str, alerte: str) -> str:
 def _alerte(a: str, b: str, p: str) -> str:
     return trad("ordre ambigu : {a} et {b} attendent tous deux {p}, sans ordre entre eux — que l'un attende "
                 "l'autre", a=a, b=b, p=p)
+
+
+def _par_numero(a: str, b: str) -> str:
+    return trad("{a} et {b} sont rangés par leur numéro, sans `après` ni rang entre eux — leur ordre reste à "
+                "choisir, par un rang", a=a, b=b)
 
 
 def _crochets(etapes: list[Etape]) -> tuple[int, int]:
@@ -430,6 +440,7 @@ def texte(s: Suite, tout: bool = False, nom: str = "", jour: datetime.date | Non
     attention = _attention(trad("Attention"), "")
     fin += [l for e in f.bloques for l in _plier(trad("bloqué : {entree}", entree=_nomme(e)), attention)]
     fin += [l for a in f.alertes for l in _plier(_alerte(*a), attention)]
+    fin += [l for a, b in f.par_numero for l in _plier(_par_numero(a, b), attention)]
     if fin:
         blocs.append(fin)
     return "\n\n".join("\n".join(b) for b in blocs)

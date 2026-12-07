@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-f — A milestone carries a rank; two milestones ranked by their number are said
+
+Two milestones that no `after` ordered were ranked by their number,
+silently: the roadmap showed that order as decided, and it chose the
+next milestone. A milestone now carries a rank, `rank: 1`, that the
+human sets: between two milestones that no `after` orders, the smaller
+rank goes first, then a milestone that has one, without either blocking
+the other; the next milestone and the roadmap follow it. Two milestones
+that follow each other with no `after` or rank between them, the state
+and the roadmap say they are ranked by their number.
+
+To do: nothing; when the state says milestones are ranked by their
+number, the agent asks the human for their order.
+
 ## 2026-12-07-d — The end of turn lets milestones named in prose pass
 
 Without the roadmap's title line, the end of turn refused any last
