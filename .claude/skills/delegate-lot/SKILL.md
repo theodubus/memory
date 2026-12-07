@@ -68,6 +68,10 @@ Ce qui entre au backlog, ici, se juge par `docs/fabrication/but-et-tri.md`
 qui ne bloque pas n'y entre que s'il passe ses trois tests ; sinon il
 s'écarte, d'une ligne au journal, et revient s'il est vu. L'orchestrateur
 l'applique de même à toute entrée qu'il ouvre et à la formation des lots.
+Jusqu'aux relevés d'après la mise à jour de chess et de turtle_survival
+(D-0284), un constat de revue, de lot ou de cap, qui ne bloque pas et ne
+casse pas un projet réel va en réserve, hors de JA-0006 ; les retours
+des projets y entrent toujours.
 Avant d'abandonner des entrées, il en donne le récap à Théo, chacune avec
 sa raison.
 
