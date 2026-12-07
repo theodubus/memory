@@ -10,3 +10,9 @@ prend plus pour une recopie un message qui nomme des jalons en prose
 `après` ni rang n'ordonne se disent rangés par leur numéro (T-0270).
 Toutes touchent `engine/socle/roadmap.py`, `engine/socle/memory.py` et
 leurs tests.
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : 0868b6e1..e93a5f98
