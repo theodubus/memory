@@ -742,7 +742,7 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         pèse le moins ; un sous-agent reçoit le sien à son lancement."""
         attendus = {
             "fr": ["L'agent ne compacte pas lui-même", "il écrit la mémoire (chantier actif, journal)",
-                   "si l'humain garde la session au-delà de ce seuil", "lui demande `/compact`",
+                   "si l'humain garde la session quand changer paie", "lui demande `/compact`",
                    "celui que demande la qualité du travail, jamais un moindre pour tenir une limite",
                    "une limite retarde un lot, elle ne l'allège pas",
                    "Entre ceux qui le font aussi bien, celui qui consomme le moins de la limite par jeton",
@@ -750,7 +750,7 @@ class TestLaConduiteDUnLot(unittest.TestCase):
                    "Celui que fixent les instructions du projet prime",
                    "Un sous-agent reçoit le sien explicitement à son lancement"],
             "en": ["The agent does not compact by itself", "it writes the memory (active work, journal)",
-                   "if the human keeps the session beyond that threshold", "asks them for `/compact`",
+                   "if the human keeps the session when changing pays", "asks them for `/compact`",
                    "the one the quality of the work calls for, never a lesser one to stay within a limit",
                    "a limit delays a batch, it does not lighten it",
                    "Among those that do it equally well, the one that uses the least of the limit per token",
@@ -1460,7 +1460,8 @@ class TestLOrganisationProportionnee(unittest.TestCase):
                             "la marge du rangement comprise, et si changer de session ne paie pas encore : "
                             "(C − B) × N reste sous 5 millions de jetons, deux lots au plus sans message de "
                             "l'humain ; sinon, elle change de session.",
-                            "l'usage du dernier appel du modèle dans la transcription de la session",
+                            "la somme des jetons d'entrée, lus et écrits en cache",
+                            "dans la transcription de la session, hors des sous-agents",
                             "B, le contexte où la session a commencé son premier lot, lu de même.",
                             "N, le nombre d'appels du modèle que le lot suivant demandera à la conversation",
                             "Fichiers temporaires : dans le dossier temporaire commun, nommés de l'identifiant de "
@@ -1491,7 +1492,8 @@ class TestLOrganisationProportionnee(unittest.TestCase):
                             "tidying-up margin included, and if changing sessions does not pay yet: (C − B) × N "
                             "stays under 5 million tokens, two batches at most without a message from the human; "
                             "otherwise, it changes sessions.",
-                            "the usage of the model's last call in the session's transcript",
+                            "the sum of the input tokens, read from and written to the cache",
+                            "in the session's transcript, not the subagents'",
                             "B, the context at which the session started its first batch, read the same way.",
                             "N, the number of model calls the next batch will ask of the conversation",
                             "Temporary files: in the shared temporary directory, named with your task's identifier."],

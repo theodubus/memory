@@ -18,3 +18,8 @@ de ce dépôt reposée par l'installeur (T-0274).
 ### Passe 1 — 2026-12-07
 
 Commits : 7fdaeaf8..bba62480
+
+- Bloquant : l'étape choisie par la garde changeait sans validation (aide `attendre`, constantes d'étape)
+- Bloquant : la source de C, dans `socle-batch`, ambiguë (jetons, transcription d'un sous-agent)
+- Bloquant : la puce sur `/compact` renvoyait au seuil retiré
+- Ouvre : B-0430, T-0277

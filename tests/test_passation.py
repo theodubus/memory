@@ -677,7 +677,9 @@ class TestLaCommande(Depots):
             f"passation acceptée : se placer sur origin/travail ({tete[:10]})",
             "Ce qui attend : rien de plus.",
             "Étapes de la reprise :",
-            *texte_des_etapes([SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE])])
+            *texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                               etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                               etape("chaine", suite=1)])])
         # Poussé depuis : refusée, en disant pourquoi.
         commiter(self.partante, "après", {"memory/active.md": "# Chantier actif\n\nAprès.\n"})
         git(self.partante, "push", "-q", "origin", "travail")
@@ -749,11 +751,13 @@ class TestLaCommande(Depots):
         self.assertEqual(code, 0)
         self.assertIn("handoff: written at 2026-11-24T10:05:00Z on origin/travail, chain 0", sortie)
         self.assertIn(f"handoff accepted: move to origin/travail ({self.tete[:10]})", sortie)
-        self.assertIn(texte_des_etapes([PREMIER_COMMIT], "en", numerotees=False)[0], sortie)
+        self.assertIn(texte_des_etapes([etape("premier-commit", chemin="memory/handoff.md")], "en",
+                                       numerotees=False)[0], sortie)
         self.assertEqual(ligne, "handoff: waiting on origin/travail, written at 2026-11-24T10:05:00Z — a request to "
                                 "resume (\"resume\") resumes it")
         self.assertIn("Resumption steps:\n" + "\n".join(texte_des_etapes(
-            [SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE], "en")) + "\n", sortie)
+            [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+             etape("prune"), etape("chaine", suite=1)], "en")) + "\n", sortie)
 
 
 class TestLaPassationCaduque(Depots):
@@ -821,15 +825,6 @@ def texte_des_etapes(attendues: list[tuple[str, dict]], langue: str = "fr", nume
     return res
 
 
-CHAINE = etape("chaine", suite=1)
-SA_PULL_REQUEST = etape("sa-pull-request", branche="travail")
-PREMIER_COMMIT = etape("premier-commit", chemin="memory/handoff.md")
-AUTRE_BRANCHE = etape("autre-branche", ref="origin/travail", branche="travail")
-AUTRE_BRANCHE_FUSION = [etape("autre-branche-fusion", branche="travail", distant="origin", defaut="origin/main"),
-                        etape("partir-de-la-reference", ref="origin/travail", branche="travail")]
-PRUNE_APRES_FUSION = etape("prune-apres-fusion", branche="travail")
-
-
 class TestLesEtapes(Depots):
     """T-0267 (D-0269) : la garde acceptée imprime chaque étape de la
     reprise, numérotée, pour que la session neuve les suive sans charger le
@@ -844,10 +839,13 @@ class TestLesEtapes(Depots):
         lignes = sortie.getvalue().splitlines()
         return lignes[lignes.index("Étapes de la reprise :") + 1:]
 
-    def attendre(self, racine: Path, attendues: list[tuple[str, dict]]):
+    def assertEtapes(self, racine: Path, attendues: list[tuple[str, dict]]):
         """La garde imprime dans `racine` les étapes `attendues`, par leur clé
         et leurs paramètres : le texte que le gabarit en rend, en français à
-        la commande, en anglais à la fonction (T-0275)."""
+        la commande, en anglais à la fonction (T-0275). Une assertion, que
+        `tests.attendus` reconnaît à son nom, ses clés écrites dans chaque
+        appel : changer l'étape choisie change une assertion, sous
+        validation (B-0428)."""
         self.assertEqual(self.etapes(racine), texte_des_etapes(attendues))
         trouvee, projet = self.trouver(racine), self.projet(racine)
         with messages.dans("en"):
@@ -859,22 +857,29 @@ class TestLesEtapes(Depots):
         branche par défaut ou une tête détachée se placent sur elle."""
         self.passer()
         neuve = self.clone("neuve")
-        attendues = [SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE]
         for place in (["main"], ["-b", "travail", "origin/travail"], ["-b", "locale", "--track", "origin/travail"],
                       ["--detach", "origin/main"]):
             with self.subTest(place=place):
                 git(neuve, "checkout", "-q", *place)
-                self.attendre(neuve, attendues)
+                self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                          etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                          etape("chaine", suite=1)])
 
     def test_sur_la_branche_d_une_autre_session_la_voie_d_adr_0129(self):
         self.passer()
         neuve = self.clone("neuve")
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        self.attendre(neuve, [AUTRE_BRANCHE, PREMIER_COMMIT, PRUNE_APRES_FUSION, CHAINE])
+        self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"),
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
         # La politique permet à l'agent de fusionner : il fusionne d'abord, si
         # l'outil de sa session le peut, puis relance la garde.
         ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
-        self.attendre(neuve, [*AUTRE_BRANCHE_FUSION, PREMIER_COMMIT, PRUNE_APRES_FUSION, CHAINE])
+        self.assertEtapes(neuve, [etape("autre-branche-fusion", branche="travail", distant="origin",
+                                        defaut="origin/main"),
+                                  etape("partir-de-la-reference", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"),
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
     def test_sur_la_branche_d_une_autre_session_sans_pull_request_ouverte_la_session_ouvre_la_sienne(self):
         """T-0271 : la branche d'une autre session qui n'a pas de pull request
@@ -883,20 +888,29 @@ class TestLesEtapes(Depots):
         self.passer()
         neuve = self.clone("neuve")
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        for politique, partir in (("", [AUTRE_BRANCHE]), ("[irreversible]\ntools = []\n", AUTRE_BRANCHE_FUSION)):
-            with self.subTest(fusion=bool(politique)):
-                if politique:
-                    ecrire(neuve, ".socle/policy.toml", politique)
-                self.attendre(neuve, [*partir, PREMIER_COMMIT, PRUNE_APRES_FUSION, CHAINE])
+        with self.subTest(fusion=False):
+            self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                      etape("premier-commit", chemin="memory/handoff.md"),
+                                      etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
+        with self.subTest(fusion=True):
+            ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
+            self.assertEtapes(neuve, [etape("autre-branche-fusion", branche="travail", distant="origin",
+                                            defaut="origin/main"),
+                                      etape("partir-de-la-reference", ref="origin/travail", branche="travail"),
+                                      etape("premier-commit", chemin="memory/handoff.md"),
+                                      etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
     def test_fusionnee_la_branche_de_la_session_repart_de_la_branche_par_defaut(self):
         self.passer()
         self.fusionner(supprimer=True)
         neuve = self.clone("neuve")
-        attendues = [etape("branche-par-defaut", defaut="origin/main"), PREMIER_COMMIT, etape("prune"), CHAINE]
-        self.attendre(neuve, attendues)
+        self.assertEtapes(neuve, [etape("branche-par-defaut", defaut="origin/main"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        self.attendre(neuve, attendues)
+        self.assertEtapes(neuve, [etape("branche-par-defaut", defaut="origin/main"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
 
     def test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change(self):
         """B-0374 : les instructions que la session a chargées au démarrage
@@ -905,12 +919,16 @@ class TestLesEtapes(Depots):
         self.passer()
         neuve = self.clone("neuve")
         tete = git(neuve, "rev-parse", "HEAD").strip()
-        self.attendre(neuve, [etape("retard", liste="`AGENTS.md`", tete=tete[:10], place="origin/travail",
-                                    chemins="AGENTS.md CLAUDE.md .claude/"),
-                              SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE])
+        self.assertEtapes(neuve, [etape("retard", liste="`AGENTS.md`", tete=tete[:10], place="origin/travail",
+                                        chemins="AGENTS.md CLAUDE.md .claude/"),
+                                  etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
         # Placée, plus rien n'est en retard.
         git(neuve, "checkout", "-q", "-b", "travail", "origin/travail")
-        self.attendre(neuve, [SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE])
+        self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
 
     def test_les_reveils_sur_les_remises_a_zero_encore_a_venir(self):
         """T-0268 : une session réveillée par sa passation programmée arme
@@ -927,16 +945,22 @@ class TestLesEtapes(Depots):
         self.assertEqual(passation.reveils_de_reprise(p, REMISE_SEMAINE), [])
         self.assertEqual(passation.reveils_de_reprise(memoire.Passation(HEURE, "travail", 0), HEURE), [])
         projet = self.projet(self.dossier / "neuve")
-        sans_reveil = [SA_PULL_REQUEST, PREMIER_COMMIT, etape("prune"), CHAINE]
         self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE + timedelta(hours=1)),
-                         texte_des_etapes([*sans_reveil, etape("reveils", reveils="semaine à 2026-11-26T12:10:00Z")],
+                         texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                                           etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                           etape("chaine", suite=1),
+                                           etape("reveils", reveils="semaine à 2026-11-26T12:10:00Z")],
                                           numerotees=False))
         self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=REMISE_SEMAINE),
-                         texte_des_etapes(sans_reveil, numerotees=False))
+                         texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                                           etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                           etape("chaine", suite=1)], numerotees=False))
         with messages.dans("en"):
             self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE), texte_des_etapes(
-                [*sans_reveil, etape("reveils", reveils="five hours at 2026-11-24T10:45:00Z; week at "
-                                                         "2026-11-26T12:10:00Z")], "en", numerotees=False))
+                [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+                 etape("prune"), etape("chaine", suite=1),
+                 etape("reveils", reveils="five hours at 2026-11-24T10:45:00Z; week at 2026-11-26T12:10:00Z")],
+                "en", numerotees=False))
 
 
 class TestLeGabaritDesEtapes(unittest.TestCase):

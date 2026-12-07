@@ -114,10 +114,10 @@ agent. A batch leaves only once its blocking findings are fixed.
   five-hour window and of the week, the tidying-up margin included, and
   if changing sessions does not pay yet: (C − B) × N stays under
   5 million tokens, two batches at most without a message from the
-  human; otherwise, it changes sessions. C, the conversation's context:
-  under Claude Code, the usage of the model's last call in the session's
-  transcript (the most recent `.jsonl` under `~/.claude/projects/`),
-  `get_session` lagging behind. B, the context
+  human; otherwise, it changes sessions. C, the context: under Claude
+  Code, the sum of the input tokens, read from and written to the cache,
+  of the model's last call in the session's transcript, not the
+  subagents'; `get_session` lags. B, the context
   at which the session started its first batch, read the same way. N,
   the number of model calls the next batch will ask of the conversation,
   estimated on past closures, otherwise 40 per task of the agent, 10
@@ -132,7 +132,7 @@ agent. A batch leaves only once its blocking findings are fixed.
   the five-hour window. The tidying up starts at the latest ten points
   from a limit: finish the step in progress, then change sessions.
 - The agent does not compact by itself: if the human keeps the session
-  beyond that threshold, it writes the memory (active work, journal),
+  when changing pays, it writes the memory (active work, journal),
   then asks them for `/compact`.
 - A nearby limit changes the order of tasks, never the depth of the work
   (a task that needs more thought is started anyway) nor the model: the one the quality of the work calls for, never a

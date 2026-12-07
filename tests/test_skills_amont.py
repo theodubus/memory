@@ -511,5 +511,59 @@ class TestLesTextesDeLAgentEnModeProjet(_DepotDesTextes):
         self.assertIsNone(controles_tests.juge_des_skills(self.contexte())([AGENTS_LIBRE]))
 
 
+# La revue de L-0074 : les tests de la garde attendent l'étape qu'elle choisit
+# par sa clé, écrite dans une assertion que `tests.attendus` reconnaît à son
+# nom (`assertEtapes`, `tests/test_passation.py`).
+TESTS_ETAPES = '''import unittest
+
+
+def etape(cle, **parametres):
+    return cle, parametres
+
+
+class TestLesEtapes(unittest.TestCase):
+    def assertEtapes(self, racine, attendues):
+        self.assertIsInstance(attendues, list)
+
+    def test_la_garde_choisit_son_etape(self):
+        """La session reprend sur une tête qui lit son AGENTS.md."""
+        self.assertEtapes("AGENTS.md", [etape("autre-branche", branche="travail"), etape("prune")])
+'''
+
+
+class TestLesClesDesEtapes(_Depot):
+    """B-0428 : l'étape que la garde choisit reste sous validation. En mode
+    amont, dans un test qui nomme `AGENTS`, la clé changée d'une étape fait
+    refuser le test : une clé n'est la phrase d'aucun texte de l'agent, et
+    une clé courte n'est pas une phrase."""
+
+    @classmethod
+    def preparer(cls, racine: Path):
+        (racine / "tests/test_etapes.py").write_text(TESTS_ETAPES, encoding="utf-8")
+
+    def erreurs(self) -> list[str]:
+        r = self.juger(controles_tests.attendus)
+        return [c.message for c in r.erreurs("tests.attendus")]
+
+    def test_la_cle_changee_d_une_etape_reste_refusee(self):
+        for avant, apres in (('etape("autre-branche", branche="travail")', 'etape("sa-pull-request", branche="travail")'),
+                             ('etape("prune")', 'etape("prune-apres-fusion")')):
+            with self.subTest(avant=avant):
+                changer(self.racine, "tests/test_etapes.py", avant, apres)
+                fautes = self.erreurs()
+                self.assertEqual(len(fautes), 1, fautes)
+                self.assertIn("test_la_garde_choisit_son_etape", fautes[0])
+                changer(self.racine, "tests/test_etapes.py", apres, avant)
+
+    def test_la_garde_de_l_atelier_attend_ses_etapes_par_une_assertion(self):
+        """Les tests de la garde du dépôt nomment leur aide `assert…`, et
+        n'attendent leurs étapes que par elle ou par `texte_des_etapes`,
+        chaque clé écrite dans l'appel : aucune constante d'étape partagée."""
+        texte = (Path(__file__).resolve().parent / "test_passation.py").read_text(encoding="utf-8")
+        self.assertIn("    def assertEtapes(self, racine: Path, attendues: list[tuple[str, dict]]):", texte)
+        self.assertNotIn("self.attendre(", texte)
+        self.assertEqual(re.findall(r"^[A-Z_]+ = etape\(", texte, flags=re.M), [])
+
+
 if __name__ == "__main__":
     unittest.main()
