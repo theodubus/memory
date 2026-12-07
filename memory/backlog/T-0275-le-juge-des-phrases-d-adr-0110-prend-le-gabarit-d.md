@@ -1,17 +1,17 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0275 — Le juge des phrases d'ADR-0110 prend le gabarit d'AGENTS.md et le guide ; les étapes de la reprise passent dans un gabarit texte, que leurs tests attendent par la clé de chaque étape
 
-> statut : ouvert · origine : J-2026-12-07-X · besoin : B-0428 · lu : backlog@3a8a1825
+> statut : ouvert · origine : J-2026-12-07-X · besoin : B-0428 · lu : backlog@3a8a1825 · après : D-0281
 
-La spécification de B-0428, une fois sa demande validée. Dans
+La spécification de B-0428, une fois D-0281 validée. Dans
 `engine/socle/checks_tests.py`, le juge d'ADR-0110 prend aussi
 `templates/AGENTS*.md` et `HELP*.md`, sauf les sections « Politique
 d'autonomie » et « Ne jamais », et refuse une phrase d'un autre fichier
 texte du paquet ; la garde d'ADR-0111 accepte un test qui nomme `AGENTS`
 ou `HELP`. Les étapes de `etapes()` (`engine/socle/handoff.py`) passent
 dans un gabarit texte, handoff-steps.md et handoff-steps.en.md, leurs
-traductions retirées de `messages_en.py` ; les huit tests que sa demande
-nomme les attendent par leur clé. Une ADR ; la revue adversariale du lot
+traductions retirées de `messages_en.py` ; les huit tests que D-0281
+nomme, et sa constante `CHAINE`, les attendent par leur clé. Une ADR ; la revue adversariale du lot
 (un contrôle qui s'assouplit). Aucune note de version : rien ne change
 pour un projet installé, la garde imprimant les mêmes étapes.
 
