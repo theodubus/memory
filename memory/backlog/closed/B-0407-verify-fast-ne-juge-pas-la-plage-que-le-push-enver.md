@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0407 — verify --fast ne juge pas la plage que le push enverra : memoire.lectures y passe, puis le pre-push le refuse
 
-> statut : ouvert · origine : J-2026-11-30-D · lu : backlog@7f13615b · ref : B-0372, ADR-0104
+> statut : fait · origine : J-2026-11-30-D · lu : backlog@7f13615b · ref : B-0372, ADR-0104, ce commit
 
 Chez chess, le 30 novembre : `socle verify --fast` passait, et le hook
 avant push a refusé le même arbre sur `memoire.lectures`, une consigne de chess
@@ -39,5 +39,5 @@ de fin de tour), et ce que ce second jugement coûte en temps.
 
 ## Satisfait quand
 
-- [ ] Un arbre que le hook avant push refuse sur un contrôle qui compare à une base, `socle verify --fast` le refuse aussi, sur la même branche poussée
-- [ ] Le refus se voit avant le commit qui le porte, pas seulement au push
+- [x] Un arbre que le hook avant push refuse sur un contrôle qui compare à une base, `socle verify --fast` le refuse aussi, sur la même branche poussée
+- [x] Le refus se voit avant le commit qui le porte, pas seulement au push

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0280-revue-de-cap-16-suggestion-2-fermer-b-0400-en-reti.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-07"
+canal = "conversation"
+citation = "Je valide les deux propositions de la revue de cap\n\nB-0424 (a), suggestion 1 ok, suggestion 2 ok"
+empreinte = "sha256:933564f3c5bce9216c0a02170426e3c0424567c890a0dc18fa2009c50d7da2f8"
