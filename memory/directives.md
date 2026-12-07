@@ -295,7 +295,7 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 ## C-0026 — Session unité de budget : sous 150 000 jetons, elle enchaîne les lots, sinon elle range
 
-> statut : en vigueur · source : D-0194, D-0195, D-0210 · date : 2026-11-26
+> statut : levée · levée-par : D-0276 · source : D-0194, D-0195, D-0210 · date : 2026-11-26
 
 > […] Oui je retiens cette réforme
 
@@ -376,3 +376,15 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > 3.14 hors de l'attente
 
 — J-2026-11-29-R, dans le message de reprise, après que la passation a nommé l'attente de la CI de la pull request avant sa fusion par l'agent : le travail sous Python 3.14, le plus lent, allongeait cette attente que D-0252 voulait inchangée.
+
+## C-0034 — Session unité de budget : enchaîner ou ranger selon la taille du lot suivant, pas un seuil fixe
+
+> statut : en vigueur · source : D-0194, D-0276, J-2026-12-07-I · date : 2026-12-07
+
+> […] Oui je retiens cette réforme
+
+— D-0194 : la réforme de l'organisation, dont la session unité de budget.
+
+> Faire dépendre de la taille du lot suivant
+
+— D-0276 : sa réponse à la question du seuil de C-0026@f0e909fe, levée, sur les mesures de J-2026-12-07-I.
