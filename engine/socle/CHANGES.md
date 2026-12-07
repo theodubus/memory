@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-g — `socle new journal` garde la marge d'une entrée remplie
+
+`socle new journal` posait l'entrée dans le fichier du mois tant que son
+squelette et 2 000 octets y tenaient : l'entrée remplie le dépassait, et
+le refus de budget venait au commit, sur une entrée déjà écrite. La marge
+est désormais de 8 000 octets, le budget d'une entrée du backlog : sous
+le budget de 80 000 octets que pose l'installeur, un fichier du journal
+passe au suivant à un dixième de sa fin.
+
+À faire : rien.
+
 ## 2026-12-07-f — Un jalon porte un rang ; deux jalons rangés par leur numéro se disent
 
 Deux jalons qu'aucun `après` n'ordonnait se rangeaient par leur numéro,

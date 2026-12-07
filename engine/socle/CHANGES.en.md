@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-g — `socle new journal` keeps the margin of a filled entry
+
+`socle new journal` placed the entry in the month's file as long as its
+skeleton and 2,000 bytes fit there: the filled entry went past it, and
+the budget refusal came at the commit, on an entry already written. The
+margin is now 8,000 bytes, the budget of a backlog entry: under the
+80,000-byte budget the installer sets, a journal file moves on to the
+next one a tenth from its end.
+
+To do: nothing.
+
 ## 2026-12-07-f — A milestone carries a rank; two milestones ranked by their number are said
 
 Two milestones that no `after` ordered were ranked by their number,
