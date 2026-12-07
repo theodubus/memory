@@ -10,17 +10,21 @@ vrais dépôts git dont l'origine est nue, comme sur GitHub."""
 import contextlib
 import io
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from socle import checks_memory as controles_memoire, cli, config, handoff as passation, memory as memoire, messages
-from socle import state as etat
+from socle import checks_memory as controles_memoire, cli, config, handoff as passation, hooks, memory as memoire
+from socle import installer as installeur, messages, state as etat, templates
 from socle.report import Rapport
+from tests import depots_modeles
 from tests.test_structure import entree, memoire_de
 
 # L'heure de la passation, et celle d'un commit qui la suit ou la précède.
@@ -673,10 +677,9 @@ class TestLaCommande(Depots):
             f"passation acceptée : se placer sur origin/travail ({tete[:10]})",
             "Ce qui attend : rien de plus.",
             "Étapes de la reprise :",
-            "1. La pull request ouverte de travail devient celle de la session, qui y travaille.",
-            "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
-            "3. Puis `python3 .socle/socle prune-branches`.",
-            "4. Chaîne : 1 si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."])
+            *texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                               etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                               etape("chaine", suite=1)])])
         # Poussé depuis : refusée, en disant pourquoi.
         commiter(self.partante, "après", {"memory/active.md": "# Chantier actif\n\nAprès.\n"})
         git(self.partante, "push", "-q", "origin", "travail")
@@ -748,10 +751,13 @@ class TestLaCommande(Depots):
         self.assertEqual(code, 0)
         self.assertIn("handoff: written at 2026-11-24T10:05:00Z on origin/travail, chain 0", sortie)
         self.assertIn(f"handoff accepted: move to origin/travail ({self.tete[:10]})", sortie)
-        self.assertIn("First commit: remove memory/handoff.md, then push it at once.", sortie)
+        self.assertIn(texte_des_etapes([etape("premier-commit", chemin="memory/handoff.md")], "en",
+                                       numerotees=False)[0], sortie)
         self.assertEqual(ligne, "handoff: waiting on origin/travail, written at 2026-11-24T10:05:00Z — a request to "
                                 "resume (\"resume\") resumes it")
-        self.assertIn("Resumption steps:\n1. The open pull request of travail becomes the session's own", sortie)
+        self.assertIn("Resumption steps:\n" + "\n".join(texte_des_etapes(
+            [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+             etape("prune"), etape("chaine", suite=1)], "en")) + "\n", sortie)
 
 
 class TestLaPassationCaduque(Depots):
@@ -792,7 +798,31 @@ class TestLaPassationCaduque(Depots):
         self.assertIsNone(passation.caduque(self.projet(self.partante)))
 
 
-CHAINE = "Chaîne : 1 si la session est réveillée par la tâche programmée, 0 si l'humain a demandé la reprise."
+def etape(cle: str, **parametres) -> tuple[str, dict]:
+    """Une étape de la reprise que la garde doit choisir : sa clé dans le
+    gabarit des étapes, et ses paramètres (T-0275)."""
+    return cle, parametres
+
+
+def texte_des_etapes(attendues: list[tuple[str, dict]], langue: str = "fr", numerotees: bool = True) -> list[str]:
+    """Le texte des étapes `attendues`, tel que le gabarit des étapes le rend
+    (`handoff-steps.md`, ou sa traduction), numérotées comme la garde les
+    imprime : un test de la garde attend le choix de chaque étape et ses
+    paramètres, jamais leur texte, qui change sans le changer (B-0428). Le
+    gabarit se lit ici sans le module, chaque paramètre exigé et employé."""
+    sections = {}
+    for bloc in re.split(r"^## ", templates.gabarit(passation.GABARIT_DES_ETAPES, langue), flags=re.M)[1:]:
+        cle, _, corps = bloc.partition("\n")
+        sections[cle.strip()] = " ".join(corps.split())
+    res = []
+    for i, (cle, parametres) in enumerate(attendues, 1):
+        texte = sections[cle]
+        noms = set(re.findall(r"\{(\w+)\}", texte))
+        if noms != set(parametres):
+            raise AssertionError(f"étape {cle} : paramètres {sorted(parametres)}, le gabarit en attend {sorted(noms)}")
+        texte = re.sub(r"\{(\w+)\}", lambda m: str(parametres[m.group(1)]), texte)
+        res.append(f"{i}. {texte}" if numerotees else texte)
+    return res
 
 
 class TestLesEtapes(Depots):
@@ -809,49 +839,47 @@ class TestLesEtapes(Depots):
         lignes = sortie.getvalue().splitlines()
         return lignes[lignes.index("Étapes de la reprise :") + 1:]
 
+    def assertEtapes(self, racine: Path, attendues: list[tuple[str, dict]]):
+        """La garde imprime dans `racine` les étapes `attendues`, par leur clé
+        et leurs paramètres : le texte que le gabarit en rend, en français à
+        la commande, en anglais à la fonction (T-0275). Une assertion, que
+        `tests.attendus` reconnaît à son nom, ses clés écrites dans chaque
+        appel : changer l'étape choisie change une assertion, sous
+        validation (B-0428)."""
+        self.assertEqual(self.etapes(racine), texte_des_etapes(attendues))
+        trouvee, projet = self.trouver(racine), self.projet(racine)
+        with messages.dans("en"):
+            anglaises = passation.etapes(projet, trouvee.passation, trouvee.verdict, hooks.fusion_permise(projet))
+        self.assertEqual(anglaises, texte_des_etapes(attendues, "en", numerotees=False))
+
     def test_sur_la_branche_de_travail_la_pull_request_devient_la_sienne(self):
         """La branche de la passation, une branche locale qui la suit, la
         branche par défaut ou une tête détachée se placent sur elle."""
         self.passer()
         neuve = self.clone("neuve")
-        attendues = ["1. La pull request ouverte de travail devient celle de la session, qui y travaille.",
-                     "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
-                     "3. Puis `python3 .socle/socle prune-branches`.", f"4. {CHAINE}"]
         for place in (["main"], ["-b", "travail", "origin/travail"], ["-b", "locale", "--track", "origin/travail"],
                       ["--detach", "origin/main"]):
             with self.subTest(place=place):
                 git(neuve, "checkout", "-q", *place)
-                self.assertEqual(self.etapes(neuve), attendues)
+                self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                          etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                          etape("chaine", suite=1)])
 
     def test_sur_la_branche_d_une_autre_session_la_voie_d_adr_0129(self):
         self.passer()
         neuve = self.clone("neuve")
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        self.assertEqual(self.etapes(neuve), [
-            "1. travail est la branche d'une autre session, où celle-ci ne pousse pas : partir la branche de la "
-            "session de origin/travail. Si travail a une pull request ouverte, n'en ouvrir aucune avant sa fusion, "
-            "que « Pour toi » demande à l'humain, avec son lien ; sinon, ouvrir celle de la session, qui porte aussi "
-            "les commits de travail.",
-            "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
-            "3. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull request qui porte les commits "
-            "de travail.",
-            f"4. {CHAINE}"])
+        self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"),
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
         # La politique permet à l'agent de fusionner : il fusionne d'abord, si
         # l'outil de sa session le peut, puis relance la garde.
         ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
-        etapes = self.etapes(neuve)
-        self.assertEqual(len(etapes), 5, etapes)
-        self.assertTrue(etapes[0].startswith(
-            "1. travail est la branche d'une autre session, où celle-ci ne pousse pas : si l'outil GitHub de la "
-            "session le peut, fusionner d'abord sa pull request, CI verte sur sa tête"), etapes[0])
-        self.assertIn("puis `git fetch --prune origin` et relancer la garde, qui trouve la passation dans "
-                      "origin/main, et suivre ses étapes. Sinon, l'étape suivante.", etapes[0])
-        self.assertEqual(etapes[1], "2. Partir la branche de la session de origin/travail. Si travail a une pull "
-                                    "request ouverte, n'en ouvrir aucune avant sa fusion, que « Pour toi » demande "
-                                    "à l'humain, avec son lien ; sinon, ouvrir celle de la session, qui porte aussi "
-                                    "les commits de travail.")
-        self.assertEqual(etapes[3], "4. Puis `python3 .socle/socle prune-branches`, après la fusion de la pull "
-                                    "request qui porte les commits de travail.")
+        self.assertEtapes(neuve, [etape("autre-branche-fusion", branche="travail", distant="origin",
+                                        defaut="origin/main"),
+                                  etape("partir-de-la-reference", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"),
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
     def test_sur_la_branche_d_une_autre_session_sans_pull_request_ouverte_la_session_ouvre_la_sienne(self):
         """T-0271 : la branche d'une autre session qui n'a pas de pull request
@@ -860,34 +888,29 @@ class TestLesEtapes(Depots):
         self.passer()
         neuve = self.clone("neuve")
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        for politique in ("", "[irreversible]\ntools = []\n"):
-            with self.subTest(fusion=bool(politique)):
-                if politique:
-                    ecrire(neuve, ".socle/policy.toml", politique)
-                francaises = self.etapes(neuve)
-                self.assertTrue(any("sinon, ouvrir celle de la session, qui porte aussi les commits de travail."
-                                    in e for e in francaises), francaises)
-                self.assertTrue(francaises[-2].endswith("après la fusion de la pull request qui porte les commits "
-                                                        "de travail."), francaises)
-                trouvee = self.trouver(neuve)
-                with messages.dans("en"):
-                    anglaises = passation.etapes(self.projet(neuve), trouvee.passation, trouvee.verdict,
-                                                 fusion=bool(politique))
-                self.assertTrue(any("otherwise, open the session's own, which also carries the commits of travail."
-                                    in e for e in anglaises), anglaises)
-                self.assertTrue(anglaises[-2].endswith("after the merge of the pull request that carries the "
-                                                       "commits of travail."), anglaises)
+        with self.subTest(fusion=False):
+            self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                      etape("premier-commit", chemin="memory/handoff.md"),
+                                      etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
+        with self.subTest(fusion=True):
+            ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
+            self.assertEtapes(neuve, [etape("autre-branche-fusion", branche="travail", distant="origin",
+                                            defaut="origin/main"),
+                                      etape("partir-de-la-reference", ref="origin/travail", branche="travail"),
+                                      etape("premier-commit", chemin="memory/handoff.md"),
+                                      etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
     def test_fusionnee_la_branche_de_la_session_repart_de_la_branche_par_defaut(self):
         self.passer()
         self.fusionner(supprimer=True)
         neuve = self.clone("neuve")
-        attendues = ["1. La passation est dans origin/main : la branche de la session en repart.",
-                     "2. Premier commit : retirer memory/handoff.md, puis le pousser aussitôt.",
-                     "3. Puis `python3 .socle/socle prune-branches`.", f"4. {CHAINE}"]
-        self.assertEqual(self.etapes(neuve), attendues)
+        self.assertEtapes(neuve, [etape("branche-par-defaut", defaut="origin/main"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
         git(neuve, "checkout", "-q", "-b", "ccr-neuve")
-        self.assertEqual(self.etapes(neuve), attendues)
+        self.assertEtapes(neuve, [etape("branche-par-defaut", defaut="origin/main"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
 
     def test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change(self):
         """B-0374 : les instructions que la session a chargées au démarrage
@@ -896,16 +919,16 @@ class TestLesEtapes(Depots):
         self.passer()
         neuve = self.clone("neuve")
         tete = git(neuve, "rev-parse", "HEAD").strip()
-        etapes = self.etapes(neuve)
-        self.assertEqual(etapes[0], "1. Sitôt placée, avant tout autre travail : les instructions, les skills et les "
-                                    "hooks chargés au démarrage sont ceux d'avant, et changent dans `AGENTS.md` ; "
-                                    f"lire ce qui change (`git diff {tete[:10]} origin/travail -- AGENTS.md CLAUDE.md "
-                                    ".claude/`), et s'y tenir.")
-        self.assertEqual(etapes[1], "2. La pull request ouverte de travail devient celle de la session, qui y "
-                                    "travaille.")
+        self.assertEtapes(neuve, [etape("retard", liste="`AGENTS.md`", tete=tete[:10], place="origin/travail",
+                                        chemins="AGENTS.md CLAUDE.md .claude/"),
+                                  etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
         # Placée, plus rien n'est en retard.
         git(neuve, "checkout", "-q", "-b", "travail", "origin/travail")
-        self.assertTrue(self.etapes(neuve)[0].startswith("1. La pull request ouverte de travail"))
+        self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                  etape("chaine", suite=1)])
 
     def test_les_reveils_sur_les_remises_a_zero_encore_a_venir(self):
         """T-0268 : une session réveillée par sa passation programmée arme
@@ -922,14 +945,88 @@ class TestLesEtapes(Depots):
         self.assertEqual(passation.reveils_de_reprise(p, REMISE_SEMAINE), [])
         self.assertEqual(passation.reveils_de_reprise(memoire.Passation(HEURE, "travail", 0), HEURE), [])
         projet = self.projet(self.dossier / "neuve")
-        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE + timedelta(hours=1))[-1],
-                         "Réveils de reprise (skill `socle-resume`), sans relire les événements de la session : "
-                         "semaine à 2026-11-26T12:10:00Z, chacun cinq minutes après la remise à zéro que porte la "
-                         "passation.")
-        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=REMISE_SEMAINE)[-1], CHAINE)
+        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE + timedelta(hours=1)),
+                         texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                                           etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                           etape("chaine", suite=1),
+                                           etape("reveils", reveils="semaine à 2026-11-26T12:10:00Z")],
+                                          numerotees=False))
+        self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=REMISE_SEMAINE),
+                         texte_des_etapes([etape("sa-pull-request", branche="travail"),
+                                           etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                           etape("chaine", suite=1)], numerotees=False))
         with messages.dans("en"):
-            self.assertIn("five hours at 2026-11-24T10:45:00Z; week at 2026-11-26T12:10:00Z",
-                          passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE)[-1])
+            self.assertEqual(passation.etapes(projet, p, trouvee.verdict, maintenant=HEURE), texte_des_etapes(
+                [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+                 etape("prune"), etape("chaine", suite=1),
+                 etape("reveils", reveils="five hours at 2026-11-24T10:45:00Z; week at 2026-11-26T12:10:00Z")],
+                "en", numerotees=False))
+
+
+class TestLeGabaritDesEtapes(unittest.TestCase):
+    """T-0275 (B-0428, D-0281) : le texte des étapes de la reprise vit dans un
+    gabarit, `handoff-steps.md` et sa traduction ; la garde y lit le texte
+    de chaque étape qu'elle choisit, et ses tests n'attendent que leurs clés."""
+
+    # Les tests de la garde qui attendent ses étapes, par leurs clés.
+    DE_LA_COMMANDE = ("test_la_commande_ecrit_la_passation_puis_la_trouve_et_juge_sa_garde",
+                      "test_les_messages_dans_la_langue_de_la_memoire")
+
+    def test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres(self):
+        francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
+        self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
+                                          "partir-de-la-reference", "autre-branche", "premier-commit",
+                                          "prune-apres-fusion", "prune", "chaine", "reveils"])
+        self.assertEqual(list(anglais), list(francais))
+        for cle, texte in francais.items():
+            with self.subTest(cle=cle):
+                self.assertTrue(texte and anglais[cle])
+                self.assertEqual(sorted(re.findall(r"\{(\w+)\}", texte)),
+                                 sorted(re.findall(r"\{(\w+)\}", anglais[cle])))
+        # Sans langue, celle des messages.
+        with messages.dans("en"):
+            self.assertEqual(passation.textes_des_etapes(), anglais)
+
+    def test_le_texte_d_une_etape_change_dans_le_gabarit_les_tests_de_la_garde_passent_sans_changer(self):
+        """B-0428 : le texte de chaque étape changé dans le gabarit, en
+        français et en anglais, la garde imprime le texte changé, et ses
+        tests passent tels quels."""
+        dossier = Path(tempfile.mkdtemp(prefix="socle-etapes-"))
+        self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
+        gabarits = dossier / "templates"
+        shutil.copytree(templates.DOSSIER, gabarits, ignore=shutil.ignore_patterns("__pycache__"))
+        for nom, ajout in (("handoff-steps.md", "Autrement dit :"), ("handoff-steps.en.md", "In other words:")):
+            p = gabarits / nom
+            p.write_text(re.sub(r"^## \S+\n\n", lambda m: f"{m.group(0)}{ajout} ", p.read_text(encoding="utf-8"),
+                                flags=re.M), encoding="utf-8")
+        suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(TestLesEtapes),
+                                    *(TestLaCommande(nom) for nom in self.DE_LA_COMMANDE)])
+        resultat = unittest.TestResult()
+        with unittest.mock.patch.object(templates, "DOSSIER", gabarits):
+            for langue, ajout in (("fr", "Autrement dit : "), ("en", "In other words: ")):
+                textes = passation.textes_des_etapes(langue)
+                self.assertTrue(textes and all(t.startswith(ajout) for t in textes.values()), textes)
+            suite.run(resultat)
+        self.assertEqual((resultat.testsRun, resultat.failures, resultat.errors), (suite.countTestCases(), [], []))
+        self.assertGreaterEqual(resultat.testsRun, 8)
+
+    def test_le_gabarit_des_etapes_part_avec_le_moteur_installe(self):
+        """L'installeur pose le paquet entier : le moteur installé dans un
+        projet lit son propre gabarit des étapes."""
+        racine = Path(tempfile.mkdtemp(prefix="socle-etapes-installe-"))
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        depots_modeles.initialiser(racine)
+        (racine / "app.py").write_text("X = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            installeur.installer(racine, "python", "@essai", source=Path(__file__).resolve().parent.parent / "engine")
+        for nom in ("handoff-steps.md", "handoff-steps.en.md"):
+            with self.subTest(gabarit=nom):
+                self.assertEqual((racine / ".socle/engine/socle/templates" / nom).read_text(encoding="utf-8"),
+                                 (templates.DOSSIER / nom).read_text(encoding="utf-8"))
+        lu = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, '.socle/engine'); "
+                             "from socle import handoff; print(handoff.textes_des_etapes('en')['prune'])"],
+                            cwd=racine, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(lu.strip(), passation.textes_des_etapes("en")["prune"])
 
 
 # ADR-0120 (T-0232, B-0389, D-0245) : l'heure de départ d'une session

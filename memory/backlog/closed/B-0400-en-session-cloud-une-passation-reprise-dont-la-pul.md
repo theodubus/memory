@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0400 — En session cloud, une passation reprise dont la pull request ouverte est sur la branche d'une autre session n'a pas de voie dans socle-handoff
 
-> statut : ouvert · origine : J-2026-11-29-AD · lu : backlog@f41e6361
+> statut : fait · origine : J-2026-11-29-AD · lu : backlog@f41e6361 · ref : J-2026-12-07-AE
 
 La gêne 1 du compte rendu de la mise à jour de chess du 29 novembre
 (`docs/fabrication/chess/mise-a-jour-2026-11-29.md`). La passation
@@ -40,5 +40,5 @@ main.
 
 ## Satisfait quand
 
-- [ ] le skill `socle-handoff` du produit, en français et en anglais, et la section du socle du gabarit d'`AGENTS.md`, disent ce que fait une session dont la garde accepte une passation portée par la pull request d'une branche où elle ne pousse pas, que la politique permette à l'agent de fusionner ou non
-- [ ] la voie qu'ils disent retire la passation au premier commit de la session et laisse une seule pull request ouverte
+- [x] le skill `socle-handoff` du produit, en français et en anglais, et la section du socle du gabarit d'`AGENTS.md`, disent ce que fait une session dont la garde accepte une passation portée par la pull request d'une branche où elle ne pousse pas, que la politique permette à l'agent de fusionner ou non
+- [x] la voie qu'ils disent retire la passation au premier commit de la session et laisse une seule pull request ouverte

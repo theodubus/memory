@@ -742,7 +742,7 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         pèse le moins ; un sous-agent reçoit le sien à son lancement."""
         attendus = {
             "fr": ["L'agent ne compacte pas lui-même", "il écrit la mémoire (chantier actif, journal)",
-                   "si l'humain garde la session au-delà de ce seuil", "lui demande `/compact`",
+                   "si l'humain garde la session quand changer paie", "lui demande `/compact`",
                    "celui que demande la qualité du travail, jamais un moindre pour tenir une limite",
                    "une limite retarde un lot, elle ne l'allège pas",
                    "Entre ceux qui le font aussi bien, celui qui consomme le moins de la limite par jeton",
@@ -750,7 +750,7 @@ class TestLaConduiteDUnLot(unittest.TestCase):
                    "Celui que fixent les instructions du projet prime",
                    "Un sous-agent reçoit le sien explicitement à son lancement"],
             "en": ["The agent does not compact by itself", "it writes the memory (active work, journal)",
-                   "if the human keeps the session beyond that threshold", "asks them for `/compact`",
+                   "if the human keeps the session when changing pays", "asks them for `/compact`",
                    "the one the quality of the work calls for, never a lesser one to stay within a limit",
                    "a limit delays a batch, it does not lighten it",
                    "Among those that do it equally well, the one that uses the least of the limit per token",
@@ -1185,16 +1185,18 @@ class TestLaPassation(unittest.TestCase):
         })
 
     def test_les_instructions_et_le_guide_le_disent(self):
-        """Le gabarit d'`AGENTS.md` nomme le skill et donne à la session d'une
-        passation acceptée la pull request ouverte ; le guide dit les deux
-        modes, comment en changer, et la commande."""
+        """Le gabarit d'`AGENTS.md` nomme le skill et renvoie la session d'une
+        passation acceptée aux étapes de la garde, qui disent quelle pull
+        request devient la sienne, sans plus lui donner celle de la session
+        d'avant (T-0273, B-0400) ; le guide dit les deux modes, comment en
+        changer, et la commande."""
         from socle import cli
         from socle.templates import gabarit
 
         for lg, skill, exception, reprise, guide, phrases in (
                 ("fr", "`socle-handoff` (passer la main à une session neuve",
-                 "partie d'une passation que sa garde accepte, elle y continue, et cette pull request "
-                 "devient la sienne.",
+                 "partie d'une passation que sa garde accepte, elle suit les étapes de la garde, qui disent "
+                 "quelle pull request devient la sienne.",
                  "Un premier message qui demande de reprendre ou de continuer, quelle qu'en soit la forme "
                  "(« reprends »), cherche d'abord la passation : `git fetch --prune origin`, puis `python3 "
                  ".socle/socle handoff check`, dont il suit les étapes ; le skill `socle-handoff` se charge sur un "
@@ -1203,8 +1205,8 @@ class TestLaPassation(unittest.TestCase):
                   "Pour changer de mode, dites-le à l'agent", "`python3 .socle/socle handoff write`",
                   "`python3 .socle/socle handoff check`")),
                 ("en", "`socle-handoff` (handing over to a new session",
-                 "started from a handoff that its guard accepts, it continues on it, and that pull request "
-                 "becomes its own.",
+                 "started from a handoff that its guard accepts, it follows the guard's steps, which say "
+                 "which pull request becomes its own.",
                  "A first message that asks to resume or continue, whatever its form (\"resume\"), first looks "
                  "for the handoff: `git fetch --prune origin`, then `python3 .socle/socle handoff check`, whose "
                  "steps it follows; the `socle-handoff` skill is loaded on a refusal of the guard, or to write a "
@@ -1215,6 +1217,8 @@ class TestLaPassation(unittest.TestCase):
             agents = " ".join(gabarit("AGENTS.md", lg).split())
             self.assertIn(skill, agents, lg)
             self.assertIn(exception, agents, lg)
+            self.assertNotIn("elle y continue, et cette pull request devient la sienne" if lg == "fr"
+                             else "it continues on it, and that pull request becomes its own", agents, lg)
             self.assertIn(reprise, agents, lg)
             texte = " ".join((Path(cli.__file__).parent / guide).read_text(encoding="utf-8").split())
             for phrase in phrases:
@@ -1453,8 +1457,13 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             "socle-batch": ["Un lot réunit ce qui se relit ensemble", "le former une fois, par thème",
                             "**La session est l'unité de budget.** À la fin d'un lot, elle enchaîne le suivant si "
                             "son coût estimé tient dans ce qui reste de la fenêtre de cinq heures et de la semaine, "
-                            "la marge du rangement comprise, et si sa conversation reste sous 150 000 jetons de "
-                            "contexte, deux lots au plus sans message de l'humain ; sinon, elle change de session.",
+                            "la marge du rangement comprise, et si changer de session ne paie pas encore : "
+                            "(C − B) × N reste sous 5 millions de jetons, deux lots au plus sans message de "
+                            "l'humain ; sinon, elle change de session.",
+                            "la somme des jetons d'entrée, lus et écrits en cache",
+                            "dans la transcription de la session, hors des sous-agents",
+                            "B, le contexte où la session a commencé son premier lot, lu de même.",
+                            "N, le nombre d'appels du modèle que le lot suivant demandera à la conversation",
                             "Fichiers temporaires : dans le dossier temporaire commun, nommés de l'identifiant de "
                             "ta tâche."],
             "socle-request": ["## Une conception à trancher",
@@ -1480,9 +1489,13 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             "socle-batch": ["A batch gathers what is reviewed together", "form it once, by theme",
                             "**The session is the budget unit.** At the end of a batch, it chains the next one if "
                             "its estimated cost fits in what remains of the five-hour window and of the week, the "
-                            "tidying-up margin included, and if its conversation stays under 150,000 tokens of "
-                            "context, two batches at most without a message from the human; otherwise, it changes "
-                            "sessions.",
+                            "tidying-up margin included, and if changing sessions does not pay yet: (C − B) × N "
+                            "stays under 5 million tokens, two batches at most without a message from the human; "
+                            "otherwise, it changes sessions.",
+                            "the sum of the input tokens, read from and written to the cache",
+                            "in the session's transcript, not the subagents'",
+                            "B, the context at which the session started its first batch, read the same way.",
+                            "N, the number of model calls the next batch will ask of the conversation",
                             "Temporary files: in the shared temporary directory, named with your task's identifier."],
             "socle-request": ["## A design to settle",
                               "first asks its question of intent, in the conversation, in a few lines: the need as "
@@ -1520,19 +1533,21 @@ class TestLOrganisationProportionnee(unittest.TestCase):
     }
     GUIDE = {
         "HELP.md": ["**L'enchaînement des sessions.** La session est l'unité de budget",
-                    "150 000 jetons de contexte", "deux lots au plus sans message de votre part",
+                    "sa reprise et la passation coûtent environ 5 millions de jetons relus",
+                    "lu dans la transcription de la session", "deux lots au plus sans message de votre part",
                     "**La question d'intention.**",
                     "Une spécification, de la documentation ou de la mémoire seules n'ont pas de revue",
                     "Une demande longue, au-delà de la moitié de son budget"],
         "HELP.en.md": ["**Chaining sessions.** The session is the budget unit",
-                       "150,000 tokens of context", "two batches at most without a message from you",
+                       "its resumption and the handover cost about 5 million reread tokens",
+                       "read in the session's transcript", "two batches at most without a message from you",
                        "**The question of intent.**",
                        "A specification, documentation or memory alone get no review",
                        "A long request, beyond half its budget"],
     }
-    RETIRES = {"fr": ["Un lot par session", "15 %", "qu'une petite tâche", "ne se reprend pas",
+    RETIRES = {"fr": ["Un lot par session", "15 %", "qu'une petite tâche", "ne se reprend pas", "150 000 jetons",
                       "une spécification se soumet avant son code"],
-               "en": ["One batch per session", "15%", "only a small task", "is not resumed",
+               "en": ["One batch per session", "15%", "only a small task", "is not resumed", "150,000 tokens",
                       "a specification is submitted before its code"]}
 
     def setUp(self):

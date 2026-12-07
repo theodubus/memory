@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0429 — L'AGENTS.md de ce dépôt n'a plus la section du socle de son gabarit depuis le 26 novembre : sa règle de reprise charge encore socle-handoff
 
-> statut : ouvert · origine : J-2026-12-07-U · lu : backlog@0778d979
+> statut : fait · origine : J-2026-12-07-U · lu : backlog@0778d979 · ref : J-2026-12-07-AF
 
 Vu à la vérification de la revue de cap 16 (J-2026-12-07-Q) : la
 section du socle de l'`AGENTS.md` de ce dépôt n'a pas suivi son gabarit
@@ -14,4 +14,4 @@ reprise d'avant ADR-0131, qui fait charger `socle-handoff`.
 
 ## Satisfait quand
 
-- [ ] La section du socle de l'`AGENTS.md` de ce dépôt est celle que pose son gabarit
+- [x] La section du socle de l'`AGENTS.md` de ce dépôt est celle que pose son gabarit

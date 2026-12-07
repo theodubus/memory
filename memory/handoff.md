@@ -1,6 +1,6 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-12-07T17:40:03Z · branche : ccr-6f136034-j0z433 · chaîne : 0
+> écrite : 2026-12-07T19:56:15Z · branche : ccr-ab6cf371-d17fa9 · chaîne : 0
 
-Ce qui attend : le lot suivant de JA-0006 : la spécification et le modèle de menace de B-0428, puis sa demande (D-0279) ; T-0273 (B-0400) et T-0274 (B-0429) après elle ; B-0427 à découper ; T-0265 ; la passation part dans la pull request #152 de L-0073, que l'agent fusionne, CI verte.
+Ce qui attend : la fusion de la pull request #153, que cette session fait CI verte, sinon la session neuve (étapes de la garde) ; puis le lot suivant de JA-0006 : T-0277 (B-0430), T-0265 (B-0426, la question de sa preuve d'abord), T-0246 (B-0404) ; à sa clôture, la revue de cap 17.
