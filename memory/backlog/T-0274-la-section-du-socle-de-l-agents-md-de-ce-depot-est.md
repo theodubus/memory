@@ -9,4 +9,4 @@ propre au dépôt gardée ; après T-0273, pour la poser une fois.
 
 ## Fait quand
 
-- [ ] La section du socle de l'`AGENTS.md` de ce dépôt est identique à celle que l'installeur pose en mode amont
+- [x] La section du socle de l'`AGENTS.md` de ce dépôt est identique à celle que l'installeur pose en mode amont
