@@ -14,6 +14,23 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-b — The resumption follows the guard without loading the socle-handoff skill
+
+On a request to resume, the agent loaded the whole `socle-handoff`
+skill, then read its session's events again and listed its wake-ups.
+The socle section of `AGENTS.md` now has it run `git fetch --prune
+origin` then `python3 .socle/socle handoff check`, and follow the steps
+the guard prints; the skill is loaded only on a refusal of the guard, or
+to write a handoff. A session woken by its scheduled handoff arms its
+resumption wake-ups on the times the guard prints, without reading the
+events again, and does not list the wake-ups at its first turn (skill
+`socle-resume`). Two sentences of “Delivering the work”, which the
+`socle-batch` and `socle-review` skills already state, leave the
+section.
+
+To do: nothing; the installer puts back the `AGENTS.md` section and the
+two skills.
+
 ## 2026-12-07-a — The accepted guard prints each step of the resumption
 
 Accepted, `socle handoff check` printed only the first commit and the

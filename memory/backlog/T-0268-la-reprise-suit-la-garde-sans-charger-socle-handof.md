@@ -18,4 +18,4 @@ décision le consigne.
 
 ## Fait quand
 
-- [ ] Un test du texte des gabarits affirme la reprise sans le skill et les réveils sur les heures de la garde, en français et en anglais
+- [x] Un test du texte des gabarits affirme la reprise sans le skill et les réveils sur les heures de la garde, en français et en anglais

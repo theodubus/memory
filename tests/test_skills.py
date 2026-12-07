@@ -1196,7 +1196,9 @@ class TestLaPassation(unittest.TestCase):
                  "partie d'une passation que sa garde accepte, elle y continue, et cette pull request "
                  "devient la sienne.",
                  "Un premier message qui demande de reprendre ou de continuer, quelle qu'en soit la forme "
-                 "(« reprends »), cherche d'abord la passation : le skill `socle-handoff`.", "HELP.md",
+                 "(« reprends »), cherche d'abord la passation : `git fetch --prune origin`, puis `python3 "
+                 ".socle/socle handoff check`, dont il suit les étapes ; le skill `socle-handoff` se charge sur un "
+                 "refus de la garde, ou pour écrire une passation.", "HELP.md",
                  ("**L'enchaînement des sessions.**", "la **session programmée**", "Le **prompt à copier**",
                   "Pour changer de mode, dites-le à l'agent", "`python3 .socle/socle handoff write`",
                   "`python3 .socle/socle handoff check`")),
@@ -1204,7 +1206,9 @@ class TestLaPassation(unittest.TestCase):
                  "started from a handoff that its guard accepts, it continues on it, and that pull request "
                  "becomes its own.",
                  "A first message that asks to resume or continue, whatever its form (\"resume\"), first looks "
-                 "for the handoff: the `socle-handoff` skill.", "HELP.en.md",
+                 "for the handoff: `git fetch --prune origin`, then `python3 .socle/socle handoff check`, whose "
+                 "steps it follows; the `socle-handoff` skill is loaded on a refusal of the guard, or to write a "
+                 "handoff.", "HELP.en.md",
                  ("**Chaining sessions.**", "the **scheduled session**", "The **prompt to copy**",
                   "To change the mode, tell the agent", "`python3 .socle/socle handoff write`",
                   "`python3 .socle/socle handoff check`"))):
@@ -1246,6 +1250,35 @@ class TestLaPassation(unittest.TestCase):
                    "`prune-branches`, until the other is merged",
                    "Merging through `gh api` remains refused on a head this clone did not push."],
         })
+
+    def test_la_reprise_suit_la_garde_sans_charger_le_skill(self):
+        """T-0268 (B-0402, D-0265, D-0273) : acceptée, la reprise suit les
+        étapes que la garde imprime, sans charger `socle-handoff`, que sa
+        description réserve au refus ; une session réveillée par sa passation
+        programmée arme ses réveils sur les heures de la garde, sans relire
+        les événements, et ne liste pas les réveils à son premier tour."""
+        self.lire({
+            "fr": ["Acceptée, elle suit les étapes que la garde imprime, sans charger ce skill",
+                   "quand la garde d'une reprise refuse la passation ; acceptée, la reprise suit ses étapes sans ce "
+                   "skill."],
+            "en": ["Accepted, it follows the steps the guard prints, without loading this skill",
+                   "when the guard of a resumption refuses the handoff; accepted, the resumption follows its steps "
+                   "without this skill."],
+        })
+        for lg, phrases in {
+                "fr": ("Une session réveillée par sa passation programmée prend les heures des réveils que sa garde "
+                       "a imprimées (« Réveils de reprise »), sans relire `list_events`",
+                       "Une session réveillée par sa passation programmée n'en a aucun, et ne les liste pas : la "
+                       "session d'avant a retiré les siens. Au premier tour de la session"),
+                "en": ("A session woken by its scheduled handoff takes the wake-up times its guard printed "
+                       "(\"Resumption wake-ups\"), without reading `list_events` again",
+                       "A session woken by its scheduled handoff has none, and does not list them: the previous "
+                       "session removed its own. At the session's first turn")}.items():
+            installeur.poser_skills(self.racine, lg)
+            texte = " ".join((self.racine / installeur.SKILLS / "socle-resume" / "SKILL.md").read_text(
+                encoding="utf-8").split())
+            for phrase in phrases:
+                self.assertIn(phrase, texte, (lg, phrase))
 
 
 class TestLaRevue(unittest.TestCase):
