@@ -118,9 +118,6 @@ class Suite:
     # La première tâche prête, dans l'ordre de l'état ; de priorité basse
     # s'il n'en est pas d'autre.
     prete: memoire.Entree | None = None
-    # Les autres tâches prêtes du besoin de celle-là, s'il est ouvert
-    # (B-0423).
-    prete_autres: int = 0
     # La réserve, les besoins ouverts d'aucun jalon ouvert, qu'il y ait des
     # jalons ou non, et ceux d'entre eux à placer (ADR-0118).
     reserve: list[memoire.Entree] = field(default_factory=list)
@@ -170,22 +167,10 @@ def calculer(mem: memoire.Memoire) -> Suite:
         sans_jalon=reserve if jalons else [],
         alertes=alertes(g, [lot.entree.id for lot in lots]),
         prete=next(iter([*o.prets, *o.basses]), None),
-        prete_autres=_autres_pretes([*o.prets, *o.basses], g),
         reserve=reserve, a_placer=memoire.a_placer(g),
         jalon_sans_rien=o.jalon if o.jalon_sans_rien else None,
         jalons_par_numero=o.jalons_par_numero,
     )
-
-
-def _autres_pretes(pretes: list[memoire.Entree], g: memoire.Graphe) -> int:
-    """Les tâches prêtes qui servent le besoin ouvert de la première,
-    elle exceptée ; aucune si son besoin est clos ou inconnu."""
-    if not pretes:
-        return 0
-    b = memoire.besoin_de(pretes[0])
-    if b not in g.entrees or not g.ouvert(b):
-        return 0
-    return sum(memoire.besoin_de(e) == b for e in pretes[1:])
 
 
 def alertes(g: memoire.Graphe, lots: list[str]) -> list[tuple[str, str, str]]:
@@ -286,10 +271,6 @@ class Forme:
     sans_rien: memoire.Entree | None = None
     # Les jalons qui se suivent rangés par leur seul numéro (D-0270).
     par_numero: list[tuple[str, str]] = field(default_factory=list)
-    # Le besoin ouvert de la tâche prête, et ses autres tâches prêtes
-    # (B-0423).
-    prete_besoin: memoire.Entree | None = None
-    prete_autres: int = 0
 
 
 def forme(s: Suite, tout: bool = False) -> Forme:
@@ -310,7 +291,6 @@ def forme(s: Suite, tout: bool = False) -> Forme:
                 menes.append(Mene(s.besoins.get(b), ouvertes[:RESTE], max(len(ouvertes) - RESTE, 0)))
             en_cours.append(EnCours(lot.entree, menes))
     servis = {t.besoin for lot in s.lots if lot.en_cours for t in lot.taches}
-    prete = None if en_cours else s.prete
     etapes = []
     for k, j in enumerate(s.jalons):
         etape = Etape(k + 1, j)
@@ -328,21 +308,13 @@ def forme(s: Suite, tout: bool = False) -> Forme:
     # pas compté.
     reserve = [e for e in s.reserve if e.id not in servis and e.id not in humain]
     places = {e.id for e in s.a_placer}
-    return Forme(en_cours=en_cours, prete=prete, etapes=etapes,
+    return Forme(en_cours=en_cours, prete=None if en_cours else s.prete, etapes=etapes,
                  pour_toi=list(s.pour_l_humain), demandes=list(s.demandes), reserve=len(reserve),
                  prioritaires=sum(memoire.priorite(e) == "haute" for e in reserve), bloques=list(s.bloques),
                  alertes=list(s.alertes), a_placer=sum(e.id in places for e in reserve),
                  # Sans lot en cours, là où la tâche prête s'affiche : le
                  # choix du prochain lot (B-0425).
-                 sans_rien=None if en_cours else s.jalon_sans_rien, par_numero=list(s.jalons_par_numero),
-                 prete_besoin=_besoin_ouvert(s, s.prete) if prete else None,
-                 prete_autres=s.prete_autres if prete else 0)
-
-
-def _besoin_ouvert(s: Suite, e: memoire.Entree) -> memoire.Entree | None:
-    """Le besoin ouvert d'une tâche, s'il est connu."""
-    b = s.besoins.get(memoire.besoin_de(e) or "")
-    return b if b is not None and b.statut not in memoire.BACKLOG_CLOS else None
+                 sans_rien=None if en_cours else s.jalon_sans_rien, par_numero=list(s.jalons_par_numero))
 
 
 def _nombre(n: int, formes: tuple[str, str]) -> str:
@@ -442,16 +414,7 @@ def texte(s: Suite, tout: bool = False, nom: str = "", jour: datetime.date | Non
             maintenant += _plier(trad("{jalon} : rien de prêt, rien d'attendu — découper ses besoins, ou demander "
                                       "ce qui manque", jalon=_nomme(f.sans_rien)), "   ! ")
         if f.prete:
-            # Comme sous un lot en cours : le besoin, puis la tâche, puis
-            # les autres prêtes de ce besoin (B-0423).
-            retrait = 3
-            if f.prete_besoin is not None:
-                maintenant += _plier(_nomme(f.prete_besoin), "   " + trad("besoin :") + " ")
-                retrait = 5
-            tete = " " * retrait + trad("prête :") + " "
-            maintenant += _plier(_nomme(f.prete), tete)
-            if f.prete_autres:
-                maintenant += _plier(_nombre(f.prete_autres, AUTRES), " " * len(tete))
+            maintenant += _plier(_nomme(f.prete), "   " + trad("prête :") + " ")
         blocs.append(maintenant)
     else:
         blocs.append([trad("{maintenant} : rien en cours", maintenant=trad("Maintenant"))])

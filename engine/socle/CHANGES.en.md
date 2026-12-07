@@ -28,16 +28,6 @@ and the roadmap say they are ranked by their number.
 To do: nothing; when the state says milestones are ranked by their
 number, the agent asks the human for their order.
 
-## 2026-12-07-e — The ready task says its need
-
-A ready task was shown by its title alone: what it served was not said.
-The state adds its open need to each “ready task” line (“(need B-NNNN)”,
-before a high priority). With no batch in progress, the roadmap shows it
-under “Now” like a task of a batch: a “need:” line then, indented,
-“ready:”, followed by the number of the need's other ready tasks.
-
-To do: nothing.
-
 ## 2026-12-07-d — The end of turn lets milestones named in prose pass
 
 Without the roadmap's title line, the end of turn refused any last

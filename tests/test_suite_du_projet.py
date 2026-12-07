@@ -393,10 +393,8 @@ class TestLaForme(unittest.TestCase):
         prete = suite.calculer(memoire_de(entree("B-0001"), entree("T-0002", meta="besoin : B-0001"),
                                           entree("T-0001", meta="besoin : B-0001 · après : T-0002"),
                                           entree("L-0001", meta="après : T-0001")))
-        self.assertEqual(suite.texte(prete).splitlines()[2:5], ["Maintenant", "   besoin : L'entrée B-0001 (B-0001)",
-                                                                "     prête : L'entrée T-0002 (T-0002)"])
-        self.assertIn("\nMaintenant\n   besoin : L'entrée B-0001 (B-0001)\n     prête : L'entrée T-0002 (T-0002)\n",
-                      suite.markdown(prete))
+        self.assertEqual(suite.texte(prete).splitlines()[2:4], ["Maintenant", "   prête : L'entrée T-0002 (T-0002)"])
+        self.assertIn("\nMaintenant\n   prête : L'entrée T-0002 (T-0002)\n", suite.markdown(prete))
         rien = suite.calculer(memoire_de(entree("B-0001")))
         self.assertEqual(suite.texte(rien, nom="calc", jour=JOUR).splitlines(),
                          ["La suite de calc — 27 novembre", "", "Maintenant : rien en cours", "",
@@ -404,33 +402,6 @@ class TestLaForme(unittest.TestCase):
         self.assertEqual(suite.markdown(rien, nom="calc", jour=JOUR),
                          "```text\nLa suite de calc — 27 novembre\n\nMaintenant : rien en cours\n\n"
                          "En réserve : 1 besoin\n```\n")
-
-    def test_la_tache_prete_dit_son_besoin_et_les_autres_pretes_de_ce_besoin(self):
-        """T-0261 (B-0423) : sous « Maintenant », la tâche prête vient sous
-        son besoin, suivie du nombre des autres prêtes de ce besoin ; l'état
-        dit le besoin de chaque tâche prête. Un besoin clos ne se dit pas."""
-        mem = memoire_de(entree("B-0001"), entree("B-0002", "fait"),
-                         *(entree(f"T-000{n}", meta="besoin : B-0001") for n in (1, 2, 3)),
-                         entree("T-0004", meta="besoin : B-0001 · après : T-0001"),
-                         entree("T-0005", meta="besoin : B-0002"))
-        lignes = suite.texte(suite.calculer(mem), nom="calc", jour=JOUR).splitlines()
-        self.assertEqual(lignes[2:6], ["Maintenant", "   besoin : L'entrée B-0001 (B-0001)",
-                                       "     prête : L'entrée T-0001 (T-0001)", "             et 2 autres"])
-        self.assertEqual([l for l in memoire.lignes_ordre(mem) if l.startswith("tâche prête")], [
-            "tâche prête : T-0001 — L'entrée T-0001 (besoin B-0001)",
-            "tâche prête : T-0002 — L'entrée T-0002 (besoin B-0001)",
-            "tâche prête : T-0003 — L'entrée T-0003 (besoin B-0001)",
-            "tâche prête : T-0005 — L'entrée T-0005"])
-        # Seule prête de son besoin, elle n'a pas de compte ; son besoin clos,
-        # pas de ligne « besoin ».
-        seule = suite.texte(suite.calculer(memoire_de(entree("B-0002", "fait"),
-                                                      entree("T-0005", meta="besoin : B-0002"))))
-        self.assertEqual(seule.splitlines()[2:4], ["Maintenant", "   prête : L'entrée T-0005 (T-0005)"])
-        with messages.dans("en"):
-            en = suite.texte(suite.calculer(mem)).splitlines()
-            self.assertEqual(en[3], "   need: L'entrée B-0001 (B-0001)")
-            self.assertEqual(en[5].strip(), "and 2 more")
-            self.assertIn("ready task: T-0001 — L'entrée T-0001 (need B-0001)", memoire.lignes_ordre(mem))
 
     def test_le_prochain_jalon_sans_rien_se_signale_avant_la_tache_prete_hors_du_jalon(self):
         """T-0262 (B-0425) : un prochain jalon sans tâche prête ni rien

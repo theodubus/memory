@@ -4046,10 +4046,6 @@ MESSAGES: dict[str, str] = {
         "open task that carries “Satisfied when”, a need's section",
     'tâche prête : {id} — {titre}':
         'ready task: {id} — {titre}',
-    'tâche prête : {id} — {titre} (besoin {besoin})':
-        'ready task: {id} — {titre} (need {besoin})',
-    'tâche prête : {id} — {titre} (besoin {besoin}, priorité haute)':
-        'ready task: {id} — {titre} (need {besoin}, high priority)',
     'tâche prête : {id} — {titre} (priorité haute)':
         'ready task: {id} — {titre} (high priority)',
     'tâche que deux lots attendent':

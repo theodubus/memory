@@ -1359,23 +1359,9 @@ def lignes_ordre(mem: "Memoire", plafond: int | None = 8, titre: int | None = No
         res.append(trad("{id} : rien de prêt, rien d'attendu — découper ses besoins, ou demander ce qui manque",
                         id=o.jalon.id))
     besoins = {b.id: b for b in mem.entrees("B")}
-
-    def prete(e: Entree) -> str:
-        """La ligne d'une tâche prête, avec son besoin ouvert (B-0423) et sa
-        priorité haute."""
-        b = besoin_de(e)
-        b = b if b in besoins and besoins[b].statut not in BACKLOG_CLOS else None
-        haute = priorite_effective(e, besoins) == "haute"
-        if b and haute:
-            return trad("tâche prête : {id} — {titre} (besoin {besoin}, priorité haute)", id=e.id, titre=t(e),
-                        besoin=b)
-        if b:
-            return trad("tâche prête : {id} — {titre} (besoin {besoin})", id=e.id, titre=t(e), besoin=b)
-        if haute:
-            return trad("tâche prête : {id} — {titre} (priorité haute)", id=e.id, titre=t(e))
-        return trad("tâche prête : {id} — {titre}", id=e.id, titre=t(e))
-
-    res += [prete(e) for e in o.prets[:plafond]]
+    res += [trad("tâche prête : {id} — {titre} (priorité haute)", id=e.id, titre=t(e))
+            if priorite_effective(e, besoins) == "haute"
+            else trad("tâche prête : {id} — {titre}", id=e.id, titre=t(e)) for e in o.prets[:plafond]]
     if plafond is not None and len(o.prets) > plafond:
         res.append(trad("… et {n} autre(s) tâche(s) prête(s)", n=len(o.prets) - plafond))
     if o.basses:

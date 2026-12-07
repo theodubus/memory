@@ -165,8 +165,7 @@ dans la conversation : demandez « la suite » à l'agent.
 
 Elle a une seule forme, en quatre parties. **Maintenant** : chaque lot en
 cours, marqué ▶, puis chaque besoin qu'il mène, avec ses premières tâches
-ouvertes ; sans lot en cours, la première tâche prête, sous son besoin, avec le nombre des autres prêtes
-de ce besoin. **Ensuite** : les jalons ouverts, dans leur
+ouvertes ; sans lot en cours, la première tâche prête. **Ensuite** : les jalons ouverts, dans leur
 ordre d'exécution, numérotés, chacun avec ses besoins clos sur leur
 total, entre des crochets de même largeur qui alignent les titres ; seul
 le premier, l'étape suivante, est déplié en ses besoins : les clos

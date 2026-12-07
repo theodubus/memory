@@ -74,8 +74,8 @@ class TestCalcul(unittest.TestCase):
         self.assertEqual(o.en_attente, 1)
         self.assertEqual(memoire.lignes_ordre(mem), [
             "prochain jalon : JA-0005 — Le sujet JA-0005 ; besoins ouverts : B-0002, B-0003",
-            "tâche prête : T-0002 — Le sujet T-0002 (besoin B-0002)",
-            "tâche prête : T-0004 — Le sujet T-0004 (besoin B-0004)",
+            "tâche prête : T-0002 — Le sujet T-0002",
+            "tâche prête : T-0004 — Le sujet T-0004",
             "1 entrée(s) attendent une entrée ouverte du backlog",
         ])
 
@@ -153,8 +153,8 @@ class TestPriorite(unittest.TestCase):
         self.assertEqual([e.id for e in o.basses], ["T-0003"])
         self.assertEqual(o.en_attente, 0)
         self.assertEqual(memoire.lignes_ordre(mem), [
-            "tâche prête : T-0002 — Le sujet T-0002 (besoin B-0009, priorité haute)",
-            "tâche prête : T-0001 — Le sujet T-0001 (besoin B-0009)",
+            "tâche prête : T-0002 — Le sujet T-0002 (priorité haute)",
+            "tâche prête : T-0001 — Le sujet T-0001",
             "prêtes aussi, de priorité basse : T-0003",
         ])
 

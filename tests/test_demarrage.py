@@ -208,7 +208,7 @@ class Demarrage(unittest.TestCase):
         self.assertEqual(len(prets), etat.PRETS_MONTRES)
         titre = sujet(3).splitlines()[1].split(" — ", 1)[1]
         self.assertEqual(prets[0], f"  tâche prête : T-0003 — {outils.raccourcir(titre, etat.TITRE_DE_SUJET)} "
-                                   "(besoin B-0100, priorité haute)")
+                                   "(priorité haute)")
         self.assertIn("  … et 3 autre(s) tâche(s) prête(s)", lignes)
         self.assertIn("  prêtes aussi, de priorité basse : " + ", ".join(f"T-{n:04d}" for n in range(9, 19))
                       + " … et 2 autre(s)", lignes)
