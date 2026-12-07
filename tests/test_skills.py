@@ -1453,8 +1453,12 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             "socle-batch": ["Un lot réunit ce qui se relit ensemble", "le former une fois, par thème",
                             "**La session est l'unité de budget.** À la fin d'un lot, elle enchaîne le suivant si "
                             "son coût estimé tient dans ce qui reste de la fenêtre de cinq heures et de la semaine, "
-                            "la marge du rangement comprise, et si sa conversation reste sous 150 000 jetons de "
-                            "contexte, deux lots au plus sans message de l'humain ; sinon, elle change de session.",
+                            "la marge du rangement comprise, et si changer de session ne paie pas encore : "
+                            "(C − B) × N reste sous 5 millions de jetons, deux lots au plus sans message de "
+                            "l'humain ; sinon, elle change de session.",
+                            "l'usage du dernier appel du modèle dans la transcription de la session",
+                            "B, le contexte où la session a commencé son premier lot, lu de même.",
+                            "N, le nombre d'appels du modèle que le lot suivant demandera à la conversation",
                             "Fichiers temporaires : dans le dossier temporaire commun, nommés de l'identifiant de "
                             "ta tâche."],
             "socle-request": ["## Une conception à trancher",
@@ -1480,9 +1484,12 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             "socle-batch": ["A batch gathers what is reviewed together", "form it once, by theme",
                             "**The session is the budget unit.** At the end of a batch, it chains the next one if "
                             "its estimated cost fits in what remains of the five-hour window and of the week, the "
-                            "tidying-up margin included, and if its conversation stays under 150,000 tokens of "
-                            "context, two batches at most without a message from the human; otherwise, it changes "
-                            "sessions.",
+                            "tidying-up margin included, and if changing sessions does not pay yet: (C − B) × N "
+                            "stays under 5 million tokens, two batches at most without a message from the human; "
+                            "otherwise, it changes sessions.",
+                            "the usage of the model's last call in the session's transcript",
+                            "B, the context at which the session started its first batch, read the same way.",
+                            "N, the number of model calls the next batch will ask of the conversation",
                             "Temporary files: in the shared temporary directory, named with your task's identifier."],
             "socle-request": ["## A design to settle",
                               "first asks its question of intent, in the conversation, in a few lines: the need as "
@@ -1520,19 +1527,21 @@ class TestLOrganisationProportionnee(unittest.TestCase):
     }
     GUIDE = {
         "HELP.md": ["**L'enchaînement des sessions.** La session est l'unité de budget",
-                    "150 000 jetons de contexte", "deux lots au plus sans message de votre part",
+                    "sa reprise et la passation coûtent environ 5 millions de jetons relus",
+                    "lu dans la transcription de la session", "deux lots au plus sans message de votre part",
                     "**La question d'intention.**",
                     "Une spécification, de la documentation ou de la mémoire seules n'ont pas de revue",
                     "Une demande longue, au-delà de la moitié de son budget"],
         "HELP.en.md": ["**Chaining sessions.** The session is the budget unit",
-                       "150,000 tokens of context", "two batches at most without a message from you",
+                       "its resumption and the handover cost about 5 million reread tokens",
+                       "read in the session's transcript", "two batches at most without a message from you",
                        "**The question of intent.**",
                        "A specification, documentation or memory alone get no review",
                        "A long request, beyond half its budget"],
     }
-    RETIRES = {"fr": ["Un lot par session", "15 %", "qu'une petite tâche", "ne se reprend pas",
+    RETIRES = {"fr": ["Un lot par session", "15 %", "qu'une petite tâche", "ne se reprend pas", "150 000 jetons",
                       "une spécification se soumet avant son code"],
-               "en": ["One batch per session", "15%", "only a small task", "is not resumed",
+               "en": ["One batch per session", "15%", "only a small task", "is not resumed", "150,000 tokens",
                       "a specification is submitted before its code"]}
 
     def setUp(self):

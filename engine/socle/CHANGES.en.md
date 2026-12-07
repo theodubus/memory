@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-k — The session chains the next batch or tidies up according to its size, no longer under 150,000 tokens of context
+
+The `socle-batch` skill and the guide had the next batch chained as
+long as the conversation stayed under 150,000 tokens of context. The
+threshold ignored the batch's size: a small batch costs less to run in
+a long context than a new session's resumption, and a large batch,
+more. The session now chains as long as (C − B) × N stays under
+5 million tokens: C, its conversation's context, read under Claude Code
+in the session's transcript; B, the one at which it started its first
+batch; N, the estimated number of model calls of the next batch. A
+batch's closure notes that number, on which the next one is estimated.
+
+To do: nothing; the skill's protected copy is updated with the installer.
+
 ## 2026-12-07-j — `verify --fast` also judges the range the push will send
 
 The pre-push hook judges, besides the work against the default branch,

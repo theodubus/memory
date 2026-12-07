@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-k — La session enchaîne le lot suivant ou range selon sa taille, et non plus sous 150 000 jetons de contexte
+
+Le skill `socle-batch` et le guide faisaient enchaîner le lot suivant
+tant que la conversation restait sous 150 000 jetons de contexte. Le
+seuil ne tenait pas compte de la taille du lot : un petit lot coûte
+moins à mener dans un long contexte que la reprise d'une session neuve,
+et un gros lot, plus. La session enchaîne désormais tant que
+(C − B) × N reste sous 5 millions de jetons : C, le contexte de sa
+conversation, lu sous Claude Code dans la transcription de la session ;
+B, celui où elle a commencé son premier lot ; N, le nombre d'appels du
+modèle estimé du lot suivant. La clôture d'un lot note ce nombre, sur
+lequel le suivant s'estime.
+
+À faire : rien ; la copie protégée du skill se met à jour avec l'installeur.
+
 ## 2026-12-07-j — `verify --fast` juge aussi la plage que le push enverra
 
 Le hook avant push juge, en plus du travail contre la branche par

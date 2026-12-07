@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0276 — Le skill socle-batch et le guide font enchaîner ou ranger la session sur la taille estimée du lot suivant, le contexte lu dans la transcription, et non plus sous 150 000 jetons
 
-> statut : ouvert · origine : J-2026-12-07-I · besoin : B-0427 · lu : backlog@76ffc13b · après : T-0275
+> statut : fait · origine : J-2026-12-07-I · besoin : B-0427 · lu : backlog@76ffc13b · après : T-0275 · ref : J-2026-12-07-AD
 
 La spécification de B-0427, que l'agent tranche (réversible et
 mesurable ; D-0276 a fixé l'intention). À la fin d'un lot, la session
@@ -21,8 +21,8 @@ plus sans message de l'humain.
 - N, le nombre d'appels du modèle que le lot suivant demandera à la
   conversation, estimé sur ses tâches, sa revue et sa livraison,
   d'après les clôtures passées, qui le notent ; sans mesure, 40 par
-  tâche que l'agent implémente, 10 par tâche d'un sous-agent, 40 pour
-  la revue et la livraison (supposé).
+  tâche que l'agent implémente, 10 par sous-agent, 40 pour la revue et
+  la livraison (supposé).
 - 5 millions de jetons relus : la reprise et la passation, mesurées dans
   l'atelier (J-2026-12-07-I) ; la règle l'écrit, sans mesure par projet.
 
@@ -35,4 +35,4 @@ prompt de mise à jour de chess.
 
 ## Fait quand
 
-- [ ] Un test : le skill `socle-batch` et le guide, en français et en anglais, disent la règle de la taille du lot suivant et la source du contexte, et plus « 150 000 jetons de contexte »
+- [x] Un test : le skill `socle-batch` et le guide, en français et en anglais, disent la règle de la taille du lot suivant et la source du contexte, et plus « 150 000 jetons de contexte »
