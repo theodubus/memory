@@ -50,7 +50,7 @@ L'étape 1 de cette politique, « fusionner d'abord sa pull request si l'outil G
 
 1. **Valider.** Les quatre valeurs changent ; le lot se livre avec T-0271. Effort : un commit. Risque : faible, le texte d'avant reste dit pour le cas avec pull request ouverte. Réversible : rendre l'ancien texte, par une demande.
 2. **Refuser.** T-0271 reste ouverte ; le lot se livre sans elle. Une reprise sur une branche sans pull request continue de demander une fusion impossible : l'humain doit le voir et le dire. Réversible.
-3. **Une garde qui interroge GitHub.** La garde demanderait à GitHub si l'autre branche a une pull request ouverte, et n'imprimerait que la voie qui s'applique ; les tests actuels, sans GitHub, ne changeraient pas. Effort : une demande réseau dans la garde, plus de code et de tests, dans un lot suivant ; risque : une session sans accès à GitHub retomberait sur le texte d'avant, faux dans ce cas. Non recommandée.
+3. **La garde interroge aussi GitHub.** En plus de l'option 1, la garde demanderait à GitHub si l'autre branche a une pull request ouverte, et n'imprimerait que la voie qui s'applique. Sans réponse de GitHub, elle imprimerait le texte à deux voies de l'option 1 : les tests, qui tournent sans GitHub, le voient, et les quatre valeurs changent de même. Effort : une requête réseau dans la garde, sa lecture et ses tests, dans un lot suivant. Risque : la garde, aujourd'hui locale, dépend du réseau. Gain : la session n'a plus à vérifier elle-même, en un appel, dans un cas vu une fois. Réversible.
 
 ## Conséquences
 
@@ -58,11 +58,11 @@ Si tu valides : l'agent commite le changement du test avec le moteur, le skill e
 
 ## Recommandation
 
-Valider. Vérifié : avec le texte nouveau, les six tests des étapes passent, et le test nouveau échoue sur le moteur d'avant. Supposé : une session neuve qui lit les deux voies choisit la bonne en regardant si l'autre branche a une pull request ouverte, ce que l'outil GitHub de sa session lui dit ; sans lui, elle te le demande, comme aujourd'hui.
+Valider : l'option 3 ajoute une dépendance au réseau pour épargner un appel à la session, dans un cas vu une fois ; elle s'ajoute plus tard si une session se trompe de voie. Vérifié : avec le texte nouveau, les six tests des étapes passent, et le test nouveau échoue sur le moteur d'avant. Supposé : une session neuve qui lit les deux voies choisit la bonne en regardant si l'autre branche a une pull request ouverte, ce que l'outil GitHub de sa session lui dit ; sans lui, elle te le demande, comme aujourd'hui.
 
 ## Réponses possibles
 
 - `valider` — les quatre valeurs du test `test_sur_la_branche_d_une_autre_session_la_voie_d_adr_0129` changent comme ci-dessus ; T-0271 se livre dans le lot.
 - `refuser` — le test ne change pas ; T-0271 sort du lot et reste ouverte.
-- `interroger-github` — l'option 3 : le test ne change pas ; T-0271 sort du lot et se refait, la garde interrogeant GitHub, dans un lot suivant.
+- `interroger-github` — l'option 3 : les quatre valeurs du test `test_sur_la_branche_d_une_autre_session_la_voie_d_adr_0129` changent comme pour `valider`, T-0271 se livre dans le lot, et une tâche nouvelle ajoute la requête à GitHub dans un lot suivant.
 - `contexte-insuffisant` — la demande revient à l'agent, qui la réécrit en une demande qui la remplace.
