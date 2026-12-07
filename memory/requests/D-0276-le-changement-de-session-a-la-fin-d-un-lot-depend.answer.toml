@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0276-le-changement-de-session-a-la-fin-d-un-lot-depend.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-07"
+canal = "conversation"
+citation = "Faire dépendre de la taille du lot suivant"
+empreinte = "sha256:9bbdfc0eb2f4df1bc45a27d4642ee47c68979f9af87efe3361c996597a1b8c6e"
