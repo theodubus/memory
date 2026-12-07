@@ -439,6 +439,96 @@ class TestDeuxEtats(unittest.TestCase):
         self.assertEqual(installeur.fins_de_tour_du_projet({}), [])
 
 
+class TestFenetresDeCompactage(unittest.TestCase):
+    """T-0265 (B-0426) : l'installeur pose dans les réglages de Claude Code du
+    projet la fenêtre de compactage automatique entière de chaque modèle à 1M
+    du gabarit, sans toucher aux autres réglages, garde celle que le projet a
+    choisie, et n'écrit pas le fichier à contenu égal."""
+
+    MODELES = ("claude-fable-5-2", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5",
+               "claude-haiku-5-5")
+
+    def lire(self, racine: Path) -> dict:
+        import json
+
+        return json.loads((racine / ".claude/settings.json").read_text(encoding="utf-8"))
+
+    def test_le_gabarit_porte_la_fenetre_entiere_de_chaque_modele_a_1m(self):
+        import json
+
+        modeles = json.loads(installeur.gabarit("settings.json"))["modelSettings"]
+        self.assertEqual(tuple(modeles), self.MODELES)
+        for nom in self.MODELES:
+            self.assertEqual(modeles[nom], {"autoCompactWindow": 1000000}, nom)
+
+    def test_une_installation_neuve_pose_la_fenetre_de_chaque_modele(self):
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        installer(racine)
+        conf = self.lire(racine)
+        self.assertEqual(list(conf), ["$schema", "modelSettings", "hooks"])
+        for nom in self.MODELES:
+            self.assertEqual(conf["modelSettings"][nom], {"autoCompactWindow": 1000000}, nom)
+        self.assertTrue(any(".socle/socle hook stop" in h["command"] for b in conf["hooks"]["Stop"] for h in b["hooks"]))
+
+    def test_les_autres_reglages_et_la_fenetre_choisie_par_le_projet_se_gardent(self):
+        import json
+
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        (racine / ".claude").mkdir()
+        (racine / ".claude/settings.json").write_text(json.dumps({
+            "permissions": {"allow": ["Bash(make:*)"]},
+            "modelSettings": {"claude-opus-5-5": {"autoCompactWindow": 400000, "autre": 1},
+                              "claude-sonnet-4-6": {"autoCompactWindow": 200000}}}), encoding="utf-8")
+        for passage in ("installation", "relance"):
+            sortie = io.StringIO()
+            with redirect_stdout(sortie):
+                installeur.installer(racine, "python", "@essai", source=MOTEUR)
+            self.assertIn("!! le projet règle lui-même la fenêtre de compactage automatique de Claude Code "
+                          "(claude-opus-5-5 : 400000)", sortie.getvalue(), passage)
+            conf = self.lire(racine)
+            self.assertEqual(conf["permissions"], {"allow": ["Bash(make:*)"]}, passage)
+            self.assertEqual(conf["modelSettings"]["claude-opus-5-5"], {"autoCompactWindow": 400000, "autre": 1},
+                             passage)
+            self.assertEqual(conf["modelSettings"]["claude-sonnet-4-6"], {"autoCompactWindow": 200000}, passage)
+            for nom in set(self.MODELES) - {"claude-opus-5-5"}:
+                self.assertEqual(conf["modelSettings"][nom], {"autoCompactWindow": 1000000}, (passage, nom))
+
+    def test_a_contenu_egal_le_fichier_reste_tel_que_l_humain_l_a_ecrit(self):
+        """Ce fichier est protégé : réécrit dans une autre forme, il
+        demanderait l'approbation de l'humain pour rien."""
+        import json
+
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        installer(racine)
+        chemin = racine / ".claude/settings.json"
+        compact = json.dumps(self.lire(racine), ensure_ascii=False, separators=(",", ":"))
+        chemin.write_text(compact, encoding="utf-8")
+        installer(racine)
+        self.assertEqual(chemin.read_text(encoding="utf-8"), compact)
+        # Un contenu qui change se réécrit, la forme du socle avec lui.
+        conf = json.loads(compact)
+        del conf["modelSettings"]["claude-haiku-5-5"]
+        chemin.write_text(json.dumps(conf, separators=(",", ":")), encoding="utf-8")
+        installer(racine)
+        self.assertEqual(self.lire(racine)["modelSettings"]["claude-haiku-5-5"], {"autoCompactWindow": 1000000})
+        self.assertIn('\n  "modelSettings": {\n', chemin.read_text(encoding="utf-8"))
+
+    def test_fenetres_de_compactage_rend_celles_que_le_projet_garde(self):
+        modeles = {"claude-opus-5-5": {"autoCompactWindow": 1000000}, "claude-haiku-5-5": {"autoCompactWindow": 1000000}}
+        conf = {"modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 300000}}}
+        self.assertEqual(installeur.fenetres_de_compactage(conf, modeles), ["claude-haiku-5-5 : 300000"])
+        self.assertEqual(conf["modelSettings"]["claude-opus-5-5"], {"autoCompactWindow": 1000000})
+        # Des réglages de modèles que le socle ne sait pas lire restent tels quels.
+        for illisible in ({"modelSettings": "aucun"}, {"modelSettings": {"claude-opus-5-5": "aucun"}}):
+            avant = repr(illisible)
+            installeur.fenetres_de_compactage(illisible, modeles)
+            self.assertEqual(repr(illisible).count("aucun"), 1, avant)
+        self.assertEqual(installeur.fenetres_de_compactage({}, {}), [])
+
+
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestEcartDePolitique(unittest.TestCase):
     """B-0195 : chaque mise à jour réaffichait en entier l'écart de la
