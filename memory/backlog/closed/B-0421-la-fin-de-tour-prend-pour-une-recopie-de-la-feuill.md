@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0421 — La fin de tour prend pour une recopie de la feuille de route un message qui discute l'ordre de plusieurs jalons
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : ce commit
 
 Le retour 7 de chess (J-2026-12-05-A), vu deux fois de suite le
 3 décembre. Sans la ligne de titre de la feuille de route, `recopie`
@@ -14,5 +14,5 @@ contre le critère 3 de JA-0006.
 
 ## Satisfait quand
 
-- [ ] Un message qui discute l'ordre de jalons sans reprendre la forme de la feuille de route passe la fin de tour
-- [ ] Un message qui recopie la feuille de route sous une autre forme reste refusé
+- [x] Un message qui discute l'ordre de jalons sans reprendre la forme de la feuille de route passe la fin de tour
+- [x] Un message qui recopie la feuille de route sous une autre forme reste refusé

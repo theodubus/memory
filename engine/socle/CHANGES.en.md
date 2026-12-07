@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-d — The end of turn lets milestones named in prose pass
+
+Without the roadmap's title line, the end of turn refused any last
+message that named three of its steps, including an answer that
+recommended an order of milestones. Only steps named on numbered rank
+lines (`1. …`, `2) …`), the form of the output, now count; a message
+that names them in prose passes. A `[1/4]` count next to an identifier
+is still refused.
+
+To do: nothing.
+
 ## 2026-12-07-c — The end of turn warns of a handoff made stale
 
 A commit pushed after a handoff, without rewriting it, made it stale

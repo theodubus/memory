@@ -202,8 +202,9 @@ how the conversation and the summary of each CI run give it, aligned, on
 a phone as elsewhere.
 The agent gives it to you as is, without your having to ask: the end of
 turn refuses a message that copies its steps in another form, without
-its title line (a `[1/4]` count next to an identifier, or three named
-steps), and, after a batch is closed by `socle close`, once, one that
+its title line (a `[1/4]` count next to an identifier, or three steps
+named on numbered lines; named in prose, to discuss their order, they
+pass), and, after a batch is closed by `socle close`, once, one that
 does not give it.
 
 **Specifications and test cases.** The project declares where its

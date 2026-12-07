@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-d — La fin de tour laisse passer les jalons nommés en prose
+
+Sans la ligne de titre de la feuille de route, la fin de tour refusait
+tout dernier message qui nommait trois de ses étapes, une réponse qui
+recommandait un ordre de jalons comprise. Seules comptent désormais les
+étapes nommées sur des lignes de rang numérotées (`1. …`, `2) …`), la
+forme de la sortie ; un message qui les nomme en prose passe. Un compte
+`[1/4]` à côté d'un identifiant reste refusé.
+
+À faire : rien.
+
 ## 2026-12-07-c — La fin de tour avertit d'une passation rendue caduque
 
 Un commit poussé après une passation, sans la réécrire, la rendait

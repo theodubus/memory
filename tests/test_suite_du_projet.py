@@ -821,18 +821,39 @@ class TestLaFeuilleRecopiee(unittest.TestCase):
                         "[PATCH 1/2] T-0001", "Ensuite : JA-0003, sur [la doc](docs/a.md)."):
             self.assertIsNone(suite.recopie(message, self.jamais), message)
 
-    def test_trois_etapes_nommees_sont_recopiees_le_prochain_jalon_seul_ne_l_est_pas(self):
+    def test_trois_etapes_en_rangs_numerotes_sont_recopiees_en_prose_non(self):
+        """T-0259 (D-0266) : seules les lignes de rang numérotées, la forme
+        de la sortie, recopient les étapes ; nommées en prose, elles passent."""
         def maquette():
             return backlog_de_la_maquette()
 
-        r = suite.recopie("Ensuite : JA-0001, puis JA-0002, JA-0003 et JA-0004." + RECAP, maquette)
-        self.assertEqual(r.etapes, ["JA-0001", "JA-0002", "JA-0003", "JA-0004"])
-        self.assertEqual(suite.recopie("JA-0002 JA-0003 JA-0004", maquette).etapes, ["JA-0002", "JA-0003", "JA-0004"])
-        for message in ("Ensuite : le prochain jalon, Embarquer le réseau N10 (JA-0001)." + RECAP,
-                        "Ensuite : JA-0001, puis JA-0002." + RECAP,
+        r = suite.recopie("Ensuite :\n1. JA-0001\n2. JA-0002\n3. JA-0003" + RECAP, maquette)
+        self.assertEqual(r.etapes, ["JA-0001", "JA-0002", "JA-0003"])
+        # Un titre plié sur la ligne en retrait qui suit son rang.
+        plie = "1. Embarquer\n   le réseau (JA-0001)\n2) JA-0002\n- 3. JA-0004"
+        self.assertEqual(suite.recopie(plie, maquette).etapes, ["JA-0001", "JA-0002", "JA-0004"])
+        for message in ("Ensuite : JA-0001, puis JA-0002, JA-0003 et JA-0004." + RECAP,
+                        "JA-0002 JA-0003 JA-0004",
+                        "Ensuite : le prochain jalon, Embarquer le réseau N10 (JA-0001)." + RECAP,
+                        "Ensuite :\n1. JA-0001\n2. JA-0002" + RECAP,
+                        # Un rang numéroté seul, puis la prose qui en reprend.
+                        "1. JA-0001\n\nPuis JA-0002 et JA-0003." + RECAP,
                         # Trois identifiants qui ne sont pas des étapes.
-                        "Fait : T-0001, B-0001 et L-0001 ; JA-0001 avance." + RECAP):
+                        "Fait :\n1. T-0001\n2. B-0001\n3. L-0001 ; JA-0001 avance." + RECAP):
             self.assertIsNone(suite.recopie(message, maquette), message)
+
+    def test_un_message_qui_discute_l_ordre_de_cinq_jalons_passe_range_il_est_recopie(self):
+        """T-0259 (B-0421) : le retour de chess, une réponse qui recommande
+        un ordre de jalons à valider."""
+        mem = memoire_de(*(entree(f"B-000{n}") for n in range(1, 6)),
+                         *(entree(f"JA-000{n}", meta=f"après : B-000{n}") for n in range(1, 6)))
+        discute = ("Les cinq jalons n'ont aucun `après` entre eux : JA-0001, JA-0002, JA-0003, JA-0004 et "
+                   "JA-0005 se rangent par leur numéro. Je recommande JA-0003 d'abord, puis JA-0001 ; JA-0002, "
+                   "JA-0004 et JA-0005 ensuite. Tu valides cet ordre ?" + RECAP)
+        self.assertIsNone(suite.recopie(discute, lambda: mem))
+        ranges = "Ensuite :\n" + "\n".join(f"{k}. JA-000{n}" for k, n in enumerate((3, 1, 2, 4, 5), 1))
+        self.assertEqual(suite.recopie(ranges + RECAP, lambda: mem).etapes,
+                         ["JA-0001", "JA-0002", "JA-0003", "JA-0004", "JA-0005"])
 
     def test_la_sortie_collee_ne_recopie_rien_meme_suivie_d_un_resume(self):
         s = suite.calculer(backlog_de_la_maquette())
@@ -981,9 +1002,10 @@ class TestLaFeuilleALaFinDuTour(Projet):
         self.assertIn("avec la feuille de route recopiée sous une autre forme que sa sortie",
                       self.fin(CHESS, relance=True)["systemMessage"])
 
-    def test_trois_etapes_nommees_sont_refusees_un_recap_qui_ne_nomme_que_le_prochain_jalon_passe(self):
-        refus = self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : JA-0001, puis JA-0002 et JA-0003.")
+    def test_trois_etapes_en_rangs_numerotes_sont_refusees_en_prose_elles_passent(self):
+        refus = self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite :\n1. JA-0001\n2. JA-0002\n3. JA-0003")
         self.assertIn("(les étapes JA-0001, JA-0002, JA-0003)", refus.get("reason", ""), refus)
+        self.assertEqual(self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : JA-0001, puis JA-0002 et JA-0003."), {})
         self.assertEqual(self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : Le premier jalon (JA-0001), qu'il "
                                   "reste à finir avant JA-0002."), {})
 

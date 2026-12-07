@@ -464,9 +464,13 @@ TITRES = (a_traduire("La suite de {nom} — {date}"), a_traduire("La suite d'{no
           a_traduire("La suite — {date}"))
 # Un compte d'avancement, `[1/4]` ou `[ 0/2 ]`, comme ceux des étapes.
 COMPTE = re.compile(r"\[\s*\d+\s*/\s*\d+\s*\]")
-# Les étapes numérotées sous « Ensuite » qu'un message nomme, au moins, pour
-# les recopier.
+# Les étapes numérotées sous « Ensuite » qu'un message nomme, au moins, sur
+# des lignes de rang numérotées, pour les recopier.
 NOMMEES = 3
+# Une ligne de rang numérotée, la forme des étapes sous « Ensuite » : `1. …`
+# ou `2) …` en tête de ligne, derrière une marque de liste ou de citation
+# (D-0266).
+RANG = re.compile(r"^[ \t>*+-]*\d+[.)]\s")
 
 
 @dataclass
@@ -521,13 +525,29 @@ def porte_la_sortie(message: str, charger) -> bool:
     return False
 
 
+def _rangs(message: str) -> str:
+    """Les lignes de rang numérotées du message, chacune suivie des lignes
+    en retrait qui la prolongent, là où la sortie plie un titre long."""
+    garde, dans = [], False
+    for ligne in message.splitlines():
+        if RANG.match(ligne):
+            dans = True
+        elif not (dans and ligne[:1].isspace() and ligne.strip()):
+            dans = False
+        if dans:
+            garde.append(ligne)
+    return "\n".join(garde)
+
+
 def recopie(message: str, charger) -> Recopie | None:
     """La feuille de route que le message donne sous une autre forme que sa
     sortie (B-0392), faute d'en porter la ligne de titre : une de ses lignes
-    porte un compte d'avancement avec un identifiant du backlog, ou il nomme
-    par leur identifiant au moins `NOMMEES` des étapes que la sortie numérote
-    sous « Ensuite ». `charger` rend la mémoire, lue seulement quand le
-    message cite assez d'identifiants du backlog. `None` sinon."""
+    porte un compte d'avancement avec un identifiant du backlog, ou ses
+    lignes de rang numérotées nomment par leur identifiant au moins
+    `NOMMEES` des étapes que la sortie numérote sous « Ensuite ». Un message
+    qui les nomme en prose, pour en discuter l'ordre, ne la recopie pas
+    (D-0266). `charger` rend la mémoire, lue seulement quand le message cite
+    assez d'identifiants du backlog sur ces lignes. `None` sinon."""
     if porte_le_titre(message):
         return None
 
@@ -537,7 +557,7 @@ def recopie(message: str, charger) -> Recopie | None:
     for ligne in message.splitlines():
         if COMPTE.search(ligne) and du_backlog(ligne):
             return Recopie(ligne=" ".join(ligne.split()))
-    cites = set(du_backlog(message))
+    cites = set(du_backlog(_rangs(message)))
     if len(cites) < NOMMEES:
         return None
     nommees = [e.jalon.entree.id for e in forme(calculer(charger())).etapes if e.jalon.entree.id in cites]
