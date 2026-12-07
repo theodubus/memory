@@ -11,3 +11,9 @@ B-0430) ; `socle consumption` imprime ses lignes de refus à zéro et sa
 table des fenêtres closes, « aucune » quand elle est vide (T-0246,
 `engine/socle/consumption.py`). Leurs tests, la note de version et le
 prompt de mise à jour de chess.
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : 3bbe0f79..7ef17a3f
