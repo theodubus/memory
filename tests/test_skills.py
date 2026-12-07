@@ -1185,16 +1185,18 @@ class TestLaPassation(unittest.TestCase):
         })
 
     def test_les_instructions_et_le_guide_le_disent(self):
-        """Le gabarit d'`AGENTS.md` nomme le skill et donne à la session d'une
-        passation acceptée la pull request ouverte ; le guide dit les deux
-        modes, comment en changer, et la commande."""
+        """Le gabarit d'`AGENTS.md` nomme le skill et renvoie la session d'une
+        passation acceptée aux étapes de la garde, qui disent quelle pull
+        request devient la sienne, sans plus lui donner celle de la session
+        d'avant (T-0273, B-0400) ; le guide dit les deux modes, comment en
+        changer, et la commande."""
         from socle import cli
         from socle.templates import gabarit
 
         for lg, skill, exception, reprise, guide, phrases in (
                 ("fr", "`socle-handoff` (passer la main à une session neuve",
-                 "partie d'une passation que sa garde accepte, elle y continue, et cette pull request "
-                 "devient la sienne.",
+                 "partie d'une passation que sa garde accepte, elle suit les étapes de la garde, qui disent "
+                 "quelle pull request devient la sienne.",
                  "Un premier message qui demande de reprendre ou de continuer, quelle qu'en soit la forme "
                  "(« reprends »), cherche d'abord la passation : `git fetch --prune origin`, puis `python3 "
                  ".socle/socle handoff check`, dont il suit les étapes ; le skill `socle-handoff` se charge sur un "
@@ -1203,8 +1205,8 @@ class TestLaPassation(unittest.TestCase):
                   "Pour changer de mode, dites-le à l'agent", "`python3 .socle/socle handoff write`",
                   "`python3 .socle/socle handoff check`")),
                 ("en", "`socle-handoff` (handing over to a new session",
-                 "started from a handoff that its guard accepts, it continues on it, and that pull request "
-                 "becomes its own.",
+                 "started from a handoff that its guard accepts, it follows the guard's steps, which say "
+                 "which pull request becomes its own.",
                  "A first message that asks to resume or continue, whatever its form (\"resume\"), first looks "
                  "for the handoff: `git fetch --prune origin`, then `python3 .socle/socle handoff check`, whose "
                  "steps it follows; the `socle-handoff` skill is loaded on a refusal of the guard, or to write a "
@@ -1215,6 +1217,8 @@ class TestLaPassation(unittest.TestCase):
             agents = " ".join(gabarit("AGENTS.md", lg).split())
             self.assertIn(skill, agents, lg)
             self.assertIn(exception, agents, lg)
+            self.assertNotIn("elle y continue, et cette pull request devient la sienne" if lg == "fr"
+                             else "it continues on it, and that pull request becomes its own", agents, lg)
             self.assertIn(reprise, agents, lg)
             texte = " ".join((Path(cli.__file__).parent / guide).read_text(encoding="utf-8").split())
             for phrase in phrases:

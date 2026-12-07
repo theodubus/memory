@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-l — La section du socle d'`AGENTS.md` renvoie la passation reprise aux étapes de sa garde
+
+La section disait qu'une session partie d'une passation que sa garde
+accepte continue sur la pull request ouverte de la session d'avant, qui
+devient la sienne. Sur la branche d'une autre session, où elle ne pousse
+pas, la garde dit autre chose : fusionner d'abord cette pull request, ou
+attendre sa fusion, ou, sans pull request ouverte, ouvrir la sienne. La
+section renvoie désormais aux étapes de la garde, qui disent quelle pull
+request devient la sienne.
+
+À faire : rien ; l'installeur met à jour la section du socle d'`AGENTS.md`.
+
 ## 2026-12-07-k — La session enchaîne le lot suivant ou range selon sa taille, et non plus sous 150 000 jetons de contexte
 
 Le skill `socle-batch` et le guide faisaient enchaîner le lot suivant

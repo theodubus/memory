@@ -14,4 +14,4 @@ ce test.
 
 ## Fait quand
 
-- [ ] Un test : la section du socle, en français et en anglais, ne dit plus qu'une passation reprise continue la pull request de la session d'avant, et renvoie aux étapes de la garde
+- [x] Un test : la section du socle, en français et en anglais, ne dit plus qu'une passation reprise continue la pull request de la session d'avant, et renvoie aux étapes de la garde
