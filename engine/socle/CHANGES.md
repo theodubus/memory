@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-m — `tests.attendus` ne compte plus la documentation d'un test parmi ses valeurs changées
+
+Le contrôle avertissait qu'une valeur avait changé hors des assertions,
+et que la changer exigeait une validation humaine, quand seule la
+documentation qui ouvre le corps d'un test changeait : une chaîne entre
+guillemets simples, ou entre triples guillemets avec un adaptateur qui
+ne déclare pas `block_comment`. Cette documentation n'affirme rien : elle
+ne compte plus. Tout autre littéral du test compte comme avant.
+
+À faire : rien.
+
 ## 2026-12-07-l — La section du socle d'`AGENTS.md` renvoie la passation reprise aux étapes de sa garde
 
 La section disait qu'une session partie d'une passation que sa garde

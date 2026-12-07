@@ -171,6 +171,24 @@ class TestValeursHorsDesAssertions(unittest.TestCase):
         self.assertIn("`test_constante`", texte)
         self.assertNotIn("`test_double`", texte)
 
+    def test_la_documentation_qui_ouvre_un_test_n_est_pas_une_valeur(self):
+        """B-0430 : la documentation qui ouvre le corps d'un test, changée
+        seule, ne fait pas avertir ; un littéral changé avec elle avertit
+        toujours."""
+        gabarit = self.TEST.replace("    def test_double(self):\n", "    def test_double(self):\n        {doc}\n")
+        self.ecrire("tests/test_calc.py", gabarit.format(**self.VALEURS, doc='"Le double de 2."'))
+        TestValeurAttendue.commit(self, "Une documentation")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+        self.ecrire("tests/test_calc.py", gabarit.format(**self.VALEURS, doc='"Le double de deux, 4."'))
+        TestValeurAttendue.commit(self, "La documentation change" + AGENT)
+        self.assertEqual(self.erreurs(), ([], []))
+        self.ecrire("tests/test_calc.py", gabarit.format(**{**self.VALEURS, "variable": 5}, doc='"Le double."'))
+        TestValeurAttendue.commit(self, "La documentation et une variable changent" + AGENT)
+        erreurs, avertissements = self.erreurs()
+        self.assertEqual(erreurs, [])
+        self.assertTrue(any("hors des assertions" in a and "`test_double`" in a and "« 4 »" in a
+                            for a in avertissements), avertissements)
+
     def test_rien_ne_change(self):
         self.ecrire("tests/test_calc.py", self.TEST.format(**self.VALEURS) + "\n    def test_zero(self):\n"
                     "        self.assertEqual(double(0), 0)\n")

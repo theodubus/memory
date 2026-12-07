@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-m — `tests.attendus` no longer counts a test's documentation among its changed values
+
+The check warned that a value had changed outside the assertions, and
+that changing it required human validation, when only the
+documentation opening a test's body changed: a string between single
+quotes, or between triple quotes with an adapter that declares no
+`block_comment`. That documentation asserts nothing: it no longer
+counts. Every other literal of the test counts as before.
+
+To do: nothing.
+
 ## 2026-12-07-l — The socle's section of `AGENTS.md` refers a resumed handoff to its guard's steps
 
 The section said that a session started from a handoff its guard
