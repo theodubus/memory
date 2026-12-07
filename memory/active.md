@@ -7,16 +7,17 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 Le 5 décembre, Théo fait reprendre le socle (D-0263) sur les retours de
 chess et de turtle_survival, rangés dans JA-0006 (J-2026-12-05-A).
-L-0071 est clos, relu sans bloquant (J-2026-12-07-G) : sa pull request,
-sa CI, sa fusion. Passation au prompt à copier (C-0003@b3e65851).
+L-0071 est clos et fusionné (#148, J-2026-12-07-G). La session range
+(J-2026-12-07-H) ; passation au prompt à copier (C-0003@b3e65851).
 
 ## Prochaines étapes
 
-1. La fusion de L-0071, puis le travail sous Python 3.14 de sa fusion.
-2. Puis, par thème : T-0244, T-0251 ; T-0263, B-0424 (modèle de menace
-   d'abord) ; T-0265. Revue de cap après le lot suivant, le troisième
-   depuis la quinzième (J-2026-12-06-G).
-3. Tous les retours pris en compte (D-0272) : les prompts de chess et de
+1. Relire le travail sous Python 3.14 de la fusion de #148 (790da96c).
+2. Le lot suivant de JA-0006 : T-0244, T-0251 (un contrôle change :
+   revue adversariale, modèle de menace d'ADR-0112), T-0271. Puis la
+   revue de cap, troisième lot depuis la quinzième (J-2026-12-06-G).
+3. Puis, par thème : T-0263, B-0424 (modèle de menace d'abord) ; T-0265.
+4. Tous les retours pris en compte (D-0272) : les prompts de chess et de
    turtle_survival, depuis 2026-11-30-d.
-4. Après JA-0006 : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188,
+5. Après JA-0006 : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188,
    B-0369.
