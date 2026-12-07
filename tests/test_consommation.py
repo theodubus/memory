@@ -641,11 +641,19 @@ class TestLaCommande(Transcription):
         self.assertIn("| 2026-11-12 | refus PreToolUse | 0 | 0 | 0 |", r.stdout)
         self.assertIn("| 2026-11-12 | refus Stop | 0 | 0 | 0 |", r.stdout)
         self.assertIn("## Fenêtres de cinq heures closes par un refus\n\nAucune sur la période lue.", r.stdout)
+        # les autres mesures aussi, revue de L-0075 : chaque nature connue, les
+        # sous-agents à la fois, la sortie du hook, le dossier de revue
+        for zero in ("| 2026-11-12 | dossier de revue | 0 | 0 | 0 |", "| 2026-11-12 | sortie de hook relue | 0 | 0 | 0 |",
+                     "| 2026-11-12 | AGENTS.md, section du socle | 0 | 0 | 0 |", "- 2026-11-12 : 0",
+                     "Sortie entière du hook de démarrage, sur toute la période lue : aucune transcription ne la donne.",
+                     "Dossier de revue reçu par un sous-agent : aucun."):
+            self.assertIn(zero, r.stdout)
         # avec un refus, sa ligne le compte, l'autre reste à zéro, et la table se remplit
         r = self.socle(str(self.dossier))
         self.assertRegex(r.stdout, r"\| 2026-11-12 \| refus PreToolUse \| 1 \| \d+ \| \d+ \|")
         self.assertIn("| 2026-11-12 | refus Stop | 0 | 0 | 0 |", r.stdout)
         self.assertNotIn("Aucune sur la période lue.", r.stdout)
+        self.assertIn("Pendant ces limites, l'humain n'a tapé aucun message.", r.stdout)
 
     def test_un_dossier_sans_transcription_le_dit(self):
         with tempfile.TemporaryDirectory() as vide:

@@ -937,7 +937,9 @@ def rapport(conversations: list[Conversation], poids: Poids = Poids(), jours: se
                         total=_k(ensemble), principale=_pc(totaux[PRINCIPALE] / ensemble if ensemble else 0),
                         sous_agents=_pc(totaux[SOUS_AGENTS] / ensemble if ensemble else 0)), ""]
     lignes += [trad("## Sous-agents à la fois (maximum du jour, coupé à cinq minutes d'inactivité)"), ""]
-    lignes += [f"- {j} : {n}" for j, n in sorted(concurrence(conversations).items()) if garder(j)]
+    a_la_fois = concurrence(conversations)
+    lignes += [f"- {j} : {a_la_fois.get(j, 0)}" for j in sorted({jour for jour, _, _ in table} | set(a_la_fois))
+               if garder(j)]
     neuf = premiers_appels(conversations, poids)
     lignes += ["", trad("Premier appel d'un sous-agent, sur toute la période lue ({nombre}) : contexte médian "
                         "{contexte}, maximum {maximum}, coût médian {cout} ; {cout_1h} si le cache s'écrivait pour "
@@ -982,23 +984,29 @@ def rapport(conversations: list[Conversation], poids: Poids = Poids(), jours: se
     inj = injections_socle(conversations)
     lignes += ["", trad("## Ce que le socle injecte"), "", trad("| jour | nature | nombre | octets | plus grande |"),
                "| --- | --- | ---: | ---: | ---: |"]
-    # Chaque jour lu dit ses deux refus, zéro compris : leur absence ne se
-    # distinguerait pas d'une mesure qui ne les regarde pas.
+    # Chaque jour lu dit chaque nature connue, ses refus compris, à zéro s'il
+    # le faut : leur absence ne se distinguerait pas d'une mesure qui ne les
+    # regarde pas.
     zero = {"nombre": 0, "octets": 0, "max": 0}
     for j in sorted({jour for jour, _, _ in table} | set(inj["par_jour"])):
         if garder(j):
-            natures = {REFUS_AVANT_OUTIL: zero, REFUS_FIN_DE_TOUR: zero, **inj["par_jour"].get(j, {})}
+            natures = {**{n: zero for n in NATURES}, **inj["par_jour"].get(j, {})}
             for n, v in sorted(natures.items()):
                 lignes.append(f"| {j} | {_nature(n)} | {v['nombre']} | {v['octets']} | {v['max']} |")
     if inj["sorties_de_hook"]:
         lignes += ["", trad("Sortie entière du hook de démarrage, sur toute la période lue : de {bas} à {haut} "
                             "octets ; l'agent n'en reçoit que la colonne « octets ».", bas=inj["sorties_de_hook"][0],
                             haut=inj["sorties_de_hook"][1])]
+    else:
+        lignes += ["", trad("Sortie entière du hook de démarrage, sur toute la période lue : aucune transcription ne "
+                            "la donne.")]
     revues = tailles(conversations, DOSSIER_DE_REVUE, sous_agents=True, par_conversation=True)
     if revues:
         lignes += ["", trad("Dossier de revue reçu par un sous-agent (somme de ses lectures) : {n} sous-agents, de "
                             "{bas} à {haut} octets, médiane {mediane}.", n=len(revues), bas=revues[0],
                             haut=revues[-1], mediane=f"{statistics.median(revues):.0f}")]
+    else:
+        lignes += ["", trad("Dossier de revue reçu par un sous-agent : aucun.")]
     lignes += ["", trad("### Ce qu'ils pèsent une fois dans le contexte (toute la période lue)"), "",
                trad("À {octets} octets par jeton ; chaque appel relit ce qui a été injecté depuis le dernier "
                     "compactage.", octets=_decimale(str(octets_par_jeton))), "",
@@ -1035,6 +1043,8 @@ def rapport(conversations: list[Conversation], poids: Poids = Poids(), jours: se
         if tapes:
             lignes += ["", trad("Pendant ces limites, l'humain a tapé {n} message(s), refusé(s) : sans `list_events`, la "
                                 "reprise ne les lit que dans la transcription.", n=tapes)]
+        else:
+            lignes += ["", trad("Pendant ces limites, l'humain n'a tapé aucun message.")]
         valeurs = sorted(f["autres_par_point"] for f in limitees if f.get("autres_par_point"))
         if valeurs:
             lignes += ["", trad("Un point des autres modèles : médiane {mediane}, de {bas} à {haut} ({n} fenêtres "

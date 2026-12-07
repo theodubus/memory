@@ -20,10 +20,13 @@ avant elles.
 La commande taisait les lignes « refus PreToolUse » et « refus Stop »
 d'un jour sans refus, et la table des fenêtres de cinq heures closes par
 un refus quand aucune ne l'avait été : une mesure qui les lisait ne
-savait pas si leur absence valait zéro. Chaque jour lu porte désormais
-ses deux lignes de refus, à zéro s'il n'y en a pas eu, et la table
-s'imprime toujours, « Aucune sur la période lue. » sous son titre quand
-elle est vide.
+savait pas si leur absence valait zéro. Chaque mesure se lit désormais,
+zéro compris : chaque jour lu porte une ligne par nature connue de ce
+que le socle injecte, ses deux refus compris, et son nombre de
+sous-agents à la fois ; la table des fenêtres closes s'imprime toujours,
+« Aucune sur la période lue. » sous son titre quand elle est vide ; la
+sortie entière du hook de démarrage, le dossier de revue et les messages
+tapés pendant une limite disent aussi leur absence.
 
 À faire : rien.
 
@@ -31,10 +34,12 @@ elle est vide.
 
 Le contrôle avertissait qu'une valeur avait changé hors des assertions,
 et que la changer exigeait une validation humaine, quand seule la
-documentation qui ouvre le corps d'un test changeait : une chaîne entre
-guillemets simples, ou entre triples guillemets avec un adaptateur qui
-ne déclare pas `block_comment`. Cette documentation n'affirme rien : elle
-ne compte plus. Tout autre littéral du test compte comme avant.
+documentation qui ouvre le corps d'un test changeait : la chaîne seule
+sur la première ligne de son corps, quand l'adaptateur ne l'ôtait pas
+déjà comme un commentaire de bloc (une chaîne entre `"`, par exemple,
+ou entre triples guillemets avec un adaptateur Python sans
+`block_comment`). Cette documentation n'affirme rien : elle ne compte
+plus. Tout autre littéral du test compte comme avant.
 
 À faire : rien.
 

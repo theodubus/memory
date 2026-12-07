@@ -17,3 +17,5 @@ prompt de mise à jour de chess.
 ### Passe 1 — 2026-12-07
 
 Commits : 3bbe0f79..7ef17a3f
+
+- Bloquant : le critère de B-0404, chaque mesure de socle consumption zéro compris, ne tenait que pour les refus et les fenêtres closes

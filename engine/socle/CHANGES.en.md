@@ -19,9 +19,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 The command left out the “PreToolUse refusal” and “Stop refusal” lines
 of a day without refusals, and the table of five-hour windows closed by
 a refusal when none had been: a measurement that read them could not
-tell whether their absence meant zero. Each day read now carries its two
-refusal lines, at zero when there were none, and the table is always
-printed, “None over the period read.” under its title when it is empty.
+tell whether their absence meant zero. Each measure now reads, zero
+included: each day read carries one line per known kind of what the
+socle injects, its two refusals included, and its number of subagents at
+once; the table of closed windows is always printed, “None over the
+period read.” under its title when it is empty; the start hook's whole
+output, the review file and the messages typed during a limit also state
+their absence.
 
 To do: nothing.
 
@@ -29,10 +33,12 @@ To do: nothing.
 
 The check warned that a value had changed outside the assertions, and
 that changing it required human validation, when only the
-documentation opening a test's body changed: a string between single
-quotes, or between triple quotes with an adapter that declares no
-`block_comment`. That documentation asserts nothing: it no longer
-counts. Every other literal of the test counts as before.
+documentation opening a test's body changed: the string alone on the
+first line of its body, when the adapter did not already remove it as a
+block comment (a string between `"`, for instance, or between triple
+quotes with a Python adapter without `block_comment`). That
+documentation asserts nothing: it no longer counts. Every other literal
+of the test counts as before.
 
 To do: nothing.
 
