@@ -19,18 +19,21 @@ Un garde-fou s'assouplit : son modèle de menace s'écrit avant sa tâche.
 ## Modèle de menace
 
 `tests.attendus` arrête la suppression d'un test et le changement d'une
-valeur attendue sans validation humaine. Il laissera passer, dans la
-plage jugée, un test absent du point de départ de la branche
-(`Contexte.depart`, l'ancêtre commun avec la branche par défaut) : la
-branche l'a ajouté, il n'est pas encore une valeur attendue du projet,
-et la CI de la pull request, qui juge depuis la branche par défaut, ne
-le voit déjà pas. Le cas ne change que là où la base de la plage n'est
-pas le point de départ : le hook avant push et la CI d'un push. Ce que
-le point de départ contient reste exigé, test et assertion ; sans point
-de départ lisible, rien ne change. Le risque laissé : un agent qui
-ajoute un test, le pousse, puis l'affaiblit ou le retire avant la
-fusion ; le projet n'y perd rien qu'il avait, et la revue du lot lit le
-diff contre la branche par défaut.
+valeur attendue sans validation humaine. ADR-0104 (B-0043, B-0167) juge
+à dessein la plage qui part depuis le commit distant : une valeur
+attendue poussée sur la branche, absente de la branche par défaut, ne
+s'affaiblit plus sans validation, parce que la CI l'a vue ; c'est le cas
+d'un agent qui écrit un test honnête, le pousse, puis l'affaiblit pour
+le faire passer. Ses deux tests (`tests/test_branche_disparue.py`) le
+vérifient sur une valeur affaiblie.
+
+Laisser passer la suppression d'un test absent du point de départ, comme
+le demande ce besoin, défait cette protection pour tout test que la
+branche a ajouté : supprimer le test puis le réécrire plus faible sous un
+autre nom passe, la suppression étant libre et le nouveau test sans
+valeur antérieure. Exempter la suppression seule ne la garde donc pas.
+Le choix entre garder la protection et la lever revient à Théo
+(J-2026-12-07-S) ; la lever change les deux tests d'ADR-0104.
 
 ## Satisfait quand
 
