@@ -11,3 +11,9 @@ lignes citées d'une consigne rangée au journal (T-0251,
 adversariale, modèle de menace d'ADR-0112) ; la garde dit la voie sans
 pull request ouverte sur la branche d'une autre session (T-0271,
 `engine/socle/handoff.py`, le gabarit de `socle-handoff`).
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : 811baa1d..8a3be31a
