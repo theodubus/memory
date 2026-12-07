@@ -76,6 +76,20 @@ class TestVerifyJugeLaPlageQuiPartira(unittest.TestCase):
         git(self.racine, "checkout", "-q", "--detach")
         self.assertEqual(hooks.push_de_la_branche(projet, None), [])
 
+    def test_une_branche_poussee_a_la_base_juge_aussi_les_controles_de_la_ci(self):
+        """La revue de L-0073 : la branche distante est la base de travail
+        (une fusion en avance rapide, une session qui reprend la branche) ;
+        l'étage git de la vérification ne lance pas `tests.code-teste`, que
+        le hook avant push juge sur la plage."""
+        git(self.racine, "push", "-q", "--no-verify", "-u", "origin", "travail")
+        git(self.racine, "push", "-q", "--no-verify", "origin", "travail:main")
+        git(self.racine, "fetch", "-q", "origin")
+        (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n\n\ndef triple(x):\n    return 3 * x\n")
+        self.commit("Une fonction sans test")
+        code, sortie = self.socle("verify", "--fast")
+        self.assertEqual(code, 1, sortie)
+        self.assertIn("tests.code-teste", sortie)
+
     def test_une_entree_que_rien_n_a_poussee_se_retouche(self):
         self.retoucher()
         code, sortie = self.socle("verify", "--fast")

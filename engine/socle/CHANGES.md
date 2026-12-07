@@ -24,8 +24,7 @@ base (une entrée du journal poussée puis retouchée, une consigne citée
 sans empreinte dans un commit déjà poussé) passait `verify --fast` et se
 voyait refuser au push, après le commit. `verify --fast` juge désormais
 aussi cette plage, depuis la branche homonyme d'`origin` jusqu'à l'arbre
-de travail, quand elle ne part pas de la base de travail : le refus se
-voit avant le commit qui le porterait.
+de travail : le refus se voit avant le commit qui le porterait.
 
 À faire : rien.
 

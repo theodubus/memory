@@ -3744,7 +3744,9 @@ def push_de_la_branche(projet: config.Projet, base: str | None) -> list[str]:
     """La ligne que git donnerait au hook avant push pour la branche extraite
     poussée vers son homonyme d'`origin` : son commit distant, des zéros
     s'il n'y est pas. Aucune hors de toute branche, ni quand le commit
-    distant est `base`, que la vérification juge déjà."""
+    distant est `base`, si elle est donnée ; `verify --fast` ne la donne
+    pas, l'étage de la CI jugeant sur la plage ce que l'étage git ne lance
+    pas (ADR-0135)."""
     branche = outils.branche_courante(projet.racine)
     tete = outils.git(projet.racine, "rev-parse", "--verify", "-q", "HEAD", check=False).strip()
     if not branche or not tete:

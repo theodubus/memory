@@ -17,3 +17,6 @@ adversariale, modèle de menace dans B-0424).
 ### Passe 1 — 2026-12-07
 
 Commits : 293be17c..7d2505b2
+
+- Bloquant : la plage ne se jugeait pas quand la branche distante est la base de travail, l'étage git ne lançant pas les contrôles de la CI (corrigé, ADR-0135)
+- Ouvre : rien

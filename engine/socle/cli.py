@@ -104,10 +104,12 @@ def cmd_verify(args) -> int:
     rapport.fusionner(contexte.executer(contexte.Contexte(projet, etage=etage, base=base, rapide=args.fast)))
     if args.fast:
         # La plage que le hook avant push jugera, depuis la branche distante,
-        # sur l'arbre, sans redire ce qui est déjà dit (B-0407).
+        # sur l'arbre, sans redire ce qui est déjà dit (B-0407) ; même
+        # partie de la base de travail, l'étage de la CI y juge ce que
+        # l'étage git ne lance pas (ADR-0135).
         from socle import hooks
 
-        for constat in hooks.plage_poussee(projet, hooks.push_de_la_branche(projet, base), arbre=True).constats:
+        for constat in hooks.plage_poussee(projet, hooks.push_de_la_branche(projet, None), arbre=True).constats:
             if constat not in rapport.constats:
                 rapport.constats.append(constat)
     titre = (trad("socle {version} — vérification rapide", version=VERSION) if args.fast

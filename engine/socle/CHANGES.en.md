@@ -22,8 +22,8 @@ not: a check that compares with a base (a journal entry pushed then
 retouched, a directive cited without its fingerprint in a commit already
 pushed) passed `verify --fast` and was refused at push time, after the
 commit. `verify --fast` now also judges that range, from the same-named
-branch on `origin` to the working tree, when it does not start from the
-work base: the refusal shows before the commit that would carry it.
+branch on `origin` to the working tree: the refusal shows before the
+commit that would carry it.
 
 To do: nothing.
 
