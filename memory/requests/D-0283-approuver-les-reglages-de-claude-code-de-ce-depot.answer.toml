@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0283-approuver-les-reglages-de-claude-code-de-ce-depot.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-07"
+canal = "conversation"
+citation = "Valider la modif settings json"
+empreinte = "sha256:d60bdf5d10f62ad944e15f37ddf3e1a4d98553d3719a0366e693f112ab25a67d"

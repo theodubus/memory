@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0282-la-preuve-de-t-0265-theo-pose-la-cle-de-la-fenetre.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-07"
+canal = "conversation"
+citation = "Donne le lien du fichier a modifier\n\nDone"
+empreinte = "sha256:c10b70c326193697c48a55934588ec2756560a06efd2ed87bd3423188e9f3b19"

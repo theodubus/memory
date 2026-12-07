@@ -630,6 +630,31 @@ class TestLaCommande(Transcription):
         with unittest.mock.patch.dict(os.environ, {**sans, "HOME": "/maison"}, clear=True):
             self.assertEqual(conso.dossier_de_claude_code(Path("/p")), Path("/maison/.claude/projects/-p"))
 
+    def test_sans_refus_ni_fenetre_close_elle_dit_ses_zeros(self):
+        """B-0404 : sans refus ni fenêtre close, la commande imprime les deux
+        lignes de refus à zéro et la table des fenêtres closes, vide ; leur
+        absence ne se distinguerait pas d'une mesure qui ne les regarde pas."""
+        with tempfile.TemporaryDirectory() as sain:
+            _ecrire(Path(sain) / "sess.jsonl", PRINCIPALE[:7])
+            r = self.socle(sain)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("| 2026-11-12 | refus PreToolUse | 0 | 0 | 0 |", r.stdout)
+        self.assertIn("| 2026-11-12 | refus Stop | 0 | 0 | 0 |", r.stdout)
+        self.assertIn("## Fenêtres de cinq heures closes par un refus\n\nAucune sur la période lue.", r.stdout)
+        # les autres mesures aussi, revue de L-0075 : chaque nature connue, les
+        # sous-agents à la fois, la sortie du hook, le dossier de revue
+        for zero in ("| 2026-11-12 | dossier de revue | 0 | 0 | 0 |", "| 2026-11-12 | sortie de hook relue | 0 | 0 | 0 |",
+                     "| 2026-11-12 | AGENTS.md, section du socle | 0 | 0 | 0 |", "- 2026-11-12 : 0",
+                     "Sortie entière du hook de démarrage, sur toute la période lue : aucune transcription ne la donne.",
+                     "Dossier de revue reçu par un sous-agent : aucun."):
+            self.assertIn(zero, r.stdout)
+        # avec un refus, sa ligne le compte, l'autre reste à zéro, et la table se remplit
+        r = self.socle(str(self.dossier))
+        self.assertRegex(r.stdout, r"\| 2026-11-12 \| refus PreToolUse \| 1 \| \d+ \| \d+ \|")
+        self.assertIn("| 2026-11-12 | refus Stop | 0 | 0 | 0 |", r.stdout)
+        self.assertNotIn("Aucune sur la période lue.", r.stdout)
+        self.assertIn("Pendant ces limites, l'humain n'a tapé aucun message.", r.stdout)
+
     def test_un_dossier_sans_transcription_le_dit(self):
         with tempfile.TemporaryDirectory() as vide:
             r = self.socle(vide)
