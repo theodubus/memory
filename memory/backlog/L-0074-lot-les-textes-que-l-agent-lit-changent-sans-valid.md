@@ -12,3 +12,9 @@ textes et leurs tests : la phrase de la passation reprise du gabarit
 d'`AGENTS.md` (T-0273), le seuil de 150 000 jetons du skill
 `socle-batch` et du guide (T-0276), la section du socle de l'`AGENTS.md`
 de ce dépôt reposée par l'installeur (T-0274).
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : 7fdaeaf8..bba62480
