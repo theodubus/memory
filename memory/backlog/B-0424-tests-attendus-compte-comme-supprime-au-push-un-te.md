@@ -16,6 +16,22 @@ candidat de sa CI.
 
 Un garde-fou s'assouplit : son modèle de menace s'écrit avant sa tâche.
 
+## Modèle de menace
+
+`tests.attendus` arrête la suppression d'un test et le changement d'une
+valeur attendue sans validation humaine. Il laissera passer, dans la
+plage jugée, un test absent du point de départ de la branche
+(`Contexte.depart`, l'ancêtre commun avec la branche par défaut) : la
+branche l'a ajouté, il n'est pas encore une valeur attendue du projet,
+et la CI de la pull request, qui juge depuis la branche par défaut, ne
+le voit déjà pas. Le cas ne change que là où la base de la plage n'est
+pas le point de départ : le hook avant push et la CI d'un push. Ce que
+le point de départ contient reste exigé, test et assertion ; sans point
+de départ lisible, rien ne change. Le risque laissé : un agent qui
+ajoute un test, le pousse, puis l'affaiblit ou le retire avant la
+fusion ; le projet n'y perd rien qu'il avait, et la revue du lot lit le
+diff contre la branche par défaut.
+
 ## Satisfait quand
 
 - [ ] Un test que la branche ajoute puis retire, absent de la branche par défaut, ne fait pas refuser le push
