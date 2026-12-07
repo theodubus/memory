@@ -68,7 +68,10 @@ Skill `socle-review`, on the committed batch, and its sorting of the
 findings. A blocking finding goes back to whoever implemented, if it
 still answers. A stopped subagent (a background check whose thread it
 did not pick up) is resumed from its isolated copy, by the orchestrating
-agent. A batch leaves only once its blocking findings are fixed.
+agent. A subagent that an interruption by the human stopped is
+continued by a message, or relaunched, without asking them: interrupting
+to answer does not stop the work, which is still due, unless the human
+says to stop. A batch leaves only once its blocking findings are fixed.
 
 ## Integrating, pushing, delivering
 

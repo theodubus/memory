@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-o — A subagent that an interruption by the human stopped is relaunched without asking them
+
+When the human interrupts a turn to answer, the subagents started in
+the background stop with it, and the agent asked whether to relaunch
+them. The `socle-batch` skill now says so: a subagent stopped this way
+is continued by a message, or relaunched, without asking, since
+interrupting to answer does not stop the work, which is still due;
+only a “stop” from the human abandons it.
+
+To do: nothing; the `socle-batch` skill the installer puts back says so.
+
 ## 2026-12-07-n — `socle consumption` prints its refusals and closed windows at zero
 
 The command left out the “PreToolUse refusal” and “Stop refusal” lines

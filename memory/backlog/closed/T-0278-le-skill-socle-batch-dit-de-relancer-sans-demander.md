@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0278 — Le skill socle-batch dit de relancer sans demander un sous-agent qu'une interruption de l'humain a arrêté
 
-> statut : ouvert · origine : J-2026-12-07-AP · besoin : B-0431 · lu : backlog@49f25335
+> statut : fait · origine : J-2026-12-07-AP · besoin : B-0431 · lu : backlog@49f25335 · ref : ce commit
 
 Une phrase dans le gabarit du skill `socle-batch`, en français et en
 anglais (`engine/socle/templates/skills/socle-batch/`), là où il dit
@@ -13,4 +13,4 @@ note de version, française et anglaise.
 
 ## Fait quand
 
-- [ ] Un test lit la phrase dans les deux langues du gabarit du skill
+- [x] Un test lit la phrase dans les deux langues du gabarit du skill

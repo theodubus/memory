@@ -67,8 +67,11 @@ Compte rendu : ton modèle, le commit, ce que les tests prouvent, les choix, ce 
 Skill `socle-review`, sur le lot commité, et son tri des constats. Un
 bloquant retourne à qui a implémenté, s'il répond encore. Un sous-agent
 arrêté (une vérification en arrière-plan dont il n'a pas repris le fil)
-se reprend depuis sa copie isolée, par l'agent qui orchestre. Un lot ne
-part qu'après la correction de ses bloquants.
+se reprend depuis sa copie isolée, par l'agent qui orchestre. Un
+sous-agent qu'une interruption de l'humain a arrêté se poursuit par un
+message, ou se relance, sans le lui demander : interrompre pour répondre
+n'arrête pas le travail, qui reste dû, sauf si l'humain dit d'arrêter.
+Un lot ne part qu'après la correction de ses bloquants.
 
 ## Intégrer, pousser, livrer
 
