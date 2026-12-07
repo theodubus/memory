@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0074 — Lot — les textes que l'agent lit changent sans validation en mode amont, puis les phrases et le seuil qui en profitent
 
-> statut : en cours · origine : J-2026-12-07-AB · lu : backlog@76ffc13b · après : T-0275, T-0273, T-0276, T-0274 · utilisation-début : 5 % @ 2026-12-07T23:30:00Z, 21 % @ 2026-12-14T02:00:00Z
+> statut : fait · origine : J-2026-12-07-AB · lu : backlog@76ffc13b · après : T-0275, T-0273, T-0276, T-0274 · utilisation-début : 5 % @ 2026-12-07T23:30:00Z, 21 % @ 2026-12-14T02:00:00Z · ref : J-2026-12-07-AH · utilisation-fin : 71 % @ 2026-12-07T23:30:00Z, 29 % @ 2026-12-14T02:00:00Z
 
 Le lot de B-0428 : en mode amont, un test qui ne perd que des phrases
 du gabarit d'`AGENTS.md` ou du guide passe `tests.attendus` sans

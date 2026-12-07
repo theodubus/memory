@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0427 — La session enchaîne le lot suivant ou range selon la taille de ce lot, et non sur un seuil fixe de 150 000 jetons de contexte
 
-> statut : ouvert · origine : J-2026-12-07-I · lu : backlog@b8289642 · ref : D-0276, D-0210, C-0034
+> statut : fait · origine : J-2026-12-07-I · lu : backlog@b8289642 · ref : D-0276, D-0210, C-0034, J-2026-12-07-AD
 
 Théo l'a décidé le 7 décembre (D-0276), sur les mesures de la session de
 la clôture de L-0071 (J-2026-12-07-I). Le skill `socle-batch` du produit,
@@ -26,5 +26,5 @@ adversariale, les lots passés), et si B se mesure ou s'écrit.
 
 ## Satisfait quand
 
-- [ ] Le skill `socle-batch`, en français et en anglais, et le guide font enchaîner ou ranger une session selon la taille estimée du lot suivant, et non plus sur un seuil fixe de contexte
-- [ ] La règle dit comment l'agent mesure le contexte de sa conversation, d'une source à jour au moment de décider
+- [x] Le skill `socle-batch`, en français et en anglais, et le guide font enchaîner ou ranger une session selon la taille estimée du lot suivant, et non plus sur un seuil fixe de contexte
+- [x] La règle dit comment l'agent mesure le contexte de sa conversation, d'une source à jour au moment de décider
