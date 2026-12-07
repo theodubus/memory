@@ -29,6 +29,17 @@ feuille de route disent qu'ils sont rangés par leur numéro.
 À faire : rien ; quand l'état dit des jalons rangés par leur numéro,
 l'agent en demande l'ordre à l'humain.
 
+## 2026-12-07-e — La tâche prête dit son besoin
+
+Une tâche prête s'affichait par son seul titre : on ne savait pas à quoi
+elle servait. L'état ajoute à chaque ligne « tâche prête » son besoin
+ouvert (« (besoin B-NNNN) », avant une priorité haute). Sans lot en
+cours, la feuille de route la montre sous « Maintenant » comme une tâche
+d'un lot : une ligne « besoin : » puis, en retrait, « prête : », suivie du
+nombre des autres tâches prêtes de ce besoin.
+
+À faire : rien.
+
 ## 2026-12-07-d — La fin de tour laisse passer les jalons nommés en prose
 
 Sans la ligne de titre de la feuille de route, la fin de tour refusait

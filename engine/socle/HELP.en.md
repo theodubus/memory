@@ -159,7 +159,8 @@ conversation: ask the agent for “the roadmap”.
 
 It has a single form, in four parts. **Now**: each batch in progress,
 marked ▶, then each need it carries, with its first open tasks; with no
-batch in progress, the first ready task. **Next**: the open milestones, in their order of execution,
+batch in progress, the first ready task, under its need, with the number of the need's other ready
+tasks. **Next**: the open milestones, in their order of execution,
 numbered, each with its needs closed out of their total, between
 brackets of equal width that align the titles; only the first, the next
 step, is unfolded into its needs: the closed ones counted on one ✓

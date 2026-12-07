@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0423 — Sous Maintenant, la feuille de route ne dit pas le besoin d'une tâche prête, ni les autres tâches prêtes de ce besoin ; l'état non plus
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : ce commit
 
 Le retour 10 de chess (J-2026-12-05-A), relevé par l'humain le
 4 décembre. Sous « Maintenant », une tâche prête s'affiche par son seul
@@ -14,5 +14,5 @@ elle sert.
 
 ## Satisfait quand
 
-- [ ] Sous « Maintenant », une tâche prête dit son besoin et le nombre des autres tâches prêtes de ce besoin
-- [ ] L'état dit le besoin de chaque tâche prête qu'il nomme
+- [x] Sous « Maintenant », une tâche prête dit son besoin et le nombre des autres tâches prêtes de ce besoin
+- [x] L'état dit le besoin de chaque tâche prête qu'il nomme
