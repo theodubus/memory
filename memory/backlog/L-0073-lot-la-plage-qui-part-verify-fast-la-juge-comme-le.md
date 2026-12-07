@@ -11,3 +11,9 @@ juge aussi, pour prédire le refus avant le commit (T-0263, B-0407,
 branche a ajouté puis retiré (T-0272, B-0424,
 `engine/socle/checks_tests.py`, un contrôle qui s'assouplit : revue
 adversariale, modèle de menace dans B-0424).
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : 293be17c..7d2505b2
