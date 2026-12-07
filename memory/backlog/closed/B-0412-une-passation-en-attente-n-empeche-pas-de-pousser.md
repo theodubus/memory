@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0412 — Une passation en attente n'empêche pas de pousser des commits qui la rendent caduque sans la réécrire, et la reprise suivante est refusée
 
-> statut : ouvert · origine : J-2026-11-30-V · lu : backlog@b1285485 · ref : B-0400@a163f694, ADR-0098@3081a5ed
+> statut : fait · origine : J-2026-11-30-V · lu : backlog@b1285485 · ref : B-0400@a163f694, ADR-0098@3081a5ed, ce commit
 
 Relevé par chess, non bloquant (J-2026-11-30-V). Le skill
 `socle-handoff` dit qu'une passation se commite et se pousse en dernier,
@@ -20,4 +20,4 @@ B-0402, sur la passation.
 
 ## Satisfait quand
 
-- [ ] Une session qui pousse sur une branche où une passation attend, sans la réécrire, en est avertie avant que la reprise suivante soit refusée
+- [x] Une session qui pousse sur une branche où une passation attend, sans la réécrire, en est avertie avant que la reprise suivante soit refusée

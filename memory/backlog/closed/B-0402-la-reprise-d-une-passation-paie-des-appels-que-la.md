@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0402 — La reprise d'une passation paie des appels que la garde rend inutiles : les remises à zéro relues, les réveils listés dans une session qui n'en a aucun, le skill socle-handoff chargé pour ce que la garde imprime
 
-> statut : ouvert · origine : J-2026-11-29-AF · lu : backlog@4c9c2114
+> statut : fait · origine : J-2026-11-29-AF · lu : backlog@4c9c2114 · ref : ce commit
 
 Les constats 1 et 2 du relevé d'après de chess du 29 novembre, rattachés
 au critère 5 de JA-0006, le coût fixe
@@ -28,5 +28,5 @@ change la même reprise.
 
 ## Satisfait quand
 
-- [ ] une session que réveille sa passation programmée arme ses réveils sans relire les remises à zéro que la garde a imprimées, encore à venir, ni lister les réveils
-- [ ] la garde acceptée imprime chaque étape de la reprise, et la session neuve reprend sans charger le skill `socle-handoff`
+- [x] une session que réveille sa passation programmée arme ses réveils sans relire les remises à zéro que la garde a imprimées, encore à venir, ni lister les réveils
+- [x] la garde acceptée imprime chaque étape de la reprise, et la session neuve reprend sans charger le skill `socle-handoff`

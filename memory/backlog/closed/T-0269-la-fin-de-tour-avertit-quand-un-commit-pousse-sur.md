@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0269 — La fin de tour avertit quand un commit poussé sur une branche où une passation attend ne la réécrit pas
 
-> statut : ouvert · origine : J-2026-12-06-D · besoin : B-0412 · lu : backlog@cbb9505e · ref : D-0268@133c8742
+> statut : fait · origine : J-2026-12-06-D · besoin : B-0412 · lu : backlog@cbb9505e · ref : D-0268@133c8742, ce commit
 
 Sur la décision de Théo (D-0268, option (a)) : la fin de tour avertit,
 sans rien refuser, quand la branche distante porte une passation en
@@ -14,4 +14,4 @@ française et anglaise.
 
 ## Fait quand
 
-- [ ] Un test : une passation poussée, puis un commit poussé qui ne la réécrit pas, font avertir la fin de tour ; la passation réécrite dans ce commit ne la fait pas avertir
+- [x] Un test : une passation poussée, puis un commit poussé qui ne la réécrit pas, font avertir la fin de tour ; la passation réécrite dans ce commit ne la fait pas avertir

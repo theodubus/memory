@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0267 — La garde acceptée imprime chaque étape de la reprise, prune-branches et la pull request compris
 
-> statut : ouvert · origine : J-2026-12-05-D · besoin : B-0402 · lu : backlog@a3551626 · après : D-0269
+> statut : fait · origine : J-2026-12-05-D · besoin : B-0402 · lu : backlog@a3551626 · après : D-0269 · ref : ce commit
 
 `socle handoff check`, acceptée (`cmd_handoff`, `engine/socle/cli.py`),
 imprime chaque étape qui reste à la session neuve, dans l'ordre : se
@@ -24,5 +24,5 @@ se placer sur celle de la passation.
 
 ## Fait quand
 
-- [ ] Un test de la garde acceptée voit chaque étape, sur la branche de travail et sur celle d'une autre session
-- [ ] Un test voit une remise à zéro passée tue, et une à venir imprimée
+- [x] Un test de la garde acceptée voit chaque étape, sur la branche de travail et sur celle d'une autre session
+- [x] Un test voit une remise à zéro passée tue, et une à venir imprimée
