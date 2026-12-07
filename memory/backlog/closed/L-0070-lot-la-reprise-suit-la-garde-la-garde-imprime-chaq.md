@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0070 — Lot — la reprise suit la garde : la garde imprime chaque étape, les gabarits la suivent sans socle-handoff, la fin de tour avertit d'une passation rendue caduque
 
-> statut : en cours · origine : J-2026-12-07-B · lu : backlog@84986278 · après : T-0267, T-0268, T-0269 · utilisation-début : 1 % @ 2026-12-07T13:20:00Z, 0 % @ 2026-12-14T02:00:00Z
+> statut : fait · origine : J-2026-12-07-B · lu : backlog@84986278 · après : T-0267, T-0268, T-0269 · utilisation-début : 1 % @ 2026-12-07T13:20:00Z, 0 % @ 2026-12-14T02:00:00Z · ref : ce commit · utilisation-fin : 46 % @ 2026-12-07T13:20:00Z, 6 % @ 2026-12-14T02:00:00Z
 
 La reprise d'une passation (B-0402, B-0412) : la garde acceptée,
 `cmd_handoff` (`engine/socle/cli.py`, `engine/socle/handoff.py`),
@@ -18,3 +18,5 @@ autorise ; une autre qui changerait arrête la tâche, sa demande posée.
 ### Passe 1 — 2026-12-07
 
 Commits : b20ff83e..1f200112
+- Bloquant : le gabarit de socle-resume, sans « à son premier tour », dispensait une session réveillée par sa passation de lister ses réveils après un compactage (corrigé)
+- Ouvre : rien
