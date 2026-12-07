@@ -13,3 +13,9 @@ interruption de l'humain a arrêté (T-0278, ses gabarits) ; chacun avec
 ses tests et sa note de version. Puis les deux prompts de mise à jour
 récrits depuis 2026-11-30-d et donnés à Théo (T-0279,
 `docs/fabrication/`).
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : a4582ac7..b66e67bd + arbre de travail cb2dec0cff31
