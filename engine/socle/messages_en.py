@@ -4397,6 +4397,8 @@ MESSAGES: dict[str, str] = {
         "{sans} / {avec} of the cost",
     "## Fenêtres de cinq heures closes par un refus":
         "## Five-hour windows closed by a refusal",
+    "Aucune sur la période lue.":
+        "None over the period read.",
     "| ouverture | refus | appels | coût pondéré | dont sous-agents | par modèle | points de {modele} | un point des "
     "autres |":
         "| opening | refusal | calls | weighted cost | of which subagents | by model | points of {modele} | a point "

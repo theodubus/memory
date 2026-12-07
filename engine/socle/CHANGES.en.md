@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-n — `socle consumption` prints its refusals and closed windows at zero
+
+The command left out the “PreToolUse refusal” and “Stop refusal” lines
+of a day without refusals, and the table of five-hour windows closed by
+a refusal when none had been: a measurement that read them could not
+tell whether their absence meant zero. Each day read now carries its two
+refusal lines, at zero when there were none, and the table is always
+printed, “None over the period read.” under its title when it is empty.
+
+To do: nothing.
+
 ## 2026-12-07-m — `tests.attendus` no longer counts a test's documentation among its changed values
 
 The check warned that a value had changed outside the assertions, and

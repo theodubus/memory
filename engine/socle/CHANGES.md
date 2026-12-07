@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-n — `socle consumption` imprime ses refus et ses fenêtres closes à zéro
+
+La commande taisait les lignes « refus PreToolUse » et « refus Stop »
+d'un jour sans refus, et la table des fenêtres de cinq heures closes par
+un refus quand aucune ne l'avait été : une mesure qui les lisait ne
+savait pas si leur absence valait zéro. Chaque jour lu porte désormais
+ses deux lignes de refus, à zéro s'il n'y en a pas eu, et la table
+s'imprime toujours, « Aucune sur la période lue. » sous son titre quand
+elle est vide.
+
+À faire : rien.
+
 ## 2026-12-07-m — `tests.attendus` ne compte plus la documentation d'un test parmi ses valeurs changées
 
 Le contrôle avertissait qu'une valeur avait changé hors des assertions,

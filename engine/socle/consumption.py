@@ -982,8 +982,12 @@ def rapport(conversations: list[Conversation], poids: Poids = Poids(), jours: se
     inj = injections_socle(conversations)
     lignes += ["", trad("## Ce que le socle injecte"), "", trad("| jour | nature | nombre | octets | plus grande |"),
                "| --- | --- | ---: | ---: | ---: |"]
-    for j, natures in sorted(inj["par_jour"].items()):
+    # Chaque jour lu dit ses deux refus, zéro compris : leur absence ne se
+    # distinguerait pas d'une mesure qui ne les regarde pas.
+    zero = {"nombre": 0, "octets": 0, "max": 0}
+    for j in sorted({jour for jour, _, _ in table} | set(inj["par_jour"])):
         if garder(j):
+            natures = {REFUS_AVANT_OUTIL: zero, REFUS_FIN_DE_TOUR: zero, **inj["par_jour"].get(j, {})}
             for n, v in sorted(natures.items()):
                 lignes.append(f"| {j} | {_nature(n)} | {v['nombre']} | {v['octets']} | {v['max']} |")
     if inj["sorties_de_hook"]:
@@ -1011,12 +1015,14 @@ def rapport(conversations: list[Conversation], poids: Poids = Poids(), jours: se
         lignes.append(f"| {trad(portee)} | {total} | | {_pc(sans[0])} / {_pc(avec[0])} | {du_cout} |")
     lignes.append("")
     limitees = [f for f in fenetres_limitees(conversations, poids) if garder(_jour(f["refus"]))]
-    if limitees:
+    lignes += [trad("## Fenêtres de cinq heures closes par un refus"), ""]
+    if not limitees:
+        lignes += [trad("Aucune sur la période lue."), ""]
+    else:
         modele = etalon.get("modele")
         if par_point and modele:
             limitees = valeur_du_point_des_autres(limitees, modele, par_point)
-        lignes += [trad("## Fenêtres de cinq heures closes par un refus"), "",
-                   trad("| ouverture | refus | appels | coût pondéré | dont sous-agents | par modèle | points de "
+        lignes += [trad("| ouverture | refus | appels | coût pondéré | dont sous-agents | par modèle | points de "
                         "{modele} | un point des autres |", modele=modele or trad("l’étalonné")),
                    "| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |"]
         for f in limitees:
