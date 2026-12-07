@@ -12,3 +12,9 @@ section du socle des gabarits `AGENTS.md` et `AGENTS.en.md`, et ceux de
 avertit quand un commit poussé laisse caduque une passation en attente
 (T-0269, D-0268). Une seule valeur attendue change, celle que D-0269
 autorise ; une autre qui changerait arrête la tâche, sa demande posée.
+
+## Revues
+
+### Passe 1 — 2026-12-07
+
+Commits : b20ff83e..1f200112
