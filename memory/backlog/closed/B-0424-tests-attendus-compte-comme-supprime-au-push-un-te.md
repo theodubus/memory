@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0424 — tests.attendus compte comme supprimé, au push, un test que la branche ajoute puis retire, absent de la branche par défaut
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac
+> statut : abandonné · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : D-0278
 
 Le retour 11 de chess (J-2026-12-05-A), vu le 30 novembre et pour le
 sondage Syzygy (une demande à l'humain de chess pour une
