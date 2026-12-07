@@ -691,12 +691,10 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         les sous-agents en arrière-plan ; le skill dit de les poursuivre ou de
         les relancer sans demander, sauf si l'humain dit d'arrêter."""
         attendus = {
-            "fr": "Un sous-agent qu'une interruption de l'humain a arrêté se poursuit par un message, ou se "
-                  "relance, sans le lui demander : interrompre pour répondre n'arrête pas le travail, qui reste "
-                  "dû, sauf si l'humain dit d'arrêter.",
-            "en": "A subagent that an interruption by the human stopped is continued by a message, or relaunched, "
-                  "without asking them: interrupting to answer does not stop the work, which is still due, unless "
-                  "the human says to stop.",
+            "fr": "par l'agent qui orchestre ; de même, sans le lui demander, celui qu'arrête une interruption de "
+                  "l'humain, sauf s'il dit d'arrêter.",
+            "en": "by the orchestrating agent; likewise, without asking them, one that an interruption by the human "
+                  "stops, unless they say to stop.",
         }
         for lg, phrase in attendus.items():
             self.assertIn(phrase, " ".join(self.texte(lg).split()), lg)

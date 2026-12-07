@@ -439,6 +439,7 @@ class TestDeuxEtats(unittest.TestCase):
         self.assertEqual(installeur.fins_de_tour_du_projet({}), [])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestFenetresDeCompactage(unittest.TestCase):
     """T-0265 (B-0426) : l'installeur pose dans les réglages de Claude Code du
     projet la fenêtre de compactage automatique entière de chaque modèle à 1M
