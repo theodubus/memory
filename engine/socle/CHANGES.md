@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-07-h — Une consigne rangée au journal ne fait plus refuser sa copie
+
+`socle archive` range au journal une consigne levée avec son texte
+exact. Quand ce texte, de plus de 200 caractères, venait d'une entrée
+d'un autre fichier du journal, `docs.copie` refusait le rangement, sans
+issue : le journal est en ajout seul. Au journal, les lignes citées
+(`>`) d'une consigne rangée ne se jugent plus, comme dans le fichier
+des consignes ; le reste de la consigne et du journal se juge comme
+avant.
+
+À faire : rien ; une consigne levée laissée dans les consignes pour ce
+refus se range au prochain `socle archive`, à la clôture d'un lot.
+
 ## 2026-12-07-g — `socle new journal` garde la marge d'une entrée remplie
 
 `socle new journal` posait l'entrée dans le fichier du mois tant que son

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0411 — socle archive range au journal une consigne levée dont la source est au journal, et docs.copie refuse le doublon de son texte exact, sans issue
 
-> statut : ouvert · origine : J-2026-11-30-R · lu : backlog@5646fa13 · ref : D-0262, ADR-0112@4b69daf8
+> statut : fait · origine : J-2026-11-30-R · lu : backlog@5646fa13 · ref : D-0262, ADR-0112@4b69daf8, ce commit
 
 Relevé par chess, avant sa mise à jour du 30 novembre ; Théo le fait
 ranger pour la reprise (D-0262). `socle archive` range au journal une
@@ -15,4 +15,4 @@ là, le projet ne commite pas le rangement de la consigne en cause.
 
 ## Satisfait quand
 
-- [ ] Une consigne levée dont le texte exact est cité au journal se range au journal par `socle archive`, et le rangement se commite
+- [x] Une consigne levée dont le texte exact est cité au journal se range au journal par `socle archive`, et le rangement se commite

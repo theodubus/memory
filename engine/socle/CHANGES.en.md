@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-07-h — A directive filed in the journal no longer gets its copy refused
+
+`socle archive` files a lifted directive in the journal with its exact
+text. When that text, over 200 characters, came from an entry of
+another journal file, `docs.copie` refused the filing, with no way out:
+the journal is append-only. In the journal, the quoted lines (`>`) of a
+filed directive are no longer judged, as in the directives file; the
+rest of the directive and of the journal is judged as before.
+
+To do: nothing; a lifted directive left in the directives for this
+refusal is filed by the next `socle archive`, at a batch's closure.
+
 ## 2026-12-07-g — `socle new journal` keeps the margin of a filled entry
 
 `socle new journal` placed the entry in the month's file as long as its
