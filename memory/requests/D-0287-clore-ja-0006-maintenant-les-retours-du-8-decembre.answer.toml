@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0287-clore-ja-0006-maintenant-les-retours-du-8-decembre.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = ""
+par = "Théo"
+date = "2026-12-08"
+canal = "conversation"
+citation = "Non ok on continue le jalon ja0006 tant que c'est pas stable"
+empreinte = "sha256:f98aec2da1ab46cc3e07cbcdb04bea31702630cbc11f03fc75bd56c4fd31b25c"
