@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0265 — L'installeur pose dans les réglages de Claude Code du projet la fenêtre de compactage entière de chaque modèle à 1M qu'emploient ses sessions
 
-> statut : ouvert · origine : J-2026-12-05-C · besoin : B-0426 · lu : backlog@9e398264
+> statut : fait · origine : J-2026-12-05-C · besoin : B-0426 · lu : backlog@9e398264 · ref : ce commit
 
 L'installeur, qui gère déjà `.claude/settings.json` (il n'y réécrit que
 la clé `hooks`), y pose `modelSettings.<modèle>.autoCompactWindow =
@@ -14,5 +14,5 @@ entière.
 
 ## Fait quand
 
-- [ ] Un test de l'installeur : la clé posée pour chaque modèle de la liste, les autres réglages gardés
-- [ ] Une session neuve d'un projet réglé montre le seuil de la fenêtre entière, noté au journal
+- [x] Un test de l'installeur : la clé posée pour chaque modèle de la liste, les autres réglages gardés
+- [x] Une session neuve d'un projet réglé montre le seuil de la fenêtre entière, noté au journal

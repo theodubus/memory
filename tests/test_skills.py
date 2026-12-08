@@ -686,6 +686,19 @@ class TestLaConduiteDUnLot(unittest.TestCase):
         for lg in ("fr", "en"):
             self.assertIsNone(atelier.search(self.texte(lg)), lg)
 
+    def test_un_sous_agent_arrete_par_une_interruption_de_l_humain_se_relance_sans_le_lui_demander(self):
+        """T-0278 (B-0431, D-0285) : interrompre un tour pour répondre arrête
+        les sous-agents en arrière-plan ; le skill dit de les poursuivre ou de
+        les relancer sans demander, sauf si l'humain dit d'arrêter."""
+        attendus = {
+            "fr": "par l'agent qui orchestre ; de même, sans le lui demander, celui qu'arrête une interruption de "
+                  "l'humain, sauf s'il dit d'arrêter.",
+            "en": "by the orchestrating agent; likewise, without asking them, one that an interruption by the human "
+                  "stops, unless they say to stop.",
+        }
+        for lg, phrase in attendus.items():
+            self.assertIn(phrase, " ".join(self.texte(lg).split()), lg)
+
     def test_l_apres_d_un_lot_neuf_ne_nomme_un_lot_ouvert_que_s_il_doit_etre_clos_avant_lui(self):
         """T-0257 (B-0418) : un lot nommé dans l'`après` d'un lot neuf, la
         clôture refuse de clore celui-ci avant lui ; le lot d'avant n'y entre

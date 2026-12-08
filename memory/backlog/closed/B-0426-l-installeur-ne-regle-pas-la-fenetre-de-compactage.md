@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0426 — L'installeur ne règle pas la fenêtre de compactage automatique de Claude Code, que son défaut annoncé à 400 000 jetons placerait au milieu d'un lot
 
-> statut : ouvert · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : D-0264
+> statut : fait · origine : J-2026-12-05-A · lu : backlog@c68c35ac · ref : D-0264, ce commit
 
 Le retour 5 de chess (J-2026-12-05-A) : Claude Code annonce un
 compactage automatique par défaut à 400 000 jetons ; dans un projet
@@ -22,4 +22,4 @@ clé, dans les réglages du projet, vaut pour une session neuve.
 
 ## Satisfait quand
 
-- [ ] Une session d'un projet équipé ne compacte pas d'elle-même avant la fenêtre entière de son modèle
+- [x] Une session d'un projet équipé ne compacte pas d'elle-même avant la fenêtre entière de son modèle
