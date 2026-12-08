@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0431 — Un sous-agent qu'une interruption de l'humain arrête attend son accord pour reprendre : aucun skill du produit ne dit de le relancer
 
-> statut : ouvert · origine : J-2026-12-07-AP · lu : backlog@49f25335 · ref : D-0285
+> statut : fait · origine : J-2026-12-07-AP · lu : backlog@49f25335 · ref : D-0285, ce commit
 
 La suggestion 2 de la revue de cap 17, que Théo retient (D-0285,
 J-2026-12-07-AO). Quand l'humain interrompt un tour pour répondre, un
@@ -18,4 +18,4 @@ faisaient reste dû.
 
 ## Satisfait quand
 
-- [ ] Un sous-agent qu'une interruption de l'humain a arrêté se relance sans le lui demander, sauf si l'humain dit d'arrêter
+- [x] Un sous-agent qu'une interruption de l'humain a arrêté se relance sans le lui demander, sauf si l'humain dit d'arrêter

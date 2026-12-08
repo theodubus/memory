@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0432 — Les prompts de mise à jour de chess et de turtle_survival ne portent pas les notes de version d'après 2026-11-30-d
 
-> statut : ouvert · origine : J-2026-12-07-AP · lu : backlog@49f25335 · ref : D-0284, D-0272
+> statut : fait · origine : J-2026-12-07-AP · lu : backlog@49f25335 · ref : D-0284, D-0272, ce commit
 
 La livraison de JA-0006. Théo veut tous les retours pris en compte
 avant de mettre à jour chess et turtle_survival, puis les prompts et
@@ -16,4 +16,4 @@ les règles du prompt de `delegate-lot`.
 
 ## Satisfait quand
 
-- [ ] Théo a reçu les deux prompts à jour, chacun couvrant toutes les notes que son projet n'a pas reçues
+- [x] Théo a reçu les deux prompts à jour, chacun couvrant toutes les notes que son projet n'a pas reçues
