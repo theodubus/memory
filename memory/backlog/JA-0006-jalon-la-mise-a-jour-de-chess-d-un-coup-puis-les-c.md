@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # JA-0006 — Jalon — la mise à jour de chess d'un coup, puis les corrections du socle qu'elle montre
 
-> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390, B-0392, B-0393, B-0394, B-0395, B-0396, B-0397, B-0398, B-0399, B-0400, B-0401, B-0402, B-0403, B-0406, B-0407, B-0408, B-0409, B-0410, B-0411, B-0412, B-0413, B-0414, B-0415, B-0416, B-0417, B-0418, B-0419, B-0420, B-0421, B-0422, B-0423, B-0424, B-0425, B-0426, B-0427, B-0428, B-0429, B-0430, B-0431, B-0432 · lu : backlog@18f4b4cb
+> statut : ouvert · origine : J-2026-11-21-B · ref : D-0198, D-0204, D-0206 · après : JA-0005, B-0353, B-0351, B-0161, B-0355, B-0356, B-0323, B-0357, B-0358, B-0359, B-0360, B-0361, B-0362, B-0363, B-0364, B-0366, B-0367, B-0371, B-0372, B-0373, B-0374, B-0375, B-0376, B-0377, B-0370, B-0365, B-0354, B-0368, B-0383, B-0384, B-0385, B-0386, B-0387, B-0388, B-0389, B-0390, B-0392, B-0393, B-0394, B-0395, B-0396, B-0397, B-0398, B-0399, B-0400, B-0401, B-0402, B-0403, B-0406, B-0407, B-0408, B-0409, B-0410, B-0411, B-0412, B-0413, B-0414, B-0415, B-0416, B-0417, B-0418, B-0419, B-0420, B-0421, B-0422, B-0423, B-0424, B-0425, B-0426, B-0427, B-0428, B-0429, B-0430, B-0431, B-0432, B-0433, B-0434, B-0435, B-0436 · lu : backlog@18f4b4cb
 
 Le jalon d'après JA-0005, sur la décision de Théo du 21 novembre
 (D-0151, J-2026-11-21-B) : chess mis à jour d'un coup, une fois le
@@ -85,6 +85,12 @@ Le 6 décembre, Théo retient la mesure du critère 5 en nombre d'appels
 du socle par lot, sur des lots comparables, plutôt qu'en part de la
 séance (D-0271, J-2026-12-06-E) : le coût fixe ne grossit pas d'une
 version à l'autre quand ce nombre ne grossit pas.
+
+Le 8 décembre, chess et turtle_survival sont mis à jour jusqu'à
+`2026-12-07-p` ; Théo garde le jalon ouvert tant que le socle n'est pas
+stable (D-0287). Leurs onze constats neufs, triés, le rejoignent en
+quatre besoins, B-0433 à B-0436, trois étant écartés ; B-0394 se clôt
+sur le relevé du 29 novembre (J-2026-12-08-E).
 
 ## Fait quand
 
