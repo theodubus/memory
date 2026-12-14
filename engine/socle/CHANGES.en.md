@@ -34,8 +34,9 @@ In a cloud session, the origin refuses `socle prune-branches` the
 deletion of the previous session's branch; the state then gives it to
 the human. The socle section of `AGENTS.md` also asked for a `for :
 human` need for that action: “what is up to the human” counted two for a
-single gesture. The section now exempts from that need what the state
-already computes (a branch to delete). The kept reason of the refusal
+single gesture. The line `socle prune-branches` prints for a refused
+branch now says that no `for : human` need is to be written, the state
+already giving it to the human. The kept reason of the refusal
 loses git's negotiation line (“fatal: --negotiate-only needs one or more
 --negotiation-tip=*”), which said nothing about the refusal.
 

@@ -290,8 +290,10 @@ def lignes(bilan: Bilan, essai: bool = False) -> list[str]:
         res.append(trad("supprimée : `{branche}` ({sha}) — la recréer : `git push origin {tete}:refs/heads/{branche}`",
                         branche=nom, sha=tete[:10], tete=tete))
     for nom, raison in bilan.refusees:
-        res.append(trad("refusée par l'origine : `{branche}` — {raison} ; elle revient à l'humain", branche=nom,
-                        raison=raison))
+        # L'état la donne à l'humain : un besoin `pour : humain` la
+        # doublerait dans ce qui lui revient (B-0436).
+        res.append(trad("refusée par l'origine : `{branche}` — {raison} ; elle revient à l'humain, que l'état la lui "
+                        "donne : aucun besoin `pour : humain` à écrire", branche=nom, raison=raison))
     for nom, raison in bilan.laissees:
         res.append(trad("laissée : `{branche}` — {raison}", branche=nom, raison=raison))
     if not res:

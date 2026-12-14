@@ -35,8 +35,9 @@ En session cloud, l'origine refuse à `socle prune-branches` la
 suppression de la branche de la session d'avant ; l'état la donne alors
 à l'humain. La section du socle d'`AGENTS.md` demandait en plus un
 besoin `pour : humain` pour cette action : « ce qui revient à l'humain »
-en comptait deux pour un seul geste. La section exempte désormais de ce
-besoin ce que l'état calcule déjà (une branche à supprimer). La raison
+en comptait deux pour un seul geste. La ligne que `socle prune-branches`
+imprime pour une branche refusée dit désormais qu'aucun besoin `pour :
+humain` n'est à écrire, l'état la donnant déjà à l'humain. La raison
 gardée du refus perd la ligne de négociation de git (« fatal:
 --negotiate-only needs one or more --negotiation-tip=* »), qui ne disait
 rien du refus.
