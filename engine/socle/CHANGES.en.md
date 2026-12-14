@@ -22,7 +22,8 @@ testing for the mere removal of a handoff, or for an update's request.
 When each commit of the outgoing range changes only files of the
 memory, which the steps do not read, it no longer runs them and says so
 in one line: the code that leaves is the one the remote branch already
-holds, or the base for a new branch. A commit that also changes another
+holds, or, for a new branch, the base and the origin's other branches:
+a cloud session starts its branch from the previous session's. A commit that also changes another
 file, or a merge that changes one, makes them run as before. The socle's
 checks are judged there as before, and CI redoes everything.
 

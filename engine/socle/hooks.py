@@ -3781,13 +3781,17 @@ def suppressions_seules(lignes: list[str]) -> bool:
 def plage_de_memoire_seule(projet: config.Projet, lignes: list[str], base: str | None) -> bool:
     """Chaque commit qui part ne change-t-il que la mémoire, que les étapes
     de l'adaptateur ne lisent pas (`verification.hors_des_etapes`, B-0086) ?
-    Le code qui part est alors celui que la branche distante porte déjà, ou
-    `base` pour une branche neuve : jugé à son propre push, et par la CI,
-    qui refait tout (B-0433). Chaque plage va du commit distant, ou de
-    `base`, qui doit être un ancêtre du commit local, au commit local ; un
-    commit de fusion se compare à chacun de ses parents. Une plage vide,
-    une ligne illisible, un commit qui change aussi un autre fichier n'en
-    font pas une ; une suppression ne compte pas."""
+    Le code qui part est alors celui que la branche distante porte déjà, ou,
+    pour une branche neuve, `base` et les autres branches de l'origine :
+    jugé à son propre push, et par la CI, qui refait tout (B-0433). Chaque
+    plage va du commit distant, qui doit être un ancêtre du commit local, au
+    commit local ; pour une branche neuve, ce sont les commits que ni `base`
+    ni aucune branche de l'origine ne portent : une session cloud part sa
+    branche de celle de la session d'avant, et seul son retrait de la
+    passation part (la revue de L-0077). Un commit de fusion se compare à
+    chacun de ses parents. Une plage vide, une ligne illisible, un commit
+    qui change aussi un autre fichier n'en font pas une ; une suppression ne
+    compte pas."""
     from socle import verification
 
     hors = verification.hors_des_etapes(projet)
@@ -3798,11 +3802,14 @@ def plage_de_memoire_seule(projet: config.Projet, lignes: list[str], base: str |
         local, distant = morceaux[1], morceaux[3]
         if set(local) == {"0"}:
             continue
-        depuis = base if set(distant) == {"0"} else distant
-        if not depuis or not outils.git_reussit(projet.racine, "merge-base", "--is-ancestor", depuis, local):
+        if set(distant) == {"0"}:
+            exclus = ["--not", *([base] if base else []), "--remotes=origin"]
+        elif outils.git_reussit(projet.racine, "merge-base", "--is-ancestor", distant, local):
+            exclus = ["--not", distant]
+        else:
             return False
         try:
-            commits = outils.git(projet.racine, "rev-list", f"{depuis}..{local}")
+            commits = outils.git(projet.racine, "rev-list", local, *exclus)
             noms = outils.git(projet.racine, "diff-tree", "--stdin", "--no-commit-id", "-r", "-m", "--root",
                               "--name-only", "--no-renames", "-z", entree=commits) if commits.strip() else ""
         except outils.ErreurGit:

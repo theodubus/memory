@@ -23,8 +23,9 @@ minutes de compilation et de tests pour le seul retrait d'une passation,
 ou pour la demande d'une mise à jour. Quand chaque commit de la plage
 qui part ne change que des fichiers de la mémoire, qu'elles ne lisent
 pas, il ne les lance plus et le dit d'une ligne : le code qui part est
-celui que la branche distante porte déjà, ou la base pour une branche
-neuve. Un commit qui change aussi un autre fichier, ou une fusion qui en
+celui que la branche distante porte déjà, ou, pour une branche neuve,
+la base et les autres branches de l'origine : une session cloud part
+sa branche de celle de la session d'avant. Un commit qui change aussi un autre fichier, ou une fusion qui en
 change un, les fait lancer comme avant. Les contrôles du socle s'y
 jugent comme avant, et la CI refait tout.
 

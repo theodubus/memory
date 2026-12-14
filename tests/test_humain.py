@@ -221,6 +221,19 @@ class TestBranchesASupprimer(unittest.TestCase):
         self.assertTrue(any(q.startswith("supprimer la branche distante `squash` : chacun des fichiers") for q in quoi),
                         quoi)
         self.assertFalse(any("`differente`" in q and q.startswith("supprimer") for q in quoi), quoi)
+        # La revue de L-0077 : un `git diff` en échec (un clone partiel sans
+        # ses arbres) ne dit rien, et aucune branche n'est donnée à supprimer.
+        from unittest import mock
+        from socle import utils as outils
+
+        vrai_git = outils.git
+
+        def diff_en_echec(racine, *args, **kw):
+            if args and args[0] == "diff":
+                raise outils.ErreurGit("fatal: arbre absent")
+            return vrai_git(racine, *args, **kw)
+        with mock.patch.object(outils, "git", diff_en_echec):
+            self.assertEqual(humain.branches_au_contenu_dans_le_defaut(self.projet), [])
 
     def test_une_branche_non_fusionnee_et_inactive_se_signale(self):
         """B-0112 : les branches de session du pilote, jamais livrées,

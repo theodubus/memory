@@ -213,7 +213,8 @@ vérifiées.
   lance pas, et le dit d'une ligne, quand chaque commit de la plage qui
   part ne change que la mémoire, un commit de fusion comparé à chacun de
   ses parents : le code qui part est celui que la branche distante porte
-  déjà, ou la base pour une branche neuve, et les contrôles du socle s'y
+  déjà, ou, pour une branche neuve, la base et les autres branches de
+  l'origine, et les contrôles du socle s'y
   jugent comme avant (`plage_de_memoire_seule`, B-0433). La
   marque est locale, donc falsifiable : la CI, elle, refait tout. Le
   compteur des échecs de la fin de tour (politique, point 7) appartient à sa

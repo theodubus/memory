@@ -1460,6 +1460,27 @@ class TestAvantPushSurLaMemoireSeule(unittest.TestCase):
         self.assertIn(self.NON_LANCEES, sortie)
         self.assertIn("memory/backlog/B-0001-essai.md", sortie)
 
+    def test_une_branche_neuve_partie_de_celle_d_une_autre_session_ne_juge_que_ses_propres_commits(self):
+        """La revue de L-0077 : le cas mesuré dans l'atelier (J-2026-12-08-E),
+        une branche neuve partie de la branche poussée de la session d'avant,
+        qui porte du code ; seul le retrait de la passation partait. Jugée
+        depuis la base, la plage comptait le code de l'autre session."""
+        nul = "0" * 40
+        self.changer_le_code(2)
+        self.commit("Le code de la session d'avant, déjà poussé sur sa branche")
+        avant = self.tete()
+        self.changer_la_memoire(1)
+        self.commit("Le retrait de la passation")
+        ligne = f"refs/heads/neuve {self.tete()} refs/heads/neuve {nul}"
+        # Le code de la session d'avant n'est sur aucune branche de l'origine :
+        # il part avec la branche neuve, et les étapes tournent.
+        self.assertFalse(self.memoire_seule(ligne))
+        self.git("update-ref", "refs/remotes/origin/session-d-avant", avant)
+        self.assertTrue(self.memoire_seule(ligne))
+        code, sortie, appels = self.pousser(nul)
+        self.assertEqual((code, appels), (0, 0), sortie)
+        self.assertIn(self.NON_LANCEES, sortie)
+
     def test_une_plage_qui_change_un_fichier_hors_de_la_memoire_lance_les_etapes(self):
         """Le témoin sain : un commit de code dans la plage, ou un commit qui
         change à la fois la mémoire et le code, et les étapes tournent."""

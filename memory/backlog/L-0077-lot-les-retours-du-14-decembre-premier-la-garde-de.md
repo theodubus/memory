@@ -23,3 +23,7 @@ cloud ; une seule mise à jour des pilotes après eux.
 ### Passe 1 — 2026-12-14
 
 Commits : 14a935bf..123f486b
+
+- Bloquant : une branche neuve jugée depuis la base comptait le code de la branche de la session d'avant, le cas mesuré qui motive B-0433
+- Bloquant : un `git diff` en échec faisait donner à supprimer une branche qui porte un travail unique
+- Ouvre : rien

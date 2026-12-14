@@ -104,9 +104,14 @@ def branches_au_contenu_dans_le_defaut(projet: config.Projet) -> list[str]:
         base = outils.git(racine, "merge-base", defaut, ref, check=False).strip()
         if not base:
             continue
-        changes = set(outils.git(racine, "diff", "--no-renames", "--name-only", base, ref, check=False).split("\n"))
-        differents = set(outils.git(racine, "diff", "--no-renames", "--name-only", defaut, ref,
-                                    check=False).split("\n"))
+        # Un diff en échec (un clone partiel sans ses arbres, par exemple) ne
+        # dit rien : la branche n'est pas donnée à supprimer (la revue de
+        # L-0077).
+        try:
+            changes = set(outils.git(racine, "diff", "--no-renames", "--name-only", base, ref).split("\n"))
+            differents = set(outils.git(racine, "diff", "--no-renames", "--name-only", defaut, ref).split("\n"))
+        except outils.ErreurGit:
+            continue
         if not (changes & differents) - {""}:
             res.append(nom)
     return sorted(res)

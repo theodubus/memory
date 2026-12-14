@@ -26,7 +26,8 @@ laissés dans l'arbre jusqu'à la réponse).
 Les étapes de l'adaptateur jugent le code et les tests. Une plage dont
 chaque commit ne change que des fichiers de la mémoire, que les étapes
 ne lisent pas (B-0086), laisse partir le code que la branche distante,
-ou la base pour une branche neuve, porte déjà : jugé à son propre push,
+ou, pour une branche neuve, la base et les autres branches de
+l'origine, portent déjà : jugé à son propre push,
 et par la CI, qui refait tout avant la fusion. Un commit qui change à la
 fois la mémoire et un autre fichier ne fait pas une plage de mémoire
 seule. Ce que l'arbre a sans le commiter ne part pas : les étapes ne le
