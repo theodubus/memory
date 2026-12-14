@@ -18,6 +18,7 @@ suivant.
    taille du contexte (T-0294). Chaque tâche dit où va sa règle et ses
    octets (D-0289) ; `socle-batch` n'a que 5 octets de marge. Ses notes
    s'ajoutent aux deux prompts de mise à jour.
+   B-0446, le renommage des sessions finies (J-2026-12-14-Y), à découper.
 2. Puis une seule mise à jour des deux pilotes ; après le tri de leurs
    retours, la question à Théo : le socle est-il stable (C-0035) ?
 3. Ensuite : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188, B-0369.
