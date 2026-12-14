@@ -37,6 +37,14 @@ class TestReferencesEcrites(unittest.TestCase):
         self.assertEqual(self.erreurs("Voir [le fichier](mon%20fichier.md#%C3%A9t%C3%A9).\n"), [])
         self.assertEqual(len(self.erreurs("Voir [le fichier](mon%20autre.md).\n")), 1)
 
+    def test_un_lien_suivi_d_un_parametre_designe_le_fichier_sans_lui(self):
+        # B-0440 : une image écrite `04-nage.gif?v=de0fc1f5` pour changer
+        # d'adresse avec son contenu ; le fichier existe.
+        (self.racine / "docs/04-nage.gif").write_bytes(b"GIF89a")
+        self.assertEqual(self.erreurs("![nage](04-nage.gif?v=de0fc1f5)\n"), [])
+        self.assertEqual(self.erreurs("Voir [le fichier](mon%20fichier.md?v=2#%C3%A9t%C3%A9).\n"), [])
+        self.assertEqual(self.erreurs("![absente](05-saut.gif?v=1)\n"), ["lien mort : 05-saut.gif?v=1"])
+
     def test_une_reference_en_fin_de_phrase(self):
         self.assertEqual(self.erreurs("Écrit dans fichier:docs/notes.md. Ou (fichier:docs/notes.md).\n"), [])
 

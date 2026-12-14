@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-a — Le contrôle des liens retire le paramètre d'un lien relatif
+
+Un lien relatif suivi d'un paramètre (`image.gif?v=de0fc1f5`, pour
+qu'une image change d'adresse avec son contenu) était tenu pour mort par
+`memoire.references`, le fichier existant : le contrôle cherchait un
+fichier nommé avec le paramètre. Il le retire désormais, comme l'ancre ;
+un `?` du nom d'un fichier s'écrit `%3F`.
+
+À faire : rien.
+
 ## 2026-12-07-p — L'installeur pose la fenêtre de compactage automatique entière de chaque modèle à 1M
 
 Claude Code borne par défaut le contexte d'une session à 400 000 jetons

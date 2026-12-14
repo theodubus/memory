@@ -14,6 +14,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-a — The link check drops the query of a relative link
+
+A relative link followed by a query (`image.gif?v=de0fc1f5`, so that an
+image changes address with its content) was reported dead by
+`memoire.references` although the file existed: the check looked for a
+file named with the query. It now drops it, like the anchor; a `?` in a
+file name is written `%3F`.
+
+To do: nothing.
+
 ## 2026-12-07-p — The installer sets the whole automatic compaction window of each 1M model
 
 Claude Code bounds a session's context to 400,000 tokens by default and
