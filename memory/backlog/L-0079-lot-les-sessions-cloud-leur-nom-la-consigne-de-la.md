@@ -12,3 +12,9 @@ commande neuve (T-0289, `socle-resume`) ;
 la consigne de ne pas rendre compte (T-0290) ; la façon d'arrêter, sous
 « Ensuite » (T-0291) ; l'archivage de la chaîne, une étape de la reprise
 (T-0292).
+
+## Revues
+
+### Passe 1 — 2026-12-14
+
+Commits : f5fa2755..596d8b23

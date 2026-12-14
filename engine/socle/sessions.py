@@ -4,8 +4,8 @@ plateforme seule le pouvant (B-0442).
 
 Parmi les sessions de l'humain, qui mêlent plusieurs dépôts, le nom dit
 d'un coup d'œil ce qu'il doit faire, l'ordre, le dépôt et le sujet :
-`<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, le format que
-l'humain a choisi chez chess. Quatre statuts, ce que l'humain doit faire et
+`<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, le format qu'un
+humain a choisi parmi plusieurs. Quatre statuts, ce que l'humain doit faire et
 non ce qui s'est passé :
 
 - ⏳ `scheduled` : programmée, créée, pas encore partie ;

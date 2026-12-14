@@ -43,8 +43,8 @@ la rangeaient sous « Pour toi », comme un geste à faire. L'étape 3 de
 La plateforme fait rendre compte à sa créatrice toute session créée par
 `create_session`, sauf avis contraire : après une passation, la
 créatrice a fini, et ce message la réveillait pour rien, son contexte
-entier relu, quelque 4 dollars au prix public à chaque passation chez
-chess. La garde d'une passation programmée imprime désormais, après le
+entier relu, quelque 4 dollars au prix public à chaque passation dans
+un projet mesuré. La garde d'une passation programmée imprime désormais, après le
 nom de la session à créer, `consigne :` le texte que `socle-handoff`
 lui passe en `append_system_prompt` : ne pas rendre compte, son travail
 se lisant dans la mémoire et dans son récap.
