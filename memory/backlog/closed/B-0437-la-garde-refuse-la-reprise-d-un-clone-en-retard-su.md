@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0437 — La garde refuse la reprise d'un clone en retard sur sa branche quand la passation de ce clone a été réécrite depuis : « pas poussée » sur un commit que l'origine porte
 
-> statut : ouvert · origine : J-2026-12-14-A · priorité : haute · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · priorité : haute · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 1 de chess du 14 décembre (J-2026-12-14-A), vu quatre fois du
 8 au 10 décembre : une session programmée, dont le clone est parti d'un
@@ -34,5 +34,5 @@ locale qu'aucune branche de l'origine ne porte reste refusée.
 
 ## Satisfait quand
 
-- [ ] Un clone en retard sur sa branche, dont la passation a été poussée puis réécrite sur l'origine, voit la garde juger la passation la plus récente de l'origine, sans le refus « pas poussée »
-- [ ] Une passation commitée qu'aucune branche de l'origine ne porte est refusée comme avant
+- [x] Un clone en retard sur sa branche, dont la passation a été poussée puis réécrite sur l'origine, voit la garde juger la passation la plus récente de l'origine, sans le refus « pas poussée »
+- [x] Une passation commitée qu'aucune branche de l'origine ne porte est refusée comme avant

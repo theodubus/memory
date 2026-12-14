@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0077 — Lot — les retours du 14 décembre, premier : la garde de passation, le push de mémoire seule, les branches et les liens
 
-> statut : en cours · origine : J-2026-12-14-A · lu : backlog@929a2f7e · après : T-0280, T-0281, T-0282, T-0283, T-0284 · utilisation-début : 19 % @ 2026-12-14T14:30:00Z, 2 % @ 2026-12-21T02:00:00Z
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · après : T-0280, T-0281, T-0282, T-0283, T-0284 · utilisation-début : 19 % @ 2026-12-14T14:30:00Z, 2 % @ 2026-12-21T02:00:00Z · ref : ce commit · utilisation-fin : 80 % @ 2026-12-14T14:30:00Z, 11 % @ 2026-12-21T02:00:00Z
 
 Le premier lot des retours du 14 décembre (J-2026-12-14-A), dans
 JA-0006 : ce qui arrête ou ralentit le travail d'un projet, et ce qui

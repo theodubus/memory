@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0445 — Une branche dont tout le contenu est déjà dans la branche par défaut, arrivé par un autre commit, ne revient pas à l'humain comme supprimable
 
-> statut : ouvert · origine : J-2026-12-14-A · priorité : basse · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · priorité : basse · lu : backlog@929a2f7e · ref : ce commit
 
 Le second cas du retour 6 de chess du 14 décembre (J-2026-12-14-A) : ses
 branches de réseaux portent chacune le commit de leur séance, absent de
@@ -28,5 +28,5 @@ tiers) signalerait aussi une branche de version gardée exprès.
 
 ## Satisfait quand
 
-- [ ] Une branche distante dont chaque fichier changé depuis sa base est identique dans la branche par défaut revient à l'humain comme supprimable, en le disant
-- [ ] Une branche dont un fichier diffère de la branche par défaut reste jugée comme avant
+- [x] Une branche distante dont chaque fichier changé depuis sa base est identique dans la branche par défaut revient à l'humain comme supprimable, en le disant
+- [x] Une branche dont un fichier diffère de la branche par défaut reste jugée comme avant

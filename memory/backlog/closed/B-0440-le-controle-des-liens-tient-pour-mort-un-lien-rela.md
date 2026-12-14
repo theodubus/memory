@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0440 — Le contrôle des liens tient pour mort un lien relatif suivi d'un paramètre (?v=…)
 
-> statut : ouvert · origine : J-2026-12-14-A · priorité : basse · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · priorité : basse · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 7 de turtle_survival du 14 décembre (J-2026-12-14-A) : une
 page a écrit ses images `04-nage.gif?v=de0fc1f5`, pour qu'elles changent
@@ -16,4 +16,4 @@ ne vaut pas plus.
 
 ## Satisfait quand
 
-- [ ] Un lien relatif vers un fichier qui existe, suivi d'un paramètre, passe le contrôle ; vers un fichier absent, il reste mort
+- [x] Un lien relatif vers un fichier qui existe, suivi d'un paramètre, passe le contrôle ; vers un fichier absent, il reste mort
