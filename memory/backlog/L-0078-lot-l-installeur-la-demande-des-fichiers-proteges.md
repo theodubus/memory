@@ -13,3 +13,9 @@ d'avant, de la nouvelle et de celle en place (T-0287,
 `engine/socle/installer.py`, `engine/socle/state.py`) ; la règle du
 prompt de mise à jour d'un pilote (T-0288,
 `.claude/skills/delegate-lot/SKILL.md`).
+
+## Revues
+
+### Passe 1 — 2026-12-14
+
+Commits : a2275546..6482f411
