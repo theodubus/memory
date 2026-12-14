@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0442 — Le nom d'une session ne dit ni son statut, ni son heure, ni son dépôt, ni son sujet
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 3 de chess du 14 décembre (J-2026-12-14-A) : le nom d'une
 session programmée, fixé à sa création (« Passation — <lot> — part le
@@ -25,4 +25,4 @@ tour, que le cinquième critère de JA-0006 compte.
 
 ## Satisfait quand
 
-- [ ] Une session cloud porte, à la fin de chaque tour qui agit, un nom de ce format, que la passation programmée pose dès la création
+- [x] Une session cloud porte, à la fin de chaque tour qui agit, un nom de ce format, que la passation programmée pose dès la création

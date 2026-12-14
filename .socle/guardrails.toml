@@ -52,6 +52,11 @@ max_bytes = 9500
 # l'imprime, sans seuil.
 fast_max_seconds = 300
 
+[sessions]
+# Le fuseau de l'humain, un nom IANA : l'heure du nom des sessions cloud s'y
+# lit (`socle session-title`) ; Théo lit à l'heure de Paris.
+timezone = "Europe/Paris"
+
 [references]
 # Fichiers où chaque identifiant, lien et chemin cité doit exister.
 scan = ["**/*.md"]

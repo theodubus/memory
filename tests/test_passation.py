@@ -1024,6 +1024,28 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         with messages.dans("en"):
             self.assertEqual(passation.textes_des_etapes(), anglais)
 
+    def test_la_session_reveillee_par_sa_passation_archive_les_sessions_terminees_de_sa_chaine(self):
+        """T-0292 (B-0441, ADR-0139) : l'étape de la chaîne, que la garde
+        acceptée imprime toujours, fait archiver à la session réveillée par
+        la tâche programmée, et à elle seule, les sessions terminées qui la
+        précèdent, de créatrice en créatrice jusqu'à la première archivée,
+        et seulement les terminées, sans travail non poussé, qu'archiver
+        perdrait avec le conteneur (revue de L-0079) ; la session se garde."""
+        for langue, morceaux in (
+                ("fr", ("Réveillée par elle, archiver (`archive_session`) les sessions terminées de sa chaîne",
+                        "(`parent_session_id` de `get_session`), jusqu'à la première archivée ou sans créatrice",
+                        "`status_bucket` est `completed`, sans travail non poussé (`unpushed_work`)",
+                        "et qu'aucune tâche programmée ne vise (`list_triggers`)",
+                        "la session se garde")),
+                ("en", ("Woken by it, archive (`archive_session`) the finished sessions of its chain",
+                        "(`parent_session_id` of `get_session`), up to the first archived one or one without a "
+                        "creator", "`status_bucket` is `completed`, with no unpushed work (`unpushed_work`)",
+                        "and that no scheduled task targets (`list_triggers`)", "the session keeps itself"))):
+            texte = passation.textes_des_etapes(langue)["chaine"]
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_le_texte_d_une_etape_change_dans_le_gabarit_les_tests_de_la_garde_passent_sans_changer(self):
         """B-0428 : le texte de chaque étape changé dans le gabarit, en
         français et en anglais, la garde imprime le texte changé, et ses
@@ -1411,6 +1433,54 @@ class TestLaPassationProgrammee(Depots):
         self.assertEqual(code, 0)
         self.assertIn("; coût 20 % (--cost), 5 % (--cost) ; plafond de la semaine 100 % (`[handoff] week_ceiling`)",
                       sortie)
+
+    def test_check_imprime_le_nom_de_la_session_a_creer_a_son_heure_de_depart(self):
+        """T-0289 (B-0442) : la garde d'une passation programmée donne le nom
+        ⏳ de la session à créer, son heure de départ dans le fuseau des
+        garde-fous, le lot en cours de l'état et son sujet ; `socle-handoff`
+        le passe à `create_session`. Une passation que l'humain fait
+        reprendre n'en a pas."""
+        commiter(self.partante, "le fuseau", {".socle/guardrails.toml": '[sessions]\ntimezone = "UTC"\n'})
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"26@{int((maintenant + timedelta(hours=1)).timestamp())},"
+                 f"40@{int((maintenant + timedelta(days=2)).timestamp())}")
+        self.assertEqual(self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "20,5")[0], 0)
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        depart = re.search(r"^départ : (\S+) \(`run_once_at`\)", sortie, re.M)
+        heure = datetime.fromisoformat(depart[1].replace("Z", "+00:00")).strftime("%d/%m %Hh%M")
+        # L'origine, un dépôt local, n'a pas d'adresse web : le dépôt se nomme
+        # par son dossier.
+        self.assertIn(f"\ntitre : ⏳ {heure} · partante · L-0001 · L'entrée L-0001\n", sortie)
+        # T-0290 (B-0444) : la consigne de ne pas rendre compte à la session
+        # créatrice, que `socle-handoff` passe en `append_system_prompt`.
+        self.assertIn(f"\nconsigne : {passation.consigne_de_la_session_creee()}\n", sortie)
+        self.assertIn("Ne rends pas compte à la session qui t'a créée", passation.consigne_de_la_session_creee())
+        skill = (Path(templates.__file__).parent / "skills/socle-handoff/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`title` et `append_system_prompt`, le `titre` et la `consigne` que la garde imprime",
+                      " ".join(skill.split()))
+        with messages.dans("en"):
+            self.assertIn("Do not report back to the session that created you", passation.consigne_de_la_session_creee())
+        # Sans départ, ni nom ni heure, ni consigne.
+        passation.ecrire(self.projet(self.partante), maintenant=HEURE)
+        commiter(self.partante, "la passation reprise par l'humain", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        sortie = self.lancer(self.partante, "check")[1]
+        self.assertNotIn("titre :", sortie)
+        self.assertNotIn("consigne :", sortie)
+
+    def test_socle_handoff_range_la_facon_d_arreter_sous_ensuite_jamais_sous_pour_toi(self):
+        """T-0291 (B-0443) : arrêter la session programmée n'est pas un geste
+        que l'humain doit faire ; le skill le dit en toutes lettres."""
+        dossier = Path(templates.__file__).parent / "skills/socle-handoff"
+        for nom, phrase in (("SKILL.md", "3. `Ensuite :`, jamais `Pour toi :`, donne le lien de la session créée, "
+                                         "son heure et comment l'arrêter."),
+                            ("SKILL.en.md", "3. `Next:`, never `For you:`, gives the link of the created session, "
+                                            "its time and how to stop it.")):
+            with self.subTest(nom=nom):
+                self.assertIn(phrase, " ".join((dossier / nom).read_text(encoding="utf-8").split()))
 
     def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
         commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),

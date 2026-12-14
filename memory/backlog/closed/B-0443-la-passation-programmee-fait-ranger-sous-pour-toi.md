@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0443 — La passation programmée fait ranger sous « Pour toi » la façon d'arrêter la session créée
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 4 de chess du 14 décembre (J-2026-12-14-A) : plusieurs récaps
 de suite rangent sous « Pour toi », comme une tâche, la façon d'arrêter
@@ -21,4 +21,4 @@ si le défaut se revoit après elle.
 
 ## Satisfait quand
 
-- [ ] Le skill dit en toutes lettres que la façon d'arrêter la session programmée va dans `Ensuite :`, jamais dans `Pour toi :`
+- [x] Le skill dit en toutes lettres que la façon d'arrêter la session programmée va dans `Ensuite :`, jamais dans `Pour toi :`

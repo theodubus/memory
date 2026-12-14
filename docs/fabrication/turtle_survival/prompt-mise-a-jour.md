@@ -38,7 +38,8 @@ l'installeur dit à l'agent du projet sur sa ligne « mise à jour : moteur
 … » ; chacun de ses points ne vaut que si l'installeur imprime l'une de
 ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
 `2026-12-14-g` ; les lots suivants y ajoutent les leurs. Les étapes qui
-vérifiaient et fermaient ses trois défauts en sortent.
+vérifiaient et fermaient ses trois défauts en sortent. Le lot L-0079 y
+ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud.
 
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt, comme le précédent, ne vaut que pour cette mise à jour : n'en recopie rien dans tes consignes durables.
@@ -62,6 +63,13 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 ### Les contrôles
 
 7. Le contrôle des liens retire le paramètre d'un lien relatif (image.gif?v=…), comme l'ancre. (2026-12-14-a)
+
+### Les sessions cloud
+
+8. Le nom de chaque session cloud dit ce que j'ai à y faire, <statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet> : python3 .socle/socle session-title le calcule, la garde d'une passation programmée imprime le nom ⏳ de la session à créer (titre :), et le skill socle-resume te fait nommer ta session à la fin de chaque tour qui agit. L'heure se lit dans le fuseau de [sessions] timezone de tes garde-fous : écris-y timezone = "Europe/Paris", mon heure, dans un commit qui suit celui du moteur nouveau. (2026-12-14-h)
+9. La session que crée une passation programmée reçoit en append_system_prompt la consigne que la garde imprime (consigne :) : elle ne rend plus compte à la session qui l'a créée. (2026-12-14-i)
+10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
+11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
 
 ## La mise à jour
 
