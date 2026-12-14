@@ -3529,6 +3529,16 @@ MESSAGES: dict[str, str] = {
         "a case added to a case file passes the commit and the CI",
     "`--questions` ne vaut que pour une demande (`request`)":
         "`--questions` applies only to a request (`request`)",
+    "`--protected` ne vaut que pour une demande (`request`)":
+        "`--protected` applies only to a request (`request`)",
+    "refus : `--protected` sans fichier protégé à approuver : aucun n'a changé depuis le dernier commit sans "
+    "validation ni demande en attente":
+        "refused: `--protected` with no protected file to approve: none has changed since the last commit without a "
+        "validation or a pending request",
+    "avec `request` : écrit dans « Éléments cités » chaque fichier protégé à approuver, son chemin et son "
+    "empreinte nouvelle, sur sa ligne":
+        "with `request`: writes into “Cited elements” each protected file to approve, its path and its new "
+        "fingerprint, on its own line",
     "besoin d'une priorité ni haute ni basse":
         "need with a priority neither high nor low",
     "besoin fait alors que la demande qu'il attend est sans réponse":

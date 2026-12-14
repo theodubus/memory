@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-f — La demande qui approuve une mise à jour reçoit ses lignes d'empreinte d'une option
+
+La demande qui approuve les fichiers protégés d'une mise à jour, en
+session cloud où l'humain n'a pas de terminal pour `socle approve`, se
+remplissait à la main : une ligne par fichier, son chemin et son
+empreinte, extraits de `socle check`. `python3 .socle/socle new request
+"<décision>" --protected` les écrit désormais dans « Éléments cités »,
+une par fichier protégé changé depuis le dernier commit que rien ne
+valide, avec l'empreinte que le contrôle attend, ou le mot « supprimé ».
+Sans fichier à approuver, la commande refuse sans rien écrire. Le skill
+`socle-request` le dit.
+
+À faire : rien.
+
 ## 2026-12-14-e — Le hook avant push ne lance plus les étapes de l'adaptateur pour une plage qui ne change que la mémoire
 
 Le hook avant push lançait les étapes rapides de l'adaptateur à chaque
