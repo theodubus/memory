@@ -92,7 +92,15 @@ stable (D-0287). Leurs onze constats neufs, triés, le rejoignent en
 quatre besoins, B-0433 à B-0436, trois étant écartés ; B-0394 se clôt
 sur le relevé du 29 novembre (J-2026-12-08-E).
 
+Le 14 décembre, Théo remplace les cinq critères par sa parole (D-0290,
+J-2026-12-14-P) : le jalon se ferme quand il déclare le socle stable,
+ayant assez travaillé sur des projets sans gêne majeure à l'usage ;
+l'agent lui pose la question après chaque tour de retours des pilotes
+(C-0035). Les critères ne voyaient pas ses gênes principales, le
+compactage et le nom des sessions ; le coût fixe reste mesuré hors du
+jalon.
+
 ## Fait quand
 
 - [ ] chess est mis à jour, et les corrections du socle que sa mise à jour a montrées sont closes
-- [ ] un relevé d'une séance ordinaire de chess, sur la version à jour, montre l'état satisfaisant que disent les cinq critères (D-0249)
+- [ ] Théo déclare le socle stable : il a assez travaillé sur des projets et n'a plus de gêne majeure à l'usage (D-0290)
