@@ -1449,6 +1449,17 @@ class TestLaPassationProgrammee(Depots):
         self.assertNotIn("titre :", sortie)
         self.assertNotIn("consigne :", sortie)
 
+    def test_socle_handoff_range_la_facon_d_arreter_sous_ensuite_jamais_sous_pour_toi(self):
+        """T-0291 (B-0443) : arrêter la session programmée n'est pas un geste
+        que l'humain doit faire ; le skill le dit en toutes lettres."""
+        dossier = Path(templates.__file__).parent / "skills/socle-handoff"
+        for nom, phrase in (("SKILL.md", "3. `Ensuite :`, jamais `Pour toi :`, donne le lien de la session créée, "
+                                         "son heure et comment l'arrêter."),
+                            ("SKILL.en.md", "3. `Next:`, never `For you:`, gives the link of the created session, "
+                                            "its time and how to stop it.")):
+            with self.subTest(nom=nom):
+                self.assertIn(phrase, " ".join((dossier / nom).read_text(encoding="utf-8").split()))
+
     def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
         commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),
                                                            lot_mesure("L-0008", "40 %, 24 %", "52 %, 30 %")]))

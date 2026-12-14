@@ -14,6 +14,15 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-j — How to stop the scheduled session goes under "Next", never under "For you"
+
+`socle-handoff` had the recap give the link of the scheduled session,
+its time and how to stop it, without saying where: recaps put it under
+"For you", as a step to take. Step 3 of "Scheduling" now says that
+`Next:` gives them, never `For you:`.
+
+To do: nothing.
+
 ## 2026-12-14-i — The session that a scheduled handoff creates no longer reports back to its creator
 
 The platform has any session created by `create_session` report back to

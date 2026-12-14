@@ -110,8 +110,8 @@ The handoff written with `--scheduled` (above, `socle-batch` tidied up):
    departure time the guard prints (`departure`), otherwise that of the
    moment; `prompt` "resume — scheduled session"; `initiation`
    `own_followup`.
-3. The recap gives the link of the created session, its time and how to
-   stop it; `Next:` says so.
+3. `Next:`, never `For you:`, gives the link of the created session, its
+   time and how to stop it.
 
 If a call fails, the created session is archived, and the prompt to copy
 replaces the scheduled handoff, the recap saying why.

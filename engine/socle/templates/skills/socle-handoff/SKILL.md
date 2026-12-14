@@ -112,8 +112,8 @@ La passation écrite avec `--scheduled` (plus haut, `socle-batch` rangé) :
    départ que la garde imprime (`départ`), sinon celle du moment ;
    `prompt` « reprends — session programmée » ; `initiation`
    `own_followup`.
-3. Le récap donne le lien de la session créée, son heure et comment
-   l'arrêter ; `Ensuite :` le dit.
+3. `Ensuite :`, jamais `Pour toi :`, donne le lien de la session créée,
+   son heure et comment l'arrêter.
 
 Si un appel échoue, la session créée s'archive, et le prompt à copier
 remplace la passation programmée, le récap disant pourquoi.

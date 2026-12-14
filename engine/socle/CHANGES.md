@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-j — La façon d'arrêter la session programmée va sous « Ensuite », jamais sous « Pour toi »
+
+`socle-handoff` faisait donner, dans le récap, le lien de la session
+programmée, son heure et comment l'arrêter, sans dire où : des récaps
+la rangeaient sous « Pour toi », comme un geste à faire. L'étape 3 de
+« Programmer » dit désormais que `Ensuite :` les donne, jamais
+`Pour toi :`.
+
+À faire : rien.
+
 ## 2026-12-14-i — La session que crée une passation programmée ne rend plus compte à sa créatrice
 
 La plateforme fait rendre compte à sa créatrice toute session créée par
