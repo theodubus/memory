@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-e — Le hook avant push ne lance plus les étapes de l'adaptateur pour une plage qui ne change que la mémoire
+
+Le hook avant push lançait les étapes rapides de l'adaptateur à chaque
+push, même quand ce qui partait ne changeait que la mémoire : des
+minutes de compilation et de tests pour le seul retrait d'une passation,
+ou pour la demande d'une mise à jour. Quand chaque commit de la plage
+qui part ne change que des fichiers de la mémoire, qu'elles ne lisent
+pas, il ne les lance plus et le dit d'une ligne : le code qui part est
+celui que la branche distante porte déjà, ou la base pour une branche
+neuve. Un commit qui change aussi un autre fichier, ou une fusion qui en
+change un, les fait lancer comme avant. Les contrôles du socle s'y
+jugent comme avant, et la CI refait tout.
+
+À faire : rien.
+
 ## 2026-12-14-d — La garde ne refuse plus la reprise d'un clone en retard sur sa branche dont la passation a été réécrite
 
 Un clone resté sur un commit ancien de sa branche, sa passation poussée

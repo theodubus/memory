@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-e — The pre-push hook no longer runs the adapter steps for a range that changes only the memory
+
+The pre-push hook ran the adapter's fast steps on every push, even when
+what was leaving changed only the memory: minutes of compiling and
+testing for the mere removal of a handoff, or for an update's request.
+When each commit of the outgoing range changes only files of the
+memory, which the steps do not read, it no longer runs them and says so
+in one line: the code that leaves is the one the remote branch already
+holds, or the base for a new branch. A commit that also changes another
+file, or a merge that changes one, makes them run as before. The socle's
+checks are judged there as before, and CI redoes everything.
+
+To do: nothing.
+
 ## 2026-12-14-d — The guard no longer refuses the resumption of a clone behind its branch whose handoff was rewritten
 
 A clone left on an old commit of its branch, its handoff pushed then

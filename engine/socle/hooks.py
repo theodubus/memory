@@ -3778,6 +3778,41 @@ def suppressions_seules(lignes: list[str]) -> bool:
     return bool(morceaux) and all(len(m) >= 4 and set(m[1]) == {"0"} for m in morceaux)
 
 
+def plage_de_memoire_seule(projet: config.Projet, lignes: list[str], base: str | None) -> bool:
+    """Chaque commit qui part ne change-t-il que la mémoire, que les étapes
+    de l'adaptateur ne lisent pas (`verification.hors_des_etapes`, B-0086) ?
+    Le code qui part est alors celui que la branche distante porte déjà, ou
+    `base` pour une branche neuve : jugé à son propre push, et par la CI,
+    qui refait tout (B-0433). Chaque plage va du commit distant, ou de
+    `base`, qui doit être un ancêtre du commit local, au commit local ; un
+    commit de fusion se compare à chacun de ses parents. Une plage vide,
+    une ligne illisible, un commit qui change aussi un autre fichier n'en
+    font pas une ; une suppression ne compte pas."""
+    from socle import verification
+
+    hors = verification.hors_des_etapes(projet)
+    plages = 0
+    for morceaux in (l.split() for l in lignes if l.strip()):
+        if len(morceaux) < 4:
+            return False
+        local, distant = morceaux[1], morceaux[3]
+        if set(local) == {"0"}:
+            continue
+        depuis = base if set(distant) == {"0"} else distant
+        if not depuis or not outils.git_reussit(projet.racine, "merge-base", "--is-ancestor", depuis, local):
+            return False
+        try:
+            commits = outils.git(projet.racine, "rev-list", f"{depuis}..{local}")
+            noms = outils.git(projet.racine, "diff-tree", "--stdin", "--no-commit-id", "-r", "-m", "--root",
+                              "--name-only", "--no-renames", "-z", entree=commits) if commits.strip() else ""
+        except outils.ErreurGit:
+            return False
+        if not commits.strip() or any(not n.startswith(hors) for n in noms.split("\0") if n):
+            return False
+        plages += 1
+    return plages > 0
+
+
 def git_pre_push(projet: config.Projet) -> int:
     from socle import context as contexte, verification
 
@@ -3825,7 +3860,14 @@ def git_pre_push(projet: config.Projet) -> int:
     for constat in plage_poussee(projet, lignes).constats:
         if constat not in rapport.constats:
             rapport.constats.append(constat)
-    verification.etapes_rapides(projet, rapport)
+    if plage_de_memoire_seule(projet, lignes, base):
+        # Rien de ce que les étapes jugent ne part : des minutes de compilation
+        # et de tests pour le seul retrait d'une passation (B-0433).
+        print(trad("socle — étapes de l'adaptateur non lancées : chaque commit qui part ne change que la mémoire "
+                   "(`{memoire}`), qu'elles ne lisent pas ; la CI refait tout.",
+                   memoire=verification.hors_des_etapes(projet)[0]), file=sys.stderr)
+    else:
+        verification.etapes_rapides(projet, rapport)
     if not rapport.reussi:
         tracer_refus(projet.racine, "git-pre-push", ",".join(rapport.controles_en_echec()))
         rapport.afficher(trad("socle — vérification avant push"), flux=sys.stderr, court=True)

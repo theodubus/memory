@@ -458,6 +458,10 @@ MESSAGES: dict[str, str] = {
         "({sha}) is not in the default branch: the outgoing range is judged from it, as if the branch were still "
         "there. Deleting the remote branch is not a way out. If it was merged, `git fetch` makes the merge known to "
         "this clone.",
+    "socle — étapes de l'adaptateur non lancées : chaque commit qui part ne change que la mémoire (`{memoire}`), "
+    "qu'elles ne lisent pas ; la CI refait tout.":
+        "socle — adapter steps not run: each outgoing commit changes only the memory (`{memoire}`), which they do "
+        "not read; CI redoes everything.",
     "décision":
         "decision",
     "action":
