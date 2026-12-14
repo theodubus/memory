@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-d — The guard no longer refuses the resumption of a clone behind its branch whose handoff was rewritten
+
+A clone left on an old commit of its branch, its handoff pushed then
+rewritten since on the origin by `socle handoff write`, saw the guard
+refuse its resumption: “this clone's handoff, written at …, is not
+pushed”, while nothing was left to push. The clone's handoff now also
+counts as pushed when the commit that wrote it is on a branch of the
+origin, and the guard judges the most recent handoff of the origin. A
+handoff that no branch of the origin carries is still refused, as is a
+local commit after it.
+
+To do: nothing.
+
 ## 2026-12-14-c — The state gives to delete a branch whose content is already in the default branch
 
 A branch whose commits are missing from the default branch, but whose

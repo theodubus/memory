@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-d — La garde ne refuse plus la reprise d'un clone en retard sur sa branche dont la passation a été réécrite
+
+Un clone resté sur un commit ancien de sa branche, sa passation poussée
+puis réécrite depuis sur l'origine par `socle handoff write`, voyait la
+garde refuser sa reprise : « la passation de ce clone, écrite à …, n'est
+pas poussée », alors que rien n'était à pousser. La passation du clone
+compte désormais pour poussée aussi quand le commit qui l'a écrite est
+sur une branche de l'origine, et la garde juge la passation la plus
+récente de l'origine. Une passation qu'aucune branche de l'origine ne
+porte reste refusée, de même qu'un commit local après elle.
+
+À faire : rien.
+
 ## 2026-12-14-c — L'état donne à supprimer une branche dont le contenu est déjà dans la branche par défaut
 
 Une branche dont les commits manquent à la branche par défaut, mais dont
