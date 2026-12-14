@@ -263,6 +263,43 @@ class TestLaVerificationApresLePush(Depots):
             "la passation de ce clone, écrite à 2026-11-24T10:05:00Z, n'est pas poussée : aucune branche de origin "
             "ne la porte ; pousser, puis relancer `socle handoff check`"])
 
+    def test_reecrite_depuis_sur_l_origine_un_clone_en_retard_juge_la_plus_recente(self):
+        """B-0437 : le clone resté sur un commit ancien de sa branche, dont la
+        passation, poussée, a été réécrite depuis sur l'origine par un commit
+        qui la modifie : ni en tête d'une branche ni retirée, elle est sur
+        l'origine quand même, et la garde juge la plus récente. Un commit
+        local après elle, lui, reste refusé."""
+        self.passer()
+        en_retard = self.clone("en-retard")
+        git(en_retard, "checkout", "-q", "-B", "travail", "origin/travail")
+        plus_tard = HEURE + timedelta(hours=1)
+        passation.ecrire(self.projet(self.partante), maintenant=plus_tard)
+        sha = commiter(self.partante, "la passation réécrite", {}, date=plus_tard + timedelta(seconds=30))
+        git(self.partante, "push", "-q", "origin", "travail")
+        trouvee = self.trouver(en_retard)
+        self.assertEqual(git(en_retard, "rev-parse", "HEAD").strip(), self.tete)
+        self.assertEqual(trouvee.passation.heure, "2026-11-24T11:05:00Z")
+        self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place, trouvee.verdict.sha),
+                         ([], "origin/travail", sha))
+        local = commiter(en_retard, "après la passation", {"app.py": "print('plus loin')\n"}, date=APRES)
+        refus = self.trouver(en_retard).verdict.refus
+        self.assertEqual(len(refus), 1, refus)
+        self.assertIn(f"la tête locale {local[:10]} n'est pas poussée : 1 commit(s) après la passation de ce clone",
+                      refus[0])
+
+    def test_reecrite_sans_etre_poussee_elle_est_refusee_meme_l_ancienne_poussee(self):
+        """Le témoin de B-0437 : la passation réécrite et commitée dans ce
+        clone, qu'aucune branche de l'origine ne porte, est refusée, même si
+        celle qu'elle remplace l'était."""
+        self.passer()
+        plus_tard = HEURE + timedelta(hours=1)
+        passation.ecrire(self.projet(self.partante), maintenant=plus_tard)
+        commiter(self.partante, "la passation réécrite", {}, date=plus_tard + timedelta(seconds=30))
+        trouvee = self.trouver(self.partante)
+        self.assertEqual(trouvee.verdict.refus, [
+            "la passation de ce clone, écrite à 2026-11-24T11:05:00Z, n'est pas poussée : aucune branche de origin "
+            "ne la porte ; pousser, puis relancer `socle handoff check`"])
+
     def test_un_commit_apres_elle_non_pousse_est_refuse(self):
         self.passer()
         sha = commiter(self.partante, "après la passation", {"app.py": "print('plus loin')\n"}, date=APRES)

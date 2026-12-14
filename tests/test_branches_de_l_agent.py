@@ -271,11 +271,19 @@ class TestBranchesDeLAgent(unittest.TestCase):
         self.assertEqual(branches.raison_du_refus(proxy), "error: RPC failed; HTTP 403 curl 22 The requested URL "
                          "returned error: 403 ; fatal: the remote end hung up unexpectedly")
         self.assertEqual(branches.raison_du_refus("rien de lisible\nDone"), "rien de lisible Done")
+        # B-0436 : chez turtle_survival, la ligne de négociation porte `fatal:`.
+        self.assertEqual(branches.raison_du_refus("fatal: --negotiate-only needs one or more --negotiation-tip=*\n"
+                                                  + proxy), "error: RPC failed; HTTP 403 curl 22 The requested URL "
+                         "returned error: 403 ; fatal: the remote end hung up unexpectedly")
         self.branche("agent/fait", agent=True)
         git(self.origine, "config", "receive.denyDeletes", "true")
-        raison = branches.elaguer(self.projet()).refusees[0][1]
+        bilan = branches.elaguer(self.projet())
+        raison = bilan.refusees[0][1]
         self.assertIn("[remote rejected]", raison)
         self.assertNotIn("Done", raison)
+        # B-0436 : l'état la donne à l'humain ; la sortie dit de ne pas la
+        # doubler d'un besoin `pour : humain`.
+        self.assertIn("aucun besoin `pour : humain` à écrire", "\n".join(branches.lignes(bilan)))
 
     def test_l_etat_donne_a_l_agent_ses_branches_et_la_commande(self):
         self.branche("agent/fait", agent=True)

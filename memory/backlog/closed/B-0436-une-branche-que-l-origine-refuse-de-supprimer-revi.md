@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0436 — Une branche que l'origine refuse de supprimer revient deux fois à l'humain, et sa raison garde une ligne de négociation de git qui ne lui dit rien
 
-> statut : ouvert · origine : J-2026-12-08-E · lu : backlog@b26337bc
+> statut : fait · origine : J-2026-12-08-E · lu : backlog@b26337bc · ref : ce commit
 
 Le retour 1 de turtle_survival du 8 décembre (J-2026-12-08-E), vu six
 fois dans ce projet : à la reprise d'une passation, `socle
@@ -28,5 +28,5 @@ humain` ce que l'état calcule lui-même.
 
 ## Satisfait quand
 
-- [ ] Une branche que l'origine a refusé de supprimer ne revient qu'une fois dans ce qui revient à l'humain
-- [ ] La raison gardée d'un refus ne porte pas la ligne de négociation de git
+- [x] Une branche que l'origine a refusé de supprimer ne revient qu'une fois dans ce qui revient à l'humain
+- [x] La raison gardée d'un refus ne porte pas la ligne de négociation de git

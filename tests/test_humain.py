@@ -193,6 +193,48 @@ class TestBranchesASupprimer(unittest.TestCase):
             humain.a_faire(self.projet)
         self.assertEqual(origine.call_count, 0)
 
+    def test_une_branche_dont_le_contenu_est_arrive_par_un_autre_commit_est_proposee_en_le_disant(self):
+        """B-0445 : chez chess, des branches dont chaque fichier était déjà,
+        identique, dans la branche par défaut, arrivé par un autre commit,
+        ne revenaient à l'humain qu'inactives, à examiner."""
+        from socle import branches
+
+        source = self.dossier / "source"
+        git(source, "switch", "-q", "-c", "squash", "main")
+        (source / "g").write_text("réseau")
+        git(source, "add", "g")
+        git(source, "commit", "-qm", "séance")
+        git(source, "switch", "-q", "-c", "differente", "main")
+        (source / "h").write_text("à livrer")
+        git(source, "add", "h")
+        git(source, "commit", "-qm", "travail")
+        git(source, "switch", "-q", "main")
+        (source / "g").write_text("réseau")
+        git(source, "add", "g")
+        git(source, "commit", "-qm", "le même contenu, par un autre commit")
+        git(self.clone, "fetch", "-q", "origin")
+        self.assertEqual(humain.branches_au_contenu_dans_le_defaut(self.projet), ["squash"])
+        self.assertNotIn("squash", humain.branches_a_supprimer(self.projet))
+        self.assertNotIn("squash", [b for b, _ in branches.candidates(self.projet)])
+        (self.clone / "memory").mkdir()
+        quoi = [e.quoi for e in humain.a_faire(self.projet)]
+        self.assertTrue(any(q.startswith("supprimer la branche distante `squash` : chacun des fichiers") for q in quoi),
+                        quoi)
+        self.assertFalse(any("`differente`" in q and q.startswith("supprimer") for q in quoi), quoi)
+        # La revue de L-0077 : un `git diff` en échec (un clone partiel sans
+        # ses arbres) ne dit rien, et aucune branche n'est donnée à supprimer.
+        from unittest import mock
+        from socle import utils as outils
+
+        vrai_git = outils.git
+
+        def diff_en_echec(racine, *args, **kw):
+            if args and args[0] == "diff":
+                raise outils.ErreurGit("fatal: arbre absent")
+            return vrai_git(racine, *args, **kw)
+        with mock.patch.object(outils, "git", diff_en_echec):
+            self.assertEqual(humain.branches_au_contenu_dans_le_defaut(self.projet), [])
+
     def test_une_branche_non_fusionnee_et_inactive_se_signale(self):
         """B-0112 : les branches de session du pilote, jamais livrées,
         restaient sans que personne ne les signale."""

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0433 — Le hook avant push lance les étapes de l'adaptateur quand la plage qui part ne change que la mémoire : des minutes à chaque push de mémoire seule
 
-> statut : ouvert · origine : J-2026-12-08-E · priorité : haute · lu : backlog@b26337bc
+> statut : fait · origine : J-2026-12-08-E · priorité : haute · lu : backlog@b26337bc · ref : ce commit
 
 Le retour 3 de chess du 8 décembre (J-2026-12-08-E) : sa mise à jour a
 poussé quatre fois, dont trois plages de mémoire seule, et le hook avant
@@ -26,7 +26,8 @@ laissés dans l'arbre jusqu'à la réponse).
 Les étapes de l'adaptateur jugent le code et les tests. Une plage dont
 chaque commit ne change que des fichiers de la mémoire, que les étapes
 ne lisent pas (B-0086), laisse partir le code que la branche distante,
-ou la base pour une branche neuve, porte déjà : jugé à son propre push,
+ou, pour une branche neuve, la base et les autres branches de
+l'origine, portent déjà : jugé à son propre push,
 et par la CI, qui refait tout avant la fusion. Un commit qui change à la
 fois la mémoire et un autre fichier ne fait pas une plage de mémoire
 seule. Ce que l'arbre a sans le commiter ne part pas : les étapes ne le
@@ -36,5 +37,5 @@ chercherait à passer : la CI de la pull request reste exigée.
 
 ## Satisfait quand
 
-- [ ] Un push dont la plage qui part ne change que des fichiers de la mémoire ne lance pas les étapes de l'adaptateur, et le dit ; les contrôles du socle s'y jugent comme avant
-- [ ] Un push dont la plage change un fichier hors de la mémoire lance les étapes comme avant
+- [x] Un push dont la plage qui part ne change que des fichiers de la mémoire ne lance pas les étapes de l'adaptateur, et le dit ; les contrôles du socle s'y jugent comme avant
+- [x] Un push dont la plage change un fichier hors de la mémoire lance les étapes comme avant

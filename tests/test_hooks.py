@@ -1374,6 +1374,168 @@ class TestHooksGitPendantUneMiseAJour(unittest.TestCase):
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestAvantPushSurLaMemoireSeule(unittest.TestCase):
+    """B-0433 : chez chess, le 8 décembre, trois des quatre push de la mise
+    à jour ne changeaient que la mémoire, et le hook avant push lançait
+    chaque fois les étapes rapides de l'adaptateur (`cargo test`, 2 min 30) ;
+    dans l'atelier, 291,9 s pour pousser le seul retrait d'une passation.
+    Une plage dont chaque commit ne change que la mémoire ne les lance plus,
+    et le dit ; les contrôles du socle s'y jugent comme avant."""
+
+    NON_LANCEES = "socle — étapes de l'adaptateur non lancées : chaque commit qui part ne change que la mémoire " \
+                  "(`memory/`)"
+
+    def setUp(self):
+        self.enterContext(unittest.mock.patch.dict(os.environ))
+        os.environ.pop("CLAUDECODE", None)
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-push-memoire-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        self.git("init", "-q", "-b", "main")
+        (self.racine / "calc.py").write_text("x = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        self.journal = next((self.racine / "memory/journal").glob("*.md")).read_text().split("## ", 2)[1].split()[0]
+        self.commit("base")
+        self.git("checkout", "-q", "-b", "travail")
+        # La branche distante, déjà poussée.
+        self.distant = self.tete()
+
+    def git(self, *args) -> str:
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.racine,
+                              check=True, capture_output=True, text=True).stdout
+
+    def commit(self, message: str):
+        self.git("add", "-A")
+        self.git("commit", "-qm", message, "--no-verify")
+
+    def tete(self) -> str:
+        return self.git("rev-parse", "HEAD").strip()
+
+    def changer_la_memoire(self, n: int = 1):
+        actif = self.racine / "memory/active.md"
+        actif.write_text(actif.read_text() + f"\nUne étape de plus ({n}).\n")
+
+    def changer_le_code(self, n: int = 2):
+        (self.racine / "calc.py").write_text(f"x = {n}\n")
+
+    def lot_d_avant(self):
+        """Un lot au format d'avant ADR-0083, que `memoire.formes` refuse."""
+        (self.racine / "memory/backlog/B-0001-essai.md").write_text(
+            f"<!-- socle: couche=backlog zone=publique -->\n# B-0001 — Un lot d'avant\n\n"
+            f"> statut : ouvert · origine : {self.journal} · forme : lot\n\nPour l'essai.\n")
+
+    def pousser(self, distant: str | None = None) -> tuple[int, str, int]:
+        """Le hook avant push sur le push de `travail` vers son homonyme :
+        son code, sa sortie, et combien de fois il a lancé les étapes."""
+        appels = []
+        ligne = f"refs/heads/travail {self.tete()} refs/heads/travail {distant or self.distant}\n"
+        sortie = io.StringIO()
+        with unittest.mock.patch("sys.stdin", io.StringIO(ligne)), \
+                unittest.mock.patch.object(verification, "etapes_rapides", lambda *a, **k: appels.append(1)), \
+                contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(sortie):
+            code = hooks.git_pre_push(config.Projet.charger(self.racine))
+        return code, sortie.getvalue(), len(appels)
+
+    def memoire_seule(self, *lignes: str) -> bool:
+        return hooks.plage_de_memoire_seule(config.Projet.charger(self.racine), list(lignes), self.distant)
+
+    def test_une_plage_de_memoire_seule_ne_lance_pas_les_etapes_et_le_dit(self):
+        self.changer_la_memoire(1)
+        self.commit("La mémoire")
+        self.changer_la_memoire(2)
+        self.commit("La mémoire, encore")
+        code, sortie, appels = self.pousser()
+        self.assertEqual((code, appels), (0, 0), sortie)
+        self.assertIn(self.NON_LANCEES, sortie)
+        self.assertEqual(len(sortie.splitlines()), 1, sortie)
+        # Une branche neuve se juge contre la base.
+        code, sortie, appels = self.pousser("0" * 40)
+        self.assertEqual((code, appels), (0, 0), sortie)
+        self.assertIn(self.NON_LANCEES, sortie)
+        # Un contrôle du socle en échec refuse encore le push.
+        self.lot_d_avant()
+        self.commit("Un lot d'avant")
+        code, sortie, appels = self.pousser()
+        self.assertEqual((code, appels), (1, 0), sortie)
+        self.assertIn(self.NON_LANCEES, sortie)
+        self.assertIn("memory/backlog/B-0001-essai.md", sortie)
+
+    def test_une_branche_neuve_partie_de_celle_d_une_autre_session_ne_juge_que_ses_propres_commits(self):
+        """La revue de L-0077 : le cas mesuré dans l'atelier (J-2026-12-08-E),
+        une branche neuve partie de la branche poussée de la session d'avant,
+        qui porte du code ; seul le retrait de la passation partait. Jugée
+        depuis la base, la plage comptait le code de l'autre session."""
+        nul = "0" * 40
+        self.changer_le_code(2)
+        self.commit("Le code de la session d'avant, déjà poussé sur sa branche")
+        avant = self.tete()
+        self.changer_la_memoire(1)
+        self.commit("Le retrait de la passation")
+        ligne = f"refs/heads/neuve {self.tete()} refs/heads/neuve {nul}"
+        # Le code de la session d'avant n'est sur aucune branche de l'origine :
+        # il part avec la branche neuve, et les étapes tournent.
+        self.assertFalse(self.memoire_seule(ligne))
+        self.git("update-ref", "refs/remotes/origin/session-d-avant", avant)
+        self.assertTrue(self.memoire_seule(ligne))
+        code, sortie, appels = self.pousser(nul)
+        self.assertEqual((code, appels), (0, 0), sortie)
+        self.assertIn(self.NON_LANCEES, sortie)
+
+    def test_une_plage_qui_change_un_fichier_hors_de_la_memoire_lance_les_etapes(self):
+        """Le témoin sain : un commit de code dans la plage, ou un commit qui
+        change à la fois la mémoire et le code, et les étapes tournent."""
+        self.changer_la_memoire(1)
+        self.commit("La mémoire")
+        self.changer_le_code(2)
+        self.commit("Le code")
+        code, sortie, appels = self.pousser()
+        self.assertEqual((code, appels), (0, 1), sortie)
+        self.assertNotIn("étapes de l'adaptateur non lancées", sortie)
+        self.distant = self.tete()
+        self.changer_la_memoire(2)
+        self.changer_le_code(3)
+        self.commit("La mémoire et le code")
+        code, sortie, appels = self.pousser()
+        self.assertEqual((code, appels), (0, 1), sortie)
+        self.assertNotIn("étapes de l'adaptateur non lancées", sortie)
+
+    def test_ce_qui_ne_fait_pas_une_plage_de_memoire_seule(self):
+        # La mémoire, telle que la marque des étapes rapides la met à part.
+        self.assertEqual(verification.hors_des_etapes(config.Projet.charger(self.racine)), ("memory/",))
+        base = self.distant
+        self.changer_la_memoire(1)
+        self.commit("La mémoire")
+        tete = self.tete()
+        pousse = f"refs/heads/travail {tete} refs/heads/travail {base}"
+        self.assertTrue(self.memoire_seule(pousse))
+        # Une suppression ne compte pas ; seule, rien ne part.
+        suppression = f"(delete) {'0' * 40} refs/heads/vieille {base}"
+        self.assertTrue(self.memoire_seule(suppression, pousse))
+        self.assertFalse(self.memoire_seule(suppression))
+        # Rien à lire, une ligne illisible, une plage vide, un commit distant
+        # que ce clone n'a pas.
+        self.assertFalse(self.memoire_seule())
+        self.assertFalse(self.memoire_seule(pousse, f"refs/heads/autre {tete}"))
+        self.assertFalse(self.memoire_seule(f"refs/heads/travail {tete} refs/heads/travail {tete}"))
+        self.assertFalse(self.memoire_seule(f"refs/heads/travail {tete} refs/heads/travail {'1' * 40}"))
+        # Un push forcé : le commit distant n'est pas un ancêtre du local, et
+        # le code qui part n'est plus le sien.
+        self.changer_le_code(2)
+        self.commit("Le code")
+        code = self.tete()
+        self.git("reset", "-q", "--hard", tete)
+        self.assertFalse(self.memoire_seule(f"refs/heads/travail {tete} refs/heads/travail {code}"))
+        # Un commit de fusion se compare à chacun de ses parents : celui-ci
+        # change, en résolvant la fusion, le code que la branche distante
+        # porte.
+        self.git("merge", "-q", "--no-ff", "--no-commit", code)
+        self.changer_le_code(3)
+        self.commit("La fusion")
+        self.assertEqual(len(self.git("rev-list", "--parents", "-1", "HEAD").split()), 3)
+        self.assertFalse(self.memoire_seule(f"refs/heads/travail {self.tete()} refs/heads/travail {code}"))
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestOutilsEnSessionCloud(unittest.TestCase):
     """D-0048 : en session cloud, le conteneur repart de zéro, et le pilote
     n'avait pas pytest ; le hook de démarrage installe les outils de
