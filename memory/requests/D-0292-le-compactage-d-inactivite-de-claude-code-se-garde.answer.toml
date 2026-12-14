@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0292-le-compactage-d-inactivite-de-claude-code-se-garde.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-14"
+canal = "conversation"
+citation = "Ok garder l'option, consigne-le ici"
+empreinte = "sha256:414529f9897c329d5063914fbd926f1d5ad6ecf4474a1458b3f2d6e1d23a2286"
