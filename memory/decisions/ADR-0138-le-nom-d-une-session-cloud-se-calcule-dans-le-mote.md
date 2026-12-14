@@ -23,8 +23,8 @@ fin d'un tour (`running` quand un réveil, une CI ou un sous-agent fait
 continuer le travail sans l'humain), et le sujet s'il ne prend pas
 celui du lot ; le moteur donne le reste : l'heure du premier
 enregistrement de la transcription de la session, le dépôt, le lot en
-cours, ou le prochain pour une session programmée, et le sujet tiré de
-son titre.
+cours, sinon le dernier clos depuis le départ de la session, ou le
+prochain pour une session programmée, et le sujet tiré de son titre.
 
 L'heure se lit dans le fuseau de l'humain : `--tz`, sinon
 `[sessions] timezone` des garde-fous, sinon celui de la machine, UTC

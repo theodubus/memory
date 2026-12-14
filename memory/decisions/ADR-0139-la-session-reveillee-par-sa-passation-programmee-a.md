@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0139 — La session réveillée par sa passation programmée archive à son premier tour les sessions terminées de sa chaîne ; l'étape de la chaîne le dit
 
-> statut : acceptée · date : 2026-12-14 · source : B-0441@ae0b1bf7, T-0292@0c36486c, D-0289@d16b6147, J-2026-12-14-S@936570af · lu : decisions@d1bee16f
+> statut : acceptée · date : 2026-12-14 · source : B-0441@ae0b1bf7, T-0292@ab1ade9d, D-0289@d16b6147, J-2026-12-14-S@936570af · lu : decisions@d1bee16f
 
 ## Contexte
 
@@ -21,8 +21,8 @@ pleins (D-0289).
 La session réveillée par sa passation programmée archive, à son premier
 tour, les sessions terminées de sa chaîne : de créatrice en créatrice
 (`parent_session_id`), jusqu'à la première archivée ou sans créatrice,
-chacune dont `status_bucket` est `completed` et qu'aucune tâche
-programmée ne vise ; elle se garde. Une session pas encore terminée se
+chacune dont `status_bucket` est `completed`, sans travail non poussé
+(`unpushed_work`) et qu'aucune tâche programmée ne vise ; elle se garde. Une session pas encore terminée se
 saute, et la suivante la prendra.
 
 La liste de l'humain est celle que la demande veut : pendant l'attente,
@@ -38,6 +38,8 @@ qu'attendent deux tests de la garde.
 Quelques appels au premier tour d'une session programmée, sur un
 contexte encore petit : la créatrice et son ancêtre lus, les tâches
 programmées listées, une archive. Une session que l'humain ouvre n'a pas
-de créatrice et n'archive rien. Archiver se défait
-(`unarchive_session`). Défaire la règle : retirer la phrase du gabarit
+de créatrice et n'archive rien. Archiver se défait pour la conversation
+(`unarchive_session`), pas pour le conteneur, qu'il libère : la revue du lot
+qui la pose a fait garder une session qui a du travail non poussé, que son
+archive perdrait. Défaire la règle : retirer la phrase du gabarit
 des étapes.

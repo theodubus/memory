@@ -24,8 +24,8 @@ session (ADR-0139).
 L'étape : remonter de créatrice en créatrice (`parent_session_id` de
 `get_session`) jusqu'à la première session archivée ou sans créatrice ;
 archiver (`archive_session`) chacune qui est terminée,
-`status_bucket` à `completed` et aucune tâche programmée qui la vise
-(`list_triggers`) ; le récap nomme les sessions archivées.
+`status_bucket` à `completed`, sans travail non poussé (`unpushed_work`)
+et aucune tâche programmée qui la vise (`list_triggers`) ; le récap nomme les sessions archivées.
 
 ## Fait quand
 

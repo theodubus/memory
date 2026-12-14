@@ -23,7 +23,8 @@ s'allongeait de toutes. L'étape « Chaîne » de la reprise, que la garde
 imprime, fait désormais archiver à la session réveillée par la tâche
 programmée les sessions terminées de sa chaîne, de créatrice en
 créatrice jusqu'à la première déjà archivée, en sautant celles qui
-travaillent, attendent l'humain ou qu'une tâche programmée vise ; elle
+travaillent, attendent l'humain, ont du travail non poussé ou qu'une
+tâche programmée vise ; elle
 se garde, et le récap les nomme.
 
 À faire : rien.
@@ -60,8 +61,8 @@ session-title <statut> [sujet]` calcule désormais le nom
 `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>` : quatre statuts,
 ce que l'humain doit faire (⏳ `scheduled`, ▶️ `running`, ✋ `yours`,
 ✅ `done`, avec `--next` pour `→ <heure>` d'une suite programmée), l'heure
-de départ de la session lue dans sa transcription, le lot en cours et
-son sujet. La garde d'une passation programmée imprime le nom ⏳ de la
+de départ de la session lue dans sa transcription, le lot en cours, ou
+le dernier clos depuis ce départ, et son sujet. La garde d'une passation programmée imprime le nom ⏳ de la
 session à créer (`titre :`), que `socle-handoff` passe à
 `create_session` ; `socle-resume` fait nommer la session à la fin de
 chaque tour qui agit. L'heure se lit dans le fuseau de

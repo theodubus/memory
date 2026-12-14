@@ -167,16 +167,27 @@ class TestLaCommande(unittest.TestCase):
                                      "--tz", "UTC"),
                          (0, "✅ 14/12 20h04 · chess · L-0001 · L'entrée L-0001 → 15/12 00h35", ""))
 
-    def test_sans_lot_en_cours_le_nom_n_en_dit_aucun(self):
-        commiter(self.racine, "le lot fini", dict([
-            entree("T-0001", "fait", meta="besoin : B-0001"),
-            entree("L-0001", "fait", meta="après : T-0001"),
-            entree("T-0002", meta="besoin : B-0001"),
-            entree("L-0002", meta="après : T-0002"),
-        ]))
-        git(self.racine, "rm", "-q", "memory/backlog/T-0001-essai.md", "memory/backlog/L-0001-essai.md")
-        git(self.racine, "commit", "-q", "-m", "rangé")
-        self.assertEqual(self.lancer("done", "--start", "2026-12-14T20:04:00Z")[1], "✅ 14/12 21h04 · chess")
+    def test_sans_lot_en_cours_le_dernier_lot_clos_depuis_le_depart_puis_aucun(self):
+        """Revue de L-0079 : le lot se clôt avant la fin du tour qui le livre,
+        que le nom suit ; sans lot en cours, le nom garde le dernier lot clos
+        depuis le départ de la session, rangé dans l'arbre puis commité, et
+        n'en dit aucun quand aucun ne s'est clos depuis (`dernier_lot_clos`)."""
+        for chemin, texte in dict([entree("T-0001", "fait", meta="besoin : B-0001"),
+                                   entree("L-0001", "fait", meta="après : T-0001"),
+                                   entree("T-0002", meta="besoin : B-0001"),
+                                   entree("L-0002", meta="après : T-0002")]).items():
+            (self.racine / chemin).parent.mkdir(parents=True, exist_ok=True)
+            (self.racine / chemin).write_text(texte, encoding="utf-8")
+        (self.racine / "memory/backlog/T-0001-essai.md").unlink()
+        (self.racine / "memory/backlog/L-0001-essai.md").unlink()
+        # Clos dans l'arbre, pas encore commité.
+        self.assertEqual(self.lancer("done", "--start", "2026-12-14T20:04:00Z")[1],
+                         "✅ 14/12 21h04 · chess · L-0001 · L'entrée L-0001")
+        commiter(self.racine, "le lot fini", {}, date=datetime(2026, 12, 14, 21, 0, tzinfo=timezone.utc))
+        self.assertEqual(self.lancer("done", "--start", "2026-12-14T20:04:00Z")[1],
+                         "✅ 14/12 21h04 · chess · L-0001 · L'entrée L-0001")
+        # Aucun lot clos depuis un départ plus tardif.
+        self.assertEqual(self.lancer("done", "--start", "2026-12-14T22:00:00Z")[1], "✅ 14/12 23h00 · chess")
         # La session programmée mène le prochain lot.
         self.assertEqual(self.lancer("scheduled", "--start", "2026-12-14T20:04:00Z")[1],
                          "⏳ 14/12 21h04 · chess · L-0002 · L'entrée L-0002")

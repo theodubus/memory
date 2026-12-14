@@ -1029,16 +1029,18 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         acceptée imprime toujours, fait archiver à la session réveillée par
         la tâche programmée, et à elle seule, les sessions terminées qui la
         précèdent, de créatrice en créatrice jusqu'à la première archivée,
-        et seulement les terminées ; la session se garde."""
+        et seulement les terminées, sans travail non poussé, qu'archiver
+        perdrait avec le conteneur (revue de L-0079) ; la session se garde."""
         for langue, morceaux in (
                 ("fr", ("Réveillée par elle, archiver (`archive_session`) les sessions terminées de sa chaîne",
                         "(`parent_session_id` de `get_session`), jusqu'à la première archivée ou sans créatrice",
-                        "`status_bucket` est `completed` et qu'aucune tâche programmée ne vise (`list_triggers`)",
+                        "`status_bucket` est `completed`, sans travail non poussé (`unpushed_work`)",
+                        "et qu'aucune tâche programmée ne vise (`list_triggers`)",
                         "la session se garde")),
                 ("en", ("Woken by it, archive (`archive_session`) the finished sessions of its chain",
                         "(`parent_session_id` of `get_session`), up to the first archived one or one without a "
-                        "creator", "`status_bucket` is `completed` and that no scheduled task targets "
-                        "(`list_triggers`)", "the session keeps itself"))):
+                        "creator", "`status_bucket` is `completed`, with no unpushed work (`unpushed_work`)",
+                        "and that no scheduled task targets (`list_triggers`)", "the session keeps itself"))):
             texte = passation.textes_des_etapes(langue)["chaine"]
             for morceau in morceaux:
                 with self.subTest(langue=langue, morceau=morceau):

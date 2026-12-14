@@ -18,3 +18,6 @@ la consigne de ne pas rendre compte (T-0290) ; la façon d'arrêter, sous
 ### Passe 1 — 2026-12-14
 
 Commits : f5fa2755..596d8b23
+- Bloquant : le nom perdait le lot clos au tour même qui le livre
+- Bloquant : l'archivage de la chaîne ne gardait pas une session au travail non poussé, que son conteneur perdrait
+- Ouvre : rien

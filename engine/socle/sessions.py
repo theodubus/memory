@@ -135,16 +135,36 @@ def sujet_du_lot(titre: str) -> str:
     return titre.split(" : ", 1)[0].split(": ", 1)[0].strip()
 
 
-def lot(projet: config.Projet, statut: str) -> memoire.Entree | None:
+def lot(projet: config.Projet, statut: str, depuis: datetime | None = None) -> memoire.Entree | None:
     """Le lot du nom : pour une session programmée, le prochain lot que
-    l'état donne, qu'elle mènera ; sinon le lot en cours, et aucun quand
-    aucun ne l'est."""
+    l'état donne, qu'elle mènera ; sinon le lot en cours, et, sans lui, le
+    dernier lot clos depuis `depuis`, le départ de la session : le lot se
+    clôt avant la fin du tour qui le livre, que le nom suit (revue de
+    L-0079). Aucun quand aucun ne l'est."""
     mem = memoire.Memoire.charger(projet.racine)
     if statut == "scheduled":
         o = memoire.ordre(mem)
         return o.lot if o else None
     en_cours = [e for e in mem.entrees("L") if e.statut == "en-cours"]
-    return en_cours[0] if len(en_cours) == 1 else None
+    if en_cours:
+        return en_cours[0] if len(en_cours) == 1 else None
+    return dernier_lot_clos(projet, mem, depuis) if depuis else None
+
+
+def dernier_lot_clos(projet: config.Projet, mem: memoire.Memoire, depuis: datetime) -> memoire.Entree | None:
+    """Le lot clos le plus récemment depuis `depuis` : rangé avec les clos
+    dans l'arbre sans être encore commité, sinon par le commit le plus
+    récent qui l'a écrit depuis cet instant (sa date de commit)."""
+    clos = {e.fichier: e for e in mem.entrees("L") if e.statut in memoire.BACKLOG_CLOS}
+    if not clos:
+        return None
+    for ligne in outils.git(projet.racine, "status", "--porcelain", "--untracked-files=all", check=False).splitlines():
+        chemin = ligne[3:].split(" -> ")[-1].strip().strip('"')
+        if chemin in clos:
+            return clos[chemin]
+    journal = outils.git(projet.racine, "log", f"--since={depuis.astimezone(timezone.utc).isoformat()}",
+                         "--format=", "--name-only", "--", *clos, check=False)
+    return next((clos[c] for c in journal.splitlines() if c.strip() in clos), None)
 
 
 def _heure(t: datetime, avec_le_jour: bool) -> str:
@@ -186,7 +206,7 @@ def nom_de_la_session(projet: config.Projet, statut: str, sujet: str | None = No
     depart = depart or depart_de_la_session(projet.racine, environnement) or datetime.now(timezone.utc)
     entree = None
     if lot_ is None:
-        entree = lot(projet, statut)
+        entree = lot(projet, statut, depart)
         lot_ = entree.id if entree else None
     elif sujet is None:
         entree = memoire.Memoire.charger(projet.racine).entree(lot_)
