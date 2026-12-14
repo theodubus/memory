@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0444 — La session créée par une passation rend compte à sa créatrice, qui se réveille pour rien
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 5 de chess du 14 décembre (J-2026-12-14-A) : la plateforme
 demande à toute session créée par `create_session` d'envoyer un message
@@ -22,4 +22,4 @@ rendre compte ; son travail se lit dans la mémoire et son récap.
 
 ## Satisfait quand
 
-- [ ] La session que crée une passation programmée reçoit la consigne de ne pas rendre compte à sa créatrice
+- [x] La session que crée une passation programmée reçoit la consigne de ne pas rendre compte à sa créatrice

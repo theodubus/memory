@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0441 — Les sessions finies d'une chaîne de passations s'accumulent dans la liste de l'humain : personne ne les archive
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 2 de chess du 14 décembre (J-2026-12-14-A) : chaque passation
 programmée crée une session neuve, et personne n'archive les anciennes ;
@@ -29,5 +29,5 @@ remontée s'arrête au premier ancêtre déjà archivé. Archiver se défait
 
 ## Satisfait quand
 
-- [ ] Après une passation programmée, ou à la fin d'une chaîne, les sessions terminées qui l'ont précédée sont archivées, et la dernière reste
-- [ ] Une session dont un tour tourne, qui attend l'humain ou qu'une tâche programmée vise n'est pas archivée
+- [x] Après une passation programmée, ou à la fin d'une chaîne, les sessions terminées qui l'ont précédée sont archivées, et la dernière reste
+- [x] Une session dont un tour tourne, qui attend l'humain ou qu'une tâche programmée vise n'est pas archivée
