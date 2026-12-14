@@ -280,6 +280,54 @@ class TestApprobation(unittest.TestCase):
         controles_docs.copie(ctx, r)
         self.assertEqual([c.message for c in r.erreurs()], [])
 
+    def nouvelle_demande(self, *args) -> tuple[int, str]:
+        erreurs = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(erreurs):
+            code = cli.main(["--root", str(self.racine), "new", *args])
+        return code, erreurs.getvalue()
+
+    def test_la_demande_d_une_mise_a_jour_recoit_ses_lignes_d_empreinte(self):
+        """B-0434 : chez chess, les 38 lignes de la demande qui approuvait sa
+        mise à jour étaient extraites à la main de `socle check`, par `grep`
+        et `sed`. `new request --protected` les écrit dans « Éléments
+        cités », chacune avec l'empreinte que `protege.fichiers` attend."""
+        from socle import checks_ratchet as controles_cliquet, fingerprint as empreinte, requests as demandes
+
+        verrou = self.racine / ".socle/engine.lock"
+        verrou.write_text(verrou.read_text() + "# format noté\n")
+        self.assertEqual(self.nouvelle_demande("request", "Approuver la mise à jour du socle", "--protected")[0], 0)
+        texte = next((self.racine / "memory/requests").glob("D-*.md")).read_text()
+        projet = config.Projet.charger(self.racine)
+        section = texte.split("## Éléments cités\n\n", 1)[1].split("\n\n", 1)[0].splitlines()
+        attendues = [".github/workflows/socle.yml", ".socle/engine.lock"]
+        self.assertEqual(section, [f"- `{f}` {empreinte.courte(empreinte.fichier(self.racine / f))}"
+                                   for f in attendues])
+        self.assertTrue(all(demandes.ligne_d_empreinte(l, projet.chemins_proteges(), self.racine) for l in section))
+        # L'empreinte est celle que le refus cite, et le gabarit garde sa
+        # place pour les autres éléments.
+        r = Rapport()
+        controles_cliquet.proteges(contexte.Contexte(projet, etage="agent", base=self.base), r)
+        for ligne in section:
+            self.assertTrue(any(ligne.split()[-1] in c.message for c in r.erreurs("protege.fichiers")))
+        self.assertIn("<Chaque élément cité", texte)
+
+    def test_un_fichier_protege_supprime_s_y_ecrit_par_son_mot(self):
+        (self.racine / ".github/workflows/socle.yml").unlink()
+        self.assertEqual(self.nouvelle_demande("request", "Approuver la suppression", "--protected")[0], 0)
+        texte = next((self.racine / "memory/requests").glob("D-*.md")).read_text()
+        self.assertIn("## Éléments cités\n\n- `.github/workflows/socle.yml` supprimé\n\n", texte)
+
+    def test_sans_fichier_a_approuver_protected_refuse_sans_rien_ecrire(self):
+        git(self.racine, "checkout", "--", ".github/workflows/socle.yml")
+        code, erreurs = self.nouvelle_demande("request", "Approuver la mise à jour", "--protected")
+        self.assertEqual(code, 2)
+        self.assertIn("sans fichier protégé à approuver", erreurs)
+        self.assertEqual(list((self.racine / "memory/requests").glob("D-*.md")), [])
+        code, erreurs = self.nouvelle_demande("need", "Un besoin", "--protected")
+        self.assertEqual(code, 2)
+        self.assertIn("ne vaut que pour une demande", erreurs)
+        self.assertEqual(list((self.racine / "memory/backlog").glob("B-0002-*.md")), [])
+
 if __name__ == "__main__":
     unittest.main()
 

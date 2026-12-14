@@ -272,6 +272,25 @@ class TestMiseAJour(Base):
             anglais = installeur.et_maintenant(self.racine, True, ["protege.fichiers"])[0]
         self.assertIn("commits the protected files there only after the request", anglais)
 
+    def test_l_approbation_en_session_cloud_nomme_protected_et_dit_un_cas_par_sous_point(self):
+        """B-0434 : l'étape tenait en un paragraphe d'environ 1 500
+        caractères qui mêlait la branche qui exige la CI du socle, celle qui
+        ne l'exige pas et la session qui a dû ajouter le dépôt du socle ; et
+        les lignes de la demande se recopiaient à la main."""
+        for lg, attendus in (("fr", ("la branche par défaut exige la CI du socle :", "elle ne l'exige pas :",
+                                     "Une session qui a dû ajouter le dépôt du socle")),
+                             ("en", ("the default branch requires the socle CI:", "it does not require it:",
+                                     "A session that had to add the socle's repository"))):
+            with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": "true"}), messages.dans(lg):
+                etape = installeur.et_maintenant(self.racine, True, ["protege.fichiers"])[0]
+            tete, *sous_points = etape.split("\n     - ")
+            self.assertIn("--protected", tete)
+            self.assertNotIn("socle check` les donne", tete)
+            self.assertEqual(len(sous_points), 3)
+            for point, debut in zip(sous_points, attendus):
+                self.assertTrue(point.startswith(debut), point)
+                self.assertNotIn("\n", point)
+
     def test_le_code_de_sortie_distingue_l_attente_de_l_humain_d_un_echec(self):
         """B-0150 : sur le pilote, l'installeur rendait 1 pour une mise à
         jour réussie qui attendait l'approbation de ses fichiers protégés."""

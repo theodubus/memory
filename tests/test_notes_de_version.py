@@ -399,6 +399,58 @@ class TestALaMiseAJour(unittest.TestCase):
         sortie = installer(self.racine, self.racine / "engine", mode=config.MODE_AMONT)
         self.assertIn("mise à jour : moteur amont", sortie)
         self.assertNotIn("Notes de version", sortie)
+        self.assertNotIn("dernière note", sortie)
+        from socle import state as etat
+
+        self.assertEqual(etat.moteur_en_place(config.Projet.charger(self.racine)), [])
+
+    def test_la_ligne_de_mise_a_jour_dit_la_derniere_note_de_chaque_copie(self):
+        """B-0435 : chez chess, l'installeur a écrit « mise à jour : moteur
+        0.2.0 → 0.2.0 » pour vingt-huit notes nouvelles ; la version ne
+        bouge pas d'une distribution à l'autre tant que le socle est en
+        chantier."""
+        v = installeur.VERSION
+        installer(self.racine, self.source(garder=3), adoption=False)
+        sortie = installer(self.racine, MOTEUR)
+        self.assertIn(f"mise à jour : moteur {v} (dernière note {self.tous[-3]}) → {v} (dernière note "
+                      f"{self.tous[0]})", sortie)
+        self.assertNotEqual(self.tous[-3], self.tous[0])
+
+    def test_derniere_note_note_dite_et_ligne_de_mise_a_jour(self):
+        """Les trois pièces de la ligne : la note la plus récente par sa date
+        puis sa lettre, sa forme dite, et la ligne entière, qui reste celle
+        d'avant sans copie du moteur (`lues` à `None`, le mode amont)."""
+        self.assertEqual(installeur.derniere_note({"2026-11-30-d", "2026-12-14-a", "2026-11-30-z"}), "2026-12-14-a")
+        self.assertIsNone(installeur.derniere_note(set()))
+        self.assertEqual(installeur.note_dite("2026-12-14-a"), "dernière note 2026-12-14-a")
+        self.assertEqual(installeur.note_dite(None), "sans notes de version")
+        v = installeur.VERSION
+        self.assertEqual(installeur.ligne_de_mise_a_jour("amont", None, PAQUET), f"mise à jour : moteur amont → {v}")
+        self.assertEqual(installeur.ligne_de_mise_a_jour(v, {"2026-11-30-d"}, PAQUET),
+                         f"mise à jour : moteur {v} (dernière note 2026-11-30-d) → {v} (dernière note "
+                         f"{self.tous[0]})")
+
+    def test_une_copie_d_avant_sans_notes_le_dit_sans_en_inventer(self):
+        v = installeur.VERSION
+        installer(self.racine, self.source(), adoption=False)
+        sortie = installer(self.racine, MOTEUR)
+        self.assertIn(f"mise à jour : moteur {v} (sans notes de version) → {v} (dernière note {self.tous[0]})",
+                      sortie)
+
+    def test_l_etat_dit_la_derniere_note_de_la_copie_en_place(self):
+        """B-0435 : le verrou porte la version et l'empreinte, pas la
+        dernière note ; un prompt de mise à jour ne pouvait savoir la copie
+        en place que de l'agent qui le suit."""
+        from socle import state as etat
+
+        installer(self.racine, self.source(garder=3), adoption=False)
+        projet = config.Projet.charger(self.racine)
+        ligne = f"moteur   : {installeur.VERSION}, dernière note {self.tous[-3]}"
+        self.assertEqual(etat.moteur_en_place(projet), [ligne])
+        self.assertIn(ligne, etat.calculer(projet, contenus=False))
+        installer(self.racine, MOTEUR)
+        self.assertIn(f"dernière note {self.tous[0]}", etat.calculer(config.Projet.charger(self.racine),
+                                                                       contenus=False))
 
     def test_un_projet_en_anglais_les_recoit_en_anglais(self):
         installer(self.racine, self.source(), adoption=False, langue_memoire="en")

@@ -100,11 +100,14 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
 - Après la fusion, vérifier que la distribution a tourné
   (`.github/workflows/distribution.yml`).
 - Un lot qui change ce qu'un projet reçoit à la mise à jour complète
-  `docs/fabrication/chess/prompt-mise-a-jour.md` (J-2026-11-13-L). Le
-  prompt ne fait pas écrire un même texte dans deux entrées, que
-  `docs.copie` refuse : il dit laquelle le porte, l'autre y renvoyant ;
-  il ne fait pas vérifier sur un clone fabriqué ce qu'un test joue déjà
-  (J-2026-11-28-A) ; il fait nommer un fichier que git ne suit pas, le
+  `docs/fabrication/chess/prompt-mise-a-jour.md` et son pendant de
+  turtle_survival (J-2026-11-13-L). Le prompt ne suppose pas la copie
+  en place, que l'installeur dit à l'agent qui le suit (B-0435) : chacun
+  de ses points finit par les notes qu'il couvre, et ne vaut que si
+  l'installeur imprime l'une d'elles. Le prompt ne fait pas écrire un
+  même texte dans deux entrées, que `docs.copie` refuse : il dit
+  laquelle le porte, l'autre y renvoyant ; il ne fait pas vérifier sur
+  un clone fabriqué ce qu'un test joue déjà (J-2026-11-28-A) ; il fait nommer un fichier que git ne suit pas, le
   journal local des hooks par exemple, sans accents graves, que le
   contrôle de fin de tour refuserait (J-2026-11-28-D) ; un texte qu'il
   fait recopier dans une entrée tient en 5 000 octets ; sa porte,
