@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0293-je-retire-l-archivage-automatique-deja-livre-b-044.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = ""
+par = "Théo"
+date = "2026-12-14"
+canal = "conversation"
+citation = "Ok non laisse l'archivage"
+empreinte = "sha256:657b72561b9d2b809e132be7eeda743ca5d76d0502ad45d83f4b7a73c7dbe30d"
