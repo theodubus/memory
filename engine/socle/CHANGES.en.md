@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-c — The state gives to delete a branch whose content is already in the default branch
+
+A branch whose commits are missing from the default branch, but whose
+every changed file is already there, identical, brought by another
+commit (a squash merge, a redone commit), only reached the human after
+seven days, as inactive, “to deliver or delete”: up to them to check
+that nothing was lost. The state now gives it to delete at once, saying
+that only its own commits are lost with it; a branch of which the
+memory cites a commit only it keeps stays to examine. `socle
+prune-branches` does not delete it: deletion by the agent is still
+judged on commits.
+
+To do: nothing.
+
 ## 2026-12-14-b — A branch the origin refuses to delete reaches the human only once
 
 In a cloud session, the origin refuses `socle prune-branches` the

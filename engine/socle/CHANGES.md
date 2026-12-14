@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-c — L'état donne à supprimer une branche dont le contenu est déjà dans la branche par défaut
+
+Une branche dont les commits manquent à la branche par défaut, mais dont
+chaque fichier changé y est déjà, identique, arrivé par un autre commit
+(une fusion par squash, un commit refait), ne revenait à l'humain
+qu'après sept jours, comme inactive, « à livrer ou à supprimer » : à lui
+de vérifier que rien ne s'y perdait. L'état la donne désormais à
+supprimer tout de suite, en disant que seuls ses commits propres se
+perdent avec elle ; une branche dont la mémoire cite un commit qu'elle
+seule garde reste à examiner. `socle prune-branches` ne la supprime pas :
+la suppression par l'agent reste jugée sur les commits.
+
+À faire : rien.
+
 ## 2026-12-14-b — Une branche que l'origine refuse de supprimer ne revient qu'une fois à l'humain
 
 En session cloud, l'origine refuse à `socle prune-branches` la
