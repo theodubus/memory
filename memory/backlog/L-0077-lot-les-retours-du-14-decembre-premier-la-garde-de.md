@@ -17,3 +17,9 @@ passation et le hook avant push : revue adversariale. Les autres
 besoins du tri (B-0434, B-0435, B-0438, B-0439, B-0441 à B-0444) vont aux
 lots suivants : l'installeur, puis la fin de tour et les sessions
 cloud ; une seule mise à jour des pilotes après eux.
+
+## Revues
+
+### Passe 1 — 2026-12-14
+
+Commits : 14a935bf..123f486b
