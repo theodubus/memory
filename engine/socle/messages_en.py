@@ -4971,4 +4971,10 @@ MESSAGES: dict[str, str] = {
     "le fuseau de l'humain (IANA) ; par défaut, `[sessions] timezone` des garde-fous, sinon celui de la machine":
         "the human's time zone (IANA); by default, `[sessions] timezone` of the guardrails, otherwise the "
         "machine's",
+    "consigne : {texte}":
+        "instruction: {texte}",
+    "Ne rends pas compte à la session qui t'a créée, ni par un message ni autrement : ton travail se lit dans la "
+    "mémoire et dans ton récap.":
+        "Do not report back to the session that created you, by a message or otherwise: your work is read in the "
+        "memory and in your recap.",
 }

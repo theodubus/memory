@@ -1062,6 +1062,11 @@ def cmd_handoff(args) -> int:
             print(trad("titre : {nom}", nom=sessions.nom_de_la_session(projet, "scheduled", depart=depart)))
         except sessions.NomRefuse as refus:
             print(trad("titre : incalculable — {raison}", raison=refus))
+        # La consigne de la session à créer (`append_system_prompt`, B-0444) :
+        # la plateforme lui fait rendre compte à sa créatrice, sauf avis
+        # contraire ; après une passation, personne ne lit ce compte rendu,
+        # qui réveille pourtant la créatrice.
+        print(trad("consigne : {texte}", texte=passation.consigne_de_la_session_creee()))
     if p.attente:
         print(p.attente)
     # Chaque étape de la reprise, numérotée : la session neuve les suit sans

@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-i — La session que crée une passation programmée ne rend plus compte à sa créatrice
+
+La plateforme fait rendre compte à sa créatrice toute session créée par
+`create_session`, sauf avis contraire : après une passation, la
+créatrice a fini, et ce message la réveillait pour rien, son contexte
+entier relu, quelque 4 dollars au prix public à chaque passation chez
+chess. La garde d'une passation programmée imprime désormais, après le
+nom de la session à créer, `consigne :` le texte que `socle-handoff`
+lui passe en `append_system_prompt` : ne pas rendre compte, son travail
+se lisant dans la mémoire et dans son récap.
+
+À faire : rien.
+
 ## 2026-12-14-h — Le nom d'une session cloud dit son statut, son heure, son dépôt, son lot et son sujet
 
 Parmi les sessions de l'humain, qui mêlent plusieurs dépôts, le nom

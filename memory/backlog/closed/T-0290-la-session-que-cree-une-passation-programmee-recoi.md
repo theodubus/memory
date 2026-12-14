@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0290 — La session que crée une passation programmée reçoit, de la garde, la consigne de ne pas rendre compte à sa créatrice
 
-> statut : ouvert · origine : J-2026-12-14-S · besoin : B-0444 · lu : backlog@07bfc71c
+> statut : fait · origine : J-2026-12-14-S · besoin : B-0444 · lu : backlog@07bfc71c · ref : ce commit
 
 Un commit, après T-0289. Où va chaque part, et ses octets (D-0289) :
 
@@ -17,4 +17,4 @@ Un commit, après T-0289. Où va chaque part, et ses octets (D-0289) :
 
 ## Fait quand
 
-- [ ] La garde d'une passation programmée en attente imprime la consigne, que `socle-handoff` fait passer en `append_system_prompt` ; un test le prouve
+- [x] La garde d'une passation programmée en attente imprime la consigne, que `socle-handoff` fait passer en `append_system_prompt` ; un test le prouve

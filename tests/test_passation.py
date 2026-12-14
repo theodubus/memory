@@ -1432,11 +1432,22 @@ class TestLaPassationProgrammee(Depots):
         # L'origine, un dépôt local, n'a pas d'adresse web : le dépôt se nomme
         # par son dossier.
         self.assertIn(f"\ntitre : ⏳ {heure} · partante · L-0001 · L'entrée L-0001\n", sortie)
-        # Sans départ, ni nom ni heure.
+        # T-0290 (B-0444) : la consigne de ne pas rendre compte à la session
+        # créatrice, que `socle-handoff` passe en `append_system_prompt`.
+        self.assertIn(f"\nconsigne : {passation.consigne_de_la_session_creee()}\n", sortie)
+        self.assertIn("Ne rends pas compte à la session qui t'a créée", passation.consigne_de_la_session_creee())
+        skill = (Path(templates.__file__).parent / "skills/socle-handoff/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`title` et `append_system_prompt`, le `titre` et la `consigne` que la garde imprime",
+                      " ".join(skill.split()))
+        with messages.dans("en"):
+            self.assertIn("Do not report back to the session that created you", passation.consigne_de_la_session_creee())
+        # Sans départ, ni nom ni heure, ni consigne.
         passation.ecrire(self.projet(self.partante), maintenant=HEURE)
         commiter(self.partante, "la passation reprise par l'humain", {})
         git(self.partante, "push", "-q", "origin", "travail")
-        self.assertNotIn("titre :", self.lancer(self.partante, "check")[1])
+        sortie = self.lancer(self.partante, "check")[1]
+        self.assertNotIn("titre :", sortie)
+        self.assertNotIn("consigne :", sortie)
 
     def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
         commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),

@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-i — The session that a scheduled handoff creates no longer reports back to its creator
+
+The platform has any session created by `create_session` report back to
+its creator, unless told otherwise: after a handoff, the creator is
+done, and that message woke it up for nothing, its whole context read
+again, some 4 dollars at public prices on each handoff at chess. The
+guard of a scheduled handoff now prints, after the name of the session
+to create, `instruction:` the text that `socle-handoff` passes to it as
+`append_system_prompt`: not to report back, its work being read in the
+memory and in its recap.
+
+To do: nothing.
+
 ## 2026-12-14-h — The name of a cloud session gives its status, its time, its repository, its batch and its subject
 
 Among the human's sessions, which mix several repositories, the name of
