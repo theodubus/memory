@@ -372,3 +372,26 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > Faire dépendre de la taille du lot suivant
 
 — D-0276 : sa réponse à la question du seuil de C-0026@f0e909fe, levée, sur les mesures de J-2026-12-07-I.
+
+## C-0035 — Sortie de JA-0006 : Théo déclare le socle stable ; la question lui est posée après chaque tour de retours
+
+> statut : en vigueur · source : D-0290, J-2026-12-14-P · date : 2026-12-14
+
+> Ok pour les trois choses que tu proposes (et donc les deux règles)
+
+— D-0290 : sa réponse à la règle proposée, « Le jalon se ferme quand
+Théo déclare le socle stable : il a assez travaillé sur des projets et
+n'a plus de gêne majeure à l'usage. L'agent lui pose la question après
+chaque tour de retours des pilotes. » Elle remplace les cinq critères de
+D-0249 comme condition de sortie ; le coût fixe sort du jalon et reste
+mesuré.
+
+## C-0036 — Une gêne que Théo nomme lui-même n'est jamais écartée ni mise en réserve sans le lui demander
+
+> statut : en vigueur · source : D-0291, J-2026-12-14-P · date : 2026-12-14
+
+> Ok pour les trois choses que tu proposes (et donc les deux règles)
+
+— D-0291 : sa réponse à la règle proposée, « Une gêne que Théo nomme
+lui-même, en tant qu'utilisateur, n'est jamais écartée ni mise en
+réserve sans le lui demander. »

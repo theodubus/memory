@@ -76,6 +76,9 @@ Un sujet sort dès qu'une de ces exclusions s'applique.
 
 - En cas de doute, le sujet n'entre pas. Un sujet écarté ou abandonné
   revient s'il est vu en usage réel.
+- Une gêne que l'humain nomme lui-même, en tant qu'utilisateur, n'est
+  jamais écartée ni mise en réserve sans le lui demander (D-0291) : ce
+  qui gêne l'humain à l'usage est ce que le tri doit le moins manquer.
 - Les bloquants d'une revue (un critère contredit, une régression, une
   perte de données) se corrigent dans le lot ; ses autres constats
   passent ces tests comme le reste.

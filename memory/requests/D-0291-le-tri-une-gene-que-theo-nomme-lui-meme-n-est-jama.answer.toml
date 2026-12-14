@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0291-le-tri-une-gene-que-theo-nomme-lui-meme-n-est-jama.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-14"
+canal = "conversation"
+citation = "Ok pour les trois choses que tu proposes (et donc les deux règles)"
+empreinte = "sha256:a66125c2fdd839d188327fd433d2dceedcb109931a14ee0a56b995e36874e884"
