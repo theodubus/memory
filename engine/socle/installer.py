@@ -806,6 +806,34 @@ def notes_deja_lues(cible: Path, dossier_moteur: str) -> set[str]:
             for ident, _ in entrees_des_notes(outils.git(cible, "show", f"{commit}:{c}", check=False))}
 
 
+def derniere_note(identifiants) -> str | None:
+    """La plus récente des notes de version `identifiants` : la date, puis
+    la lettre, comme leur ordre dans les notes ; `None` sans note."""
+    return max(identifiants, default=None)
+
+
+def note_dite(identifiant: str | None) -> str:
+    """La dernière note d'une copie du moteur, telle que l'installeur et
+    l'état la disent (B-0435)."""
+    return (trad("dernière note {note}", note=identifiant) if identifiant
+            else trad("sans notes de version"))
+
+
+def ligne_de_mise_a_jour(avant: str, lues: set[str] | None, paquet: Path) -> str:
+    """La ligne qui dit la mise à jour du moteur : sa version d'avant et
+    la nouvelle, puis, quand le projet a une copie du moteur (`lues`, ses
+    notes d'avant, n'est pas `None`), la dernière note de version de chaque
+    copie, celle d'avant et celle de `paquet`, le dossier `socle` de la
+    nouvelle : la version ne bouge pas d'une distribution à l'autre tant que
+    le socle est en chantier, et « 0.2.0 → 0.2.0 » ne disait pas ce que
+    la mise à jour apportait (B-0435)."""
+    if lues is None:
+        return trad("mise à jour : moteur {avant} → {version}", avant=avant, version=VERSION)
+    nouvelle = derniere_note(identifiants_des_notes(paquet))
+    return trad("mise à jour : moteur {avant} ({note_avant}) → {version} ({note})", avant=avant, version=VERSION,
+                note_avant=note_dite(derniere_note(lues)), note=note_dite(nouvelle))
+
+
 def notes_nouvelles(deja: set[str], paquet: Path, lg: str = "fr") -> list[tuple[str, str]]:
     """Les entrées des notes de version du moteur `paquet`, dans la langue
     `lg`, que `deja` ne nomme pas : ce que la copie nouvelle du moteur a en
@@ -1553,9 +1581,15 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
     journal += sous_dossiers_sans_adaptateur(cible, langages | {c[2] for c in charges}
                                              | langages_en_place(cible, ch),
                                              sorted(set(poses_sans_cle) | set(adaptateurs_sans_langage(cible, ch))))
+    # Les notes de version de la copie du moteur que le projet a, lues dans
+    # le dernier commit avant qu'elle ne soit remplacée : la mise à jour
+    # donne celles que la copie nouvelle a en plus (ADR-0078), relancée
+    # avant son commit comme au premier passage (B-0225), et la ligne de la
+    # mise à jour nomme la dernière de chaque copie (B-0435).
+    lues = (notes_deja_lues(cible, str(ancien.get("engine_dir") or ch.moteur))
+            if ancien and mode != config.MODE_AMONT else None)
     if ancien:
-        journal.append(trad("mise à jour : moteur {avant} → {version}", avant=ancien.get("version", "amont"),
-                            version=VERSION))
+        journal.append(ligne_de_mise_a_jour(ancien.get("version", "amont"), lues, source / "socle"))
         # Le backlog en quatre formes (ADR-0083), puis les entrées closes
         # hors des ouvertes : à la mise à jour, puis par `socle archive`.
         # L'index n'est pas touché : la demande seule se commite avant les
@@ -1595,12 +1629,6 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
     # consignera que ceux qu'il change (ADR-0077).
     avant = _etat_des_proteges(cible) if ancien and mode != config.MODE_AMONT else None
 
-    # Les notes de version de la copie du moteur que le projet a, lues dans
-    # le dernier commit avant qu'elle ne soit remplacée : la mise à jour
-    # donne celles que la copie nouvelle a en plus (ADR-0078), relancée
-    # avant son commit comme au premier passage (B-0225).
-    lues = (notes_deja_lues(cible, str(ancien.get("engine_dir") or ch.moteur))
-            if ancien and mode != config.MODE_AMONT else None)
     # Une copie sans notes : le jour de son dernier commit date ce qu'elle a
     # déjà (B-0361).
     depuis = date_de_la_copie(cible, str(ancien.get("engine_dir") or ch.moteur)) if lues == set() else None

@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-g — The update and the state give the last release note of the engine copy
+
+The engine's version does not move from one distribution to the next
+while the socle is under construction: an update that brought
+twenty-eight notes announced itself with the same version on both sides of its arrow. The
+update line now names, next to each version, the last release note of
+the previous copy and that of the new one (“no release notes” for a copy
+that had none), and `socle state` gives, on its “engine” line, the
+version and the last note of the copy in place.
+
+To do: nothing.
+
 ## 2026-12-14-f — The request that approves an update gets its fingerprint lines from an option
 
 The request that approves an update's protected files, in a cloud

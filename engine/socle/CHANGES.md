@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-g — La mise à jour et l'état disent la dernière note de version de la copie du moteur
+
+La version du moteur ne bouge pas d'une distribution à l'autre tant que
+le socle est en chantier : une mise à jour qui apportait vingt-huit notes
+s'annonçait par la même version des deux côtés de sa flèche. La ligne de la mise à jour nomme
+désormais, à côté de chaque version, la dernière note de version de la
+copie d'avant et celle de la nouvelle (« sans notes de version » pour une
+copie qui n'en avait pas), et `socle state` dit, sur sa ligne « moteur »,
+la version et la dernière note de la copie en place.
+
+À faire : rien.
+
 ## 2026-12-14-f — La demande qui approuve une mise à jour reçoit ses lignes d'empreinte d'une option
 
 La demande qui approuve les fichiers protégés d'une mise à jour, en

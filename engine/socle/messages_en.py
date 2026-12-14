@@ -698,6 +698,16 @@ MESSAGES: dict[str, str] = {
         " (detected)",
     "mise à jour : moteur {avant} → {version}":
         "update: engine {avant} → {version}",
+    "mise à jour : moteur {avant} ({note_avant}) → {version} ({note})":
+        "update: engine {avant} ({note_avant}) → {version} ({note})",
+    "dernière note {note}":
+        "last note {note}",
+    "sans notes de version":
+        "no release notes",
+    "moteur   : {version}, {note}":
+        "engine   : {version}, {note}",
+    "moteur   : illisible ({erreur})":
+        "engine   : unreadable ({erreur})",
     "socle {version} installé dans {cible}":
         "socle {version} installed in {cible}",
     "\nAudit :":
