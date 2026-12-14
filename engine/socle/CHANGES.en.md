@@ -24,7 +24,11 @@ from `socle check`. `python3 .socle/socle new request "<decision>"
 file changed since the last commit that nothing validates, with the
 fingerprint the check expects, or the word “deleted”. With no file to
 approve, the command refuses and writes nothing. The `socle-request`
-skill says so.
+skill and the guide say so, and the “What now” step that tells the
+approval in a cloud session names the option, then gives its three cases
+each on its own sub-point: the default branch that requires the socle CI,
+the one that does not, the session that had to add the socle's
+repository.
 
 To do: nothing.
 

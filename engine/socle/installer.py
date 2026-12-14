@@ -2240,27 +2240,31 @@ def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str], notes: list
         # En session cloud, l'humain n'a pas de terminal, et la session qui a
         # ajouté le dépôt du socle ne se reprend pas (B-0107). Aucune session
         # ne commite les fichiers protégés avant la demande : le hook avant
-        # commit les refuse (B-0152).
+        # commit les refuse (B-0152). Ses trois cas, chacun sur son
+        # sous-point : celui qui s'applique se lit sans relire les autres
+        # (B-0434).
+        cas = [trad("la branche par défaut exige la CI du socle : poussée, la demande laisse commiter et pousser ces "
+                    "fichiers ; la CI les refuse jusqu'à la réponse, et l'humain les lit dans la pull request "
+                    "(D-0071) ;"),
+               trad("elle ne l'exige pas : ils restent dans l'arbre jusqu'à la réponse, puis se commitent avec "
+                    "elle ;"),
+               trad("Une session qui a dû ajouter le dépôt du socle ne se reprend pas, et n'y commite les fichiers "
+                    "protégés qu'après la demande, que le hook avant commit exige : si la branche par défaut exige "
+                    "la CI du socle, y poser la demande, puis commiter en deux temps comme à l'étape du commit, "
+                    "pousser la branche et ouvrir la pull request, d'une traite et sans rien attendre, l'humain "
+                    "répondant dans une session neuve sur le seul dépôt du projet, sur cette branche ; sinon, n'y "
+                    "rien commiter, et refaire la mise à jour dans une session neuve sur le seul dépôt du projet, "
+                    "le dépôt du socle cloné sans y être ajouté")]
         etapes.append(trad("approuver les fichiers protégés que la mise à jour a changés : en session cloud, "
                            "l'humain n'a pas de terminal pour `socle approve` ; poser une demande qui cite chaque "
-                           "fichier protégé changé et son empreinte (`python3 .socle/socle check` les donne), que "
-                           "l'humain valide dans la conversation. La poser par `python3 .socle/socle new request "
-                           '"<décision>"`, qui en dit le contrat, celui du moteur nouveau ; chaque fichier s\'y '
-                           "écrit sur sa ligne, son chemin et son empreinte sans rien d'autre : ces lignes ne "
-                           "comptent pas dans le budget de la demande. Poussée seule d'abord, la demande est jugée par la CI "
-                           "avec le moteur d'avant, qui peut encore compter ces lignes dans son budget et la refuser "
-                           ": ce refus cesse une fois les fichiers protégés commités, avec le moteur nouveau. "
-                           "Poussée, elle laisse commiter et pousser ces "
-                           "fichiers si la branche par défaut exige la CI du socle, qui les refuse jusqu'à la réponse "
-                           "et où l'humain les lit dans la pull request (D-0071) ; sinon, ils restent dans l'arbre "
-                           "jusqu'à sa réponse, puis se commitent avec elle. Une session qui a dû ajouter le dépôt du "
-                           "socle ne se reprend pas, et n'y commite les fichiers protégés qu'après la demande, que le "
-                           "hook avant commit exige : si la branche par défaut exige la CI du socle, y poser la "
-                           "demande, puis commiter en deux temps comme à l'étape du commit, pousser la branche et "
-                           "ouvrir la pull request, d'une traite et sans rien attendre, l'humain répondant dans une "
-                           "session neuve sur le seul dépôt du projet, sur cette branche ; sinon, n'y rien commiter, "
-                           "et refaire la mise à jour dans une session neuve sur le seul dépôt du projet, le dépôt du "
-                           "socle cloné sans y être ajouté"))
+                           "fichier protégé changé et son empreinte, que l'humain valide dans la conversation. La "
+                           'poser par `python3 .socle/socle new request "<décision>"`, qui en dit le contrat, celui '
+                           "du moteur nouveau, en ajoutant `--protected`, qui y écrit chaque fichier sur sa ligne, "
+                           "son chemin et son empreinte sans rien d'autre : ces lignes ne comptent pas dans le budget "
+                           "de la demande. Poussée seule d'abord, la demande est jugée par la CI avec le moteur "
+                           "d'avant, qui peut encore compter ces lignes dans son budget et la refuser : ce refus cesse "
+                           "une fois les fichiers protégés commités, avec le moteur nouveau. Puis, selon le cas :")
+                      + "".join(f"\n     - {c}" for c in cas))
     elif "protege.fichiers" in echecs:
         etapes.append(trad("approuver les fichiers protégés que la mise à jour a changés (la liste s'affiche, "
                            'à confirmer) : `python3 .socle/socle approve --text "Mise à jour du socle '

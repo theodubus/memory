@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0286 — L'étape de l'installeur qui dit l'approbation en session cloud nomme --protected et sépare ses trois cas en sous-points
 
-> statut : ouvert · origine : J-2026-12-08-E · besoin : B-0434 · lu : backlog@3158898b
+> statut : fait · origine : J-2026-12-08-E · besoin : B-0434 · lu : backlog@3158898b · ref : ce commit
 
 Un commit : l'étape de « Et maintenant » (`et_maintenant`,
 `engine/socle/installer.py`) qui dit comment approuver les fichiers
@@ -13,5 +13,5 @@ existants lisent restent, chacune dans un sous-point.
 
 ## Fait quand
 
-- [ ] Un test : l'étape nomme `--protected`, et chacun des trois cas est sur son propre sous-point, en français et en anglais
-- [ ] Les tests existants de cette étape passent sans valeur attendue changée
+- [x] Un test : l'étape nomme `--protected`, et chacun des trois cas est sur son propre sous-point, en français et en anglais
+- [x] Les tests existants de cette étape passent sans valeur attendue changée

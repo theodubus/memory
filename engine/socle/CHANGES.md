@@ -25,7 +25,11 @@ empreinte, extraits de `socle check`. `python3 .socle/socle new request
 une par fichier protégé changé depuis le dernier commit que rien ne
 valide, avec l'empreinte que le contrôle attend, ou le mot « supprimé ».
 Sans fichier à approuver, la commande refuse sans rien écrire. Le skill
-`socle-request` le dit.
+`socle-request` et le guide le disent, et l'étape de « Et maintenant »
+qui dit l'approbation en session cloud nomme l'option, puis dit ses trois
+cas chacun sur son sous-point : la branche par défaut qui exige la CI du
+socle, celle qui ne l'exige pas, la session qui a dû ajouter le dépôt du
+socle.
 
 À faire : rien.
 
