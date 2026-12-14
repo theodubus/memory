@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0435 — Une copie du moteur ne dit pas jusqu'à quelle note elle va : « 0.2.0 → 0.2.0 » pour vingt-huit notes, et les prompts de mise à jour ont supposé la copie en place
 
-> statut : ouvert · origine : J-2026-12-08-E · lu : backlog@b26337bc
+> statut : fait · origine : J-2026-12-08-E · lu : backlog@b26337bc · ref : ce commit
 
 Le retour 2 de chess du 8 décembre (J-2026-12-08-E) : l'installeur a
 écrit « mise à jour : moteur 0.2.0 → 0.2.0 » pour vingt-huit notes
@@ -26,5 +26,5 @@ peut savoir la copie en place que de l'agent qui le suit.
 
 ## Satisfait quand
 
-- [ ] À une mise à jour, l'installeur dit la dernière note de la copie d'avant et celle de la copie nouvelle, et l'état dit celle de la copie en place
-- [ ] Le prompt de mise à jour d'un pilote ne suppose pas la copie en place : la règle de `delegate-lot` le dit, et chacun de ses points ne vaut que si l'installeur imprime l'une de ses notes
+- [x] À une mise à jour, l'installeur dit la dernière note de la copie d'avant et celle de la copie nouvelle, et l'état dit celle de la copie en place
+- [x] Le prompt de mise à jour d'un pilote ne suppose pas la copie en place : la règle de `delegate-lot` le dit, et chacun de ses points ne vaut que si l'installeur imprime l'une de ses notes

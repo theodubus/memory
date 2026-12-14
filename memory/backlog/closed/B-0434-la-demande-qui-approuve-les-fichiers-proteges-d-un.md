@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0434 — La demande qui approuve les fichiers protégés d'une mise à jour se remplit à la main, une ligne par fichier, et l'étape de l'installeur qui la dit mêle trois cas en un paragraphe
 
-> statut : ouvert · origine : J-2026-12-08-E · lu : backlog@b26337bc
+> statut : fait · origine : J-2026-12-08-E · lu : backlog@b26337bc · ref : ce commit
 
 Les retours 1 et 5 de chess du 8 décembre (J-2026-12-08-E). Sa mise à
 jour a changé 38 fichiers protégés ; leur demande d'approbation cite
@@ -23,5 +23,5 @@ exigée : le cas qui s'applique se trouve à la relecture.
 
 ## Satisfait quand
 
-- [ ] Une commande du socle donne, dans la forme que la demande cite, une ligne par fichier protégé changé, son chemin et son empreinte, que la demande d'approbation d'une mise à jour reprend sans recopie à la main
-- [ ] L'étape de l'installeur qui dit comment approuver les fichiers protégés en session cloud nomme cette commande, et sépare ses cas, un par sous-point, ou ne dit que celui qu'elle détecte
+- [x] Une commande du socle donne, dans la forme que la demande cite, une ligne par fichier protégé changé, son chemin et son empreinte, que la demande d'approbation d'une mise à jour reprend sans recopie à la main
+- [x] L'étape de l'installeur qui dit comment approuver les fichiers protégés en session cloud nomme cette commande, et sépare ses cas, un par sous-point, ou ne dit que celui qu'elle détecte
