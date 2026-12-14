@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0289 — Le nom d'une session cloud : socle session-title le calcule, la garde le donne à la session programmée, socle-resume le fait poser à la fin de chaque tour qui agit
 
-> statut : ouvert · origine : J-2026-12-14-S · besoin : B-0442 · lu : backlog@07bfc71c
+> statut : fait · origine : J-2026-12-14-S · besoin : B-0442 · lu : backlog@07bfc71c · ref : ce commit
 
 Un commit. Le format est celui que Théo a choisi chez chess (B-0442) :
 `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`.
@@ -32,6 +32,6 @@ Où va chaque part, et ses octets (D-0289) :
 
 ## Fait quand
 
-- [ ] `socle session-title` imprime le nom au format choisi, l'heure de départ de la session dans le fuseau réglé, chacun des quatre statuts, et `→ <heure>` d'une suite programmée ; des tests le prouvent
-- [ ] La garde d'une passation programmée en attente imprime le nom ⏳ de la session à créer, à son heure de départ, et `socle-handoff` le fait passer à `create_session`
-- [ ] `socle-resume` fait poser le nom à la fin de chaque tour qui agit, et chaque skill garde sa marge (`tests/test_skills.py`)
+- [x] `socle session-title` imprime le nom au format choisi, l'heure de départ de la session dans le fuseau réglé, chacun des quatre statuts, et `→ <heure>` d'une suite programmée ; des tests le prouvent
+- [x] La garde d'une passation programmée en attente imprime le nom ⏳ de la session à créer, à son heure de départ, et `socle-handoff` le fait passer à `create_session`
+- [x] `socle-resume` fait poser le nom à la fin de chaque tour qui agit, et chaque skill garde sa marge (`tests/test_skills.py`)

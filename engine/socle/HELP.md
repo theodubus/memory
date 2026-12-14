@@ -357,6 +357,15 @@ sans passation, elle le dit aussi. Acceptée, elle continue la pull request ouve
 devient la sienne : elle la fusionne si la politique le permet à
 l'agent ; sinon, vous la fusionnez.
 
+En session cloud, le nom de chaque session dit ce que vous avez à y
+faire : `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, l'heure de
+son départ à la vôtre (`[sessions] timezone` des garde-fous, que l'agent
+règle), et l'un de quatre statuts : ⏳ programmée, pas encore partie ;
+▶️ le travail continue sans vous ; ✋ rien ne repart sans vous, une
+décision, une action ou un blocage que le sujet nomme ; ✅ terminée,
+suivi de « → <heure> » quand une suite est programmée. L'agent le pose à
+la fin de chaque tour qui agit (`python3 .socle/socle session-title`).
+
 Un prototype qu'on ne compte pas fusionner se fait sur une branche
 jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
 `[branches] disposable` des garde-fous). La CI du socle ne la juge pas aux

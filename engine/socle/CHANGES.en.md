@@ -14,6 +14,28 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-h — The name of a cloud session gives its status, its time, its repository, its batch and its subject
+
+Among the human's sessions, which mix several repositories, the name of
+a scheduled session no longer changed after its creation, and the ones
+they open were called "Resume". `python3 .socle/socle session-title
+<status> [subject]` now computes the name
+`<status> <DD/MM HH:MM> · <repository> · <batch> · <subject>`: four
+statuses, what the human has to do (⏳ `scheduled`, ▶️ `running`,
+✋ `yours`, ✅ `done`, with `--next` for `→ <time>` of a scheduled
+follow-up), the session's start time read in its transcript, the batch
+in progress and its subject. The guard of a scheduled handoff prints the
+⏳ name of the session to create (`title:`), which `socle-handoff`
+passes to `create_session`; `socle-resume` has the session named at the
+end of each turn that acts. The time is read in the time zone of
+`[sessions] timezone` of the guardrails, a free setting; without it, the
+machine's, UTC in a cloud session.
+
+To do: write in `.socle/guardrails.toml` the `[sessions]` section, with
+`timezone` set to the human's time zone, an IANA name
+(`timezone = "Europe/Paris"`, for example), if it is known; otherwise,
+ask them.
+
 ## 2026-12-14-g — The update and the state give the last release note of the engine copy
 
 The engine's version does not move from one distribution to the next

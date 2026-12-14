@@ -15,6 +15,28 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-h — Le nom d'une session cloud dit son statut, son heure, son dépôt, son lot et son sujet
+
+Parmi les sessions de l'humain, qui mêlent plusieurs dépôts, le nom
+d'une session programmée ne changeait plus après sa création, et celles
+qu'il ouvre s'appelaient « Reprends ». `python3 .socle/socle
+session-title <statut> [sujet]` calcule désormais le nom
+`<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>` : quatre statuts,
+ce que l'humain doit faire (⏳ `scheduled`, ▶️ `running`, ✋ `yours`,
+✅ `done`, avec `--next` pour `→ <heure>` d'une suite programmée), l'heure
+de départ de la session lue dans sa transcription, le lot en cours et
+son sujet. La garde d'une passation programmée imprime le nom ⏳ de la
+session à créer (`titre :`), que `socle-handoff` passe à
+`create_session` ; `socle-resume` fait nommer la session à la fin de
+chaque tour qui agit. L'heure se lit dans le fuseau de
+`[sessions] timezone` des garde-fous, un réglage libre ; sans lui, celui
+de la machine, UTC dans une session cloud.
+
+À faire : écrire dans `.socle/guardrails.toml` la section `[sessions]`,
+avec `timezone` réglé au fuseau de l'humain, un nom IANA
+(`timezone = "Europe/Paris"`, par exemple), s'il est connu ; sinon, le
+lui demander.
+
 ## 2026-12-14-g — La mise à jour et l'état disent la dernière note de version de la copie du moteur
 
 La version du moteur ne bouge pas d'une distribution à l'autre tant que

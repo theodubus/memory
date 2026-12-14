@@ -1412,6 +1412,32 @@ class TestLaPassationProgrammee(Depots):
         self.assertIn("; coût 20 % (--cost), 5 % (--cost) ; plafond de la semaine 100 % (`[handoff] week_ceiling`)",
                       sortie)
 
+    def test_check_imprime_le_nom_de_la_session_a_creer_a_son_heure_de_depart(self):
+        """T-0289 (B-0442) : la garde d'une passation programmée donne le nom
+        ⏳ de la session à créer, son heure de départ dans le fuseau des
+        garde-fous, le lot en cours de l'état et son sujet ; `socle-handoff`
+        le passe à `create_session`. Une passation que l'humain fait
+        reprendre n'en a pas."""
+        commiter(self.partante, "le fuseau", {".socle/guardrails.toml": '[sessions]\ntimezone = "UTC"\n'})
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"26@{int((maintenant + timedelta(hours=1)).timestamp())},"
+                 f"40@{int((maintenant + timedelta(days=2)).timestamp())}")
+        self.assertEqual(self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "20,5")[0], 0)
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        depart = re.search(r"^départ : (\S+) \(`run_once_at`\)", sortie, re.M)
+        heure = datetime.fromisoformat(depart[1].replace("Z", "+00:00")).strftime("%d/%m %Hh%M")
+        # L'origine, un dépôt local, n'a pas d'adresse web : le dépôt se nomme
+        # par son dossier.
+        self.assertIn(f"\ntitre : ⏳ {heure} · partante · L-0001 · L'entrée L-0001\n", sortie)
+        # Sans départ, ni nom ni heure.
+        passation.ecrire(self.projet(self.partante), maintenant=HEURE)
+        commiter(self.partante, "la passation reprise par l'humain", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.assertNotIn("titre :", self.lancer(self.partante, "check")[1])
+
     def test_le_cout_s_estime_sur_les_lots_clos_mesures(self):
         commiter(self.partante, "deux lots mesurés", dict([lot_mesure("L-0007", "10 %, 20 %", "30 %, 24 %"),
                                                            lot_mesure("L-0008", "40 %, 24 %", "52 %, 30 %")]))
