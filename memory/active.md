@@ -5,21 +5,21 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Le socle est en pause, sur la décision de Théo du 8 décembre (D-0288) :
-il attend les prochains retours de chess et de turtle_survival, mis à
-jour jusqu'à 2026-12-07-p. JA-0006 reste ouvert tant que le socle n'est
-pas stable (D-0287) ; les quatre besoins du tri du 8 décembre, B-0433 à
-B-0436, y attendent (J-2026-12-08-E, J-2026-12-08-F). Aucun lot n'est
-formé, aucune pull request ouverte.
+Les retours de chess et de turtle_survival du 14 décembre, que la pause
+de D-0288 attendait, sont reçus et triés (J-2026-12-14-A) : neuf besoins
+neufs, B-0437 à B-0445, rejoignent B-0433 à B-0436 dans JA-0006. Le lot
+L-0077 est en cours : la garde de passation (T-0280), le push de mémoire
+seule (T-0281), les branches (T-0282, T-0283) et les liens (T-0284).
 
 ## Prochaines étapes
 
-1. Aux prochains retours des pilotes : les recopier tels quels, les
-   trier de façon critique (`docs/fabrication/but-et-tri.md`), puis un
-   seul lot qui prend B-0433 (priorité haute), B-0436, B-0435 et B-0434
-   avec les besoins neufs ; B-0435 porte la règle du prompt de mise à
-   jour dans `delegate-lot`. Si l'attente dure, B-0433 seul plus tôt.
-2. `MOTEUR_DE_CHESS` avance (B-0368) au premier lot qui change `engine/`.
-3. Après ce lot, une seule mise à jour des deux pilotes, et le relevé
-   d'une séance ordinaire de chess, le second critère de JA-0006.
-4. Ensuite : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188, B-0369.
+1. L-0077 : sous-agents, revue adversariale (garde de passation, hook
+   avant push), fusion par l'agent.
+2. Le lot de l'installeur : B-0434, B-0435 (avec la règle du prompt dans
+   `delegate-lot`).
+3. Le lot de la fin de tour et des sessions cloud : B-0438, B-0439,
+   B-0441 à B-0444 (skills `socle-handoff`, `socle-resume`,
+   `socle-batch`).
+4. `MOTEUR_DE_CHESS` avance (B-0368) au premier lot qui change `engine/`.
+5. Puis une seule mise à jour des deux pilotes, et le relevé d'une
+   séance ordinaire de chess, le second critère de JA-0006.
