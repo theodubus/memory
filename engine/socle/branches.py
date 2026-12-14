@@ -199,13 +199,17 @@ def _supprimer(projet: config.Projet, nom: str, tete: str) -> tuple[bool, str]:
 
 # Les lignes de la sortie de git qui disent pourquoi un push a échoué.
 LIGNE_D_ERREUR = re.compile(r"^(?:error|fatal|remote):|\[(?:remote )?rejected\]")
+# Celles de la négociation du push, qui ne disent rien du refus : git
+# l'écrit `fatal:` en session cloud, puis pousse quand même (B-0436).
+LIGNE_DE_NEGOCIATION = re.compile(r"negotiat")
 
 
 def raison_du_refus(sortie: str) -> str:
     """La raison d'un refus, lisible : les lignes d'erreur de git, sans le
     bruit qui les entoure (une négociation, `Done`) ; toute la sortie, sur
     une ligne, si aucune ne l'est. 300 caractères au plus."""
-    lignes = [" ".join(l.split()) for l in sortie.splitlines() if LIGNE_D_ERREUR.search(l.strip())]
+    lignes = [" ".join(l.split()) for l in sortie.splitlines()
+              if LIGNE_D_ERREUR.search(l.strip()) and not LIGNE_DE_NEGOCIATION.search(l)]
     return (" ; ".join(lignes) or " ".join(sortie.split()))[-300:]
 
 

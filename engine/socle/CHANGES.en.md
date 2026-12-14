@@ -14,6 +14,21 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-b — A branch the origin refuses to delete reaches the human only once
+
+In a cloud session, the origin refuses `socle prune-branches` the
+deletion of the previous session's branch; the state then gives it to
+the human. The socle section of `AGENTS.md` also asked for a `for :
+human` need for that action: “what is up to the human” counted two for a
+single gesture. The section now exempts from that need what the state
+already computes (a branch to delete). The kept reason of the refusal
+loses git's negotiation line (“fatal: --negotiate-only needs one or more
+--negotiation-tip=*”), which said nothing about the refusal.
+
+To do: an open `for : human` need that only asks to delete a branch the
+state already gives to delete is closed (`python3 .socle/socle close
+<ID>`).
+
 ## 2026-12-14-a — The link check drops the query of a relative link
 
 A relative link followed by a query (`image.gif?v=de0fc1f5`, so that an

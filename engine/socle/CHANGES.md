@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-b — Une branche que l'origine refuse de supprimer ne revient qu'une fois à l'humain
+
+En session cloud, l'origine refuse à `socle prune-branches` la
+suppression de la branche de la session d'avant ; l'état la donne alors
+à l'humain. La section du socle d'`AGENTS.md` demandait en plus un
+besoin `pour : humain` pour cette action : « ce qui revient à l'humain »
+en comptait deux pour un seul geste. La section exempte désormais de ce
+besoin ce que l'état calcule déjà (une branche à supprimer). La raison
+gardée du refus perd la ligne de négociation de git (« fatal:
+--negotiate-only needs one or more --negotiation-tip=* »), qui ne disait
+rien du refus.
+
+À faire : un besoin `pour : humain` ouvert qui ne demande que de
+supprimer une branche que l'état donne déjà à supprimer se clôt
+(`python3 .socle/socle close <ID>`).
+
 ## 2026-12-14-a — Le contrôle des liens retire le paramètre d'un lien relatif
 
 Un lien relatif suivi d'un paramètre (`image.gif?v=de0fc1f5`, pour
