@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-14-k — The session woken by its scheduled handoff archives the finished sessions of its chain
+
+Each scheduled handoff creates a new session, and nobody archived the
+old ones: the human's list of sessions grew with all of them. The
+"Chain" step of the resumption, which the guard prints, now has the
+session woken by the scheduled task archive the finished sessions of
+its chain, from creator to creator up to the first one already
+archived, skipping those that work, wait for the human or that a
+scheduled task targets; it keeps itself, and the recap names them.
+
+To do: nothing.
+
 ## 2026-12-14-j — How to stop the scheduled session goes under "Next", never under "For you"
 
 `socle-handoff` had the recap give the link of the scheduled session,

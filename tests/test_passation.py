@@ -1024,6 +1024,26 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         with messages.dans("en"):
             self.assertEqual(passation.textes_des_etapes(), anglais)
 
+    def test_la_session_reveillee_par_sa_passation_archive_les_sessions_terminees_de_sa_chaine(self):
+        """T-0292 (B-0441, ADR-0139) : l'étape de la chaîne, que la garde
+        acceptée imprime toujours, fait archiver à la session réveillée par
+        la tâche programmée, et à elle seule, les sessions terminées qui la
+        précèdent, de créatrice en créatrice jusqu'à la première archivée,
+        et seulement les terminées ; la session se garde."""
+        for langue, morceaux in (
+                ("fr", ("Réveillée par elle, archiver (`archive_session`) les sessions terminées de sa chaîne",
+                        "(`parent_session_id` de `get_session`), jusqu'à la première archivée ou sans créatrice",
+                        "`status_bucket` est `completed` et qu'aucune tâche programmée ne vise (`list_triggers`)",
+                        "la session se garde")),
+                ("en", ("Woken by it, archive (`archive_session`) the finished sessions of its chain",
+                        "(`parent_session_id` of `get_session`), up to the first archived one or one without a "
+                        "creator", "`status_bucket` is `completed` and that no scheduled task targets "
+                        "(`list_triggers`)", "the session keeps itself"))):
+            texte = passation.textes_des_etapes(langue)["chaine"]
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_le_texte_d_une_etape_change_dans_le_gabarit_les_tests_de_la_garde_passent_sans_changer(self):
         """B-0428 : le texte de chaque étape changé dans le gabarit, en
         français et en anglais, la garde imprime le texte changé, et ses

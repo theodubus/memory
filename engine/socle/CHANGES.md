@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-14-k — La session réveillée par sa passation programmée archive les sessions finies de sa chaîne
+
+Chaque passation programmée crée une session neuve, et personne
+n'archivait les anciennes : la liste des sessions de l'humain
+s'allongeait de toutes. L'étape « Chaîne » de la reprise, que la garde
+imprime, fait désormais archiver à la session réveillée par la tâche
+programmée les sessions terminées de sa chaîne, de créatrice en
+créatrice jusqu'à la première déjà archivée, en sautant celles qui
+travaillent, attendent l'humain ou qu'une tâche programmée vise ; elle
+se garde, et le récap les nomme.
+
+À faire : rien.
+
 ## 2026-12-14-j — La façon d'arrêter la session programmée va sous « Ensuite », jamais sous « Pour toi »
 
 `socle-handoff` faisait donner, dans le récap, le lien de la session

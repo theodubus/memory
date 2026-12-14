@@ -365,6 +365,10 @@ règle), et l'un de quatre statuts : ⏳ programmée, pas encore partie ;
 décision, une action ou un blocage que le sujet nomme ; ✅ terminée,
 suivi de « → <heure> » quand une suite est programmée. L'agent le pose à
 la fin de chaque tour qui agit (`python3 .socle/socle session-title`).
+Une session réveillée par sa passation programmée archive les sessions
+terminées qui l'ont précédée dans la chaîne : votre liste garde la
+session finie juste avant une session programmée, ou la dernière d'une
+chaîne finie.
 
 Un prototype qu'on ne compte pas fusionner se fait sur une branche
 jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
