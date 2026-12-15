@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0298 — Le skill socle-update, son gabarit dans les deux langues, nommé par AGENTS.md et le guide, sa note de version
 
-> statut : ouvert · origine : J-2026-12-15-T · ref : ADR-0143, D-0299@9e9f22cb · besoin : B-0450 · lu : backlog@b7cad888
+> statut : fait · origine : J-2026-12-15-T · ref : ADR-0143, D-0299@9e9f22cb, ce commit · besoin : B-0450 · lu : backlog@b7cad888
 
 Un commit. Le gabarit du skill, `engine/socle/templates/skills/socle-update/SKILL.md`
 et `SKILL.en.md`, à la place et aux octets d'ADR-0143 ; la section du
@@ -15,5 +15,5 @@ gagnent `socle-update`, sous D-0299, que Théo a validée
 
 ## Fait quand
 
-- [ ] Un test lit, dans le skill que l'installeur pose en français et en anglais, sa description qui le fait charger quand l'humain demande de mettre à jour le socle, et ses étapes : le clone du dépôt public, l'installeur sans adaptateur ni propriétaire, les notes, « Et maintenant », la pull request, `socle ci`
-- [ ] Un test lit, dans le guide des deux langues, le prompt court qui fait lire le gabarit du skill dans le clone du socle
+- [x] Un test lit, dans le skill que l'installeur pose en français et en anglais, sa description qui le fait charger quand l'humain demande de mettre à jour le socle, et ses étapes : le clone du dépôt public, l'installeur sans adaptateur ni propriétaire, les notes, « Et maintenant », la pull request, `socle ci`
+- [x] Un test lit, dans le guide des deux langues, le prompt court qui fait lire le gabarit du skill dans le clone du socle
