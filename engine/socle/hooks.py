@@ -2944,11 +2944,11 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
     `Pour toi :` et `Ensuite :`. Tout dernier message,
     qu'il ait agi ou non, ne donne que des liens que l'humain peut suivre,
     et ne recopie pas la feuille de route sous une autre forme que sa
-    sortie ; après la clôture d'un lot (`LOT_CLOS`), il la donne (B-0392).
-    `avertissement`, celui des étapes rapides que la fin de tour vient de
+    sortie ; après la clôture d'un lot (`LOT_CLOS`), il la donne (B-0392) ;
+    sa prose est dans la langue du projet (B-0438). `avertissement`, celui des étapes rapides que la fin de tour vient de
     lancer, ne change rien à ce jugement : il se joint au message à
     l'humain, et à la raison donnée à l'agent si le hook bloque (B-0258)."""
-    from socle import human as humain, links as liens, roadmap as feuille
+    from socle import human as humain, language as langue, links as liens, roadmap as feuille
 
     racine = projet.racine
     fichier = racine / ".socle/trace/derniere-fin-de-tour"
@@ -3011,7 +3011,10 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
         sans_feuille, lot = False, ""
     if (titre and not resumee) or entree.get("stop_hook_active"):
         cloture.unlink(missing_ok=True)
-    if not (manque or morts or sans_lien or absentes or recopiee or resumee or sans_feuille):
+    # La langue de la prose, hors du code, des citations et des liens : les
+    # relances de l'outil, en anglais, entraînent l'agent (B-0438).
+    etrangere = humain.autre_langue(projet, message)
+    if not (manque or morts or sans_lien or absentes or recopiee or resumee or sans_feuille or etrangere):
         if a_agi:
             retenir()
         return dire(None)
@@ -3024,7 +3027,8 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
             [trad("{n} branche(s) à supprimer que l'origine n'a plus", n=len(absentes))] if absentes else []) + (
             [trad("avec la feuille de route recopiée sous une autre forme que sa sortie")] if recopiee else []) + (
             [trad("avec la feuille de route résumée sous sa ligne de titre")] if resumee else []) + (
-            [trad("sans la feuille de route, après la clôture d'un lot")] if sans_feuille else [])
+            [trad("sans la feuille de route, après la clôture d'un lot")] if sans_feuille else []) + (
+            [trad("écrite surtout en {autre}", autre=trad(humain.NOMS_DES_LANGUES[etrangere]))] if etrangere else [])
         return dire({"systemMessage": trad("fin d'intervention {defauts}, malgré un rappel",
                                            defauts=", ".join(defauts))})
     raisons = []
@@ -3078,12 +3082,19 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
         raisons.append(" ".join(pourquoi) + "\n" + trad(
             "Colle telle quelle, en un seul appel, la sortie de `python3 .socle/socle roadmap --format markdown` : "
             "son bloc de code, sa ligne de titre comprise, sans la résumer ni la récrire."))
-    if a_agi and not (manque or absentes) and (morts or sans_lien):
+    if etrangere:
+        nom = trad(humain.NOMS_DES_LANGUES[langue.du_projet(projet)])
+        raisons.append(trad(
+            "Ton dernier message est écrit surtout en {autre}, et le projet travaille en {langue} : messages, récaps, "
+            "demandes et mémoire s'écrivent en {langue}, même si l'outil relance dans une autre langue. Redis-le en "
+            "entier en {langue} ; le code, les chemins et les citations restent tels quels.",
+            autre=trad(humain.NOMS_DES_LANGUES[etrangere]), langue=nom))
+    if a_agi and not (manque or absentes or etrangere) and (morts or sans_lien):
         raisons.append(trad("Ton récap, l'humain l'a lu : le message qui corrige ces liens et colle la feuille de "
                             "route n'a pas à le redire.") if recopiee or resumee or sans_feuille else
                        trad("Ton récap, l'humain l'a lu : le message qui ne corrige que ces liens n'a pas à le "
                             "redire."))
-    elif a_agi and not (manque or absentes) and (recopiee or resumee or sans_feuille):
+    elif a_agi and not (manque or absentes or etrangere) and (recopiee or resumee or sans_feuille):
         raisons.append(trad("Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route n'a pas "
                             "à le redire."))
     if absentes:
@@ -3095,7 +3106,8 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
     tracer_refus(racine, "Stop", ",".join(x for x, oui in (("recap", manque), ("liens", morts), ("lien-de-demande", sans_lien),
                                                           ("branches", absentes), ("feuille-recopiee", recopiee),
                                                           ("feuille-resumee", resumee),
-                                                          ("feuille-absente", sans_feuille)) if oui),
+                                                          ("feuille-absente", sans_feuille),
+                                                          ("langue", etrangere)) if oui),
                  entree.get("session_id", ""))
     return dire({"decision": "block", "reason": "\n\n".join(raisons)})
 

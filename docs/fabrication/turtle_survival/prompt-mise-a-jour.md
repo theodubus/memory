@@ -71,6 +71,10 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
 
+### La fin de tour
+
+12. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
+
 ## La mise à jour
 
 1. Si le clone est superficiel (git rev-parse --is-shallow-repository répond true), complète son historique : git fetch --unshallow.

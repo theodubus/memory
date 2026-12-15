@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-15-a — The end of turn refuses a message written mostly in another language than the project's
+
+The socle section wants messages and recaps in the project's language,
+even when the tool prompts in another one; in one project, an agent wrote
+several recaps in English, only their "Pour toi" and "Ensuite" lines in
+French, and the end of turn let them through. It now judges the language
+of the prose of the last message, outside code blocks, inline code,
+quotes and links, by its function words, beyond about twenty: written
+mostly in another language, it refuses once, and asks to say the message
+again in full in the project's language. A short message, or one made
+mostly of code and quotes, passes as before.
+
+To do: nothing.
+
 ## 2026-12-14-k — The session woken by its scheduled handoff archives the finished sessions of its chain
 
 Each scheduled handoff creates a new session, and nobody archived the

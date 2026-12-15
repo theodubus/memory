@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-15-a — La fin de tour refuse un message écrit surtout dans une autre langue que celle du projet
+
+La section du socle veut les messages et les récaps dans la langue du
+projet, même quand l'outil relance dans une autre ; chez un projet, un
+agent a écrit plusieurs récaps en anglais, seules leurs lignes « Pour
+toi » et « Ensuite » en français, et la fin de tour les laissait passer.
+Elle juge désormais la langue de la prose du dernier message, hors des
+blocs de code, du code en ligne, des citations et des liens, à ses mots
+outils, au-delà d'une vingtaine : écrite surtout dans une autre langue,
+elle refuse une fois, et demande de redire le message en entier dans la
+langue du projet. Un message court, ou fait surtout de code et de
+citations, passe comme avant.
+
+À faire : rien.
+
 ## 2026-12-14-k — La session réveillée par sa passation programmée archive les sessions finies de sa chaîne
 
 Chaque passation programmée crée une session neuve, et personne

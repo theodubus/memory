@@ -4977,4 +4977,22 @@ MESSAGES: dict[str, str] = {
     "mémoire et dans ton récap.":
         "Do not report back to the session that created you, by a message or otherwise: your work is read in the "
         "memory and in your recap.",
+    # B-0438 : la fin de tour refuse un message écrit surtout dans une autre
+    # langue que celle du projet.
+    "récap de fin d'intervention écrit surtout en anglais dans un projet français, seules ses lignes « Pour toi » "
+    "et « Ensuite » en français":
+        "end-of-intervention recap written mostly in English in a French project, only its \"Pour toi\" and "
+        "\"Ensuite\" lines in French",
+    "un récap en français qui cite du code, des chemins et des messages en anglais passe le hook de fin de tour "
+    "(B-0438)":
+        "a recap in French that quotes code, paths and messages in English passes the end-of-turn hook (B-0438)",
+    "français": "French",
+    "anglais": "English",
+    "écrite surtout en {autre}": "written mostly in {autre}",
+    "Ton dernier message est écrit surtout en {autre}, et le projet travaille en {langue} : messages, récaps, "
+    "demandes et mémoire s'écrivent en {langue}, même si l'outil relance dans une autre langue. Redis-le en "
+    "entier en {langue} ; le code, les chemins et les citations restent tels quels.":
+        "Your last message is written mostly in {autre}, and the project works in {langue}: messages, recaps, "
+        "requests and memory are written in {langue}, even if the tool prompts in another language. Say it again "
+        "in full in {langue}; code, paths and quotes stay as they are.",
 }

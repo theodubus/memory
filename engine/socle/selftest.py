@@ -673,6 +673,10 @@ def _adr_test_double(a: "Atelier", c: Path) -> str:
 
 DEPOT_ESSAI = "https://github.com/essai/calc"
 RECAP = "\n\nPour toi : rien.\nEnsuite : rien."
+# Un récap écrit en anglais, comme ceux qu'un agent de turtle_survival a
+# laissés dans un projet français (B-0438).
+RECAP_EN = ("I updated the active work and the journal. All the checks pass on the branch, and the pull request is "
+            "ready for the review that it needs before it is merged, with the tests that cover the two cases.")
 # Une sortie collée dans un bloc de code au récap, qui finit par sa propre
 # ligne « Ensuite : », comme le format compact que `socle roadmap` rendait
 # avant sa forme unique : elle ne tient pas lieu de récap (ADR-0089).
@@ -3192,6 +3196,14 @@ def _cas() -> list[Cas]:
             return r.stdout + r.stderr
         return etage_stop(a, c, "Lot clos.\n\n" + titre[0] + "\n\nLe premier jalon avance, rien de bloqué." + RECAP)
 
+    @defaut("recap-dans-une-autre-langue", "récap de fin d'intervention écrit surtout en anglais dans un projet "
+            "français, seules ses lignes « Pour toi » et « Ensuite » en français", "agent", "langue")
+    def _(a, c):
+        # B-0438 : les récaps qu'un agent de turtle_survival a écrits en
+        # anglais, entraîné par les relances de l'outil.
+        maj_memoire(c, "Travail du tour.")
+        return etage_stop(a, c, RECAP_EN + RECAP)
+
     @defaut("lot-clos-sans-feuille", "lot clos par `socle close` dont le dernier message ne donne pas la feuille "
             "de route", "agent", "feuille absente")
     def _(a, c):
@@ -4347,6 +4359,14 @@ def _temoins() -> list[tuple[str, Callable]]:
         return etage_stop(a, c, "Lot clos.\n\n```text\n" + r.stdout.rstrip("\n") + "\n```\n\nPour toi : rien.\n"
                           "Ensuite : le lot suivant.")
 
+    @temoin("un récap en français qui cite du code, des chemins et des messages en anglais passe le hook de fin "
+            "de tour (B-0438)")
+    def _(a, c):
+        maj_memoire(c, "Travail du tour.")
+        return etage_stop(a, c, "J'ai corrigé `docs/calc.md`. Le hook disait :\n\n```text\n" + RECAP_EN
+                          + "\n```\n\n> " + RECAP_EN + "\n\nLa doc est à jour, et tout passe sur la branche, "
+                          "avec les tests de `calc.py` qui couvrent les deux cas que la revue a relevés." + RECAP)
+
     @temoin("des liens que l'humain peut suivre passent le hook de fin de tour")
     def _(a, c):
         (c / "memory/requests/D-0001-refactor.md").write_text(demande_bonne(a, c))
@@ -4912,6 +4932,8 @@ RAISONS_AGENT = {
     # B-0397 : sa ligne de titre suivie d'un résumé.
     "feuille résumée": "porte la ligne de titre de la feuille de route, mais pas, à sa suite, sa sortie entière",
     "feuille absente": "vient d'être clos (`socle close`), et ton dernier message ne donne pas la feuille de route",
+    # B-0438 : la prose du dernier message dans une autre langue.
+    "langue": "écrit surtout en anglais, et le projet travaille en français",
     "signal indisponible": "mémoire privée : INDISPONIBLE",
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
