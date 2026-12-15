@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0446 — Le nom d'une session terminée garde le statut de son dernier tour : ✋ ou ▶️ restent quand une session suivante a repris le projet
 
-> statut : ouvert · origine : J-2026-12-14-Y · lu : backlog@283347b6
+> statut : fait · origine : J-2026-12-14-Y · lu : backlog@283347b6 · ref : J-2026-12-15-L
 
 Chaque session ne renomme qu'elle-même, à la fin de ses tours (B-0442).
 Une session qui finit en attendant l'humain garde ✋, au prompt à copier
@@ -26,4 +26,4 @@ la tâche (D-0289).
 
 ## Satisfait quand
 
-- [ ] Après la reprise d'un projet, les sessions terminées de ce projet sur le compte ne disent plus ✋ ni ▶️, et une session d'un autre projet, ou qu'une tâche programmée vise, garde son nom
+- [x] Après la reprise d'un projet, les sessions terminées de ce projet sur le compte ne disent plus ✋ ni ▶️, et une session d'un autre projet, ou qu'une tâche programmée vise, garde son nom

@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from socle import checks_memory as controles_memoire, cli, config, handoff as passation, hooks, memory as memoire
-from socle import installer as installeur, messages, state as etat, templates
+from socle import installer as installeur, messages, sessions, state as etat, templates
 from socle.report import Rapport
 from tests import depots_modeles
 from tests.test_structure import entree, memoire_de
@@ -949,6 +949,45 @@ class TestLesEtapes(Depots):
                                   etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
                                   etape("chaine", suite=1)])
 
+    def test_le_depot_a_son_adresse_la_reprise_passe_a_coche_ses_sessions_terminees(self):
+        """T-0295 (B-0446) : la reprise fait passer à ✅ les sessions
+        terminées du projet dont le nom dit encore ✋ ou ▶️, en ne changeant
+        que le signe ; le dépôt est celui du nom des sessions, l'adresse
+        celle que portent leurs sources. Sans adresse, aucune session cloud
+        n'a le dépôt pour source : l'étape se tait."""
+        self.passer()
+        neuve = self.clone("neuve")
+        attendues = [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+                     etape("prune"), etape("chaine", suite=1)]
+        self.assertEtapes(neuve, attendues)
+        adresse = "https://github.com/o/projet"
+        ecrire(neuve, ".socle/policy.toml", f'[human]\nrepo_url = "{adresse}"\n')
+        projet = self.projet(neuve)
+        self.assertEqual(sessions.depot(projet), "projet")
+        self.assertIn(" · projet · ", sessions.nom("done", HEURE, timezone.utc, sessions.depot(projet), "L-0001"))
+        self.assertEtapes(neuve, attendues + [etape("renommer", depot="projet", adresse=adresse)])
+        for langue, morceaux in (
+                ("fr", ("En session cloud, passer à ✅ les sessions terminées du projet",
+                        "celles du compte (`list_sessions`, `mine`, `limit` 100), autres qu'elle-même",
+                        "dont le nom commence par ✋ ou ▶️ et porte « · projet · », non archivées",
+                        "qui ne travaillent pas (`status_bucket` autre que `working`, `blocked` compris) et qu'aucune "
+                        "tâche programmée ne vise (`list_triggers`)",
+                        f"chacune une fois {adresse} lue dans ses sources (`session_context.sources` de "
+                        "`get_session`)", "✅ à la place du signe, le reste du nom inchangé (`set_session_title`)")),
+                ("en", ("In a cloud session, turn to ✅ the finished sessions of the project",
+                        "those of the account (`list_sessions`, `mine`, `limit` 100), other than itself",
+                        "whose name starts with ✋ or ▶️ and carries \" · projet · \", not archived",
+                        "not working (`status_bucket` other than `working`, `blocked` included) and that no scheduled "
+                        "task targets (`list_triggers`)",
+                        f"each once {adresse} is read in its sources (`session_context.sources` of `get_session`)",
+                        "✅ in place of the sign, the rest of the name unchanged (`set_session_title`)"))):
+            with messages.dans(langue):
+                trouvee = self.trouver(neuve)
+                texte = passation.etapes(projet, trouvee.passation, trouvee.verdict)[-1]
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change(self):
         """B-0374 : les instructions que la session a chargées au démarrage
         sont celles d'avant la passation ; la première étape les fait lire."""
@@ -1013,7 +1052,7 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
         self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
                                           "partir-de-la-reference", "autre-branche", "premier-commit",
-                                          "prune-apres-fusion", "prune", "chaine", "reveils"])
+                                          "prune-apres-fusion", "prune", "chaine", "renommer", "reveils"])
         self.assertEqual(list(anglais), list(francais))
         for cle, texte in francais.items():
             with self.subTest(cle=cle):
