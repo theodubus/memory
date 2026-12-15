@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0449 — L'étape renommer de la garde relit 100 sessions du compte, environ 18 600 jetons par reprise pour quelques-unes utiles : son limit passe à 10
 
-> statut : ouvert · origine : J-2026-12-15-O · ref : D-0296@eed21f34 · lu : backlog@24495af8
+> statut : fait · origine : J-2026-12-15-O · ref : D-0296@eed21f34, J-2026-12-15-R · lu : backlog@24495af8
 
 L'étape `renommer` de la garde d'une reprise (ADR-0141, ADR-0142) fait
 lister les sessions du compte par `list_sessions` (`mine`, `limit` 100).
@@ -20,4 +20,4 @@ l'accepte.
 
 ## Satisfait quand
 
-- [ ] À la reprise d'une passation, l'étape `renommer` fait lister au plus 10 sessions du compte, dans les deux langues, et les pilotes la reçoivent dans leur mise à jour
+- [x] À la reprise d'une passation, l'étape `renommer` fait lister au plus 10 sessions du compte, dans les deux langues, et les pilotes la reçoivent dans leur mise à jour
