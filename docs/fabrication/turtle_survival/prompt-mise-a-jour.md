@@ -39,7 +39,8 @@ l'installeur dit à l'agent du projet sur sa ligne « mise à jour : moteur
 ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
 `2026-12-14-g` ; les lots suivants y ajoutent les leurs. Les étapes qui
 vérifiaient et fermaient ses trois défauts en sortent. Le lot L-0079 y
-ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud.
+ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud. Le lot
+L-0080 y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour.
 
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt, comme le précédent, ne vaut que pour cette mise à jour : n'en recopie rien dans tes consignes durables.
@@ -70,6 +71,11 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 9. La session que crée une passation programmée reçoit en append_system_prompt la consigne que la garde imprime (consigne :) : elle ne rend plus compte à la session qui l'a créée. (2026-12-14-i)
 10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
+
+### La fin de tour
+
+12. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
+13. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
 
 ## La mise à jour
 

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0294-nommer-la-session-cloud-des-le-debut-du-premier-to.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-15"
+canal = "conversation"
+citation = "Oui, je veux le nom de la session bien dès qu'on commence a travailler"
+empreinte = "sha256:33db9255c05f8409db5ceb2c8f956c9fb0c07fa72c1b50f4ffe5285cb929f5e1"
