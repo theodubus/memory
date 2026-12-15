@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0298-cette-fois-la-passation-est-programmee-la-session.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-15"
+canal = "conversation"
+citation = "Fais une passation automatique pour lancer la suite dans une autre session"
+empreinte = "sha256:3c22ea27fb3ce8af20eb5c6a026717f1f15136751ea86cf6f3bc3176fa947a4e"
