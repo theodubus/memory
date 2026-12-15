@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0439 — Un tour qui reprend un lot ouvert sur un message de l'humain ne se demande pas si changer de session paie, et rien ne dit la taille du contexte
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 6 de turtle_survival du 14 décembre (J-2026-12-14-A) : le
 12 décembre, l'humain a envoyé un nouveau tour de retours à une session
@@ -28,5 +28,5 @@ pour une lecture ratée.
 
 ## Satisfait quand
 
-- [ ] Le skill dit le critère au début de chaque tour qui reprend un lot ouvert sur un message de l'humain, comme à la fin d'un lot
-- [ ] Quand le contexte de la session rend un tour de travail plus coûteux qu'une session neuve, la fin de tour le dit, avec la taille du contexte, à l'humain comme à l'agent
+- [x] Le skill dit le critère au début de chaque tour qui reprend un lot ouvert sur un message de l'humain, comme à la fin d'un lot
+- [x] Quand le contexte de la session rend un tour de travail plus coûteux qu'une session neuve, la fin de tour le dit, avec la taille du contexte, à l'humain comme à l'agent

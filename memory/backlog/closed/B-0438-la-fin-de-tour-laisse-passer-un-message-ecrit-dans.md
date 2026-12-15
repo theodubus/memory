@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0438 — La fin de tour laisse passer un message écrit dans une autre langue que celle du projet
 
-> statut : ouvert · origine : J-2026-12-14-A · lu : backlog@929a2f7e
+> statut : fait · origine : J-2026-12-14-A · lu : backlog@929a2f7e · ref : ce commit
 
 Le retour 5 de turtle_survival du 14 décembre (J-2026-12-14-A) : la
 section du socle veut les messages et les récaps dans la langue du
@@ -34,5 +34,5 @@ fraude (ADR-0098).
 
 ## Satisfait quand
 
-- [ ] Un dernier message dont la prose est surtout dans une autre langue que celle du projet est refusé à la fin de tour, avec la demande de le redire dans la langue du projet
-- [ ] Un message dans la langue du projet, ou trop court pour juger, ou fait surtout de code et de citations, passe comme avant
+- [x] Un dernier message dont la prose est surtout dans une autre langue que celle du projet est refusé à la fin de tour, avec la demande de le redire dans la langue du projet
+- [x] Un message dans la langue du projet, ou trop court pour juger, ou fait surtout de code et de citations, passe comme avant

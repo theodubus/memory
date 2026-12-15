@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0405 — L'état ne prévient pas qu'une couche bornée de la mémoire est presque pleine : le refus tombe sur l'entrée suivante
 
-> statut : ouvert · origine : J-2026-11-29-AF · lu : backlog@4c9c2114 · réserve : hors critères du relevé d'après de chess du 29 novembre (D-0250) : vu une fois, le canonique de chess à 4 octets de son budget, sans refus encore · trié : L-0064
+> statut : ouvert · origine : J-2026-11-29-AF · lu : backlog@4c9c2114 · réserve : hors critères du relevé d'après de chess du 29 novembre (D-0250) : vu une fois, le canonique de chess à 4 octets de son budget, sans refus encore · trié : L-0080
 
 Hors critères dans le relevé d'après de chess du 29 novembre
 (`docs/fabrication/chess/cout-et-frictions-2026-11-29.md`) : la mémoire
