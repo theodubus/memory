@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0294 — La fin de tour dit, à l'humain et une fois à l'agent, quand le contexte rend un tour de travail plus coûteux qu'une session neuve
 
-> statut : ouvert · origine : J-2026-12-14-S · besoin : B-0439 · lu : backlog@07bfc71c
+> statut : fait · origine : J-2026-12-14-S · besoin : B-0439 · lu : backlog@07bfc71c · ref : ce commit
 
 Un commit. Où va chaque part, et ses octets (D-0289) :
 
@@ -24,5 +24,5 @@ Un commit. Où va chaque part, et ses octets (D-0289) :
 
 ## Fait quand
 
-- [ ] Le skill dit le critère au début de chaque tour qui reprend un lot ouvert sur un message de l'humain, comme à la fin d'un lot
-- [ ] Quand le contexte de la session rend un tour de travail plus coûteux qu'une session neuve, la fin de tour le dit, avec la taille du contexte, à l'humain comme à l'agent ; des tests le prouvent
+- [x] Le skill dit le critère au début de chaque tour qui reprend un lot ouvert sur un message de l'humain, comme à la fin d'un lot
+- [x] Quand le contexte de la session rend un tour de travail plus coûteux qu'une session neuve, la fin de tour le dit, avec la taille du contexte, à l'humain comme à l'agent ; des tests le prouvent

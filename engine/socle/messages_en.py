@@ -1095,8 +1095,10 @@ MESSAGES: dict[str, str] = {
         "declared zone “{zone}” in a “{zone_lieu}” location",
     "titre d'entrée illisible : « {titre} » — l'entrée n'est pas lue ; forme attendue : `## J-AAAA-MM-JJ-X — titre`":
         "unreadable entry title: “{titre}” — the entry is not read; expected form: `## J-YYYY-MM-DD-X — title`",
-    "`{ident}` est défini {n} fois ({lieux})":
-        "`{ident}` is defined {n} times ({lieux})",
+    "`{ident}` est défini {n} fois ({lieux}) : `python3 .socle/socle renumber {ident}` donne au second le prochain "
+    "libre":
+        "`{ident}` is defined {n} times ({lieux}): `python3 .socle/socle renumber {ident}` gives the second one the "
+        "next free one",
     "`{id}` défini dans le chantier actif, qui est réécrit : un identifiant stable vit dans une couche durable":
         "`{id}` defined in the active work, which is rewritten: a stable identifier lives in a durable layer",
     "un fichier de journal se nomme `AAAA-MM.md`, ou `AAAA-MM-N.md` quand le mois continue (N à partir de 2)":
@@ -4797,11 +4799,12 @@ MESSAGES: dict[str, str] = {
     "porter sa remise à zéro (`26@1764370800,40@2026-12-01T08:00:00Z`)":
         "--usage {valeur}: two percentages, the five hours then the week (`26,40`), or `unknown`; each may carry its "
         "reset (`26@1764370800,40@2026-12-01T08:00:00Z`)",
-    "l'utilisation de chaque fenêtre, en %, les cinq heures puis la semaine (`26,40`), chacune avec sa remise à "
-    "zéro si elle est connue (`26@1764370800,40@2026-12-01T08:00:00Z`), ou `unknown` ; exigée d'un lot, pour "
-    "mesurer son coût":
-        "the usage of each window, in %, the five hours then the week (`26,40`), each with its reset if known "
-        "(`26@1764370800,40@2026-12-01T08:00:00Z`), or `unknown`; required of a batch, to measure its cost",
+    "l'utilisation de chaque fenêtre, en % (son `utilization` fois 100, skill `socle-resume`), les cinq heures puis "
+    "la semaine (`26,40`), chacune avec sa remise à zéro si elle est connue (`26@1764370800,40@2026-12-01T08:00:00Z`), "
+    "ou `unknown` ; exigée d'un lot, pour mesurer son coût":
+        "the usage of each window, in % (its `utilization` times 100, skill `socle-resume`), the five hours then the "
+        "week (`26,40`), each with its reset if known (`26@1764370800,40@2026-12-01T08:00:00Z`), or `unknown`; "
+        "required of a batch, to measure its cost",
     "passe une entrée ouverte du backlog en cours ; un lot inscrit l'utilisation de chaque fenêtre à son départ":
         "sets an open backlog entry in progress; a batch records the usage of each window at its start",
     "`socle handoff check` : --usage et --cost vont avec `write --scheduled`":
@@ -4986,6 +4989,33 @@ MESSAGES: dict[str, str] = {
     "un récap en français qui cite du code, des chemins et des messages en anglais passe le hook de fin de tour "
     "(B-0438)":
         "a recap in French that quotes code, paths and messages in English passes the end-of-turn hook (B-0438)",
+    # B-0439, ADR-0140 : la fin de tour dit quand changer de session paie.
+    "Contexte de la session : {c} jetons, {b} à son premier appel. Un tour de travail y relirait quelque {x} "
+    "millions de jetons de plus que dans une session neuve, au-delà des {s} millions que coûtent la passation et la "
+    "reprise : la suite gagne à se faire dans une session neuve.":
+        "Session context: {c} tokens, {b} at its first call. A turn of work would reread some {x} million tokens more "
+        "here than in a new session, beyond the {s} million that the handoff and the resumption cost: what follows is "
+        "better done in a new session.",
+    "Le contexte de cette session atteint {c} jetons, {b} à son premier appel : un tour de travail de {n} appels y "
+    "relirait quelque {x} millions de jetons de plus qu'une session neuve, qui en relirait environ {r} pour reprendre, "
+    "et c'est plus que les {s} millions de la passation et de la reprise (`socle-batch`, « La consommation »). S'il "
+    "reste du travail à mener sans l'humain, range et passe la main (« Changer de session ») ; sinon, dis-le à "
+    "l'humain sous « Ensuite : ». Ce rappel ne vient qu'une fois par session.":
+        "The context of this session reaches {c} tokens, {b} at its first call: a turn of work of {n} calls would "
+        "reread some {x} million tokens more here than in a new session, which would reread about {r} to resume, and "
+        "that is more than the {s} million of the handoff and the resumption (`socle-batch`, \"Consumption\"). If "
+        "work remains to be done without the human, tidy up and hand over (\"Changing sessions\"); otherwise, tell "
+        "the human under \"Next:\". This reminder comes only once per session.",
+    "Ton récap, l'humain l'a lu : le message qui suit n'a pas à le redire.":
+        "The human has read your recap: the message that follows need not say it again.",
+    "fin de tour d'une session dont le contexte a passé de 50 000 à 300 000 jetons, où un tour de travail coûte "
+    "plus qu'une session neuve":
+        "end of turn of a session whose context went from 50,000 to 300,000 tokens, where a turn of work costs more "
+        "than a new session",
+    "une session dont le contexte a passé de 85 000 à 250 000 jetons passe le hook de fin de tour : une session "
+    "neuve relirait une part du même travail (ADR-0140)":
+        "a session whose context went from 85,000 to 250,000 tokens passes the end-of-turn hook: a new session would "
+        "reread part of the same work (ADR-0140)",
     "français": "French",
     "anglais": "English",
     "écrite surtout en {autre}": "written mostly in {autre}",

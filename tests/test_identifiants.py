@@ -221,6 +221,13 @@ class TestRenumeroterApresUnRebase(Depot):
         self.ecrire(note, (self.racine / note).read_text() + f"\nVoir ADR-0001@{empreinte}.\n", "la note")
         git(self.racine, "rebase", "-q", "main")
         self.assertEqual(len(memoire.Memoire.charger(self.racine).definitions()["ADR-0001"]), 2)
+        # T-0294 : le refus dit la commande qui répare, que `socle-batch` ne
+        # dit plus.
+        r = Rapport()
+        controles_memoire.format_memoire(contexte.Contexte(config.Projet.charger(self.racine), etage="agent"), r)
+        self.assertTrue(any("`ADR-0001` est défini 2 fois" in c.message
+                            and "`python3 .socle/socle renumber ADR-0001` donne au second le prochain libre" in c.message
+                            for c in r.erreurs("memoire.format")), [c.message for c in r.erreurs("memoire.format")])
 
         lignes = identifiants.renumeroter(config.Projet.charger(self.racine), "ADR-0001")
         self.assertEqual(lignes[0], "ADR-0001 → ADR-0002")

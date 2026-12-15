@@ -14,6 +14,25 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-15-b — The end of turn says when changing sessions pays
+
+A session whose context has grown a lot rereads all of it at each call,
+and nothing said its size: in one project, a session beyond 395,000
+tokens handled a new round of feedback in place. The end of turn now
+reads, in the transcript, the context of the first and the last call;
+when a turn of work of 40 calls would reread more there than a new
+session, what the latter would reread to resume deducted, beyond the
+5 million tokens of the handoff and the resumption, it tells the human
+at each turn, and the agent once per session, without making it repeat
+its recap. The `socle-batch` skill states the same criterion at the
+start of a turn that resumes an open batch on a message from the human;
+three of its indications move elsewhere unchanged: the command that
+repairs an identifier taken twice, to the memory check's refusal; the
+windows' `utilization`, to the help of `--usage`; the reason to read the
+context in the transcript, to the guide.
+
+To do: nothing; the update puts the skill back.
+
 ## 2026-12-15-a — The end of turn refuses a message written mostly in another language than the project's
 
 The socle section wants messages and recaps in the project's language,

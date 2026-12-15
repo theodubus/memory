@@ -518,6 +518,26 @@ def etage_stop(a: Atelier, c: Path, dernier_message: str | None = None) -> str:
     return sortie.get("reason", "") if sortie.get("decision") == "block" else ""
 
 
+def etage_stop_au_contexte(a: Atelier, c: Path, contextes: list[int]) -> str:
+    """Le hook de fin de tour sur une transcription dont les appels du modèle
+    ont relu `contextes` jetons, le dernier portant un récap complet : ce
+    qu'il refuse à l'agent (B-0439)."""
+    transcript = c.parent / f"{c.name}-transcript.jsonl"
+    lignes = [{"type": "user", "message": {"role": "user", "content": "fais le travail"},
+               "timestamp": "2026-12-15T07:00:00Z"}]
+    for i, n in enumerate(contextes):
+        lignes.append({"type": "assistant", "requestId": f"r{i}", "timestamp": f"2026-12-15T07:{i:02d}:30Z",
+                       "message": {"model": "essai", "usage": {"input_tokens": n, "output_tokens": 10},
+                                   "content": [{"type": "text", "text": "Fait." + RECAP}]}})
+    transcript.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in lignes) + "\n")
+    r = a.socle(c, "hook", "stop", entree=json.dumps({"session_id": "autotest", "stop_hook_active": False,
+                                                      "transcript_path": str(transcript)}))
+    if not r.stdout.strip():
+        return ""
+    sortie = json.loads(r.stdout)
+    return sortie.get("reason", "") if sortie.get("decision") == "block" else ""
+
+
 def etage_stop_avertit(a: Atelier, c: Path) -> str:
     """Le hook de fin de tour, son message à l'humain (`systemMessage`) : un
     avertissement, qui ne refuse rien."""
@@ -3204,6 +3224,14 @@ def _cas() -> list[Cas]:
         maj_memoire(c, "Travail du tour.")
         return etage_stop(a, c, RECAP_EN + RECAP)
 
+    @defaut("contexte-ou-changer-de-session-paie", "fin de tour d'une session dont le contexte a passé de 50 000 à "
+            "300 000 jetons, où un tour de travail coûte plus qu'une session neuve", "agent", "contexte")
+    def _(a, c):
+        # B-0439 : une session de turtle_survival à plus de 395 000 jetons a
+        # traité sur place un nouveau tour de retours.
+        maj_memoire(c, "Travail du tour.")
+        return etage_stop_au_contexte(a, c, [50_000, 120_000, 300_000])
+
     @defaut("lot-clos-sans-feuille", "lot clos par `socle close` dont le dernier message ne donne pas la feuille "
             "de route", "agent", "feuille absente")
     def _(a, c):
@@ -4367,6 +4395,12 @@ def _temoins() -> list[tuple[str, Callable]]:
                           + "\n```\n\n> " + RECAP_EN + "\n\nLa doc est à jour, et tout passe sur la branche, "
                           "avec les tests de `calc.py` qui couvrent les deux cas que la revue a relevés." + RECAP)
 
+    @temoin("une session dont le contexte a passé de 85 000 à 250 000 jetons passe le hook de fin de tour : une "
+            "session neuve relirait une part du même travail (ADR-0140)")
+    def _(a, c):
+        maj_memoire(c, "Travail du tour.")
+        return etage_stop_au_contexte(a, c, [85_000, 150_000, 250_000])
+
     @temoin("des liens que l'humain peut suivre passent le hook de fin de tour")
     def _(a, c):
         (c / "memory/requests/D-0001-refactor.md").write_text(demande_bonne(a, c))
@@ -4934,6 +4968,8 @@ RAISONS_AGENT = {
     "feuille absente": "vient d'être clos (`socle close`), et ton dernier message ne donne pas la feuille de route",
     # B-0438 : la prose du dernier message dans une autre langue.
     "langue": "écrit surtout en anglais, et le projet travaille en français",
+    # B-0439, ADR-0140 : un tour de travail coûte plus ici qu'une session neuve.
+    "contexte": "un tour de travail de 40 appels y relirait",
     "signal indisponible": "mémoire privée : INDISPONIBLE",
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",

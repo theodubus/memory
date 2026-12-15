@@ -74,7 +74,8 @@ ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
 `2026-12-14-g` ; les lots suivants y ajoutent les leurs. Le lot L-0079
 y ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud, et le
 point qui fait proposer à Théo de lever la consigne que chess tenait en
-attendant (retours 3 à 5 du 14 décembre, J-2026-12-14-A).
+attendant (retours 3 à 5 du 14 décembre, J-2026-12-14-A). Le lot L-0080
+y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour.
 
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt ne vaut que pour cette mise à jour : n'en écris rien dans tes consignes durables.
@@ -110,6 +111,7 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 ### La fin de tour
 
 13. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
+14. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
 
 ## La mise à jour
 
