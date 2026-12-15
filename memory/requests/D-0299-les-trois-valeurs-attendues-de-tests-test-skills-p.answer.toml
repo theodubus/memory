@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0299-les-trois-valeurs-attendues-de-tests-test-skills-p.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-15"
+canal = "conversation"
+citation = "Valider"
+empreinte = "sha256:a90860cc52a3c5047faf1df1f893ae304373f0b7323364f6fa9065fd1321f8c3"

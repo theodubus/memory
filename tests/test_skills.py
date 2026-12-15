@@ -125,7 +125,7 @@ class TestSkillsDuSocle(unittest.TestCase):
             texte = (self.racine / installeur.SKILLS / nom / "SKILL.md").read_text()
             self.assertTrue(texte.startswith(f"---\nname: {nom}\n"))
         self.assertEqual(sorted(controles.DU_SOCLE), ["socle-batch", "socle-handoff", "socle-private-memory",
-                                                      "socle-request", "socle-resume", "socle-review"])
+                                                      "socle-request", "socle-resume", "socle-review", "socle-update"])
         self.assertIn(".claude/skills/socle-*/**", config.Projet.charger(self.racine).chemins_proteges())
         self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []})
 
@@ -144,7 +144,7 @@ class TestSkillsDuSocle(unittest.TestCase):
     def test_dans_les_deux_langues_ils_passent_leurs_controles(self):
         self.assertEqual(installeur.poser_skills(self.racine, "en"),
                          ["skills du socle posés dans .claude/skills : socle-batch, socle-handoff, "
-                          "socle-private-memory, socle-request, socle-resume, socle-review"])
+                          "socle-private-memory, socle-request, socle-resume, socle-review, socle-update"])
         texte = (self.racine / ".claude/skills/socle-request/SKILL.md").read_text()
         self.assertIn("description: Write a request for a human decision", texte)
         self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []})
@@ -1741,7 +1741,7 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
         for lg in ("fr", "en"):
             installeur.poser_skills(self.racine, lg)
             skills = sorted((self.racine / installeur.SKILLS).glob("socle-*/SKILL.md"))
-            self.assertEqual(len(skills), 6, lg)
+            self.assertEqual(len(skills), 7, lg)
             for f in skills:
                 marge = plafond - len(f.read_bytes())
                 with self.subTest(langue=lg, skill=f.parent.name, marge=marge):
@@ -1798,6 +1798,64 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
                     with self.subTest(langue=lg, texte=nom, passage=passage):
                         self.assertTrue(p in guide.lower(), "absent du guide")
                         self.assertFalse(p in source, "encore dans le texte qu'il justifiait")
+
+
+class TestLaMiseAJour(unittest.TestCase):
+    """Le skill de la mise à jour du socle (B-0450, ADR-0143) : l'agent le
+    charge quand l'humain demande de mettre à jour le socle, et il dit la
+    marche à suivre, la même pour tout projet, sans redire aucune note."""
+
+    def setUp(self):
+        self.racine = depot({"app.py": "print('ok')\n"})
+
+    def tearDown(self):
+        shutil.rmtree(self.racine, ignore_errors=True)
+
+    def lire(self, lg: str) -> str:
+        installeur.poser_skills(self.racine, lg)
+        return (self.racine / installeur.SKILLS / "socle-update" / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_il_se_charge_sur_la_demande_et_dit_les_etapes(self):
+        attendus = {
+            "fr": ("« mets à jour le socle »", ["git fetch --unshallow",
+                                               "git clone --depth 1 https://github.com/theodubus/socle /tmp/socle",
+                                               "PYTHONPATH=/tmp/socle python3 -m socle install --target .",
+                                               "sans redonner `--owner` ni l'adaptateur",
+                                               "Lire les notes imprimées en entier, et faire ce que chacune demande",
+                                               "« Et maintenant »", "--protected", "Ouvrir la pull request",
+                                               "`python3 .socle/socle ci` passe", "## Le compte rendu"]),
+            "en": ('"update the socle"', ["git fetch --unshallow",
+                                          "git clone --depth 1 https://github.com/theodubus/socle /tmp/socle",
+                                          "PYTHONPATH=/tmp/socle python3 -m socle install --target .",
+                                          "without giving `--owner` or the adapter again",
+                                          "Read the notes printed in full, and do what each asks",
+                                          '"What now"', "--protected", "Open the pull request",
+                                          "`python3 .socle/socle ci` passes", "## The report"]),
+        }
+        for lg, (demande, etapes) in attendus.items():
+            texte = self.lire(lg)
+            self.assertTrue(texte.startswith("---\nname: socle-update\n"), lg)
+            self.assertIn(demande, controles.entete(texte)["description"], lg)
+            self.assertLessEqual(len(texte.encode("utf-8")), 10000, lg)
+            plat = " ".join(texte.split())  # le texte, ses retours à la ligne en espaces
+            for etape in etapes:
+                with self.subTest(langue=lg, etape=etape):
+                    self.assertIn(etape, plat)
+            # L'installeur se lance sans adaptateur ni propriétaire.
+            commande = re.search(r"`(PYTHONPATH=[^`]*)`", plat).group(1)
+            self.assertNotIn("--adapter", commande, lg)
+            self.assertNotIn("--owner", commande, lg)
+            self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []}, lg)
+
+    def test_le_guide_fait_lire_le_skill_dans_le_clone(self):
+        """Une copie du moteur qui n'a pas encore le skill le lit dans le
+        clone du socle, que la distribution publie sous `socle/`."""
+        for guide, gabarit in (("HELP.md", "SKILL.md"), ("HELP.en.md", "SKILL.en.md")):
+            texte = (MOTEUR / "socle" / guide).read_text(encoding="utf-8")
+            with self.subTest(guide=guide):
+                self.assertIn(f"/tmp/socle/socle/templates/skills/socle-update/{gabarit}", texte)
+                self.assertIn("`socle-update`", texte)
+                self.assertTrue((MOTEUR / "socle/templates/skills/socle-update" / gabarit).is_file())
 
 
 class TestRefusBash(unittest.TestCase):
