@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-15-d — The resumption turns the project's finished sessions to ✅
+
+A cloud session that ends waiting for the human keeps ✋ in its name, or
+▶️, even after a following session has resumed the project: none
+corrected it. When the repository's address can be deduced
+(`[human] repo_url` of the policy, otherwise the `origin` repository),
+the guard of an accepted resumption prints one more step: in a cloud
+session, turn to ✅ the account's finished sessions whose name starts
+with ✋ or ▶️ and carries the repository, other than itself, not
+archived, that no scheduled task targets, each once the address is read
+in its sources; the rest of the name does not change.
+
+To do: nothing; the guard says so at the next resumption.
+
 ## 2026-12-15-c — The cloud session is named from its first turn
 
 The `socle-resume` skill had the session named at the end of every turn
