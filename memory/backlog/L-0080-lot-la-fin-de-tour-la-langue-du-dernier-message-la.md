@@ -9,3 +9,9 @@ turtle_survival : deux jugements neufs du hook `Stop`
 `engine/socle/human.py`) et la taille du contexte (T-0294,
 `engine/socle/consumption.py`, `socle-batch`), chacun avec son défaut
 injecté dans `engine/socle/selftest.py`.
+
+## Revues
+
+### Passe 1 — 2026-12-15
+
+Commits : 7a16dba3..b227e27f

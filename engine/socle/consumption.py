@@ -275,10 +275,12 @@ RELU_PAR_UNE_SESSION_NEUVE = 60_000
 def contexte_de_la_session(transcription: Path) -> tuple[int, int] | None:
     """B et C : le contexte du premier appel du modèle de la conversation et
     celui du dernier, lus dans sa transcription ; `None` sans appel, ou si
-    elle ne se lit pas."""
+    elle ne se lit pas. Le format appartient à Claude Code : un
+    enregistrement inattendu (sans horodatage, d'un autre type) ne fait
+    jamais planter la fin de tour qui le lit."""
     try:
         appels = lire_conversation(transcription).appels
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
         return None
     return (appels[0].contexte, appels[-1].contexte) if appels else None
 

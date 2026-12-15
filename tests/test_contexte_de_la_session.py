@@ -46,6 +46,12 @@ class TestLeCalcul(unittest.TestCase):
         vide = self.dossier / "vide.jsonl"
         vide.write_text("")
         self.assertIsNone(consommation.contexte_de_la_session(vide))
+        # Un refus de la fin de tour sans horodatage, comme dans la
+        # transcription de l'auto-test : la lecture ne plante pas.
+        sans_heure = self.dossier / "sans-heure.jsonl"
+        sans_heure.write_text(json.dumps({"type": "attachment", "attachment": {"type": "hook_blocking_error",
+                                                                               "hookEvent": "Stop"}}) + "\n")
+        self.assertIsNone(consommation.contexte_de_la_session(sans_heure))
 
     def test_ce_qu_une_session_neuve_relirait_se_deduit_du_contexte(self):
         # (C − B − R) × 40, R = 60 000 : nul tant que C − B ne passe pas R.
