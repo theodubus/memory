@@ -970,13 +970,15 @@ class TestLesEtapes(Depots):
                 ("fr", ("En session cloud, passer à ✅ les sessions terminées du projet",
                         "celles du compte (`list_sessions`, `mine`, `limit` 100), autres qu'elle-même",
                         "dont le nom commence par ✋ ou ▶️ et porte « · projet · », non archivées",
-                        "`status_bucket` est `completed` et qu'aucune tâche programmée ne vise (`list_triggers`)",
+                        "qui ne travaillent pas (`status_bucket` autre que `working`, `blocked` compris) et qu'aucune "
+                        "tâche programmée ne vise (`list_triggers`)",
                         f"chacune une fois {adresse} lue dans ses sources (`session_context.sources` de "
                         "`get_session`)", "✅ à la place du signe, le reste du nom inchangé (`set_session_title`)")),
                 ("en", ("In a cloud session, turn to ✅ the finished sessions of the project",
                         "those of the account (`list_sessions`, `mine`, `limit` 100), other than itself",
                         "whose name starts with ✋ or ▶️ and carries \" · projet · \", not archived",
-                        "`status_bucket` is `completed` and that no scheduled task targets (`list_triggers`)",
+                        "not working (`status_bucket` other than `working`, `blocked` included) and that no scheduled "
+                        "task targets (`list_triggers`)",
                         f"each once {adresse} is read in its sources (`session_context.sources` of `get_session`)",
                         "✅ in place of the sign, the rest of the name unchanged (`set_session_title`)"))):
             with messages.dans(langue):

@@ -22,8 +22,9 @@ ou ▶️, même après qu'une session suivante a repris le projet : aucune ne
 le corrigeait. Quand l'adresse du dépôt se déduit (`[human] repo_url` de
 la politique, sinon le dépôt `origin`), la garde d'une reprise acceptée
 imprime une étape de plus : en session cloud, passer à ✅ les sessions
-terminées du compte dont le nom commence par ✋ ou ▶️ et porte le dépôt,
-autres qu'elle-même, non archivées, qu'aucune tâche programmée ne vise,
+du compte dont le nom commence par ✋ ou ▶️ et porte le dépôt, autres
+qu'elle-même, non archivées, qui ne travaillent pas, celles qui
+attendent l'humain comprises, qu'aucune tâche programmée ne vise,
 chacune une fois l'adresse lue dans ses sources ; le reste du nom ne
 change pas.
 

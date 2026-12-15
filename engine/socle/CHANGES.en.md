@@ -21,10 +21,11 @@ A cloud session that ends waiting for the human keeps ✋ in its name, or
 corrected it. When the repository's address can be deduced
 (`[human] repo_url` of the policy, otherwise the `origin` repository),
 the guard of an accepted resumption prints one more step: in a cloud
-session, turn to ✅ the account's finished sessions whose name starts
-with ✋ or ▶️ and carries the repository, other than itself, not
-archived, that no scheduled task targets, each once the address is read
-in its sources; the rest of the name does not change.
+session, turn to ✅ the account's sessions whose name starts with ✋ or
+▶️ and carries the repository, other than itself, not archived, not
+working, those waiting for the human included, that no scheduled task
+targets, each once the address is read in its sources; the rest of the
+name does not change.
 
 To do: nothing; the guard says so at the next resumption.
 

@@ -76,8 +76,9 @@ the recap names the ones it archived.
 In a cloud session, turn to ✅ the finished sessions of the project:
 those of the account (`list_sessions`, `mine`, `limit` 100), other than
 itself, whose name starts with ✋ or ▶️ and carries " · {depot} · ", not
-archived, whose `status_bucket` is `completed` and that no scheduled
-task targets (`list_triggers`), each once {adresse} is read in its
+archived, not working (`status_bucket` other than `working`, `blocked`
+included) and that no scheduled task targets (`list_triggers`), each
+once {adresse} is read in its
 sources (`session_context.sources` of `get_session`): ✅ in place of the
 sign, the rest of the name unchanged (`set_session_title`); the recap
 says so.

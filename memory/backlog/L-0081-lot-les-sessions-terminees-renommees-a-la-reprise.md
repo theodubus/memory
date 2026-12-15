@@ -16,4 +16,5 @@ mêmes étapes de la garde.
 ### Passe 1 — 2026-12-15
 
 Commits : 84fe3d43..4439dff9
+- Bloquant : le critère `completed` de l'étape `renommer` laissait ✋ aux sessions `blocked`, vues à la reprise du 15 décembre (ADR-0142)
 - Ouvre : rien
