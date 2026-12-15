@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0295 — La garde d'une reprise fait passer à ✅ les sessions terminées du même projet dont le nom dit encore ✋ ou ▶️
 
-> statut : ouvert · origine : J-2026-12-15-A · besoin : B-0446 · lu : backlog@80ec7e23 · ref : D-0295@dc2b02c3
+> statut : fait · origine : J-2026-12-15-A · besoin : B-0446 · lu : backlog@80ec7e23 · ref : D-0295@dc2b02c3, J-2026-12-15-K
 
 Un commit. Où va la règle, et ses octets (D-0289) : aucun octet de
 skill ni d'`AGENTS.md`. Le moment : la reprise, où la garde de la
@@ -21,4 +21,4 @@ jour.
 
 ## Fait quand
 
-- [ ] Des tests jouent la garde d'une passation acceptée : ses étapes disent, en français et en anglais, de faire passer à ✅ les sessions terminées dont le nom porte le dépôt du projet, avec les critères de B-0446 ; le dépôt est celui que donne le nom des sessions
+- [x] Des tests jouent la garde d'une passation acceptée : ses étapes disent, en français et en anglais, de faire passer à ✅ les sessions terminées dont le nom porte le dépôt du projet, avec les critères de B-0446 ; le dépôt est celui que donne le nom des sessions
