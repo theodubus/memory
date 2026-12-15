@@ -7,4 +7,6 @@ Le lot de B-0446 dans JA-0006 : le renommage des sessions terminées
 du projet, une étape de plus que la garde de la reprise imprime
 (`engine/socle/handoff.py`, `engine/socle/templates/handoff-steps.md`
 et son pendant anglais), sans octet de skill (D-0289). Hors de L-0080,
-dont la règle est la fin de tour.
+dont la règle est la fin de tour. La tâche de B-0447, le nom de la session dès
+le premier tour, le rejoint à son découpage (D-0294) : elle touche les
+mêmes étapes de la garde.
