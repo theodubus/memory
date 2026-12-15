@@ -8,3 +8,9 @@ Le lot de B-0450 dans JA-0006, sur D-0297 et ADR-0143 : le skill
 le guide, la note de version, `tests/test_skills.py`), puis les deux
 prompts de mise à jour des pilotes réduits à le suivre, avant leur mise
 à jour unique.
+
+## Revues
+
+### Passe 1 — 2026-12-15
+
+Commits : 441ae56b..95e184a7
