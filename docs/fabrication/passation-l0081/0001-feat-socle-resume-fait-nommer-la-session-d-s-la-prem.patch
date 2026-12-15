@@ -1,0 +1,282 @@
+From 7e2a00f6c059d20bbc707e3ec4e0f39f7a30ffb5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 13:13:33 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?feat:=20socle-resume=20fait=20nommer=20la?=
+ =?UTF-8?q?=20session=20d=C3=A8s=20la=20premi=C3=A8re=20action=20de=20son?=
+ =?UTF-8?q?=20premier=20tour=20(T-0296)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Un premier tour long, ou que l'humain interrompt, ne laisse plus la
+session sans nom (B-0447, D-0294) : une étape 3 du début de tour la
+nomme au premier tour, statut running ; la fin de chaque tour qui agit
+la renomme encore. Le gabarit français garde ses 9 398 octets
+(ADR-0141). Note de version 2026-12-15-c, prompts de mise à jour.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JeB7oXD2jmG4TmdV22UqJ2
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=1 PreToolUse=152 Stop=0
+Socle-Hooks-Since-Commit: PreToolUse=9
+---
+ .claude/skills/socle-resume/SKILL.md          |  8 +++----
+ docs/fabrication/architecture.md              |  2 +-
+ docs/fabrication/chess/prompt-mise-a-jour.md  |  8 ++++---
+ .../turtle_survival/prompt-mise-a-jour.md     |  8 ++++---
+ engine/socle/CHANGES.en.md                    | 11 ++++++++++
+ engine/socle/CHANGES.md                       | 11 ++++++++++
+ .../templates/skills/socle-resume/SKILL.en.md |  6 ++---
+ .../templates/skills/socle-resume/SKILL.md    |  8 +++----
+ ...e-fait-nommer-la-session-des-la-premier.md |  4 ++--
+ tests/test_skills.py                          | 20 +++++++++++++++++
+ 11 files changed, 88 insertions(+), 20 deletions(-)
+ rename memory/backlog/{ => closed}/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md (83%)
+
+diff --git a/.claude/skills/socle-resume/SKILL.md b/.claude/skills/socle-resume/SKILL.md
+index e29505f9..d705b7fc 100644
+--- a/.claude/skills/socle-resume/SKILL.md
++++ b/.claude/skills/socle-resume/SKILL.md
+@@ -92,6 +92,8 @@ Une fois, avant ou avec sa première action :
+    zéro plus cinq minutes, jamais dans le passé), `name` et `message`,
+    quand le tour en arme (« Quand »). Jamais deux réveils de la même
+    fenêtre.
++3. Au premier tour, nommer la session (`set_session_title`) :
++   `python3 .socle/socle session-title running "<sujet>"` (`--help`).
+ 
+ ## Au lancement d'un sous-agent
+ 
+@@ -112,10 +114,8 @@ reprendre, et le prochain tour qui en laisse les réarme. Ils se retirent aussi
+ au rangement d'une session qui passe la main, et quand l'humain dit
+ d'arrêter.
+ 
+-Un tour qui agit finit par nommer la session (`set_session_title`) : au
+-premier, la sortie de `python3 .socle/socle session-title <statut>
+-"<sujet>"` (`--help`) ; ensuite, ce nom, son statut, son lot ou son sujet
+-changés.
++Un tour qui agit finit par renommer la session, son statut, son lot ou
++son sujet changés.
+ 
+ ## Au réveil : vérifier d'abord
+ 
+diff --git a/docs/fabrication/architecture.md b/docs/fabrication/architecture.md
+index d7c9ae8d..d2b0cd7b 100644
+--- a/docs/fabrication/architecture.md
++++ b/docs/fabrication/architecture.md
+@@ -64,7 +64,7 @@ vérifiées.
+ | `language.py` | la langue de la mémoire : le vocabulaire du format par langue, ramené à des clés internes à la lecture, et celui du projet à l'écriture |
+ | `review.py` | le dossier de la revue adversariale d'un lot (ADR-0042) : la consigne, qui dit au relecteur de n'écrire que dans un dossier temporaire créé hors du dépôt (B-0141), le diff du lot depuis l'ancêtre commun de HEAD et de sa base, la branche distante, sinon la branche par défaut, ou, si la branche distante contient déjà le lot ou est restée en arrière de la branche par défaut après une fusion par écrasement, l'ancêtre commun avec la branche par défaut, en le disant, comme ce que la branche distante porte déjà du lot ou de ceux d'avant (ADR-0075, ADR-0081), la mémoire mise à part et tronqué au-delà d'un plafond ; une référence inconnue, un `--since` qui n'est pas un ancêtre de HEAD ou une base sans ancêtre commun avec lui refusés ; les sujets dont le lot change le statut ou le « Fait quand », avec leur critère, ceux qu'il ouvre par leur titre, les décisions et les demandes qu'il écrit, puis celles que citent ses sujets et ces décisions, une fois chacune (B-0273) ; trois classes de constats, bloquant, pour le backlog ou écarté (D-0112, D-0116) ; une case qui livre une demande, un relevé ou une entrée de la mémoire, jugée par ce qu'elle produit (ADR-0088), dans le dossier complet comme dans le court ; le moteur ne lance pas le relecteur, et le skill `socle-review` fait écrire le dossier dans un fichier hors du dépôt, dont le relecteur ne reçoit que le chemin (B-0277) ; avec `--request`, le dossier de la relecture à froid d'une demande : une consigne, puis son seul texte, pour un lecteur dans le rôle de l'humain qui revient sur le projet (ADR-0046), que le skill `socle-request` lance sur le modèle le plus capable jusqu'à Opus, donné à son lancement, comme le relecteur d'un lot (ADR-0102) ; l'historique des passes d'un lot dans sa section « Revues » : `socle review` y écrit la passe du lot en cours ou de celui que `--batch` nomme, redonne la même tant que rien ne change hors de la mémoire, ni le commit relu ni les changements de l'arbre de travail dont la passe garde l'empreinte (`+ arbre de travail`, T-0054), et écrit sinon la suivante, sans exiger de recul de la précédente, chaque passe recevant le même dossier (ADR-0100) ; le fichier qu'approuve une décision de séance que citent les entrées du lot (son `sujet`), ou son chemin seul au-delà de 20 000 octets, un fichier privé, jugé sur son chemin normalisé (`./` ou `..` compris), ou hors du dépôt jamais donné (B-0286, B-0297) ; avec `--short`, le dossier court d'un petit lot, la consigne de ne juger que le diff et les fichiers touchés, le diff et les critères de ses tâches, refusé, en le disant, pour un lot qui touche la politique, les garde-fous, un chemin protégé ou l'outillage (B-0288) |
+ | `handoff.py` | la passation à une session neuve (`socle handoff`, B-0259, D-0174, puis B-0346, D-0190) : `write` l'écrit dans la mémoire (`handoff.md`), son estampille, l'heure `écrite` en UTC et la branche que suit la branche courante (hors de la branche par défaut) ou son nom, qui l'identifient quel que soit le commit qui la porte, puis la chaîne (les lots menés sans message de l'humain) et ce qui attend ; réécrite, une heure nouvelle ; avec `--scheduled`, les bornes d'une chaîne sans l'humain (deux lots, ou un prochain lot sans tâche prête) refusent de l'écrire, et l'humain fait reprendre ; `check`, sans argument, dans la session neuve sur une demande de reprendre, après `git fetch`, ou dans celle qui part, après son push : parmi les passations connues des branches distantes (à leur tête, ou qu'un commit a retirées, lues dans un seul `git log -p`), la plus récente ; reprise, refusée tant que son retrait n'est pas dans la branche par défaut, sinon aucune n'attend ; puis sa garde, `--ref` sa branche, `--head` le dernier commit qui a écrit l'estampille, sa branche supprimée celui de la branche par défaut qui l'y a portée, dont la garde juge alors aussi les ancêtres écrits (date d'auteur) après l'heure, `--since` l'heure `écrite`, le refus disant, quand les commits d'une autre branche descendent tous du commit de la passation, que la session d'avant a continué sans la réécrire, au lieu d'une autre session (`_descendent`, B-0412, seulement ici, ADR-0130) ; la passation de ce clone non commitée, non poussée ou suivie d'un commit absent de l'origine refuse ; avec `--ref` et `--head`, la garde seule, que la reprise après une limite d'usage donne : refusée si la tête de la branche a changé, ou si une autre branche distante porte un commit, hors des fusions, daté d'après l'heure, qui touche la mémoire sans être un ancêtre de la tête passée, le refus disant qu'une autre session travaille ; une pull request fusionnée par un commit de fusion place la session sur la branche par défaut ; la ligne de l'état, et l'alerte d'une tête locale en retard sur la passation, ancêtre strict de la branche qui la porte, qui nomme ce qui change entre les deux dans `AGENTS.md`, `CLAUDE.md` et `.claude/`, chargés au démarrage (`retard`, B-0374) ; acceptée, `check` imprime chaque étape de la reprise, numérotée, que la session neuve suit sans charger le skill `socle-handoff` (`etapes`, T-0267, D-0269, ADR-0131) : lire ce qui change si la tête locale est en retard, la pull request selon la branche courante (la sienne, la branche par défaut, ou celle d'une autre session, ADR-0129, la fusion d'abord si la politique la permet, et, sans pull request ouverte sur elle, celle de la session ouverte aussitôt, T-0271), le premier commit, `prune-branches`, la chaîne, dont le texte fait archiver à la session réveillée par la tâche programmée les sessions terminées de sa chaîne (ADR-0139, B-0441), et les réveils de reprise sur les remises à zéro encore à venir d'une passation programmée (`reveils_de_reprise`) ; le module choisit chaque étape, par sa clé, et ses paramètres, et lit leur texte dans le gabarit `templates/handoff-steps.md`, ou sa traduction, une section `## <clé>` par étape (`textes_des_etapes`, T-0275) : ses tests attendent les clés, et le texte change sans les changer ; une passation en attente que des commits poussés après elle, sans la réécrire, rendent caduque, la fin de tour en avertit sans rien refuser (`caduque`, `alerte_caduque`, B-0412, D-0268) ; le moteur ne connaît que git et la mémoire, ne lance pas `git fetch` et ne programme rien ; avec `--scheduled`, `write` exige l'utilisation de chaque fenêtre et sa remise à zéro (`--usage`), estime le coût du prochain lot sur les trois derniers lots clos mesurés (ou `--cost`), le coût d'une fenêtre dont les remises à zéro notées au départ et à la clôture du lot diffèrent restant inconnu (`lire_mesure`, `cout_mesure`, B-0417), comme le skill `socle-batch` fait donner ces remises à `socle start` et `socle close`, et calcule l'heure de départ (`juger_depart`) : la minute qui suit si le lot tient sous 90 % des cinq heures et sous le plafond de la semaine, que règle la politique (`[handoff] week_ceiling`, 75 % sans réglage ; à 100, la semaine ne borne pas ; une autre valeur hors de 0 à 100 refuse, B-0419), sinon la remise à zéro de la fenêtre qui bloque plus cinq minutes, le motif d'une semaine qui recule nommant la clé ; la passation l'écrit avec ses chiffres, et le plafond quand la politique le règle, et `check` l'imprime pour le `run_once_at` (ADR-0120, B-0389) ; avec lui, le nom ⏳ de la session à créer (`sessions.py`, B-0442) et la consigne qu'elle reçoit en `append_system_prompt`, de ne pas rendre compte à sa créatrice, que la plateforme réveillerait pour rien (`consigne_de_la_session_creee`, B-0444) ; l'agent passe les chiffres que la plateforme lui donne, et `socle start` puis `socle close` d'un lot inscrivent l'utilisation à son début et à sa fin (`archive.py`) ; l'auto-test le prouve par six défauts et deux témoins ; deux valeurs sous 1 dont l'une décimale, la fraction `utilization` de la plateforme passée telle quelle, sont refusées (`Fraction`, revue de L-0059), et les gabarits de `socle-handoff` et `socle-batch` disent de la multiplier par 100, ce que prouve un septième défaut ; un huitième, un plafond de la semaine hors de 0 à 100, et un troisième témoin, une semaine à 90 % sous un plafond de 100 qui part sans attendre |
+-| `sessions.py` | le nom d'une session cloud, que l'agent pose par `set_session_title` (`socle session-title`, B-0442, ADR-0138) : `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, le format que l'humain a choisi chez chess ; quatre statuts qui disent ce que l'humain doit faire (⏳ programmée, ▶️ le travail continue sans lui, ✋ rien ne repart sans lui, ✅ terminée, `→ <heure>` d'une suite programmée) ; l'heure de départ de la session, lue dans le premier enregistrement de sa transcription (celle que nomme `CLAUDE_CODE_SESSION_ID`, sinon la plus récente du projet), dans le fuseau de l'humain (`--tz`, `[sessions] timezone` des garde-fous, celui de la machine) ; le lot en cours, sinon le dernier clos depuis le départ de la session (rangé dans l'arbre, ou par un commit daté d'après lui), ou le prochain pour une session programmée, et le sujet tiré de son titre ; la garde d'une passation programmée imprime le nom ⏳ de la session à créer, à son heure de départ ; le moteur calcule, la plateforme seule renomme |
++| `sessions.py` | le nom d'une session cloud, que l'agent pose par `set_session_title` (`socle session-title`, B-0442, ADR-0138) : `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, le format que l'humain a choisi chez chess ; quatre statuts qui disent ce que l'humain doit faire (⏳ programmée, ▶️ le travail continue sans lui, ✋ rien ne repart sans lui, ✅ terminée, `→ <heure>` d'une suite programmée) ; l'heure de départ de la session, lue dans le premier enregistrement de sa transcription (celle que nomme `CLAUDE_CODE_SESSION_ID`, sinon la plus récente du projet), dans le fuseau de l'humain (`--tz`, `[sessions] timezone` des garde-fous, celui de la machine) ; le lot en cours, sinon le dernier clos depuis le départ de la session (rangé dans l'arbre, ou par un commit daté d'après lui), ou le prochain pour une session programmée, et le sujet tiré de son titre ; la garde d'une passation programmée imprime le nom ⏳ de la session à créer, à son heure de départ ; le skill `socle-resume` fait nommer la session ▶️ dès la première action de son premier tour qui agit, puis la renommer à la fin de chaque tour qui agit (B-0447, ADR-0141) ; le moteur calcule, la plateforme seule renomme |
+ | `branches.py` | la suppression par l'agent de ses branches distantes déjà contenues ailleurs (`socle prune-branches`, B-0351, D-0202, ADR-0114) : parmi les branches que l'état donne à supprimer, celles dont le dernier commit porte un motif de `[agents] markers` ; après `git fetch origin`, sans `--prune`, qui perdrait le commit que seule garde la référence d'une branche disparue, chacune vérifiée par `git ls-remote` à la tête que le fetch connaît, et contenue sur l'origine dans la branche qui la garde (la branche par défaut, ou la branche de travail courante), puis supprimée sous bail (`--force-with-lease=refs/heads/<b>:<sha>`), la commande qui la recrée imprimée ; un bail refusé la laisse, un refus de l'origine se garde avec sa tête et ses seules lignes d'erreur, hors de la négociation du push (`.git/socle/prune-refused.json`, B-0436) et la rend à l'humain tant qu'un fetch ne la montre pas changée ; `prune_branches = false`, dans `[irreversible]` de la politique, ou toute valeur autre qu'un booléen vrai, la coupe ; `--dry-run` |
+ | `messages.py`, `messages_en.py` | les messages du moteur dans la langue de la mémoire du projet : un message s'écrit en français dans le code, enveloppé par `trad`, et ce texte est la clé du catalogue anglais ; la ligne de commande pose la langue avant même d'analyser la commande, l'installeur et `socle init` la leur ; `socle checks` traduit la première phrase de chaque contrôle, `socle help` lit `HELP.en.md` ; `tests/test_messages.py` exige qu'aucun message enveloppé ne manque au catalogue, et refuse un message en prose écrit en dur là où le moteur en émet (ADR-0028) ; le catalogue traduit aussi, à l'affichage, les textes des adaptateurs maintenus, les noms de leurs étapes de CI, les descriptions de l'auto-test et le statut d'une demande, et l'installeur, le message du lanceur ; le marqueur d'une valeur liée et la raison d'un plafond mesuré se lisent dans les deux langues (B-0059) |
+ | `config.py` | la configuration du projet et la table de ses chemins ; ses adaptateurs, le principal d'abord, et la vue du projet par l'un d'eux (ADR-0051) |
+diff --git a/docs/fabrication/chess/prompt-mise-a-jour.md b/docs/fabrication/chess/prompt-mise-a-jour.md
+index 591a37a6..9b9b3723 100644
+--- a/docs/fabrication/chess/prompt-mise-a-jour.md
++++ b/docs/fabrication/chess/prompt-mise-a-jour.md
+@@ -75,7 +75,8 @@ ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
+ y ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud, et le
+ point qui fait proposer à Théo de lever la consigne que chess tenait en
+ attendant (retours 3 à 5 du 14 décembre, J-2026-12-14-A). Le lot L-0080
+-y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour.
++y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour ; le lot
++L-0081, `2026-12-15-c`, le nom de la session dès le premier tour.
+ 
+ ````text
+ Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt ne vaut que pour cette mise à jour : n'en écris rien dans tes consignes durables.
+@@ -107,11 +108,12 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
+ 10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
+ 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
+ 12. La consigne que tu tenais en attendant le socle, sur le nom des sessions, le compte rendu à la créatrice et « Pour toi », n'a plus d'objet si ces trois notes la couvrent : propose-moi alors de la lever, par une demande. (2026-12-14-h, 2026-12-14-i, 2026-12-14-j)
++13. Ta session cloud se nomme dès la première action de son premier tour qui agit, ▶️, et non plus seulement à sa fin ; chaque tour qui agit la renomme encore en finissant. Le skill socle-resume le dit. (2026-12-15-c)
+ 
+ ### La fin de tour
+ 
+-13. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
+-14. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
++14. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
++15. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
+ 
+ ## La mise à jour
+ 
+diff --git a/docs/fabrication/turtle_survival/prompt-mise-a-jour.md b/docs/fabrication/turtle_survival/prompt-mise-a-jour.md
+index cc492b7d..1a8e5646 100644
+--- a/docs/fabrication/turtle_survival/prompt-mise-a-jour.md
++++ b/docs/fabrication/turtle_survival/prompt-mise-a-jour.md
+@@ -40,7 +40,8 @@ ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
+ `2026-12-14-g` ; les lots suivants y ajoutent les leurs. Les étapes qui
+ vérifiaient et fermaient ses trois défauts en sortent. Le lot L-0079 y
+ ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud. Le lot
+-L-0080 y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour.
++L-0080 y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour ; le
++lot L-0081, `2026-12-15-c`, le nom de la session dès le premier tour.
+ 
+ ````text
+ Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt, comme le précédent, ne vaut que pour cette mise à jour : n'en recopie rien dans tes consignes durables.
+@@ -71,11 +72,12 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
+ 9. La session que crée une passation programmée reçoit en append_system_prompt la consigne que la garde imprime (consigne :) : elle ne rend plus compte à la session qui l'a créée. (2026-12-14-i)
+ 10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
+ 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
++12. Ta session cloud se nomme dès la première action de son premier tour qui agit, ▶️, et non plus seulement à sa fin ; chaque tour qui agit la renomme encore en finissant. Le skill socle-resume le dit. (2026-12-15-c)
+ 
+ ### La fin de tour
+ 
+-12. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
+-13. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
++13. La fin de tour refuse un dernier message dont la prose est surtout dans une autre langue que le français, hors du code, des chemins, des citations et des liens : elle demande de le redire en entier en français. (2026-12-15-a)
++14. Quand un tour de travail coûte plus dans ta session que dans une session neuve, ce qu'elle relirait pour reprendre déduit, la fin de tour me dit la taille du contexte à chaque tour, et te le dit une fois par session : s'il reste du travail sans moi, range et passe la main ; sinon, dis-le-moi sous « Ensuite ». Le skill socle-batch dit le même critère au début d'un tour qui reprend un lot ouvert sur mon message. (2026-12-15-b)
+ 
+ ## La mise à jour
+ 
+diff --git a/engine/socle/CHANGES.en.md b/engine/socle/CHANGES.en.md
+index 9fe05814..61d9cf4f 100644
+--- a/engine/socle/CHANGES.en.md
++++ b/engine/socle/CHANGES.en.md
+@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
+ under a line that names this file. Any other form (“nothing, unless …”,
+ “nothing in the project …”, an action) is printed in full, before them.
+ 
++## 2026-12-15-c — The cloud session is named from its first turn
++
++The `socle-resume` skill had the session named at the end of every turn
++that acts: a long first turn stayed unnamed while it lasted, and a turn
++the human interrupts never named it. The first turn that acts now names
++it at its first action, status ▶️
++(`socle session-title running "<subject>"`); every turn that acts still
++renames it when ending, with its status, batch or subject changed.
++
++To do: nothing; the update puts the skill back.
++
+ ## 2026-12-15-b — The end of turn says when changing sessions pays
+ 
+ A session whose context has grown a lot rereads all of it at each call,
+diff --git a/engine/socle/CHANGES.md b/engine/socle/CHANGES.md
+index 35892fcc..a6b25fcb 100644
+--- a/engine/socle/CHANGES.md
++++ b/engine/socle/CHANGES.md
+@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
+ sauf si … », « rien dans le projet … », une action) s'imprime en entier,
+ avant elles.
+ 
++## 2026-12-15-c — La session cloud se nomme dès son premier tour
++
++Le skill `socle-resume` faisait nommer la session à la fin de chaque
++tour qui agit : un premier tour long restait sans nom tant qu'il durait,
++et un tour que l'humain interrompt ne la nommait jamais. Le premier tour
++qui agit la nomme désormais dès sa première action, statut ▶️
++(`socle session-title running "<sujet>"`) ; chaque tour qui agit la
++renomme encore en finissant, son statut, son lot ou son sujet changés.
++
++À faire : rien ; la mise à jour remet le skill.
++
+ ## 2026-12-15-b — La fin de tour dit quand changer de session paie
+ 
+ Une session dont le contexte a beaucoup grandi relit tout à chaque appel,
+diff --git a/engine/socle/templates/skills/socle-resume/SKILL.en.md b/engine/socle/templates/skills/socle-resume/SKILL.en.md
+index 9c10a168..1271d095 100644
+--- a/engine/socle/templates/skills/socle-resume/SKILL.en.md
++++ b/engine/socle/templates/skills/socle-resume/SKILL.en.md
+@@ -88,6 +88,8 @@ Once, before or with its first action:
+ 2. The missing wake-up is armed: `send_later`, with `at` (the reset plus
+    five minutes, never in the past), `name` and `message`, when the turn
+    arms one ("When"). Never two wake-ups for the same window.
++3. At the first turn, name the session (`set_session_title`):
++   `python3 .socle/socle session-title running "<subject>"` (`--help`).
+ 
+ ## When launching a subagent
+ 
+@@ -106,9 +108,7 @@ removes its own (`delete_trigger`): nothing in it is to resume, and the
+ next turn that leaves some re-arms them. They are also removed when a session
+ that hands over tidies up, and when the human says to stop.
+ 
+-A turn that acts ends by naming the session (`set_session_title`): the
+-first time, the output of `python3 .socle/socle session-title <status>
+-"<subject>"` (`--help`); afterwards, that name, with its status, batch or
++A turn that acts ends by renaming the session, with its status, batch or
+ subject changed.
+ 
+ ## On waking: check first
+diff --git a/engine/socle/templates/skills/socle-resume/SKILL.md b/engine/socle/templates/skills/socle-resume/SKILL.md
+index e29505f9..d705b7fc 100644
+--- a/engine/socle/templates/skills/socle-resume/SKILL.md
++++ b/engine/socle/templates/skills/socle-resume/SKILL.md
+@@ -92,6 +92,8 @@ Une fois, avant ou avec sa première action :
+    zéro plus cinq minutes, jamais dans le passé), `name` et `message`,
+    quand le tour en arme (« Quand »). Jamais deux réveils de la même
+    fenêtre.
++3. Au premier tour, nommer la session (`set_session_title`) :
++   `python3 .socle/socle session-title running "<sujet>"` (`--help`).
+ 
+ ## Au lancement d'un sous-agent
+ 
+@@ -112,10 +114,8 @@ reprendre, et le prochain tour qui en laisse les réarme. Ils se retirent aussi
+ au rangement d'une session qui passe la main, et quand l'humain dit
+ d'arrêter.
+ 
+-Un tour qui agit finit par nommer la session (`set_session_title`) : au
+-premier, la sortie de `python3 .socle/socle session-title <statut>
+-"<sujet>"` (`--help`) ; ensuite, ce nom, son statut, son lot ou son sujet
+-changés.
++Un tour qui agit finit par renommer la session, son statut, son lot ou
++son sujet changés.
+ 
+ ## Au réveil : vérifier d'abord
+ 
+diff --git a/memory/backlog/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md b/memory/backlog/closed/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md
+similarity index 83%
+rename from memory/backlog/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md
+rename to memory/backlog/closed/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md
+index c265b972..322fa20d 100644
+--- a/memory/backlog/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md
++++ b/memory/backlog/closed/T-0296-socle-resume-fait-nommer-la-session-des-la-premier.md
+@@ -1,7 +1,7 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0296 — socle-resume fait nommer la session dès la première action de son premier tour qui agit, à octets constants
+ 
+-> statut : ouvert · origine : J-2026-12-15-G · besoin : B-0447 · lu : backlog@6b6ff1be · ref : ADR-0141@dd856537
++> statut : fait · origine : J-2026-12-15-G · besoin : B-0447 · lu : backlog@6b6ff1be · ref : ADR-0141@dd856537, ce commit
+ 
+ Un commit. La place et les octets (ADR-0141, D-0289) : une étape 3 de
+ « Au début de chaque tour où l'agent agit » dans le gabarit de
+@@ -15,4 +15,4 @@ l'architecture.
+ 
+ ## Fait quand
+ 
+-- [ ] Un test lit, dans le skill posé en français et en anglais, l'étape 3 du début de tour qui nomme la session au premier tour, statut `running`, et le renommage à la fin de chaque tour ; `set_session_title` n'y est cité qu'une fois, et la marge du skill tient
++- [x] Un test lit, dans le skill posé en français et en anglais, l'étape 3 du début de tour qui nomme la session au premier tour, statut `running`, et le renommage à la fin de chaque tour ; `set_session_title` n'y est cité qu'une fois, et la marge du skill tient
+diff --git a/tests/test_skills.py b/tests/test_skills.py
+index 011157aa..a0c1eebd 100644
+--- a/tests/test_skills.py
++++ b/tests/test_skills.py
+@@ -620,6 +620,26 @@ class TestLaReprise(unittest.TestCase):
+             self.assertIn(pourquoi, texte_guide, lg)
+             self.assertIn(fusion, " ".join((gabarits / lot).read_text(encoding="utf-8").split()), lg)
+ 
++    def test_la_session_se_nomme_des_la_premiere_action_de_son_premier_tour(self):
++        """B-0447 (D-0294) : un premier tour long, ou que l'humain
++        interrompt, ne laisse plus la session sans nom ; elle se nomme au
++        début de son premier tour qui agit, statut `running`, et chaque tour
++        qui agit la renomme encore en finissant (ADR-0138)."""
++        for lg, debut, fin, nommer, renommer in (
++                ("fr", "## Au début de chaque tour", "## À la fin de chaque tour",
++                 "3. Au premier tour, nommer la session (`set_session_title`) : `python3 .socle/socle session-title "
++                 "running \"<sujet>\"`", "Un tour qui agit finit par renommer la session, son statut, son lot ou "
++                                         "son sujet changés."),
++                ("en", "## At the start of every turn", "## At the end of every turn",
++                 "3. At the first turn, name the session (`set_session_title`): `python3 .socle/socle session-title "
++                 "running \"<subject>\"`", "A turn that acts ends by renaming the session, with its status, batch "
++                                           "or subject changed.")):
++            texte = self.lire(lg)
++            section = " ".join(texte.split(debut, 1)[1].split("\n## ", 1)[0].split())
++            self.assertIn(nommer, section, lg)
++            self.assertIn(renommer, " ".join(texte.split(fin, 1)[1].split("\n## ", 1)[0].split()), lg)
++            self.assertEqual(texte.count("`set_session_title`"), 1, lg)
++
+     def test_un_sous_agent_ne_touche_a_aucun_reveil(self):
+         for lg, regle in (("fr", "Un sous-agent ne touche à aucun réveil"), ("en", "A subagent\ntouches no wake-up")):
+             self.assertIn(regle, self.lire(lg), lg)
+-- 
+2.43.0
+
