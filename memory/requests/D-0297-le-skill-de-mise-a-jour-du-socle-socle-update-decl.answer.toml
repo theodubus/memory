@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0297-le-skill-de-mise-a-jour-du-socle-socle-update-decl.md, dont l'empreinte suit.
+reponse = "maintenant"
+texte = ""
+par = "Théo"
+date = "2026-12-15"
+canal = "conversation"
+citation = "Maintenant pour le skill, issues en réserve"
+empreinte = "sha256:5572dd4519ac20195879006e2f7a5cac4979306ec3e193f47ee72f1721007351"

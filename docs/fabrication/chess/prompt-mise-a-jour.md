@@ -76,7 +76,8 @@ y ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud, et le
 point qui fait proposer à Théo de lever la consigne que chess tenait en
 attendant (retours 3 à 5 du 14 décembre, J-2026-12-14-A). Le lot L-0080
 y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour ; le lot
-L-0081, `2026-12-15-c` et `2026-12-15-d`, le nom des sessions.
+L-0081, `2026-12-15-c` et `2026-12-15-d`, le nom des sessions ; le lot L-0082 borne
+la liste de `2026-12-15-d` aux dix sessions les plus récentes.
 
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt ne vaut que pour cette mise à jour : n'en écris rien dans tes consignes durables.
@@ -109,7 +110,7 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
 12. La consigne que tu tenais en attendant le socle, sur le nom des sessions, le compte rendu à la créatrice et « Pour toi », n'a plus d'objet si ces trois notes la couvrent : propose-moi alors de la lever, par une demande. (2026-12-14-h, 2026-12-14-i, 2026-12-14-j)
 13. Ta session cloud se nomme dès la première action de son premier tour qui agit, ▶️, et non plus seulement à sa fin ; chaque tour qui agit la renomme encore en finissant. Le skill socle-resume le dit. (2026-12-15-c)
-14. À la reprise d'une passation, en session cloud, la garde te fait passer à ✅ les sessions terminées de chess dont le nom dit encore ✋ ou ▶️, en ne changeant que le signe, une fois leurs sources vérifiées : une étape de plus le dit. (2026-12-15-d)
+14. À la reprise d'une passation, en session cloud, la garde te fait passer à ✅, parmi les dix sessions les plus récentes du compte, les sessions terminées de chess dont le nom dit encore ✋ ou ▶️, en ne changeant que le signe, une fois leurs sources vérifiées : une étape de plus le dit. (2026-12-15-d)
 
 ### La fin de tour
 

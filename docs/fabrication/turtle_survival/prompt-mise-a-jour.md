@@ -41,7 +41,8 @@ ses notes. « Ce qui change » porte les notes `2026-12-14-a` à
 vérifiaient et fermaient ses trois défauts en sortent. Le lot L-0079 y
 ajoute `2026-12-14-h` à `2026-12-14-k`, les sessions cloud. Le lot
 L-0080 y ajoute `2026-12-15-a` et `2026-12-15-b`, la fin de tour ; le
-lot L-0081, `2026-12-15-c` et `2026-12-15-d`, le nom des sessions.
+lot L-0081, `2026-12-15-c` et `2026-12-15-d`, le nom des sessions ; le lot L-0082 borne
+la liste de `2026-12-15-d` aux dix sessions les plus récentes.
 
 ````text
 Mets à jour le socle de ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session. Lis d'abord ce qui change, puis fais la mise à jour. Ce prompt, comme le précédent, ne vaut que pour cette mise à jour : n'en recopie rien dans tes consignes durables.
@@ -73,7 +74,7 @@ L'installeur dit, sur sa ligne « mise à jour : moteur … », la dernière not
 10. Le lien de la session programmée, son heure et la façon de l'arrêter vont sous « Ensuite », jamais sous « Pour toi ». (2026-12-14-j)
 11. La session réveillée par sa passation programmée archive, à son premier tour, les sessions terminées de sa chaîne, de créatrice en créatrice ; l'étape « Chaîne » de la garde le dit. (2026-12-14-k)
 12. Ta session cloud se nomme dès la première action de son premier tour qui agit, ▶️, et non plus seulement à sa fin ; chaque tour qui agit la renomme encore en finissant. Le skill socle-resume le dit. (2026-12-15-c)
-13. À la reprise d'une passation, en session cloud, la garde te fait passer à ✅ les sessions terminées du projet dont le nom dit encore ✋ ou ▶️, en ne changeant que le signe, une fois leurs sources vérifiées : une étape de plus le dit. (2026-12-15-d)
+13. À la reprise d'une passation, en session cloud, la garde te fait passer à ✅, parmi les dix sessions les plus récentes du compte, les sessions terminées du projet dont le nom dit encore ✋ ou ▶️, en ne changeant que le signe, une fois leurs sources vérifiées : une étape de plus le dit. (2026-12-15-d)
 
 ### La fin de tour
 
