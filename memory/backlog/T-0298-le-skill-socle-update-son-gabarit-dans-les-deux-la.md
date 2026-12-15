@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0298 — Le skill socle-update, son gabarit dans les deux langues, nommé par AGENTS.md et le guide, sa note de version
 
-> statut : ouvert · origine : J-2026-12-15-T · ref : ADR-0143 · besoin : B-0450 · lu : backlog@b7cad888
+> statut : ouvert · origine : J-2026-12-15-T · ref : ADR-0143, D-0299@9e9f22cb · besoin : B-0450 · lu : backlog@b7cad888
 
 Un commit. Le gabarit du skill, `engine/socle/templates/skills/socle-update/SKILL.md`
 et `SKILL.en.md`, à la place et aux octets d'ADR-0143 ; la section du
@@ -10,8 +10,8 @@ dépôt suit (l'installeur en mode amont, B-0429) ; le guide remplace son
 prompt de session cloud par la phrase à dire et le prompt court d'un
 projet qui n'a pas encore le skill ; la note `2026-12-15-e`. Les deux
 valeurs attendues de `tests/test_skills.py` qui listent les skills posés
-gagnent `socle-update`, sous la réponse de Théo à la question du
-15 décembre (J-2026-12-15-T).
+gagnent `socle-update`, sous D-0299, que Théo a validée
+(J-2026-12-15-U).
 
 ## Fait quand
 
