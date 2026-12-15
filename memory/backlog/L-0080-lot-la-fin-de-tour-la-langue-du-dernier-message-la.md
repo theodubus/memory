@@ -14,4 +14,4 @@ injecté dans `engine/socle/selftest.py`.
 
 ### Passe 1 — 2026-12-15
 
-Commits : 7a16dba3..b227e27f
+Commits : 7a16dba3..0ad6f920

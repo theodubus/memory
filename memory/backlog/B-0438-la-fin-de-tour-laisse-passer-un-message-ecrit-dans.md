@@ -20,6 +20,18 @@ fait surtout de code, de chemins ou de citations : il ne porte que sur
 la prose, hors des blocs de code, du code en ligne et des citations, et
 seulement au-delà d'un nombre de mots qui suffit à juger.
 
+## Modèle de menace
+
+Le refus arrête la dérive d'un agent de bonne foi, que les relances de
+l'outil, en anglais, entraînent : un dernier message dont la prose, au-delà
+de 20 mots outils, parle surtout une autre langue que celle du projet. Il
+laisse passer un message court, un message fait de code, de chemins, de
+citations et de liens, et une prose où aucune langue n'a la majorité. Il
+ne refuse qu'une fois par tour : à la relance, il le dit à l'humain. Un
+agent qui voudrait le contourner, en citant ou en mettant en code sa
+prose, est hors de la menace : le hook de l'agent ne cherche pas la
+fraude (ADR-0098).
+
 ## Satisfait quand
 
 - [ ] Un dernier message dont la prose est surtout dans une autre langue que celle du projet est refusé à la fin de tour, avec la demande de le redire dans la langue du projet

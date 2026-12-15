@@ -16,6 +16,16 @@ l'humain n'a pas de fin entre deux tours : rien ne fait faire le calcul.
 Ni l'état ni la fin de tour ne disent la taille du contexte, que la
 transcription donne (`engine/socle/consumption.py` la lit déjà).
 
+## Modèle de menace
+
+Le refus arrête un agent qui commencerait un tour de travail de plus
+dans une session dont le contexte le rend plus coûteux qu'une session
+neuve, sans le savoir ni le dire (ADR-0140). Il laisse passer tout tour
+en deçà du seuil, et ne refuse qu'une fois par session : ensuite,
+l'humain seul le lit, à chaque tour, et décide. Une transcription
+illisible ne dit rien : le refus ne doit jamais bloquer la fin de tour
+pour une lecture ratée.
+
 ## Satisfait quand
 
 - [ ] Le skill dit le critère au début de chaque tour qui reprend un lot ouvert sur un message de l'humain, comme à la fin d'un lot
