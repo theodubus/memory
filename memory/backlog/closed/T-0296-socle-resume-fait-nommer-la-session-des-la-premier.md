@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0296 — socle-resume fait nommer la session dès la première action de son premier tour qui agit, à octets constants
 
-> statut : ouvert · origine : J-2026-12-15-G · besoin : B-0447 · lu : backlog@6b6ff1be · ref : ADR-0141@dd856537
+> statut : fait · origine : J-2026-12-15-G · besoin : B-0447 · lu : backlog@6b6ff1be · ref : ADR-0141@dd856537, ce commit
 
 Un commit. La place et les octets (ADR-0141, D-0289) : une étape 3 de
 « Au début de chaque tour où l'agent agit » dans le gabarit de
@@ -15,4 +15,4 @@ l'architecture.
 
 ## Fait quand
 
-- [ ] Un test lit, dans le skill posé en français et en anglais, l'étape 3 du début de tour qui nomme la session au premier tour, statut `running`, et le renommage à la fin de chaque tour ; `set_session_title` n'y est cité qu'une fois, et la marge du skill tient
+- [x] Un test lit, dans le skill posé en français et en anglais, l'étape 3 du début de tour qui nomme la session au premier tour, statut `running`, et le renommage à la fin de chaque tour ; `set_session_title` n'y est cité qu'une fois, et la marge du skill tient

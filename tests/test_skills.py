@@ -620,6 +620,26 @@ class TestLaReprise(unittest.TestCase):
             self.assertIn(pourquoi, texte_guide, lg)
             self.assertIn(fusion, " ".join((gabarits / lot).read_text(encoding="utf-8").split()), lg)
 
+    def test_la_session_se_nomme_des_la_premiere_action_de_son_premier_tour(self):
+        """B-0447 (D-0294) : un premier tour long, ou que l'humain
+        interrompt, ne laisse plus la session sans nom ; elle se nomme au
+        début de son premier tour qui agit, statut `running`, et chaque tour
+        qui agit la renomme encore en finissant (ADR-0138)."""
+        for lg, debut, fin, nommer, renommer in (
+                ("fr", "## Au début de chaque tour", "## À la fin de chaque tour",
+                 "3. Au premier tour, nommer la session (`set_session_title`) : `python3 .socle/socle session-title "
+                 "running \"<sujet>\"`", "Un tour qui agit finit par renommer la session, son statut, son lot ou "
+                                         "son sujet changés."),
+                ("en", "## At the start of every turn", "## At the end of every turn",
+                 "3. At the first turn, name the session (`set_session_title`): `python3 .socle/socle session-title "
+                 "running \"<subject>\"`", "A turn that acts ends by renaming the session, with its status, batch "
+                                           "or subject changed.")):
+            texte = self.lire(lg)
+            section = " ".join(texte.split(debut, 1)[1].split("\n## ", 1)[0].split())
+            self.assertIn(nommer, section, lg)
+            self.assertIn(renommer, " ".join(texte.split(fin, 1)[1].split("\n## ", 1)[0].split()), lg)
+            self.assertEqual(texte.count("`set_session_title`"), 1, lg)
+
     def test_un_sous_agent_ne_touche_a_aucun_reveil(self):
         for lg, regle in (("fr", "Un sous-agent ne touche à aucun réveil"), ("en", "A subagent\ntouches no wake-up")):
             self.assertIn(regle, self.lire(lg), lg)

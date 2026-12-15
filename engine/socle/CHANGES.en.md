@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-15-c — The cloud session is named from its first turn
+
+The `socle-resume` skill had the session named at the end of every turn
+that acts: a long first turn stayed unnamed while it lasted, and a turn
+the human interrupts never named it. The first turn that acts now names
+it at its first action, status ▶️
+(`socle session-title running "<subject>"`); every turn that acts still
+renames it when ending, with its status, batch or subject changed.
+
+To do: nothing; the update puts the skill back.
+
 ## 2026-12-15-b — The end of turn says when changing sessions pays
 
 A session whose context has grown a lot rereads all of it at each call,
