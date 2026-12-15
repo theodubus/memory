@@ -10,3 +10,10 @@ et son pendant anglais), sans octet de skill (D-0289). Hors de L-0080,
 dont la règle est la fin de tour. La tâche de B-0447, le nom de la session dès
 le premier tour, le rejoint à son découpage (D-0294) : elle touche les
 mêmes étapes de la garde.
+
+## Revues
+
+### Passe 1 — 2026-12-15
+
+Commits : 84fe3d43..4439dff9
+- Ouvre : rien
