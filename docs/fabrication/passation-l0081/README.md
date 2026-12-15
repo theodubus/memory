@@ -18,10 +18,8 @@ La marche à suivre, dans la session neuve, après les étapes de la garde :
 1. Appliquer les correctifs, dans l'ordre : `git am -3` sur les deux
    fichiers `.patch` de ce dossier.
 2. Retirer ce dossier dans un commit.
-3. D-0295 répondue (skill `socle-request`, « Relayer une réponse ») :
-   validée, T-0295 se coche et se clôt, avec son entrée de journal ;
-   refusée, la règle se plie dans le texte de l'étape `chaine`, sans clé
-   nouvelle, et le test reprend sa liste d'avant.
+3. D-0295 est validée (J-2026-12-15-J) : T-0295 se coche et se clôt,
+   avec son entrée de journal.
 4. La revue du lot entier, le dossier complet (`socle review`) : le lot
    touche la copie protégée du skill ; l'agent la relit lui-même, moins
    de 150 lignes de code et de tests, ni contrôle, ni refus, ni hook.
