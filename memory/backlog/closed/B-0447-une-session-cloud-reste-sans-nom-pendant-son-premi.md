@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0447 — Une session cloud reste sans nom pendant son premier tour : elle ne se nomme qu'à la fin d'un tour, et un tour interrompu ne la nomme jamais
 
-> statut : ouvert · origine : J-2026-12-15-C · lu : backlog@c398ca2f · ref : D-0294@f479ea77, ADR-0138@4d378b48
+> statut : fait · origine : J-2026-12-15-C · lu : backlog@c398ca2f · ref : D-0294@f479ea77, ADR-0138@4d378b48, J-2026-12-15-L
 
 Le 15 décembre, Théo interrompt la session après une vingtaine de
 minutes de travail : elle s'appelle encore « Reprends ». `socle-resume`
@@ -19,4 +19,4 @@ qui il reste 2 octets de marge.
 
 ## Satisfait quand
 
-- [ ] Une session cloud porte son nom dès le premier tour où l'agent agit, avant la fin de ce tour, qu'elle reprenne une passation ou non ; la fin de chaque tour le met à jour comme avant
+- [x] Une session cloud porte son nom dès le premier tour où l'agent agit, avant la fin de ce tour, qu'elle reprenne une passation ou non ; la fin de chaque tour le met à jour comme avant
