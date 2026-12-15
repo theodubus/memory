@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0297 — L'étape renommer de la garde demande list_sessions avec limit 10
 
-> statut : ouvert · origine : J-2026-12-15-O · besoin : B-0449 · lu : backlog@24495af8 · ref : D-0296@eed21f34
+> statut : fait · origine : J-2026-12-15-O · besoin : B-0449 · lu : backlog@24495af8 · ref : D-0296@eed21f34, ce commit
 
 Un commit. Dans `engine/socle/templates/handoff-steps.md` et son
 pendant anglais, l'étape `renommer` dit `limit` 10 au lieu de 100 ; le
@@ -14,4 +14,4 @@ nouvelle, et les deux prompts de mise à jour.
 
 ## Fait quand
 
-- [ ] Un test lit, dans l'étape `renommer` imprimée en français et en anglais, `list_sessions` avec `mine` et `limit` 10
+- [x] Un test lit, dans l'étape `renommer` imprimée en français et en anglais, `list_sessions` avec `mine` et `limit` 10

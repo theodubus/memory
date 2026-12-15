@@ -968,14 +968,14 @@ class TestLesEtapes(Depots):
         self.assertEtapes(neuve, attendues + [etape("renommer", depot="projet", adresse=adresse)])
         for langue, morceaux in (
                 ("fr", ("En session cloud, passer à ✅ les sessions terminées du projet",
-                        "celles du compte (`list_sessions`, `mine`, `limit` 100), autres qu'elle-même",
+                        "celles du compte (`list_sessions`, `mine`, `limit` 10), autres qu'elle-même",
                         "dont le nom commence par ✋ ou ▶️ et porte « · projet · », non archivées",
                         "qui ne travaillent pas (`status_bucket` autre que `working`, `blocked` compris) et qu'aucune "
                         "tâche programmée ne vise (`list_triggers`)",
                         f"chacune une fois {adresse} lue dans ses sources (`session_context.sources` de "
                         "`get_session`)", "✅ à la place du signe, le reste du nom inchangé (`set_session_title`)")),
                 ("en", ("In a cloud session, turn to ✅ the finished sessions of the project",
-                        "those of the account (`list_sessions`, `mine`, `limit` 100), other than itself",
+                        "those of the account (`list_sessions`, `mine`, `limit` 10), other than itself",
                         "whose name starts with ✋ or ▶️ and carries \" · projet · \", not archived",
                         "not working (`status_bucket` other than `working`, `blocked` included) and that no scheduled "
                         "task targets (`list_triggers`)",
