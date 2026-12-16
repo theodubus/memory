@@ -186,6 +186,26 @@ class TestCalcul(unittest.TestCase):
         self.assertNotIn("ordre ambigu", suite.texte(suite.calculer(ordonne)))
 
 
+    def test_deux_jalons_au_meme_rang_pose_ne_demandent_pas_leur_ordre(self):
+        """T-0310 (B-0461) : chez chess, Théo a donné le même rang à deux
+        jalons pour les mener de front ; l'état lui en redemandait l'ordre à
+        chaque démarrage. Sans rang, il le demande toujours."""
+        def jalons(rang3: str = "", rang4: str = "") -> memoire.Memoire:
+            return memoire_de(entree("B-0001"), entree("B-0002"), entree("JA-0003", meta="après : B-0001" + rang3),
+                              entree("JA-0004", meta="après : B-0002" + rang4))
+
+        de_front = jalons(" · rang : 1", " · rang : 1")
+        g = memoire.Graphe(de_front)
+        self.assertEqual(g.par_numero(memoire.est_jalon), [("JA-0003", "JA-0004")])
+        self.assertEqual(g.a_demander(memoire.est_jalon), [])
+        self.assertFalse(any("rangés par leur numéro" in l for l in memoire.lignes_ordre(de_front)))
+        self.assertNotIn("rangés par leur numéro", suite.texte(suite.calculer(de_front)))
+        self.assertNotIn("rangés par leur numéro", suite.markdown(suite.calculer(de_front)))
+        sans = jalons()
+        self.assertEqual(memoire.Graphe(sans).a_demander(memoire.est_jalon), [("JA-0003", "JA-0004")])
+        self.assertTrue(any("rangés par leur numéro" in l for l in memoire.lignes_ordre(sans)))
+        self.assertIn("rangés par leur numéro", " ".join(suite.texte(suite.calculer(sans)).split()))
+
     def test_deux_jalons_independants_suivent_leur_rang_sans_rang_ils_se_disent_ranges_par_numero(self):
         """T-0270 (D-0270) : un rang, que l'humain pose, ordonne deux jalons
         qu'aucun `après` n'ordonne, sans que l'un bloque l'autre ; sans rang,

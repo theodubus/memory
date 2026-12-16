@@ -398,7 +398,8 @@ et attend aussi ce qu'il attend. Un jalon porte un rang, `rang : 1`, que
 l'humain pose et que l'agent ne change pas (D-0270) : entre deux jalons
 qu'aucun `après` n'ordonne, le plus petit rang passe d'abord, puis un
 jalon qui en a un avant celui qui n'en a pas, sans que l'un bloque
-l'autre ; à défaut, leur numéro les range.
+l'autre ; à défaut, leur numéro les range. Deux jalons au même rang se
+mènent de front : leur numéro les range, sans que leur ordre se demande.
 
 L'état en calcule ce qui vient ensuite : le prochain jalon, ouvert,
 qu'aucun jalon ouvert ne précède, avec ses besoins et ses demandes encore

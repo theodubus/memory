@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-j — Deux jalons au même rang ne demandent plus leur ordre
+
+Deux jalons auxquels l'humain avait donné le même rang, pour les mener
+de front, restaient signalés comme rangés par leur numéro, dans l'état
+(« en demander l'ordre à l'humain ») et dans la feuille de route. Un
+même rang posé aux deux est un ordre donné : ils ne se signalent plus.
+Deux jalons sans rang le sont toujours.
+
+À faire : rien.
+
 ## 2026-12-16-i — Le contrat des demandes ne prend pour un trou que ceux du squelette
 
 Le contrat des demandes prenait pour un trou du gabarit tout texte entre

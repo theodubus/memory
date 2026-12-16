@@ -14,6 +14,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-j — Two milestones of the same rank no longer ask for their order
+
+Two milestones to which the human had given the same rank, to carry
+them out side by side, were still reported as ranked by their number,
+in the state (“ask the human for their order”) and in the roadmap. The
+same rank set on both is an order given: they are no longer reported.
+Two milestones without a rank still are.
+
+To do: nothing.
+
 ## 2026-12-16-i — The request contract only takes the skeleton's gaps for gaps
 
 The request contract took any text between angle brackets that holds a
