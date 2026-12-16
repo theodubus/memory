@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-i — Le contrat des demandes ne prend pour un trou que ceux du squelette
+
+Le contrat des demandes prenait pour un trou du gabarit tout texte entre
+chevrons qui contient une espace, comme « <le lot en cours> » écrit par
+l'auteur, et un identifiant d'exemple comme `L-NNNN` pour un identifiant
+à décrire dans « Éléments cités », quand un motif du projet le
+reconnaissait. Il ne refuse plus qu'un trou des squelettes de
+`socle new request` et des questions, en français ou en anglais, laissé
+tel quel ; un identifiant dont les chiffres sont remplacés par une
+lettre répétée n'a rien à décrire.
+
+À faire : rien.
+
 ## 2026-12-16-h — Des rangs numérotés dans un bloc de code ne recopient pas la feuille de route
 
 La fin de tour prenait pour la feuille de route recopiée les lignes de

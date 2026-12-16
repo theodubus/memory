@@ -119,6 +119,41 @@ class TestContrat(unittest.TestCase):
         fautes = demandes.linter(_demande(texte), self.projet)
         self.assertFalse(any("gabarit laissé" in f for f in fautes), fautes)
 
+    def test_des_chevrons_de_l_auteur_et_un_identifiant_d_exemple_ne_sont_pas_refuses(self):
+        """T-0308 (B-0459) : chez chess, « <le lot en cours> » écrit dans une
+        demande était pris pour un trou du gabarit, et `L-NNNN`, cité en
+        exemple, pour un identifiant à décrire, sous un motif du projet."""
+        self.projet.garde_fous = {"requests": {"internal_id_patterns": [r"\b[A-Z]{1,2}-[A-Z0-9]{4}\b"]}}
+        texte = CONFORME.replace("Supposé : qu'aucun test",
+                                 "Le travail de <le lot en cours> attend ; un lot se cite `L-NNNN`, un jalon JA-XXXX. "
+                                 "Supposé : qu'aucun test")
+        self.assertEqual(demandes.linter(_demande(texte), self.projet), [])
+        motifs = demandes.motifs_internes(self.projet)
+        self.assertEqual(demandes.identifiants_cites("L-NNNN, JA-XXXX, AB-12CD et B-0012", motifs),
+                         {"AB-12CD", "B-0012"})
+        self.assertIsNone(demandes.trou_laisse("Le travail de <le lot en cours> attend."))
+        # Un identifiant du projet reste à décrire.
+        cite = CONFORME.replace("Supposé : qu'aucun test", "Comme pour AB-12CD, supposé : qu'aucun test")
+        self.assertTrue(any("AB-12CD" in f for f in demandes.linter(_demande(cite), self.projet)))
+
+    def test_un_trou_des_squelettes_laisse_tel_quel_reste_refuse(self):
+        """T-0308 (B-0459) : le trou d'un squelette, de la demande ou des
+        questions, en français ou en anglais, reste refusé, même replié sur
+        deux lignes."""
+        for trou in ("<Pour chaque option : ce qu'elle change concrètement, l'effort, le risque, la réversibilité.>",
+                     "<Pour chaque option : ce qu'elle change\nconcrètement, l'effort, le risque, la réversibilité.>",
+                     "<Une question ouverte.>"):
+            texte = re.sub(r"(## Options\n\n).*?(\n\n## )", lambda m: m.group(1) + trou + m.group(2), CONFORME,
+                           flags=re.S)
+            fautes = demandes.linter(_demande(texte), self.projet)
+            self.assertTrue(any("Options » : texte du gabarit laissé tel quel" in f for f in fautes), (trou, fautes))
+        self.assertEqual(demandes.trou_laisse("Voir <Une question\n ouverte.> puis `<Une question ouverte.>`"),
+                         "<Une question\n ouverte.>")
+        trous = demandes.trous_du_squelette()
+        # En anglais, et un trou qui cite du code entre accents graves.
+        for debut in ("<For each option", "<Un lien vers chaque document", "<A link to each document"):
+            self.assertTrue(any(t.startswith(debut) for t in trous), debut)
+
     def test_le_gabarit_brut_ne_passe_pas(self):
         texte = MODELE.format(id="D-0004", titre="Choisir le format des fichiers de politique", date="2026-10-10")
         fautes = demandes.linter(_demande(texte), self.projet)

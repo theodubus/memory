@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-i — The request contract only takes the skeleton's gaps for gaps
+
+The request contract took any text between angle brackets that holds a
+space, such as “<the current batch>” written by the author, for a gap
+of the template, and an example identifier such as `L-NNNN` for an
+identifier to describe under “Cited elements”, when a pattern of the
+project matched it. It now refuses only a gap of the skeletons of
+`socle new request` and of the questions, in French or in English, left
+as is; an identifier whose digits are replaced by a repeated letter has
+nothing to describe.
+
+To do: nothing.
+
 ## 2026-12-16-h — Numbered ranks in a code block do not copy the roadmap
 
 The end-of-turn check took the numbered rank lines of a code block, a
