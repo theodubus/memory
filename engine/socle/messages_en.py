@@ -5027,4 +5027,20 @@ MESSAGES: dict[str, str] = {
         "Your last message is written mostly in {autre}, and the project works in {langue}: messages, recaps, "
         "requests and memory are written in {langue}, even if the tool prompts in another language. Say it again "
         "in full in {langue}; code, paths and quotes stay as they are.",
+    "une boucle qui dort {n} secondes à chaque tour":
+        "a loop that sleeps {n} seconds each round",
+    "attente au premier plan ({quoi}) : tant qu'elle dure, un message de l'humain reste en file. La relancer en "
+    "arrière-plan (`run_in_background`), ou suivre sa condition par l'outil `Monitor`, puis rendre la main : la "
+    "notification de sa fin ouvre le tour suivant. Une boucle de reprise courte, qui dort moins de {n} secondes, "
+    "passe (B-0456).":
+        "wait in the foreground ({quoi}): while it lasts, a message from the human stays queued. Run it again in "
+        "the background (`run_in_background`), or follow its condition with the `Monitor` tool, then hand back "
+        "control: the notification of its end opens the next turn. A short retry loop, which sleeps less than {n} "
+        "seconds, passes (B-0456).",
+    "boucle d'attente lancée au premier plan, qui retient les messages de l'humain":
+        "wait loop run in the foreground, which holds back the human's messages",
+    "une attente lancée en arrière-plan, une boucle de reprise courte et une boucle d'un délai calculé passent le "
+    "hook de l'agent (B-0456)":
+        "a wait run in the background, a short retry loop and a loop with a computed delay pass the agent's hook "
+        "(B-0456)",
 }

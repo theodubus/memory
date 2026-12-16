@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-e — Le hook refuse une attente lancée au premier plan
+
+Une boucle d'attente lancée au premier plan, sur une CI, un run ou un
+fichier, retenait un message de l'humain tout le temps qu'elle durait.
+Le hook avant outil refuse maintenant une boucle `while`, `until`, `for`
+ou `select` qui dort au moins 20 secondes écrites en nombre, `gh run
+watch` et `gh pr checks --watch`, lancés au premier plan ; il dit de les
+relancer en arrière-plan, ou de suivre leur condition par l'outil
+`Monitor`, puis de rendre la main. La même commande en arrière-plan, une
+boucle de reprise courte et une boucle d'un délai calculé passent. Les
+skills `socle-batch` et `socle-handoff` disent d'attendre en
+arrière-plan, la main rendue.
+
+À faire : rien.
+
 ## 2026-12-16-d — Un message relayé de l'humain remet la chaîne à 0
 
 La chaîne des sessions programmées ne comptait qu'un message que

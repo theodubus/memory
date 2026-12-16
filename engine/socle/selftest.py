@@ -3116,6 +3116,12 @@ def _cas() -> list[Cas]:
             "multiSelect": False, "options": [{"label": "Approuver", "description": "La spécification est validée."},
                                               {"label": "Refuser", "description": "Elle se réécrit."}]}]})
 
+    @defaut("attente-au-premier-plan", "boucle d'attente lancée au premier plan, qui retient les messages de "
+            "l'humain", "agent", "attente au premier plan")
+    def _(a, c):
+        return etage_outil(a, c, "Bash", {"command": "until gh run view 1 --json status | grep -q completed; do "
+                                                     "sleep 30; done"})
+
     @defaut("fin-sans-recap", "fin d'intervention sans dire ce qui revient à l'humain", "agent", "récap")
     def _(a, c):
         maj_memoire(c, "Travail du tour.")
@@ -3553,6 +3559,14 @@ def _temoins() -> list[tuple[str, Callable]]:
                 or etage_outil(a, c, "Bash", {"command": "for d in */; do cd \"$d\" || { echo \"$d\" >&2; continue; }; "
                                                          "for f in *.log; do grep -q E \"$f\" && break; done; cd ..; "
                                                          "done; echo ok > notes.txt"}))
+
+    @temoin("une attente lancée en arrière-plan, une boucle de reprise courte et une boucle d'un délai calculé passent le "
+            "hook de l'agent (B-0456)")
+    def _(a, c):
+        attente = "until gh run view 1 --json status | grep -q completed; do sleep 30; done"
+        return (etage_outil(a, c, "Bash", {"command": attente, "run_in_background": True})
+                or etage_outil(a, c, "Bash", {"command": "for i in 1 2 3; do test -f notes.txt && break; sleep 2; done"})
+                or etage_outil(a, c, "Bash", {"command": "d=30; until test -f notes.txt; do sleep \"$d\"; done"}))
 
     @temoin("un `#` dans un mot, une redirection dans un commentaire et une substitution aux guillemets imbriqués "
             "qui lit un fichier protégé passent le hook de l'agent (B-0207)")
@@ -4978,6 +4992,7 @@ RAISONS_AGENT = {
     "commit sans filtre": "commit d'agent sans aucun passage du filtre",
     "geste sans valider": "que seule une réponse `valider` autorise à changer",
     "question en widget": "widget de questions de l'agent",
+    "attente au premier plan": "attente au premier plan",
     # `socle review` ne nomme pas de contrôle non plus : il refuse le dossier
     # court d'un lot qui touche un garde-fou (B-0288).
     "revue courte refusée": "le lot touche un garde-fou",
