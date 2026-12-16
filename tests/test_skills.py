@@ -166,6 +166,17 @@ class TestLesDemandes(unittest.TestCase):
         self.assertLessEqual(len(texte.encode("utf-8")), 10000, lg)
         return " ".join(texte.split())
 
+    def test_une_demande_s_ecrit_d_un_bloc(self):
+        """T-0302 (B-0453) : le hook jugeant la demande entière à chaque
+        écriture, elle s'écrit d'un bloc, toutes ses sections remplies."""
+        attendus = {"fr": "Remplir les huit champs, d'un bloc, toutes les sections à la fois : le hook juge la "
+                          "demande entière à chaque écriture",
+                    "en": "Fill in the eight fields in one go, all the sections at once: the hook judges the whole "
+                          "request at each write"}
+        for lg, phrase in attendus.items():
+            with self.subTest(langue=lg):
+                self.assertIn(phrase, self.texte(lg))
+
     def test_un_contenu_valide_en_seance_s_ecrit_d_abord_dans_le_depot(self):
         """T-0097 (B-0286) : la décision désigne le contenu écrit, et les
         tâches le citent ; sans lui, il se perd."""

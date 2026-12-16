@@ -14,6 +14,15 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-c — A request is written in one go
+
+The hook judges a whole request at each write: filled in section by
+section, it was refused as long as another kept its template. The
+`socle-request` skill now says to fill in its eight fields in one go,
+all the sections at once.
+
+To do: nothing.
+
 ## 2026-12-16-b — A session outside any batch is named without the batch in progress
 
 `socle session-title` put the batch in progress in a session's name,

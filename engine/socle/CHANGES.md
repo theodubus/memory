@@ -15,6 +15,15 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-c — Une demande s'écrit d'un bloc
+
+Le hook juge une demande entière à chaque écriture : remplie section par
+section, elle était refusée tant qu'une autre gardait son gabarit. Le
+skill `socle-request` dit maintenant de remplir ses huit champs d'un
+bloc, toutes les sections à la fois.
+
+À faire : rien.
+
 ## 2026-12-16-b — Une session hors lot se nomme sans le lot en cours
 
 `socle session-title` mettait dans le nom d'une session le lot en cours,
