@@ -19,7 +19,7 @@ dans un bloc de code :
 où le lot se place parmi les jalons et les lots, puis ce qui vient après
 lui (B-0274). La commande se lance au moment de la donner, avec
 `--format markdown`, que la fin de tour exige, et sa sortie se colle
-entière, sans une ligne retouchée ni réécrite de mémoire (C-0032). Après la clôture du troisième lot depuis la dernière revue
+entière, sans une ligne retouchée ni réécrite de mémoire (C-0032). Après la clôture du cinquième lot depuis la dernière revue
 de cap, ou d'un jalon, la revue de cap passe avant le lot suivant : le
 skill `direction-review` (D-0145).
 

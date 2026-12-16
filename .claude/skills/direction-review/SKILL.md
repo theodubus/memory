@@ -1,6 +1,6 @@
 ---
 name: direction-review
-description: La revue de cap de ce dépôt : un sous-agent neuf juge si l'effort va là où est le but du socle et rend au plus trois suggestions, preuves à l'appui, que Théo retient ou écarte. À utiliser dans ce dépôt à la clôture du troisième lot depuis la dernière revue de cap, à la clôture d'un jalon, ou quand Théo la demande, avant d'annoncer le lot suivant.
+description: La revue de cap de ce dépôt : un sous-agent neuf juge si l'effort va là où est le but du socle et rend au plus trois suggestions, preuves à l'appui, que Théo retient ou écarte. À utiliser dans ce dépôt à la clôture du cinquième lot depuis la dernière revue de cap, à la clôture d'un jalon, ou quand Théo la demande, avant d'annoncer le lot suivant.
 ---
 
 # La revue de cap
@@ -13,7 +13,7 @@ J-2026-11-20-D, J-2026-11-20-E. C'est un essai, sans code ni contrôle.
 
 ## Quand
 
-- À la clôture du troisième lot depuis la dernière revue de cap, ou à la
+- À la clôture du cinquième lot depuis la dernière revue de cap, ou à la
   clôture d'un jalon, avant d'annoncer le lot suivant. La dernière revue :
   l'entrée du journal titrée « Revue de cap » la plus récente
   (`grep -rn "Revue de cap" memory/journal/`) ; les lots clos depuis : ceux
@@ -98,4 +98,4 @@ socle. AGENTS.md s'applique ; tu n'écris rien dans le dépôt. » Puis :
 Après trois revues, B-0310 tranche : si Théo en a retenu des
 suggestions, la revue de cap passe dans le produit ; sinon elle s'arrête
 et ce skill se retire. Son coût visé : à peu près celui d'un relecteur,
-tous les trois lots.
+tous les cinq lots.

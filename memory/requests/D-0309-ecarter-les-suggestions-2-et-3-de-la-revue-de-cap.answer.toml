@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0309-ecarter-les-suggestions-2-et-3-de-la-revue-de-cap.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "Ok écarter 2 et 3 et ok pour tous les 5 lots \n\nProgramme une session qui commencera apres le reset des 5h"
+empreinte = "sha256:7c3ffea0cc2aa0da96cc1e62df954ca1b8e649096ce931e56d7e5ec5c9dae3ce"
