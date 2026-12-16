@@ -26,8 +26,9 @@ B-0391).
 D-0183 gardait la revue de cap hors du produit « pour l'instant », une
 possibilité si Théo constatait que les projets convergent mal ou
 dévient ; B-0310 l'avait abandonnée sur ce motif. Sa conception n'est pas
-tranchée ; sa question d'intention est posée à Théo, et avec elle sa
-place, une nouveauté au regard de C-0024@68f54ebf.
+tranchée. Théo la place dans le jalon en cours (D-0307) ; sa forme reste
+à lui poser : la revue de l'atelier rendue générique d'abord, les
+entrées propres au projet ensuite, que l'agent recommande.
 
 ## Satisfait quand
 

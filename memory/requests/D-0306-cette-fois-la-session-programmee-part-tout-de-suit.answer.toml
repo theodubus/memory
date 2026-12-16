@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0306-cette-fois-la-session-programmee-part-tout-de-suit.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "Fais lancer la session programmee maintenant exceptionnellement pour cette fois\n\nJe verrais plus tard si on modifie le seul dans la politique"
+empreinte = "sha256:d4822c7bbff2faf294071eb9379dd7128e6b4b9f51bb2b50ce4169f24571270d"

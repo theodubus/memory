@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0307-b-0466-la-revue-de-cap-dans-le-produit-se-mene-dan.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "Revue cap dans jalon en cours"
+empreinte = "sha256:7aed27792bcb892e567b1275dddd7051c11b3e98ca9becde03af6f5770a5bcb7"
