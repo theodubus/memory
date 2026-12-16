@@ -71,7 +71,7 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 ## C-0006 — Revue de cap tous les trois lots ; pas dans le produit pour l'instant
 
-> statut : en vigueur · source : D-0145, D-0183 · date : 2026-11-20
+> statut : levée · levée-par : D-0309 · source : D-0145, D-0183 · date : 2026-11-20
 
 > Ok valider
 > Et oui mettre ça dans le produit à terme si ça s'avère utile
@@ -414,3 +414,22 @@ réserve sans le lui demander. »
 J-2026-12-16-E par C-0006@9442eb95, dont D-0183 gardait la revue de cap
 dans le produit comme une possibilité, si Théo constatait que les projets
 convergent mal ou dévient.
+
+## C-0038 — La revue de cap juge aussi le fond et suggère sur le fond, pas seulement la direction
+
+> statut : en vigueur · source : J-2026-12-16-T · date : 2026-12-16
+
+> Rythme : oui c'est vrai la majorité des revues ne corrigent pas la direction, mais trouvent des problèmes de fond, et en vrai ça me va qu'elle prenne ce rôle là, de juger le fond et faire des suggestions de fond (et jusqu'ici, elle le fait plutôt bien ici)
+
+— J-2026-12-16-T, en réponse aux chiffres des revues de cap 13 à 20, sur
+le rythme de C-0006@9442eb95.
+
+## C-0039 — Revue de cap tous les cinq lots, et à la clôture d'un jalon
+
+> statut : en vigueur · source : D-0309, J-2026-12-16-V · date : 2026-12-16
+
+> Ok écarter 2 et 3 et ok pour tous les 5 lots
+
+— D-0309, sur la recommandation de l'agent : la revue de cap tous les
+cinq lots, et à la clôture d'un jalon, à la place des trois lots de
+C-0006@9442eb95, levée ; son rôle, le fond aussi (C-0038@f34b7bc2).

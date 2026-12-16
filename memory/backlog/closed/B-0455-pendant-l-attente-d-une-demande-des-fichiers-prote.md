@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0455 — Pendant l'attente d'une demande des fichiers protégés, chaque commit et chaque push impriment une ligne par fichier en attente, sous lesquelles le vrai refus se cherche
 
-> statut : ouvert · origine : J-2026-12-16-B · lu : backlog@bc484cfa
+> statut : fait · origine : J-2026-12-16-B · lu : backlog@bc484cfa · ref : ce commit
 
 Relevé par chess à sa mise à jour du 16 décembre (J-2026-12-16-B) :
 entre le push des fichiers protégés et la réponse de l'humain à leur
@@ -19,4 +19,4 @@ leur nombre et la demande ; leur liste reste dans la demande, que
 
 ## Satisfait quand
 
-- [ ] Pendant l'attente d'une demande des fichiers protégés, un commit ou un push dit en une ligne les fichiers en attente de cette demande, leur nombre et la demande, et un autre refus reste lisible
+- [x] Pendant l'attente d'une demande des fichiers protégés, un commit ou un push dit en une ligne les fichiers en attente de cette demande, leur nombre et la demande, et un autre refus reste lisible

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0456 — Une attente au premier plan, une boucle qui dort ou gh run watch, retient les messages de l'humain : rien ne la refuse, et les skills ne disent pas comment attendre
 
-> statut : ouvert · origine : J-2026-12-16-E · priorité : haute · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · priorité : haute · lu : backlog@61369264 · ref : ce commit
 
 Le constat 7 de chess du 16 décembre (J-2026-12-16-E, `docs/fabrication/chess/retours-2026-12-16.md`) : pour
 enchaîner l'étape suivante dans le même tour, l'agent écrit une boucle
@@ -47,5 +47,5 @@ appel : la commande se relance en arrière-plan.
 
 ## Satisfait quand
 
-- [ ] Une boucle qui dort d'au moins 20 secondes par tour, `gh run watch` ou `gh pr checks --watch`, lancée au premier plan, est refusée avec la manière d'attendre ; la même en arrière-plan, et une boucle de reprise courte, passent
-- [ ] Les skills `socle-batch` et `socle-handoff`, dans les deux langues, disent d'attendre en arrière-plan et de rendre la main
+- [x] Une boucle qui dort d'au moins 20 secondes par tour, `gh run watch` ou `gh pr checks --watch`, lancée au premier plan, est refusée avec la manière d'attendre ; la même en arrière-plan, et une boucle de reprise courte, passent
+- [x] Les skills `socle-batch` et `socle-handoff`, dans les deux langues, disent d'attendre en arrière-plan et de rendre la main
