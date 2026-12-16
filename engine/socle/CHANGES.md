@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-a — La mise à jour du socle devant la pull request d'une autre session
+
+Le skill `socle-update` faisait partir la mise à jour de la branche de la
+pull request ouverte, quelle qu'elle soit ; celle d'une autre session,
+sur la branche de laquelle un agent cloud ne peut pas pousser, l'arrêtait
+en chemin. Il distingue maintenant la pull request de la session, ou
+celle que sa passation a faite sienne, de celle d'une autre : devant
+celle-ci, l'agent pose d'emblée la question à l'humain, la fusionner
+d'abord ou ouvrir une pull request pour la seule mise à jour, sur une
+branche neuve depuis la branche par défaut.
+
+À faire : rien.
+
 ## 2026-12-15-e — Le skill socle-update mène la mise à jour du socle
 
 Mettre à jour le socle demandait un prompt écrit pour le projet, qui

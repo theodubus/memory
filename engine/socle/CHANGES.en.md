@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-a — The update of the socle facing another session's pull request
+
+The `socle-update` skill started the update from the branch of the open
+pull request, whichever it was; another session's, on whose branch a
+cloud agent cannot push, stopped it halfway. It now tells the session's
+pull request, or the one its handoff made its own, from another
+session's: facing the latter, the agent asks the human at once, to merge
+it first or to open a pull request for the update alone, on a new branch
+from the default branch.
+
+To do: nothing.
+
 ## 2026-12-15-e — The socle-update skill runs the update of the socle
 
 Updating the socle required a prompt written for the project, which

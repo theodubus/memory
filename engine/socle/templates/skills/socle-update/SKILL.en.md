@@ -16,9 +16,13 @@ directives.
 
 ## The steps
 
-1. Start from a clean tree, on the branch of the open pull request if
-   there is one (one open at a time), otherwise on a new work branch
-   from the default branch. A shallow clone
+1. Start from a clean tree. The open pull request that this session
+   opened, or that its handoff made its own, carries the update (one
+   open at a time). Another session's, on whose branch a cloud agent
+   cannot push: ask the human at once, to merge it first, or to open a
+   pull request for the update alone, on a new branch from the default
+   branch. Without an open pull request, a new work branch from the
+   default branch. A shallow clone
    (`git rev-parse --is-shallow-repository` answers `true`) is completed
    first: `git fetch --unshallow`.
 2. Clone the socle's public repository outside the project, without

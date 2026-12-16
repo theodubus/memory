@@ -1847,6 +1847,26 @@ class TestLaMiseAJour(unittest.TestCase):
             self.assertNotIn("--owner", commande, lg)
             self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []}, lg)
 
+    def test_la_pull_request_d_une_autre_session_pose_d_emblee_la_question(self):
+        """T-0300 (B-0451) : la pull request ouverte d'une autre session,
+        où l'agent cloud ne peut pas pousser, fait poser d'emblée la
+        question à l'humain, avec l'option d'une pull request pour la seule
+        mise à jour."""
+        attendus = {
+            "fr": ["La pull request ouverte que cette session a ouverte", "Celle d'une autre session",
+                   "poser d'emblée la question à l'humain",
+                   "ouvrir une pull request pour la seule mise à jour, sur une branche neuve depuis la branche par "
+                   "défaut"],
+            "en": ["The open pull request that this session opened", "Another session's",
+                   "ask the human at once",
+                   "open a pull request for the update alone, on a new branch from the default branch"],
+        }
+        for lg, morceaux in attendus.items():
+            plat = " ".join(self.lire(lg).split())
+            for morceau in morceaux:
+                with self.subTest(langue=lg, morceau=morceau):
+                    self.assertIn(morceau, plat)
+
     def test_le_guide_fait_lire_le_skill_dans_le_clone(self):
         """Une copie du moteur qui n'a pas encore le skill le lit dans le
         clone du socle, que la distribution publie sous `socle/`."""
