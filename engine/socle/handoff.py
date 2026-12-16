@@ -317,6 +317,18 @@ def plafond_de_la_semaine(projet: config.Projet) -> float | None:
     return float(v)
 
 
+def verifier_le_cout(cout: tuple[float, float], plafonds: tuple[float, float] = PLAFONDS) -> None:
+    """Refuse, par `PassationRefusee`, un coût qui ne tient dans aucune
+    fenêtre entière (ADR-0120), quelle que soit l'heure de départ, calculée
+    ou demandée (la revue de L-0086)."""
+    for nom, c, plafond in zip(FENETRES, cout, plafonds):
+        if plafond < SANS_PLAFOND and c > plafond:
+            raise PassationRefusee(trad("le coût estimé du lot ({fenetre} : {cout} points) ne tient dans aucune "
+                                        "fenêtre entière, qui en laisse {plafond} au plus, la marge comprise : le "
+                                        "découper en lots plus petits", fenetre=trad(nom), cout=_nombre(c),
+                                        plafond=_nombre(plafond)))
+
+
 def juger_depart(maintenant: datetime, utilisation: tuple[tuple[float, datetime], tuple[float, datetime]],
                  cout: tuple[float, float], plafonds: tuple[float, float] = PLAFONDS) -> Depart:
     """L'heure de départ (ADR-0120) : la minute qui suit si l'utilisation
@@ -326,12 +338,7 @@ def juger_depart(maintenant: datetime, utilisation: tuple[tuple[float, datetime]
     zéro est passée à zéro. Une fenêtre au plafond de 100 ne bloque jamais
     (B-0419). Refusé, par `PassationRefusee`, pour un coût qui ne tient
     dans aucune fenêtre entière."""
-    for nom, c, plafond in zip(FENETRES, cout, plafonds):
-        if plafond < SANS_PLAFOND and c > plafond:
-            raise PassationRefusee(trad("le coût estimé du lot ({fenetre} : {cout} points) ne tient dans aucune "
-                                        "fenêtre entière, qui en laisse {plafond} au plus, la marge comprise : le "
-                                        "découper en lots plus petits", fenetre=trad(nom), cout=_nombre(c),
-                                        plafond=_nombre(plafond)))
+    verifier_le_cout(cout, plafonds)
 
     def tient(k: int, t: datetime) -> bool:
         if plafonds[k] >= SANS_PLAFOND:
@@ -501,6 +508,9 @@ def ecrire(projet: config.Projet, chaine: int = 0, attente: str | None = None, p
     if avant and avant.ecrite >= quand:
         quand = avant.ecrite + timedelta(seconds=1)
     if demande is not None:
+        # L'heure seule se prend telle quelle : un lot qui ne tient dans
+        # aucune fenêtre entière reste refusé (la revue de L-0086).
+        verifier_le_cout(cout, PLAFONDS if semaine is None else (PLAFONDS[0], semaine))
         demande = demande.astimezone(timezone.utc)
         if demande <= quand:
             raise PassationRefusee(trad("--start {heure} : l'heure de départ demandée est passée (il est {maintenant}, "

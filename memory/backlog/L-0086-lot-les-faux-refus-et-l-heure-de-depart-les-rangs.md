@@ -18,3 +18,5 @@ ses valeurs attendues demandent une validation qui nomme chaque test.
 ### Passe 1 — 2026-12-16
 
 Commits : c5ef9db1..94db5fdb
+- Bloquant : `--start` sautait le refus d'un lot qui ne tient dans aucune fenêtre entière (ADR-0120) ; `verifier_le_cout` s'applique aussi à l'heure demandée
+- Ouvre : rien

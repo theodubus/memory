@@ -1582,6 +1582,15 @@ class TestLaPassationProgrammee(Depots):
         code, _, erreur = self.lancer(self.partante, "write", "--start", passee)
         self.assertEqual(code, 1)
         self.assertIn("`--start` va avec `--scheduled`", erreur)
+        # La revue de L-0086 : l'heure demandée ne fait pas passer un lot
+        # qui ne tient dans aucune fenêtre entière (ADR-0120).
+        code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "95,80",
+                                      "--start", str(int(demandee.timestamp())))
+        self.assertEqual(code, 1)
+        self.assertIn("le coût estimé du lot (cinq heures : 95 points) ne tient dans aucune fenêtre entière", erreur)
+        with self.assertRaises(passation.PassationRefusee):
+            passation.verifier_le_cout((20, 80))
+        passation.verifier_le_cout((90, 75))
         code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--start", "demain")
         self.assertEqual(code, 2)
         self.assertIn("--start demain : l'heure de départ demandée", erreur)
