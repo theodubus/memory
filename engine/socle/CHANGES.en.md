@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-l — A scheduled handoff takes the departure time the human asks for
+
+`socle handoff write --scheduled` always computed the departure time:
+when the human asked for another time (“after the reset”), the handoff
+and the guard stated the computed time, and the agent scheduled the
+session by hand, at another. `--start <time>`, in seconds since 1970 or
+as an ISO time, in UTC, writes the requested time as the departure,
+without computation; the guard prints it with the name of the session
+at that time. A past time is refused. The `socle-handoff` skill says
+so.
+
+To do: nothing.
+
 ## 2026-12-16-k — A kept, contained branch with no commit on a third-party path comes back to the human
 
 `[human] keep_branches` kept a branch by its name alone: a branch of a

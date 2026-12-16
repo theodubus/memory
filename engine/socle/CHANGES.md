@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-l — Une passation programmée prend l'heure de départ que l'humain demande
+
+`socle handoff write --scheduled` calculait toujours l'heure de départ :
+quand l'humain demandait une autre heure (« après la remise à zéro »),
+la passation et la garde disaient l'heure calculée, et l'agent
+programmait la session à la main, à une autre. `--start <heure>`, en
+secondes depuis 1970 ou en heure ISO, en UTC, écrit l'heure demandée
+comme départ, sans calcul ; la garde l'imprime avec le nom de la
+session à cette heure. Une heure passée est refusée. Le skill
+`socle-handoff` le dit.
+
+À faire : rien.
+
 ## 2026-12-16-k — Une branche gardée, contenue, sans commit sur un chemin tiers revient à l'humain
 
 `[human] keep_branches` gardait une branche par son seul nom : une

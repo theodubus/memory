@@ -1565,6 +1565,47 @@ class TestLaPassationProgrammee(Depots):
         self.assertIn("; coût 25 % (--cost), 5 % (--cost)", sortie)
         self.assertNotIn("est passée", sortie)
 
+    def test_l_heure_demandee_par_l_humain_s_ecrit_et_la_garde_l_imprime(self):
+        """T-0309 (B-0460) : chez chess, Théo a demandé « Fais lancer la seance
+        C5 apres remise a 0 » ; la passation a écrit l'heure calculée,
+        « maintenant », et l'agent a programmé la session à une autre heure,
+        à la main."""
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"20@{int((maintenant + timedelta(hours=1)).timestamp())},"
+                 f"40@{(maintenant + timedelta(days=2)).strftime(passation.FORMAT_HEURE)}")
+        demandee = (maintenant + timedelta(hours=3)).replace(second=0, microsecond=0)
+        passee = (maintenant - timedelta(minutes=5)).strftime(passation.FORMAT_HEURE)
+        code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "25,5",
+                                      "--start", passee)
+        self.assertEqual(code, 1)
+        self.assertIn(f"--start {passee} : l'heure de départ demandée est passée", erreur)
+        code, _, erreur = self.lancer(self.partante, "write", "--start", passee)
+        self.assertEqual(code, 1)
+        self.assertIn("`--start` va avec `--scheduled`", erreur)
+        code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--start", "demain")
+        self.assertEqual(code, 2)
+        self.assertIn("--start demain : l'heure de départ demandée", erreur)
+        self.assertFalse((self.partante / "memory/handoff.md").exists())
+        heure = demandee.strftime(passation.FORMAT_HEURE)
+        self.assertEqual(passation.lire_heure(heure), passation.lire_heure(str(int(demandee.timestamp()))))
+        with self.assertRaises(ValueError):
+            passation.lire_heure("demain")
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "25,5",
+                                           "--start", str(int(demandee.timestamp())))
+        self.assertEqual((code, erreur), (0, ""))
+        # Sans elle, le lot tient : le départ calculé serait la minute qui suit.
+        self.assertEqual(memoire.lire_passation(self.texte())[0].depart, demandee)
+        self.assertIn(f"départ : {heure} — l'heure demandée par l'humain, écrite sans calcul", sortie)
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        code, sortie, _ = self.lancer(self.partante, "check")
+        self.assertEqual(code, 0)
+        self.assertIn(f"départ : {heure} (`run_once_at`)", sortie)
+        from socle import sessions
+
+        titre = sessions.nom_de_la_session(self.projet(self.partante), "scheduled", depart=demandee)
+        self.assertIn(f"titre : {titre}", sortie)
+
     def test_check_ne_donne_jamais_une_heure_passee(self):
         self.passer()
         texte = self.texte().replace("· chaîne : 0\n", "· chaîne : 0\n> départ : 2026-11-24T10:06:00Z · "
