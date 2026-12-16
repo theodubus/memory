@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0452 — Dans une session cloud, memoire.references refuse un commit que seule une étiquette cite/* garde : le clone ne récupère pas ces étiquettes, et le contrôle ne récupère que les têtes de pull requests
 
-> statut : ouvert · origine : J-2026-12-16-A · ref : B-0175, B-0116 · lu : backlog@b7cad888
+> statut : fait · origine : J-2026-12-16-A · ref : B-0175, B-0116, ce commit · lu : backlog@b7cad888
 
 Relevé à la mise à jour de turtle_survival, le 16 décembre
 (J-2026-12-16-A) : l'audit de l'installeur a échoué sur
@@ -32,4 +32,4 @@ clone, comme il laisse déjà passer celui d'une tête de pull request.
 
 ## Satisfait quand
 
-- [ ] Dans un clone qui n'a pas les étiquettes `cite/*` de son origine, `memoire.references` accepte un commit que seule l'une d'elles garde, et refuse toujours un commit que rien ne garde
+- [x] Dans un clone qui n'a pas les étiquettes `cite/*` de son origine, `memoire.references` accepte un commit que seule l'une d'elles garde, et refuse toujours un commit que rien ne garde

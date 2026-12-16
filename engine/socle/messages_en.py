@@ -5043,4 +5043,10 @@ MESSAGES: dict[str, str] = {
     "hook de l'agent (B-0456)":
         "a wait run in the background, a short retry loop and a loop with a computed delay pass the agent's hook "
         "(B-0456)",
+    "commit cité que seule une étiquette hors de `cite/*` garde, absent d'un clone sans étiquettes":
+        "cited commit that only a tag outside `cite/*` keeps, absent from a clone without tags",
+    "un commit cité que l'origine ne garde que par une étiquette `cite/*` passe la CI d'un clone sans étiquettes "
+    "(B-0452)":
+        "a cited commit that the origin keeps only through a `cite/*` tag passes the CI of a clone without tags "
+        "(B-0452)",
 }

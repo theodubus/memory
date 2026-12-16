@@ -1165,11 +1165,12 @@ def maj_memoire(c: Path, texte: str = "Travail en cours sur l'essai."):
     remplacer(c, "memory/active.md", "## En cours\n\nRien pour l'instant.", f"## En cours\n\n{texte}")
 
 
-def _clone_d_un_clone(a: Atelier, c: Path, ref: str | None) -> Path:
+def _clone_d_un_clone(a: Atelier, c: Path, ref: str | None, etiquettes: bool = True) -> Path:
     """Un commit de `c` que seul `ref` garde (aucun ref, s'il est `None`),
     cité par la mémoire du clone ; puis un clone de `c` tel qu'un agent le
     fait hors de GitHub, qui ne reçoit pas les objets qu'aucun ref
-    n'atteint (`--no-local`, B-0175)."""
+    n'atteint (`--no-local`, B-0175), sans les étiquettes de `c` si
+    `etiquettes` est faux, comme le clone d'une session cloud (B-0452)."""
     a.git(c, "checkout", "-q", "-b", "piste")
     (c / "piste.txt").write_text("piste\n")
     a.commit(c, "piste")
@@ -1181,7 +1182,7 @@ def _clone_d_un_clone(a: Atelier, c: Path, ref: str | None) -> Path:
     maj_memoire(c, f"Repris de la piste (commit:{sha[:7]}).")
     a.commit(c, "essai")
     d = c.parent / f"{c.name}-clone"
-    a.git(a.dossier, "clone", "-q", "--no-local", str(c), str(d))
+    a.git(a.dossier, "clone", "-q", "--no-local", *([] if etiquettes else ["--no-tags"]), str(c), str(d))
     a.git(d, "config", "core.hooksPath", ".socle/git-hooks")
     return d
 
@@ -1411,6 +1412,11 @@ def _cas() -> list[Cas]:
             "memoire.references")
     def _(a, c):
         return etage_ci(a, _clone_d_un_clone(a, c, None))
+
+    @defaut("commit-hors-de-cite", "commit cité que seule une étiquette hors de `cite/*` garde, absent d'un clone "
+            "sans étiquettes", "ci", "memoire.references")
+    def _(a, c):
+        return etage_ci(a, _clone_d_un_clone(a, c, "refs/tags/autre/piste", etiquettes=False))
 
     @defaut("code-sans-doc", "code modifié sans doc associée", "agent", "docs.correspondance")
     def _(a, c):
@@ -3825,6 +3831,11 @@ def _temoins() -> list[tuple[str, Callable]]:
             "clone neuf hors de GitHub (B-0175)")
     def _(a, c):
         return etage_ci(a, _clone_d_un_clone(a, c, "refs/socle/pull/7"))
+
+    @temoin("un commit cité que l'origine ne garde que par une étiquette `cite/*` passe la CI d'un clone sans "
+            "étiquettes (B-0452)")
+    def _(a, c):
+        return etage_ci(a, _clone_d_un_clone(a, c, "refs/tags/cite/piste", etiquettes=False))
 
     @temoin("un skill du projet bien formé, qui cite dans son texte une commande à ne pas lancer, passe le "
             "commit et la CI")

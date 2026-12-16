@@ -14,6 +14,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-f — A commit kept by a cite/* tag of the origin is found
+
+In a cloud session, `memoire.references` refused a commit that only a
+`cite/*` tag of the origin keeps: the clone does not fetch these tags,
+and the check only fetched the heads of pull requests. It now also
+fetches the origin's `cite/*` tags before calling a commit absent; a
+commit that nothing keeps is still refused.
+
+To do: nothing.
+
 ## 2026-12-16-e — The hook refuses a wait run in the foreground
 
 A wait loop run in the foreground, on a CI, a run or a file, held back a
