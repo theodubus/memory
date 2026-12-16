@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-d — Un message relayé de l'humain remet la chaîne à 0
+
+La chaîne des sessions programmées ne comptait qu'un message que
+l'humain écrivait dans la session elle-même : sa réponse donnée dans la
+session d'avant, et relayée par elle, laissait la session croire la
+borne atteinte, et la suite n'était pas programmée. Le skill
+`socle-handoff` et l'étape « Chaîne » de la garde comptent maintenant
+aussi un message de l'humain relayé mot pour mot par une autre session,
+ou écrit dans la session d'avant depuis la passation.
+
+À faire : rien.
+
 ## 2026-12-16-c — Une demande s'écrit d'un bloc
 
 Le hook juge une demande entière à chaque écriture : remplie section par

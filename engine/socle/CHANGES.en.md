@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-d — A relayed message from the human resets the chain to 0
+
+The chain of scheduled sessions only counted a message the human wrote
+in the session itself: their answer given in the previous session, and
+relayed by it, left the session believing the bound reached, and the
+follow-up was not scheduled. The `socle-handoff` skill and the guard's
+"Chain" step now also count a message from the human relayed word for
+word by another session, or written in the previous session since the
+handoff.
+
+To do: nothing.
+
 ## 2026-12-16-c — A request is written in one go
 
 The hook judges a whole request at each write: filled in section by

@@ -1034,6 +1034,21 @@ class TestLaPassation(unittest.TestCase):
         installeur.poser_skills(self.racine, lg)
         return (self.racine / installeur.SKILLS / "socle-handoff" / "SKILL.md").read_text(encoding="utf-8")
 
+    def test_un_message_relaye_ou_de_la_session_d_avant_remet_la_chaine_a_zero(self):
+        """T-0306 (B-0457) : un message de l'humain relayé par une autre
+        session, ou écrit dans la session d'avant depuis la passation, remet
+        la chaîne à 0, dans le skill comme dans l'étape de la garde."""
+        self.lire({"fr": ["Son message relayé, ou écrit dans la précédente depuis la passation, compte."],
+                   "en": ["Their message relayed, or written in the previous session since the handoff, counts."]})
+        for gabarit, phrases in (("handoff-steps.md", ["relayé mot pour mot par une autre",
+                                                       "écrit dans la session d'avant depuis la passation"]),
+                                 ("handoff-steps.en.md", ["relayed word for word by another",
+                                                          "written in the previous session since the handoff"])):
+            plat = " ".join((MOTEUR / "socle/templates" / gabarit).read_text(encoding="utf-8").split())
+            for phrase in phrases:
+                with self.subTest(gabarit=gabarit, phrase=phrase):
+                    self.assertIn(phrase, plat)
+
     def lire(self, attendus: dict[str, list[str]]) -> None:
         for lg, phrases in attendus.items():
             texte = " ".join(self.texte(lg).split())
