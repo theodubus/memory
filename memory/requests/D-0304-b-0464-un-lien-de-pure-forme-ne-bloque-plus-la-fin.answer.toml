@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0304-b-0464-un-lien-de-pure-forme-ne-bloque-plus-la-fin.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "B0464 (b)"
+empreinte = "sha256:b156cffd6c68831bd2f49007a9b6ddb2c739cb6a4be2c3634552a0b0be93d489"

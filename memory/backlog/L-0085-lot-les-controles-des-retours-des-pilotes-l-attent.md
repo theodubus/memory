@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0085 — Lot — les contrôles des retours des pilotes : l'attente au premier plan, les étiquettes cite/*, les fichiers protégés en attente
 
-> statut : ouvert · origine : J-2026-12-16-E · après : T-0305, T-0301, T-0304 · lu : backlog@61369264
+> statut : ouvert · origine : J-2026-12-16-E · après : T-0305, T-0301, T-0304, T-0314 · lu : backlog@61369264
 
 Trois tâches de JA-0006 sur des contrôles : le refus d'une attente au
 premier plan dans le hook de l'agent (T-0305, B-0456, priorité haute,
