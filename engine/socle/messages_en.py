@@ -482,6 +482,10 @@ MESSAGES: dict[str, str] = {
     "branche par défaut, arrivé par un autre commit ; seuls ses commits propres se perdent avec elle":
         "delete the remote branch `{branche}`: each file it changes is already, identical, in the default branch, "
         "brought by another commit; only its own commits are lost with it",
+    "supprimer la branche distante `{branche}`, que `[human] keep_branches` garde mais que la branche par défaut "
+    "contient déjà, sans commit propre qui touche un chemin tiers (`[thirdparty] paths`)":
+        "delete the remote branch `{branche}`, which `[human] keep_branches` keeps but which the default branch "
+        "already contains, with no commit of its own touching a third-party path (`[thirdparty] paths`)",
     "supprimer la branche distante `{branche}`, déjà contenue dans la branche par défaut":
         "delete the remote branch `{branche}`, already contained in the default branch",
     "supprimer la branche distante `{branche}`, déjà contenue dans `{travail}`, la branche de travail poussée : son "

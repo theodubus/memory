@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0313 — Une branche gardée par keep_branches, contenue dans la branche par défaut, dont aucun commit ne touche les chemins tiers, revient à l'humain comme supprimable
 
-> statut : ouvert · origine : J-2026-12-16-K · ref : D-0303 · besoin : B-0463 · lu : backlog@93b57827
+> statut : fait · origine : J-2026-12-16-K · ref : D-0303, ce commit · besoin : B-0463 · lu : backlog@93b57827
 
 Un commit, sur la décision de Théo (D-0303), l'option (a) de B-0463 :
 l'état signale à l'humain une branche que `[human] keep_branches` garde,
@@ -13,4 +13,4 @@ documentation de `keep_branches` ; une note de version.
 
 ## Fait quand
 
-- [ ] Un test voit l'état signaler une branche gardée, contenue dans la branche par défaut, qui ne touche aucun chemin tiers, et taire une branche gardée contenue qui en touche un
+- [x] Un test voit l'état signaler une branche gardée, contenue dans la branche par défaut, qui ne touche aucun chemin tiers, et taire une branche gardée contenue qui en touche un

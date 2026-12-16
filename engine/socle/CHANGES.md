@@ -15,6 +15,18 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-k — Une branche gardée, contenue, sans commit sur un chemin tiers revient à l'humain
+
+`[human] keep_branches` gardait une branche par son seul nom : une
+branche d'une session du projet poussée sous le préfixe d'un autre
+agent, déjà contenue dans la branche par défaut, ne revenait jamais à
+l'humain comme supprimable. L'état la lui dit maintenant, quand le projet
+déclare des chemins tiers (`[thirdparty] paths`) et qu'aucun commit
+propre à la branche n'en touche ; une branche gardée qui en touche un
+reste tue, et l'agent ne supprime jamais une branche gardée.
+
+À faire : rien ; sans chemin tiers déclaré, une branche gardée reste tue.
+
 ## 2026-12-16-j — Deux jalons au même rang ne demandent plus leur ordre
 
 Deux jalons auxquels l'humain avait donné le même rang, pour les mener

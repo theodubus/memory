@@ -235,6 +235,54 @@ class TestBranchesASupprimer(unittest.TestCase):
         with mock.patch.object(outils, "git", diff_en_echec):
             self.assertEqual(humain.branches_au_contenu_dans_le_defaut(self.projet), [])
 
+    def test_une_branche_gardee_contenue_sans_commit_tiers_revient_a_l_humain(self):
+        """T-0313 (B-0463, D-0303) : chez chess, `keep_branches` garde `ccr-*`,
+        le préfixe des sessions d'un autre agent, sur `ui/` ; des sessions de
+        chess elles-mêmes ont poussé sur ce préfixe, sans toucher `ui/`, et
+        leurs branches, contenues, ne revenaient jamais à l'humain."""
+        from socle import branches
+
+        source = self.dossier / "source"
+
+        def branche(nom, fichier, fusion):
+            git(source, "switch", "-q", "-c", nom, "main")
+            (source / fichier).parent.mkdir(parents=True, exist_ok=True)
+            (source / fichier).write_text(nom)
+            git(source, "add", "-A")
+            git(source, "commit", "-qm", f"travail de {nom}")
+            git(source, "switch", "-q", "main")
+            if fusion == "commit":
+                git(source, "merge", "-q", "--no-ff", "-m", f"fusion de {nom}", nom)
+            else:
+                git(source, "merge", "-q", "--squash", nom)
+                git(source, "commit", "-qm", f"{nom}, écrasée")
+
+        branche("ccr-session", "memory/note.md", "commit")
+        branche("ccr-ui", "ui/a.js", "commit")
+        branche("ccr-ecrasee", "tools/t.sh", "squash")
+        git(source, "switch", "-q", "-c", "ccr-a-livrer", "main")
+        (source / "tools/u.sh").write_text("à livrer")
+        git(source, "add", "-A")
+        git(source, "commit", "-qm", "pas encore livré")
+        git(source, "switch", "-q", "main")
+        git(self.clone, "fetch", "-q", "origin")
+        self.projet.politique = {"human": {"keep_branches": ["ccr-*"]}}
+        # Sans chemin tiers déclaré, rien ne distingue une branche gardée exprès.
+        self.assertEqual(humain.branches_gardees_a_supprimer(self.projet), [])
+        self.projet.garde_fous = {"thirdparty": {"paths": ["ui/**"]}}
+        self.assertEqual(humain.branches_gardees_a_supprimer(self.projet), ["ccr-ecrasee", "ccr-session"])
+        self.assertTrue(humain.touche_les_tiers(self.projet, "origin/main", "origin/ccr-ui"))
+        self.assertFalse(humain.touche_les_tiers(self.projet, "origin/main", "origin/ccr-session"))
+        # L'agent ne les supprime jamais : la politique les garde.
+        candidates = [b for b, _ in branches.candidates(self.projet)]
+        self.assertFalse(any(b.startswith("ccr-") for b in candidates), candidates)
+        (self.clone / "memory").mkdir()
+        quoi = [e.quoi for e in humain.a_faire(self.projet)]
+        for b in ("ccr-session", "ccr-ecrasee"):
+            self.assertTrue(any(q.startswith(f"supprimer la branche distante `{b}`, que `[human] keep_branches` "
+                                             "garde") for q in quoi), (b, quoi))
+        self.assertFalse(any("`ccr-ui`" in q or "`ccr-a-livrer`" in q for q in quoi), quoi)
+
     def test_une_branche_non_fusionnee_et_inactive_se_signale(self):
         """B-0112 : les branches de session du pilote, jamais livrées,
         restaient sans que personne ne les signale."""

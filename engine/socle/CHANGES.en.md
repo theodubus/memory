@@ -14,6 +14,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-k — A kept, contained branch with no commit on a third-party path comes back to the human
+
+`[human] keep_branches` kept a branch by its name alone: a branch of a
+session of the project pushed under another agent's prefix, already
+contained in the default branch, never came back to the human as one to
+delete. The state now tells them, when the project declares third-party
+paths (`[thirdparty] paths`) and no commit of the branch's own touches
+them; a kept branch that touches one stays silent, and the agent never
+deletes a kept branch.
+
+To do: nothing; with no third-party path declared, a kept branch stays silent.
+
 ## 2026-12-16-j — Two milestones of the same rank no longer ask for their order
 
 Two milestones to which the human had given the same rank, to carry
