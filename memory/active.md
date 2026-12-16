@@ -5,23 +5,20 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Les retours de chess du 16 décembre sont triés (J-2026-12-16-E) : neuf
-besoins au jalon JA-0006, en trois lots. L-0084, les skills, est livré
-(J-2026-12-16-F). B-0463 et B-0464 sont tranchés (D-0303, D-0304 :
-T-0313 au lot L-0086, T-0314 au lot L-0085). B-0466, la revue de cap
-dans le produit, est au jalon en cours (D-0307), sa forme à poser à
-Théo. Le socle n'est pas stable, JA-0006 reste ouvert (D-0302). La revue
-de cap 20 est faite (J-2026-12-16-M) : ses trois suggestions attendent
-la réponse de Théo.
+L-0085 est clos, découpé (J-2026-12-16-Q) : T-0305, T-0301 et T-0304
+livrés, sa pull request à fusionner, CI verte. T-0314 passe à L-0086,
+en tête. La revue de cap 20 (J-2026-12-16-M) : ses trois suggestions
+attendent la réponse de Théo ; la première tranche T-0307. B-0466 est au
+jalon en cours (D-0307), sa forme à poser à Théo. Le socle n'est pas
+stable, JA-0006 reste ouvert (D-0302).
 
 ## Prochaines étapes
 
-1. L-0085 : T-0305 (l'attente au premier plan, priorité haute), T-0301,
-   T-0304, T-0314, avec sa revue adversariale ; les octets de la règle
-   de T-0305 comptés avant d'écrire les skills (suggestion 2).
+1. La pull request de L-0085 fusionnée, CI verte ; la distribution
+   vérifiée.
 2. La réponse de Théo aux suggestions de la revue de cap 20, consignée ;
-   la suggestion 1 se tranche avant L-0086 (T-0307 à T-0310, T-0313).
-3. Les réponses de Théo consignées dès qu'il les donne : la forme de
-   B-0466, avec D-0170 et D-0186 (suggestion 3) ; T-0311 et T-0312, le
-   même gabarit d'`AGENTS.md`, dans un même lot.
-4. Puis B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188, B-0369.
+   la suggestion 1 avant L-0086.
+3. L-0086 : T-0314 d'abord (sa spécification et son modèle de menace
+   dans B-0464), puis T-0307 à T-0310, T-0313 ; sa revue adversariale.
+4. La forme de B-0466 posée à Théo, avec D-0170 et D-0186 ; T-0311 et
+   T-0312 dans un même lot ; puis B-0101, JA-0003 (B-0391), B-0104.
