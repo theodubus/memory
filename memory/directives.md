@@ -395,3 +395,22 @@ mesuré.
 — D-0291 : sa réponse à la règle proposée, « Une gêne que Théo nomme
 lui-même, en tant qu'utilisateur, n'est jamais écartée ni mise en
 réserve sans le lui demander. »
+
+## C-0037 — Un ancien arbitrage « pour l'instant » n'écarte pas seul un sujet qui revient : la question se repose à Théo
+
+> statut : en vigueur · source : J-2026-12-16-H · date : 2026-12-16
+
+> Tu écartes bêtement le constat 11 en disant que y'avait une vieille consigne qui disait "pas pour le moment"
+>
+> "Pour le moment" étant une ancienne periode
+>
+> Je dis pas que ça aurait du être accepté par directement, mais tu aurais au moins du me demander (en l'occurrence ici c'est pertinent pour chess)
+>
+> Car sinon un ancien arbitrage "pour l'instant" se fait rejeter indéfiniment sans raisons meme si plus tard il y a une raison de le remettre en question
+>
+> Bourde de ta part ou du socle ?
+
+— J-2026-12-16-H, sur le constat 11 de chess écarté au tri de
+J-2026-12-16-E par C-0006@9442eb95, dont D-0183 gardait la revue de cap
+dans le produit comme une possibilité, si Théo constatait que les projets
+convergent mal ou dévient.

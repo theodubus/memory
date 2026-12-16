@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0451 — Le skill socle-update fait partir de la branche de la pull request ouverte sans dire le cas d'une pull request d'une autre session, où l'agent cloud ne peut pas pousser
 
-> statut : ouvert · origine : J-2026-12-16-A · ref : B-0450@946502bc, ADR-0143@9262ddf2 · lu : backlog@b7cad888
+> statut : fait · origine : J-2026-12-16-A · ref : B-0450@946502bc, ADR-0143@9262ddf2, ce commit · lu : backlog@b7cad888
 
 Relevé à la mise à jour de turtle_survival, le 16 décembre
 (J-2026-12-16-A). L'étape 1 du skill `socle-update` fait partir « sur la
@@ -23,4 +23,4 @@ jour, depuis la branche par défaut.
 
 ## Satisfait quand
 
-- [ ] Le skill `socle-update` dit, dans les deux langues, de partir de la pull request ouverte de la session elle-même, et, devant celle d'une autre session, de poser d'emblée la question à l'humain avec l'option d'une pull request pour la seule mise à jour depuis la branche par défaut
+- [x] Le skill `socle-update` dit, dans les deux langues, de partir de la pull request ouverte de la session elle-même, et, devant celle d'une autre session, de poser d'emblée la question à l'humain avec l'option d'une pull request pour la seule mise à jour depuis la branche par défaut

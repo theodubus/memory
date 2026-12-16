@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0453 — Une demande écrite section par section est refusée à chaque écriture tant qu'une section garde le gabarit : le skill socle-request ne dit pas de l'écrire d'un bloc
 
-> statut : ouvert · origine : J-2026-12-16-B · lu : backlog@bc484cfa
+> statut : fait · origine : J-2026-12-16-B · lu : backlog@bc484cfa · ref : ce commit
 
 Relevé par les deux pilotes à leur mise à jour du 16 décembre
 (J-2026-12-16-B) : l'agent de turtle_survival a modifié en partie sa
@@ -15,4 +15,4 @@ documentation suffit, le cas restant bénin (D-0165).
 
 ## Satisfait quand
 
-- [ ] Le skill `socle-request`, dans les deux langues, dit d'écrire une demande d'un bloc, toutes ses sections remplies, le hook jugeant la demande entière à chaque écriture
+- [x] Le skill `socle-request`, dans les deux langues, dit d'écrire une demande d'un bloc, toutes ses sections remplies, le hook jugeant la demande entière à chaque écriture

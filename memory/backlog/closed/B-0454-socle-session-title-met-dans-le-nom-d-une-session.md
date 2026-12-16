@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0454 — socle session-title met dans le nom d'une session le lot en cours qu'une autre session mène, sans moyen de nommer une session hors lot
 
-> statut : ouvert · origine : J-2026-12-16-B · ref : ADR-0138@4d378b48 · lu : backlog@bc484cfa
+> statut : fait · origine : J-2026-12-16-B · ref : ADR-0138@4d378b48, ce commit · lu : backlog@bc484cfa
 
 Relevé par les deux pilotes à leur mise à jour du 16 décembre
 (J-2026-12-16-B) : la session de turtle_survival qui faisait la mise à
@@ -19,4 +19,4 @@ skill qui la mène le lui dire.
 
 ## Satisfait quand
 
-- [ ] Une session hors lot se nomme sans lot par `socle session-title`, et le skill `socle-update` le fait faire, dans les deux langues
+- [x] Une session hors lot se nomme sans lot par `socle session-title`, et le skill `socle-update` le fait faire, dans les deux langues

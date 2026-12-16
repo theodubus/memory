@@ -8,8 +8,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 Les retours de chess du 16 décembre sont triés (J-2026-12-16-E) : neuf
 besoins au jalon JA-0006, en trois lots. L-0084, les skills, est livré
 (J-2026-12-16-F). Les questions d'intention de B-0462, B-0463 et B-0464
-attendent Théo, comme celle de C-0035@3e1f2526 (le socle est-il
-stable ?). L-0084 est le troisième lot depuis la revue de cap de
+attendent Théo, comme celle du constat 11 de chess, la revue de cap dans
+le produit, rouverte par C-0037 (J-2026-12-16-H), et celle de
+C-0035@3e1f2526 (le socle est-il stable ?). L-0084 est le troisième lot depuis la revue de cap de
 L-0081 : elle passe avant le lot suivant.
 
 ## Prochaines étapes
