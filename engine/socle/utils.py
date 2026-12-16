@@ -132,7 +132,10 @@ def recuperer_pull_requests(racine: Path) -> bool:
         return False
     _PULL_REQUESTS_RECUPEREES.add(cle)
     copies = git_reussit(racine, "fetch", "--quiet", "--no-tags", "origin", "+refs/socle/pull/*:refs/socle/pull/*")
-    etiquettes = git_reussit(racine, "fetch", "--quiet", "--no-tags", "origin", "refs/tags/cite/*:refs/tags/cite/*")
+    # Sans prune : sous `fetch.prune`, il supprimerait une étiquette locale
+    # que l'origine n'a pas encore, et le commit qu'elle seule garde.
+    etiquettes = git_reussit(racine, "fetch", "--quiet", "--no-tags", "--no-prune", "origin",
+                             "refs/tags/cite/*:refs/tags/cite/*")
     return git_reussit(racine, "fetch", "--quiet", "--no-tags", "origin",
                        "+refs/pull/*/head:refs/socle/pull/*") or copies or etiquettes
 

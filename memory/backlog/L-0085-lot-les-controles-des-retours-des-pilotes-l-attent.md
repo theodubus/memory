@@ -17,3 +17,5 @@ par un test (`tests/test_reponse_avant_le_lot.py`).
 ### Passe 1 — 2026-12-16
 
 Commits : 19fc75ca..cc252863
+- Bloquant : sous `fetch.prune`, le fetch des étiquettes `cite/*` de T-0301 supprimait une étiquette locale pas encore poussée, et le commit qu'elle seule gardait ; corrigé par `--no-prune`, son test échouant sur la tête relue.
+- Ouvre : rien
