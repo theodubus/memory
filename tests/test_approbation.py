@@ -136,6 +136,51 @@ class TestApprobation(unittest.TestCase):
         git(self.racine, "commit", "-qam", "la mise à jour", "--no-verify")
         self.assertTrue(juger("ci", git(self.racine, "rev-parse", "HEAD").strip()).erreurs("protege.fichiers"))
 
+    def test_les_fichiers_en_attente_d_une_demande_se_disent_en_une_ligne(self):
+        """B-0455 (T-0304) : pendant l'attente d'une mise à jour, chaque
+        commit et chaque push imprimaient une ligne par fichier en attente,
+        une quarantaine, sous lesquelles l'agent cherchait le vrai refus. Ils
+        se disent en une ligne, leur nombre et la demande ; l'autre faute
+        reste dite."""
+        from socle import checks_ratchet as controles_cliquet, fingerprint as empreinte
+
+        origine = self.racine.parent / (self.racine.name + "-origine.git")
+        git(self.racine.parent, "init", "-q", "--bare", str(origine))
+        self.addCleanup(shutil.rmtree, origine, ignore_errors=True)
+        git(self.racine, "remote", "add", "origin", str(origine))
+        git(self.racine, "checkout", "-q", "--", ".github/workflows/socle.yml")
+        pol = self.racine / ".socle/policy.toml"
+        pol.write_text(pol.read_text().replace("[human]\n", '[human]\nrepo_url = "https://github.com/x/y"\n', 1))
+        git(self.racine, "add", ".socle/policy.toml")
+        git(self.racine, "commit", "-qm", "adresse du dépôt", "--no-verify")
+        base = git(self.racine, "rev-parse", "HEAD").strip()
+        fichiers = sorted(str(f.relative_to(self.racine)) for f in (self.racine / ".socle/engine/socle").glob("*.py"))
+        fichiers = fichiers[:40]
+        self.assertEqual(len(fichiers), 40)
+        lignes = []
+        for rel in fichiers:
+            f = self.racine / rel
+            f.write_text(f.read_text() + "# la mise à jour\n")
+            lignes.append(f"- `{rel}` `{empreinte.courte(empreinte.fichier(f))}`")
+        demande = "memory/requests/D-0001-mise-a-jour.md"
+        (self.racine / demande).write_text(
+            "<!-- socle: couche=demandes zone=publique -->\n# D-0001 — La mise à jour du socle\n\n"
+            "> date : 2026-12-16\n\n## Décision demandée\n\nValider :\n\n" + "\n".join(lignes) + "\n")
+        git(self.racine, "add", demande)
+        git(self.racine, "commit", "-qm", "la demande", "--no-verify")
+        git(self.racine, "push", "-q", "--no-verify", "-u", "origin", "main")
+        # L'autre faute : un hook git changé, qu'aucune demande ne cite.
+        crochet = self.racine / ".socle/git-hooks/pre-commit"
+        crochet.write_text(crochet.read_text() + "# à la main\n")
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=base)
+        r = Rapport()
+        controles_cliquet.proteges(ctx, r)
+        attente = [l for l in r.texte().splitlines() if "en attente de D-0001" in l]
+        self.assertEqual(len(attente), 1, r.texte())
+        self.assertIn("40 modification(s) en attente de D-0001", attente[0])
+        self.assertEqual([c.chemin for c in r.erreurs("protege.fichiers")], [".socle/git-hooks/pre-commit"])
+        self.assertIn(".socle/git-hooks/pre-commit", r.texte())
+
     def test_sous_la_ci_exigee_une_mise_a_jour_en_attente_se_commite(self):
         """D-0071 : les fichiers protégés d'une mise à jour attendaient non
         commités dans le conteneur de l'agent, où l'humain ne pouvait pas les

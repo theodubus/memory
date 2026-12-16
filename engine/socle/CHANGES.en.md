@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-g — Protected files awaiting a request are stated in one line
+
+While a request for protected files was pending, each commit and each
+push printed one line per pending file, some forty after an update of
+the socle, under which the actual refusal had to be found.
+`protege.fichiers` now states them in one line per request: their
+number, the request and the first of them; their list stays in the
+request. Another refusal is still stated on its own line.
+
+To do: nothing.
+
 ## 2026-12-16-f — A commit kept by a cite/* tag of the origin is found
 
 In a cloud session, `memoire.references` refused a commit that only a

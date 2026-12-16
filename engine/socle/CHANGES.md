@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-g — Les fichiers protégés en attente d'une demande se disent en une ligne
+
+Pendant l'attente d'une demande des fichiers protégés, chaque commit et
+chaque push imprimaient une ligne par fichier en attente, une quarantaine
+après une mise à jour du socle, sous lesquelles le vrai refus se
+cherchait. `protege.fichiers` les dit maintenant en une ligne par
+demande : leur nombre, la demande et le premier d'entre eux ; leur liste
+reste dans la demande. Un autre refus reste dit à sa ligne.
+
+À faire : rien.
+
 ## 2026-12-16-f — Un commit que garde une étiquette cite/* de l'origine est retrouvé
 
 Dans une session cloud, `memoire.references` refusait un commit que seule

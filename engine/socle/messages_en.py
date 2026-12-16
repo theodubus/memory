@@ -1356,6 +1356,14 @@ MESSAGES: dict[str, str] = {
     "l'humain, qui la lit dans la pull request":
         "change awaiting {id}: it can be committed and pushed, the CI refuses it until the human's answer, who "
         "reads it in the pull request",
+    "{n} modification(s) en attente de {id}, dont `{premier}` (la liste est dans la demande) : le tour peut "
+    "finir, le commit et la CI attendent la réponse de l'humain":
+        "{n} change(s) awaiting {id}, including `{premier}` (the list is in the request): the turn may end, the "
+        "commit and the CI wait for the human's answer",
+    "{n} modification(s) en attente de {id}, dont `{premier}` (la liste est dans la demande) : elles se "
+    "commitent et se poussent, la CI les refuse jusqu'à la réponse de l'humain, qui la lit dans la pull request":
+        "{n} change(s) awaiting {id}, including `{premier}` (the list is in the request): they can be committed "
+        "and pushed, the CI refuses them until the human's answer, who reads it in the pull request",
     "modification validée par {id}":
         "change approved by {id}",
     "copie identique à son gabarit `{gabarit}`, en mode amont : elle le suit sans demande":
