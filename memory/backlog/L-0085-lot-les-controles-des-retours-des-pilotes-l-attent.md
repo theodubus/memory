@@ -1,0 +1,13 @@
+<!-- socle: couche=backlog zone=publique -->
+# L-0085 — Lot — les contrôles des retours des pilotes : l'attente au premier plan, les étiquettes cite/*, les fichiers protégés en attente
+
+> statut : ouvert · origine : J-2026-12-16-E · après : T-0305, T-0301, T-0304 · lu : backlog@61369264
+
+Trois tâches de JA-0006 sur des contrôles : le refus d'une attente au
+premier plan dans le hook de l'agent (T-0305, B-0456, priorité haute,
+une gêne de Théo), la récupération des étiquettes `cite/*` par
+`memoire.references` (T-0301) et les lignes de `protege.fichiers` en
+attente (T-0304). Deux garde-fous, chacun avec son modèle de menace :
+la revue adversariale. T-0304 ne change aucune valeur attendue s'il
+garde telles quelles les lignes des modifications validées, seules lues
+par un test (`tests/test_reponse_avant_le_lot.py`).

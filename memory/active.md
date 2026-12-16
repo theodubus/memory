@@ -5,17 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0083 est clos (J-2026-12-15-X) : le skill `socle-update` entre au
-produit, les prompts des pilotes le font suivre. B-0450 reste ouvert
-jusqu'à la mise à jour des pilotes, qui prouve son critère. Théo
-déclarera la fin de JA-0006 (D-0290, C-0035). Prochaine revue de cap
-après le troisième lot depuis L-0081.
+Les retours de chess du 16 décembre sont triés (J-2026-12-16-E) : neuf
+besoins au jalon JA-0006, en trois lots. L-0084, les skills, est livré
+(J-2026-12-16-F). Les questions d'intention de B-0462, B-0463 et B-0464
+attendent Théo, comme celle de C-0035@3e1f2526 (le socle est-il
+stable ?). L-0084 est le troisième lot depuis la revue de cap de
+L-0081 : elle passe avant le lot suivant.
 
 ## Prochaines étapes
 
-1. La fusion de la pull request de L-0083, puis une seule mise à jour
-   des deux pilotes, par leur prompt court ; B-0450 se clôt sur leurs
-   comptes rendus.
-2. Après le tri de leurs retours, la question à Théo : le socle est-il
-   stable (C-0035) ?
-3. Ensuite : B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188, B-0369.
+1. La revue de cap (skill `direction-review`).
+2. L-0085 : T-0305 (l'attente au premier plan, priorité haute), T-0301,
+   T-0304, avec sa revue adversariale ; puis L-0086, T-0307 à T-0310.
+3. Les réponses de Théo consignées dès qu'il les donne : les questions
+   d'intention, puis les tâches de leurs besoins ; C-0035@3e1f2526.
+4. Puis B-0101, JA-0003 (B-0391), B-0104, B-0158, B-0188, B-0369.

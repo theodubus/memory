@@ -167,6 +167,15 @@ class TestLaCommande(unittest.TestCase):
                                      "--tz", "UTC"),
                          (0, "✅ 14/12 20h04 · chess · L-0001 · L'entrée L-0001 → 15/12 00h35", ""))
 
+    def test_une_session_hors_lot_ne_porte_ni_le_lot_en_cours_ni_son_sujet(self):
+        """T-0303 (B-0454) : `--batch none` nomme une session hors lot, une
+        mise à jour du socle, quand une autre session mène le lot en cours."""
+        self.assertEqual(self.lancer("running", "mise", "à", "jour", "du", "socle", "--batch", "none", "--start",
+                                     "2026-12-14T20:04:00Z"),
+                         (0, "▶️ 14/12 21h04 · chess · mise à jour du socle", ""))
+        self.assertEqual(self.lancer("running", "--batch", "none", "--start", "2026-12-14T20:04:00Z"),
+                         (0, "▶️ 14/12 21h04 · chess", ""))
+
     def test_sans_lot_en_cours_le_dernier_lot_clos_depuis_le_depart_puis_aucun(self):
         """Revue de L-0079 : le lot se clôt avant la fin du tour qui le livre,
         que le nom suit ; sans lot en cours, le nom garde le dernier lot clos

@@ -166,6 +166,17 @@ class TestLesDemandes(unittest.TestCase):
         self.assertLessEqual(len(texte.encode("utf-8")), 10000, lg)
         return " ".join(texte.split())
 
+    def test_une_demande_s_ecrit_d_un_bloc(self):
+        """T-0302 (B-0453) : le hook jugeant la demande entière à chaque
+        écriture, elle s'écrit d'un bloc, toutes ses sections remplies."""
+        attendus = {"fr": "Remplir les huit champs, d'un bloc, toutes les sections à la fois : le hook juge la "
+                          "demande entière à chaque écriture",
+                    "en": "Fill in the eight fields in one go, all the sections at once: the hook judges the whole "
+                          "request at each write"}
+        for lg, phrase in attendus.items():
+            with self.subTest(langue=lg):
+                self.assertIn(phrase, self.texte(lg))
+
     def test_un_contenu_valide_en_seance_s_ecrit_d_abord_dans_le_depot(self):
         """T-0097 (B-0286) : la décision désigne le contenu écrit, et les
         tâches le citent ; sans lui, il se perd."""
@@ -1023,6 +1034,21 @@ class TestLaPassation(unittest.TestCase):
         installeur.poser_skills(self.racine, lg)
         return (self.racine / installeur.SKILLS / "socle-handoff" / "SKILL.md").read_text(encoding="utf-8")
 
+    def test_un_message_relaye_ou_de_la_session_d_avant_remet_la_chaine_a_zero(self):
+        """T-0306 (B-0457) : un message de l'humain relayé par une autre
+        session, ou écrit dans la session d'avant depuis la passation, remet
+        la chaîne à 0, dans le skill comme dans l'étape de la garde."""
+        self.lire({"fr": ["Son message relayé, ou écrit dans la précédente depuis la passation, compte."],
+                   "en": ["Their message relayed, or written in the previous session since the handoff, counts."]})
+        for gabarit, phrases in (("handoff-steps.md", ["relayé mot pour mot par une autre",
+                                                       "écrit dans la session d'avant depuis la passation"]),
+                                 ("handoff-steps.en.md", ["relayed word for word by another",
+                                                          "written in the previous session since the handoff"])):
+            plat = " ".join((MOTEUR / "socle/templates" / gabarit).read_text(encoding="utf-8").split())
+            for phrase in phrases:
+                with self.subTest(gabarit=gabarit, phrase=phrase):
+                    self.assertIn(phrase, plat)
+
     def lire(self, attendus: dict[str, list[str]]) -> None:
         for lg, phrases in attendus.items():
             texte = " ".join(self.texte(lg).split())
@@ -1846,6 +1872,35 @@ class TestLaMiseAJour(unittest.TestCase):
             self.assertNotIn("--adapter", commande, lg)
             self.assertNotIn("--owner", commande, lg)
             self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []}, lg)
+
+    def test_la_pull_request_d_une_autre_session_pose_d_emblee_la_question(self):
+        """T-0300 (B-0451) : la pull request ouverte d'une autre session,
+        où l'agent cloud ne peut pas pousser, fait poser d'emblée la
+        question à l'humain, avec l'option d'une pull request pour la seule
+        mise à jour."""
+        attendus = {
+            "fr": ["La pull request ouverte que cette session a ouverte", "Celle d'une autre session",
+                   "poser d'emblée la question à l'humain",
+                   "ouvrir une pull request pour la seule mise à jour, sur une branche neuve depuis la branche par "
+                   "défaut"],
+            "en": ["The open pull request that this session opened", "Another session's",
+                   "ask the human at once",
+                   "open a pull request for the update alone, on a new branch from the default branch"],
+        }
+        for lg, morceaux in attendus.items():
+            plat = " ".join(self.lire(lg).split())
+            for morceau in morceaux:
+                with self.subTest(langue=lg, morceau=morceau):
+                    self.assertIn(morceau, plat)
+
+    def test_la_session_de_la_mise_a_jour_se_nomme_hors_lot(self):
+        """T-0303 (B-0454) : la session de la mise à jour se nomme hors lot,
+        une autre pouvant mener le lot en cours."""
+        for lg, sujet in (("fr", "mise à jour du socle"), ("en", "update of the socle")):
+            plat = " ".join(self.lire(lg).split())
+            with self.subTest(langue=lg):
+                self.assertIn(f'`python3 .socle/socle session-title running "{sujet}" --batch none`', plat)
+                self.assertIn("`set_session_title`", plat)
 
     def test_le_guide_fait_lire_le_skill_dans_le_clone(self):
         """Une copie du moteur qui n'a pas encore le skill le lit dans le
