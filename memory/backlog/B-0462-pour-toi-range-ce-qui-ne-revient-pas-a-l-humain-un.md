@@ -18,7 +18,8 @@ calcule, et signale un point qui n'y est pas ni n'est une décision posée
 dans le tour, les mots « arrêter », « annuler », « si tu veux » en étant
 l'indice. La conception n'est pas tranchée : un refus de plus en fin de
 tour coûte un tour relu quand il se trompe (B-0464), et un indice de
-mots se trompe. Sa question d'intention est posée à Théo.
+mots se trompe. Théo a tranché (D-0301) : une consigne plus nette dans
+les instructions installées, pas un contrôle ; sa tâche est T-0312.
 
 ## Satisfait quand
 
