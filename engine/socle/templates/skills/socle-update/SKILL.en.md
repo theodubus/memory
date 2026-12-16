@@ -35,7 +35,10 @@ directives.
    without giving `--owner` or the adapter again: the project's are in
    place, and kept. Only a project with several adapters, one per
    language, names them all with `--adapter`, the main one first, as at
-   installation.
+   installation. Then, in a cloud session, name the session outside any
+   batch, another one possibly running the batch in progress:
+   `python3 .socle/socle session-title running "update of the socle"
+   --batch none`, set by `set_session_title`.
 4. Read the notes printed in full, and do what each asks. Then check
    what an update keeps: nothing changed in the project's policy,
    adapter or guardrails, beyond what a note asks; `python3 .socle/socle

@@ -1867,6 +1867,15 @@ class TestLaMiseAJour(unittest.TestCase):
                 with self.subTest(langue=lg, morceau=morceau):
                     self.assertIn(morceau, plat)
 
+    def test_la_session_de_la_mise_a_jour_se_nomme_hors_lot(self):
+        """T-0303 (B-0454) : la session de la mise à jour se nomme hors lot,
+        une autre pouvant mener le lot en cours."""
+        for lg, sujet in (("fr", "mise à jour du socle"), ("en", "update of the socle")):
+            plat = " ".join(self.lire(lg).split())
+            with self.subTest(langue=lg):
+                self.assertIn(f'`python3 .socle/socle session-title running "{sujet}" --batch none`', plat)
+                self.assertIn("`set_session_title`", plat)
+
     def test_le_guide_fait_lire_le_skill_dans_le_clone(self):
         """Une copie du moteur qui n'a pas encore le skill le lit dans le
         clone du socle, que la distribution publie sous `socle/`."""

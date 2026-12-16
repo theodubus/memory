@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-b — A session outside any batch is named without the batch in progress
+
+`socle session-title` put the batch in progress in a session's name,
+even when another session was running it, and nothing named a session
+outside any batch. `--batch none` now names a session without a batch
+or a batch's subject; the `socle-update` skill has the session of an
+update of the socle named this way, in a cloud session, once the
+installer has run.
+
+To do: nothing.
+
 ## 2026-12-16-a — The update of the socle facing another session's pull request
 
 The `socle-update` skill started the update from the branch of the open

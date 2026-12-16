@@ -36,7 +36,10 @@ ne s'en écrit dans les consignes du projet.
    --target .`, sans redonner `--owner` ni l'adaptateur : ceux du projet
    sont en place, et gardés. Seul un projet à plusieurs adaptateurs, un
    par langage, les nomme tous par `--adapter`, le principal d'abord,
-   comme à l'installation.
+   comme à l'installation. Puis, en session cloud, nommer la session
+   hors lot, une autre pouvant mener le lot en cours :
+   `python3 .socle/socle session-title running "mise à jour du socle"
+   --batch none`, posé par `set_session_title`.
 4. Lire les notes imprimées en entier, et faire ce que chacune demande.
    Puis vérifier ce qu'une mise à jour garde : rien de changé dans la
    politique, l'adaptateur ni les garde-fous du projet, hors de ce

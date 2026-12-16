@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-b — Une session hors lot se nomme sans le lot en cours
+
+`socle session-title` mettait dans le nom d'une session le lot en cours,
+même mené par une autre session, et rien ne nommait une session hors
+lot. `--batch none` nomme maintenant une session sans lot ni sujet de
+lot ; le skill `socle-update` fait nommer ainsi la session d'une mise à
+jour du socle, en session cloud, une fois l'installeur passé.
+
+À faire : rien.
+
 ## 2026-12-16-a — La mise à jour du socle devant la pull request d'une autre session
 
 Le skill `socle-update` faisait partir la mise à jour de la branche de la
