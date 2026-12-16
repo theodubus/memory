@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-16-h — Des rangs numérotés dans un bloc de code ne recopient pas la feuille de route
+
+La fin de tour prenait pour la feuille de route recopiée les lignes de
+rang numérotées d'un bloc de code, un texte à copier dont les constats
+numérotés nommaient trois jalons, et exigeait de coller la feuille de
+route. Elle ne lit plus ces lignes que hors des blocs de code ; hors
+d'un bloc, trois étapes nommées sur des rangs numérotés restent
+refusées, comme une ligne qui porte un compte d'avancement.
+
+À faire : rien.
+
 ## 2026-12-16-g — Les fichiers protégés en attente d'une demande se disent en une ligne
 
 Pendant l'attente d'une demande des fichiers protégés, chaque commit et

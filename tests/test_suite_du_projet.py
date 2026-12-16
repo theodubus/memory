@@ -919,6 +919,23 @@ class TestLaFeuilleRecopiee(unittest.TestCase):
                         "Fait :\n1. T-0001\n2. B-0001\n3. L-0001 ; JA-0001 avance." + RECAP):
             self.assertIsNone(suite.recopie(message, maquette), message)
 
+    def test_des_rangs_numerotes_dans_un_bloc_de_code_ne_recopient_rien(self):
+        """T-0307 (B-0458) : chez chess, un texte à copier dont les constats
+        numérotés nommaient trois jalons, dans un bloc de code, a été pris
+        pour la feuille de route recopiée ; hors du bloc, ils le restent."""
+        def maquette():
+            return backlog_de_la_maquette()
+
+        rangs = "1. Constat sur JA-0001\n2. Constat sur JA-0002\n3. Constat sur JA-0003"
+        for cloture in ("```", "~~~"):
+            a_copier = f"Le texte à copier :\n\n{cloture}text\n{rangs}\n{cloture}" + RECAP
+            self.assertIsNone(suite.recopie(a_copier, maquette), a_copier)
+        self.assertEqual(suite.recopie("Ensuite :\n" + rangs + RECAP, maquette).etapes,
+                         ["JA-0001", "JA-0002", "JA-0003"])
+        # Un bloc fermé ne couvre pas les rangs qui le suivent.
+        self.assertEqual(suite.recopie("```\n1. JA-0004\n```\n" + rangs + RECAP, maquette).etapes,
+                         ["JA-0001", "JA-0002", "JA-0003"])
+
     def test_un_message_qui_discute_l_ordre_de_cinq_jalons_passe_range_il_est_recopie(self):
         """T-0259 (B-0421) : le retour de chess, une réponse qui recommande
         un ordre de jalons à valider."""

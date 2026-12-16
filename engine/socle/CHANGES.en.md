@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-16-h — Numbered ranks in a code block do not copy the roadmap
+
+The end-of-turn check took the numbered rank lines of a code block, a
+text to copy whose numbered findings named three milestones, for a
+copied roadmap, and required the roadmap to be pasted. It now reads
+these lines only outside code blocks; outside a block, three steps
+named on numbered ranks are still refused, as is a line that carries a
+progress count.
+
+To do: nothing.
+
 ## 2026-12-16-g — Protected files awaiting a request are stated in one line
 
 While a request for protected files was pending, each commit and each
