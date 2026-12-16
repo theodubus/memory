@@ -22,6 +22,66 @@ n'était pas tranchée : moins de blocages, c'est aussi un lien mort qui
 peut parvenir à l'humain. Théo a choisi de ne plus bloquer, le constat
 signalé à l'agent au tour suivant (D-0304) ; sa tâche est T-0314.
 
+## Spécification
+
+Écrite le 16 décembre (J-2026-12-16-AC), pour T-0314 ; la session qui
+l'implémente la reprend, et une ADR la fixe.
+
+- **Ce qui ne bloque plus.** Les constats de `links.problemes`, liens
+  morts et demandes en attente citées sans leur lien. Les autres
+  contrôles de la fin de tour ne changent pas : récap, branches à
+  supprimer absentes de l'origine, feuille de route (D-0308), langue,
+  contexte.
+- **À la fin du tour.** Sans autre refus, la fin de tour ne bloque pas :
+  elle garde les constats et les dit à l'humain dans son message
+  (`systemMessage`), qu'il voie tout de suite qu'un lien ne mène nulle
+  part. Quand un autre contrôle bloque, les constats se joignent à sa
+  raison, comme aujourd'hui : le tour relancé les corrige sans coût de
+  plus, et rien ne se garde.
+- **Où ils se gardent.** Dans le dossier de trace du socle, que git
+  ignore, un fichier par session, nommé de son identifiant, qui porte
+  les constats ; chaque fin de tour de la session le remplace par les
+  siens, ou le retire s'il n'en a pas.
+- **Par où le tour suivant les reçoit.** Le hook avant outil, déjà posé
+  dans chaque projet : au premier appel d'outil de la session après
+  cette fin de tour, il les rend à l'agent
+  (`hookSpecificOutput.additionalContext`, que la documentation des
+  hooks de Claude Code donne pour PreToolUse : « String added to
+  Claude's context alongside the tool result »), avec la consigne de
+  redonner ces liens corrigés dans sa réponse, puis retire le fichier.
+  Aucun hook nouveau, donc aucun réglage de Claude Code à changer dans
+  les projets installés. Un hook `UserPromptSubmit`, qui les rendrait au
+  début du tour même sans appel d'outil, demanderait de changer les
+  réglages de Claude Code de chaque projet, un fichier protégé.
+- **Quand ils s'effacent.** Rendus une fois ; remplacés à la fin de tour
+  suivante de la session. Un tour sans appel d'outil ne les reçoit pas :
+  l'humain les a lus dans le message de la fin de tour.
+- **À vérifier dans la session qui l'implémente.** Que
+  `additionalContext` d'un hook avant outil parvient bien à l'agent
+  dans cette version de Claude Code : le hook de ce dépôt exécute le
+  moteur de l'arbre, une écriture du fichier des constats suivie d'un
+  appel d'outil le montre ; sinon, la spécification se rouvre.
+- **Les valeurs attendues.** Les tests qui affirment le blocage sur des
+  liens seuls (au moins `TestRecapLuAvantLaCorrectionDesLiens`, dans
+  `tests/test_liens.py`, et le défaut injecté `lien-relatif` de
+  l'auto-test) changent : une demande à Théo les nomme un à un, une fois
+  le code écrit (J-2026-12-16-W).
+
+## Modèle de menace
+
+Le garde-fou s'assouplit, sur la décision de Théo (D-0304). Il arrêtait
+tout dernier message qui donne à l'humain un lien qu'il ne peut pas
+suivre ; il laisse maintenant passer ce message, une fois. Ce qu'il
+garde : l'humain lit à la même fin de tour la liste des liens morts,
+dans le message du hook ; l'agent les reçoit au tour suivant, et la fin
+de ce tour rejuge son nouveau message. Ce qu'il laisse passer : un lien
+mort que l'agent ne corrige pas, s'il ignore le constat ou si son tour
+suivant n'appelle aucun outil ; un fichier des constats retiré ou
+récrit par l'agent lui-même, qui ne trompe que lui. Le contenu rendu à
+l'agent vient du seul moteur, d'un dossier que git ignore : un dépôt
+cloné ne peut pas l'y poser pour une session dont il ne connaît pas
+l'identifiant.
+
 ## Satisfait quand
 
 - [ ] Un défaut de forme d'un lien ne coûte plus un tour entier relu, de la façon que Théo a choisie
