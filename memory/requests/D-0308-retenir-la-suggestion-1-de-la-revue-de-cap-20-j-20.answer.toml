@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0308-retenir-la-suggestion-1-de-la-revue-de-cap-20-j-20.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "Suggestion 1 : \nC'est une proposition de retirer l'obligation de print la feuille de route original ? Si c'est ça alors non \n\nJ'ai deja eu le cas ou ça a été posé en règle ou autre au lieu d'obligation stricte, et j'ai des contournements, avoir la vraie feuille de route est capital pour piloter \n\nPourquoi remettre en cause cette obligation ?"
+empreinte = "sha256:3f29ad8be0265579d4dd15aab4e184de6895ad6bfab1903523f170353ac254bc"
