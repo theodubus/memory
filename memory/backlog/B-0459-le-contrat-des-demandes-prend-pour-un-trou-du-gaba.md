@@ -12,6 +12,20 @@ exemple pour un identifiant à décrire dans « Éléments cités » : trois
 d'un bloc. Le premier cas était écarté au tri de J-2026-12-16-B ; il
 revient, revu.
 
+## Modèle de menace
+
+Le garde-fou : le contrat refuse une demande dont une section garde un
+trou de son squelette, qui passerait pour remplie, et un identifiant
+interne qu'aucune puce d'« Éléments cités » ne décrit. Il arrête
+toujours un trou des squelettes de `socle new request` et des questions,
+en français ou en anglais, laissé tel quel, même replié sur deux lignes,
+et tout identifiant qui porte des chiffres. Il laisse passer un texte
+entre chevrons qui n'est pas un trou du squelette, dont un trou à peine
+retouché, et un identifiant aux chiffres remplacés par une lettre
+répétée, qui ne désigne rien. Une demande ainsi mal remplie reste
+jugée par ses autres règles (longueurs, paragraphes du contexte, liens
+d'« Où regarder ») et lue par l'humain avant sa réponse.
+
 ## Satisfait quand
 
 - [ ] Une demande dont le texte cite entre chevrons autre chose qu'un trou de son squelette, ou un identifiant d'exemple aux chiffres remplacés par des lettres, n'est pas refusée pour cela ; un trou du squelette laissé tel quel l'est toujours

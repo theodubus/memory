@@ -12,3 +12,9 @@ une passation programmée (T-0309), deux jalons au même rang (T-0310).
 T-0313 (B-0463, D-0303) s'y ajoute, une sortie de l'état comme
 T-0310. T-0314, venu de L-0085, en sort pour L-0087 (J-2026-12-16-W) :
 ses valeurs attendues demandent une validation qui nomme chaque test.
+
+## Revues
+
+### Passe 1 — 2026-12-16
+
+Commits : c5ef9db1..94db5fdb
