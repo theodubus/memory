@@ -7,9 +7,12 @@ Relevé à la mise à jour de turtle_survival, le 16 décembre
 (J-2026-12-16-A) : l'audit de l'installeur a échoué sur
 `memoire.references`, le commit cité `935b161` n'étant gardé que par une
 étiquette `cite/*` (B-0116), que le clone de la session cloud n'avait
-pas récupérée. L'agent les a récupérées à la main, et le contrôle a
-passé. Le constat vient du compte rendu de l'agent ; l'atelier ne lit
-pas turtle_survival (C-0011@2c259378).
+pas récupérée. L'agent les a récupérées à la main
+(`git fetch origin 'refs/tags/cite/*:refs/tags/cite/*'`), et le contrôle
+a passé. Sur cet échec, l'installeur proposait `--adoption`, à tort : le
+défaut n'était pas dans le projet (J-2026-12-16-B). Le constat vient du
+compte rendu de l'agent ; l'atelier ne lit pas turtle_survival
+(C-0011@2c259378).
 
 `memoire.references`, sur un commit absent, récupère les têtes de pull
 requests de l'origine (`recuperer_pull_requests`, B-0117, B-0175), pas

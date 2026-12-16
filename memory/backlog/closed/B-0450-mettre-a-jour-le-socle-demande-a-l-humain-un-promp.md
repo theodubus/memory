@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0450 — Mettre à jour le socle demande à l'humain un prompt écrit pour chaque projet : un skill du produit, socle-update, le fait sur « mets à jour le socle »
 
-> statut : ouvert · origine : J-2026-12-15-Q · ref : D-0297@41221a5b, C-0030@4d07d603 · lu : backlog@d8567510
+> statut : fait · origine : J-2026-12-15-Q · ref : D-0297@41221a5b, C-0030@4d07d603, J-2026-12-16-B · lu : backlog@d8567510
 
 Chaque mise à jour d'un projet équipé passe aujourd'hui par un prompt
 que l'atelier écrit pour lui (`docs/fabrication/chess/prompt-mise-a-jour.md`,
@@ -34,4 +34,4 @@ le charge.
 
 ## Satisfait quand
 
-- [ ] Dans un projet équipé, « mets à jour le socle » suffit à l'agent pour mener la mise à jour jusqu'à la pull request et son compte rendu, sans prompt écrit pour le projet ; la mise à jour des pilotes qui suit se fait par un prompt de quelques lignes qui renvoie au skill
+- [x] Dans un projet équipé, « mets à jour le socle » suffit à l'agent pour mener la mise à jour jusqu'à la pull request et son compte rendu, sans prompt écrit pour le projet ; la mise à jour des pilotes qui suit se fait par un prompt de quelques lignes qui renvoie au skill
