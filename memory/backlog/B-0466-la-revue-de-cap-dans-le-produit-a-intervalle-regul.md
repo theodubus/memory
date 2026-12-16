@@ -1,11 +1,11 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0466 — La revue de cap dans le produit : à intervalle régulier, un relecteur sans contexte juge si le projet va vers son but, sur une part calculée et les entrées propres au projet
 
-> statut : ouvert · origine : J-2026-12-16-J · ref : C-0037, C-0006@9442eb95, D-0183, D-0145, B-0310 · lu : backlog@ac377a9d
+> statut : ouvert · origine : J-2026-12-16-J · ref : C-0037@c9dc4351, C-0006@9442eb95, D-0183, D-0145, B-0310 · lu : backlog@ac377a9d
 
 Le constat 11 de chess du 16 décembre
 (`docs/fabrication/chess/retours-2026-12-16.md`), écarté à tort au tri
-de J-2026-12-16-E et rouvert par Théo (C-0037, J-2026-12-16-H), qui le
+de J-2026-12-16-E et rouvert par Théo (C-0037@c9dc4351, J-2026-12-16-H), qui le
 juge pertinent pour chess. Chess propose au socle la revue de cap que
 l'atelier tient tous les trois lots (le skill `direction-review` de ce
 dépôt, D-0145) : allons-nous vers les objectifs fixés, tournons-nous en
