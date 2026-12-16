@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0301-b-0462-une-consigne-plus-nette-dans-les-instructio.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-16"
+canal = "conversation"
+citation = "B0462 pour toi : consigne plus nette"
+empreinte = "sha256:47b94bc0d47f12aec5fc58bab4c2d22979aa89d9a8c1a5f939452b1afdf9ab75"

@@ -18,8 +18,9 @@ attrape ») ; il revient, revu, avec son coût mesuré.
 Chess propose qu'un constat de pure forme des liens ne bloque pas le
 tour mais s'attache au suivant, ou ne bloque qu'au récap de clôture, et
 qu'un chemin dit à écrire ou retiré ne soit pas un lien. La conception
-n'est pas tranchée : moins de blocages, c'est aussi un lien mort qui
-peut parvenir à l'humain. Sa question d'intention est posée à Théo.
+n'était pas tranchée : moins de blocages, c'est aussi un lien mort qui
+peut parvenir à l'humain. Théo a choisi de ne plus bloquer, le constat
+signalé à l'agent au tour suivant (D-0304) ; sa tâche est T-0314.
 
 ## Satisfait quand
 

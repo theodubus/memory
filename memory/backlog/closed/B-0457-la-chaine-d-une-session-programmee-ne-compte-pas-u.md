@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0457 — La chaîne d'une session programmée ne compte pas un message de l'humain écrit dans la session d'avant ou relayé par elle : la session s'arrête à tort sur la borne
 
-> statut : ouvert · origine : J-2026-12-16-E · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · lu : backlog@61369264 · ref : ce commit
 
 Le constat 13 de chess du 16 décembre (J-2026-12-16-E) : pendant le premier lot
 d'une session programmée, l'humain a répondu dans la session qui l'avait
@@ -20,4 +20,4 @@ calculant déjà le nombre qu'il passe à `--chain`.
 
 ## Satisfait quand
 
-- [ ] Un message de l'humain relayé par une autre session, ou écrit dans la session d'avant depuis sa passation, remet la chaîne à 0, et l'agent le lit dans la règle de la chaîne
+- [x] Un message de l'humain relayé par une autre session, ou écrit dans la session d'avant depuis sa passation, remet la chaîne à 0, et l'agent le lit dans la règle de la chaîne

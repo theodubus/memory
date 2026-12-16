@@ -16,8 +16,7 @@ defaut du socle ? ». Écarté par B-0445 le 14 décembre, avant
 C-0036@1dd1e2aa, une branche gardée exprès (de version, par exemple)
 devant aussi être signalée.
 
-La conception n'est pas tranchée ; sa question d'intention est posée à
-Théo : (a) dire quand même une branche gardée que la branche par défaut
+Théo a choisi (a) (D-0303), sa tâche est T-0313. Les options posées : (a) dire quand même une branche gardée que la branche par défaut
 contient et dont aucun commit ne touche les chemins tiers (`[thirdparty]
 paths`) ; (b) qu'une entrée de `keep_branches` porte aussi une condition
 sur les chemins touchés ; (c) dire toute branche gardée contenue, sur
