@@ -11,3 +11,9 @@ attente (T-0304). Deux garde-fous, chacun avec son modèle de menace :
 la revue adversariale. T-0304 ne change aucune valeur attendue s'il
 garde telles quelles les lignes des modifications validées, seules lues
 par un test (`tests/test_reponse_avant_le_lot.py`).
+
+## Revues
+
+### Passe 1 — 2026-12-16
+
+Commits : 19fc75ca..cc252863
