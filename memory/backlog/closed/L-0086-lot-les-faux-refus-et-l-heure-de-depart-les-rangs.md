@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0086 — Lot — les faux refus et l'heure de départ : les rangs d'un bloc de code, les chevrons des demandes, l'heure demandée, le rang égal
 
-> statut : en cours · origine : J-2026-12-16-E · après : T-0307, T-0308, T-0309, T-0310, T-0313 · lu : backlog@61369264 · utilisation-début : 3 % @ 2026-12-17T03:20:00Z, 81 % @ 2026-12-21T02:00:00Z
+> statut : fait · origine : J-2026-12-16-E · après : T-0307, T-0308, T-0309, T-0310, T-0313 · lu : backlog@61369264 · utilisation-début : 3 % @ 2026-12-17T03:20:00Z, 81 % @ 2026-12-21T02:00:00Z · ref : ce commit · utilisation-fin : 49 % @ 2026-12-17T03:20:00Z, 87 % @ 2026-12-21T02:00:00Z
 
 Quatre tâches de JA-0006, deux faux refus et deux sorties de la
 passation et de l'état : les rangs numérotés d'un bloc de code pris pour

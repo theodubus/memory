@@ -69,19 +69,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 — J-2026-11-25-P.
 
-## C-0006 — Revue de cap tous les trois lots ; pas dans le produit pour l'instant
-
-> statut : levée · levée-par : D-0309 · source : D-0145, D-0183 · date : 2026-11-20
-
-> Ok valider
-> Et oui mettre ça dans le produit à terme si ça s'avère utile
-
-— D-0145, qui valide la revue de cap : tous les trois lots ou à la clôture d'un jalon, au plus trois suggestions (le skill direction-review).
-
-> Ok pour l'instant pas de revue de cap dans le produit, on se garde juste en tete que c'est une possibilité si le besoin vient plus tard (que je constate que les produits dans lesquels j'utilise le socle convergent mal ou dévident)
-
-— D-0183.
-
 ## C-0007 — Un mot pour une chose ; une tâche rejoint sans demander le lot dont la règle s'applique
 
 > statut : en vigueur · source : J-2026-11-16-I, J-2026-11-16-J · date : 2026-11-16
