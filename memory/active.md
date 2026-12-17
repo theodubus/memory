@@ -5,20 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0085 est clos, découpé (J-2026-12-16-Q) : T-0305, T-0301 et T-0304
-livrés, sa pull request à fusionner, CI verte. T-0314 passe à L-0086,
-en tête. La revue de cap 20 n'a rien fait retenir (D-0308, D-0309) ; la revue
-de cap passe à tous les cinq lots (C-0039). B-0466 est au
-jalon en cours (D-0307), sa forme à poser à Théo. Le socle n'est pas
-stable, JA-0006 reste ouvert (D-0302).
+L-0086 est clos (J-2026-12-16-AF) : T-0307, T-0308, T-0309, T-0310 et
+T-0313 livrés, sa revue faite, son bloquant corrigé ; sa pull request
+attend sa CI. T-0314 est à L-0087, sa spécification dans B-0464. La
+semaine est à 87 %, remise à zéro le 21 décembre.
 
 ## Prochaines étapes
 
-1. La pull request de L-0085 fusionnée, CI verte ; la distribution
-   vérifiée.
-2. La revue de cap 20 tranchée (D-0308, D-0309) ; la suivante après
-   cinq lots (C-0039).
-3. L-0086 : T-0314 d'abord (sa spécification et son modèle de menace
-   dans B-0464), puis T-0307 à T-0310, T-0313 ; sa revue adversariale.
-4. La forme de B-0466 posée à Théo, avec D-0170 et D-0186 ; T-0311 et
-   T-0312 dans un même lot ; puis B-0101, JA-0003 (B-0391), B-0104.
+1. Fusionner la pull request de L-0086, CI verte, puis vérifier la
+   distribution.
+2. L-0087 (T-0314) : vérifier en session que le hook avant outil rend
+   son `additionalContext` à l'agent, puis le code ; la demande à Théo
+   qui nomme les tests changés.
+3. Au prochain tour de retours des pilotes, la question de
+   C-0035@3e1f2526 à Théo ; puis B-0101, JA-0003 (B-0391), B-0104,
+   B-0158, B-0188, B-0369.
