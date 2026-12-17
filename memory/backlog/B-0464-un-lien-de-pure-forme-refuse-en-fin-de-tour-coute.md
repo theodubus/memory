@@ -61,6 +61,8 @@ l'implémente la reprend, et une ADR la fixe.
   dans cette version de Claude Code : le hook de ce dépôt exécute le
   moteur de l'arbre, une écriture du fichier des constats suivie d'un
   appel d'outil le montre ; sinon, la spécification se rouvre.
+  Vérifié le 17 décembre, sous Claude Code 2.1.351 (J-2026-12-17-A,
+  F-0028) : le texte parvient à l'agent, joint au résultat de l'outil.
 - **Les valeurs attendues.** Les tests qui affirment le blocage sur des
   liens seuls (au moins `TestRecapLuAvantLaCorrectionDesLiens`, dans
   `tests/test_liens.py`, et le défaut injecté `lien-relatif` de
