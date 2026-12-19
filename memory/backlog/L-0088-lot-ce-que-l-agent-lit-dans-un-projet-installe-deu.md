@@ -17,3 +17,9 @@ une ADR. Les copies de ce dépôt, la section d'`AGENTS.md` et les skills
 protégés, suivent par l'installeur en mode amont. T-0317 (B-0469) en
 sort, et T-0318 (B-0470) n'y entre pas : chacune change une valeur
 attendue, qui attend la réponse de Théo (J-2026-12-19-M).
+
+## Revues
+
+### Passe 1 — 2026-12-19
+
+Commits : 7eb9edfd..840a6523

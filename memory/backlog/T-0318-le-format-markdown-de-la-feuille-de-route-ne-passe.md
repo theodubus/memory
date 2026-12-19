@@ -3,13 +3,19 @@
 
 > statut : ouvert · origine : J-2026-12-19-J · besoin : B-0470 · lu : backlog@01482dd6
 
-Un commit, sur la réponse de Théo à la question qui nomme le test
-dont la valeur attendue change (`test_le_bloc_de_code_porte_le_texte_du_terminal`,
-`tests/test_suite_du_projet.py`, qui affirme que le bloc porte le texte
-du terminal, coupé à 48 caractères) : le format `markdown` ne passe plus
-à la ligne, une entrée sur sa ligne, ses retraits gardés ; le rendu du
-terminal garde `LARGEUR`. Le contrôle de la feuille de route recopiée
-juge la sortie nouvelle. Une ADR, après D-0228 ; une note de version.
+Un commit, sur la réponse de Théo à la question qui nomme les deux tests
+dont la valeur attendue change, dans `tests/test_suite_du_projet.py` :
+`test_le_bloc_de_code_porte_le_texte_du_terminal`, qui affirme que le
+bloc `markdown` porte le texte du terminal, coupé à 48 caractères, et
+porterait ce texte sans coupure ; et
+`test_le_prochain_jalon_sans_rien_se_signale_avant_la_tache_prete_hors_du_jalon`,
+qui attend dans le bloc la ligne coupée « nothing ready, » et y
+trouverait la ligne entière. Essayé le 19 décembre (J-2026-12-19-O) :
+`_plier` et `texte` prennent une largeur, `None` pour ne pas couper,
+que `markdown` passe ; le rendu du terminal garde `LARGEUR` ; le
+contrôle de la feuille recopiée (`porte_la_sortie`) accepte la sortie
+coupée comme l'autre ; aucun autre test de ce fichier ne change. Une
+ADR, après D-0228 ; une note de version.
 
 ## Fait quand
 
