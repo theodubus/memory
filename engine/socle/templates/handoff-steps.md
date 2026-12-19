@@ -26,11 +26,15 @@ travaille.
 ## autre-branche-fusion
 
 {branche} est la branche d'une autre session, où celle-ci ne pousse
-pas : si l'outil GitHub de la session le peut, fusionner d'abord sa pull
-request, CI verte sur sa tête, revue de son dernier lot faite, aucune
-demande en attente sur son contenu ; puis `git fetch --prune {distant}`
-et relancer la garde, qui trouve la passation dans {defaut}, et suivre
-ses étapes. Sinon, l'étape suivante.
+pas. Si sa pull request est ouverte, CI verte sur sa tête, revue de son
+dernier lot faite, aucune demande en attente sur son contenu, la
+fusionner d'abord : partir la branche de la session de
+`{distant}/{branche}` et la pousser telle quelle, avant tout commit, puis
+fusionner cette pull request par l'outil GitHub de la session, sinon par
+`gh api` (son champ `sha` : la tête que ce clone vient de pousser, `git
+rev-parse HEAD`, en entier) ; puis `git fetch --prune {distant}` et
+relancer la garde, qui trouve la passation dans {defaut}, et suivre ses
+étapes. Sinon, l'étape suivante.
 
 ## partir-de-la-reference
 

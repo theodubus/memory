@@ -937,6 +937,27 @@ class TestLesEtapes(Depots):
                                       etape("premier-commit", chemin="memory/handoff.md"),
                                       etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
+    def test_sous_la_fusion_par_l_agent_l_etape_dit_une_voie_que_le_hook_laisse_passer(self):
+        """T-0316 (B-0468, ADR-0145) : chez chess, la session qui reprend sur
+        la branche d'une autre ne pouvait pas fusionner sa pull request, le
+        hook ne laissant fusionner par `gh api` que la tête que ce clone a
+        poussée ; l'étape fait pousser la branche de la session à cette tête,
+        avant tout commit, puis fusionner, en français comme en anglais."""
+        for langue, morceaux in (
+                ("fr", ("Si sa pull request est ouverte, CI verte sur sa tête",
+                        "partir la branche de la session de `{distant}/{branche}` et la pousser telle quelle, avant "
+                        "tout commit", "par l'outil GitHub de la session, sinon par `gh api`",
+                        "(son champ `sha` : la tête que ce clone vient de pousser, `git rev-parse HEAD`, en entier)")),
+                ("en", ("If its pull request is open, CI green on its head",
+                        "start the session's branch from `{distant}/{branche}` and push it as is, before any commit",
+                        "with the session's GitHub tool, otherwise with `gh api`",
+                        "(its `sha` field: the head this clone has just pushed, `git rev-parse HEAD`, in full)"))):
+            texte = passation.textes_des_etapes(langue)["autre-branche-fusion"]
+            self.assertNotIn("le peut", texte)
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_fusionnee_la_branche_de_la_session_repart_de_la_branche_par_defaut(self):
         self.passer()
         self.fusionner(supprimer=True)

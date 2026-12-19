@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-19-c — Under merging by the agent, a resumption on another session's branch merges its pull request
+
+When the handoff is on another session's branch, the guard had its open
+pull request merged "if the session's GitHub tool can". In a cloud
+session, the pre-tool hook refuses a merge through `gh api` of a head the
+clone did not push: the merge went back to the human, even under a
+policy that allows it to the agent. The step now says to start the
+session's branch from the other's head, push it as is, before any
+commit, then merge the other's pull request, under the conditions of
+merging by the agent; the `socle-handoff` skill points to it. The hook
+does not change, nor does anything without that policy.
+
+To do: nothing; the guard says it at the next resumption.
+
 ## 2026-12-19-b — A ruling made "for now" no longer sets a subject aside by itself, and "For you" never carries a proposal the human may ignore
 
 Two more rules in the socle section of `AGENTS.md`. A ruling of the human

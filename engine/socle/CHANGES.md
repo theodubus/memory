@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-19-c — Sous la fusion par l'agent, la reprise sur la branche d'une autre session fusionne sa pull request
+
+Quand la passation est sur la branche d'une autre session, la garde
+faisait fusionner sa pull request ouverte « si l'outil GitHub de la
+session le peut ». En session cloud, le hook avant outil refuse la
+fusion par `gh api` d'une tête que le clone n'a pas poussée : la fusion
+revenait à l'humain, même sous une politique qui la permet à l'agent.
+L'étape dit maintenant de partir la branche de la session de la tête de
+l'autre, de la pousser telle quelle, avant tout commit, puis de
+fusionner la pull request de l'autre, aux conditions de la fusion par
+l'agent ; le skill `socle-handoff` y renvoie. Le hook ne change pas, ni
+rien sans cette politique.
+
+À faire : rien ; la garde le dit à la prochaine reprise.
+
 ## 2026-12-19-b — Un arbitrage « pour l'instant » n'écarte plus seul un sujet, et « Pour toi » ne porte jamais une proposition que l'humain peut ignorer
 
 Deux règles de plus dans la section du socle d'`AGENTS.md`. Un arbitrage

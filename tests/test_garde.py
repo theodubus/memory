@@ -1841,6 +1841,27 @@ class TestLaFusionParLApi(unittest.TestCase):
                 self.assertEqual(self.raison(cmd, self.permise), "")
                 self.assertIn("gh api PUT", self.raison(cmd, self.defaut))
 
+    def test_la_tete_d_une_autre_session_poussee_par_ce_clone_sur_sa_branche_se_fusionne(self):
+        """T-0316 (B-0468, ADR-0145) : la session qui reprend sur la branche
+        d'une autre pousse la sienne à la même tête, avant tout commit ; le
+        hook laisse alors fusionner la pull request de l'autre, dont la tête
+        est ce commit, et la refusait avant ce push."""
+        pousses = hooks._chemin_pousses(self.racine)
+        avant = pousses.read_text(encoding="utf-8")
+        try:
+            self.git("checkout", "-q", "-b", "claude/autre")
+            self.git("commit", "-q", "--allow-empty", "--no-verify", "-m", "le lot de l'autre session")
+            autre = self.git("rev-parse", "HEAD")
+            fusion = f"gh api -X PUT repos/Proprio/Depot/pulls/8/merge -f sha={autre}"
+            self.assertIn("pas un de ceux que ce clone a poussés", self.raison(fusion, self.permise))
+            hooks.garder_pousses(self.racine, [f"refs/heads/claude/la-session {autre} "
+                                               f"refs/heads/claude/la-session {'0' * 40}"])
+            self.assertEqual(self.raison(fusion, self.permise), "")
+        finally:
+            self.git("checkout", "-q", "travail")
+            self.git("branch", "-q", "-D", "claude/autre")
+            pousses.write_text(avant, encoding="utf-8")
+
     def test_chaque_condition_manquante_refuse_et_se_dit(self):
         t = self.tete
         fusion = "gh api -X PUT repos/Proprio/Depot/pulls/7/merge"

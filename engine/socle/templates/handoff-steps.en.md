@@ -24,12 +24,15 @@ works on it.
 
 ## autre-branche-fusion
 
-{branche} is another session's branch, where this one does not push: if
-the session's GitHub tool can, first merge its pull request, CI green on
-its head, review of its last batch done, no request pending on its
-content; then `git fetch --prune {distant}` and run the guard again,
-which finds the handoff in {defaut}, and follow its steps. Otherwise,
-the next step.
+{branche} is another session's branch, where this one does not push. If
+its pull request is open, CI green on its head, review of its last batch
+done, no request pending on its content, merge it first: start the
+session's branch from `{distant}/{branche}` and push it as is, before any
+commit, then merge that pull request with the session's GitHub tool,
+otherwise with `gh api` (its `sha` field: the head this clone has just
+pushed, `git rev-parse HEAD`, in full); then `git fetch --prune
+{distant}` and run the guard again, which finds the handoff in
+{defaut}, and follow its steps. Otherwise, the next step.
 
 ## partir-de-la-reference
 

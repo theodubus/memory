@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0468 — Sous une politique qui permet la fusion à l'agent, la reprise renvoie à l'humain la fusion de la pull request ouverte de la session d'avant
 
-> statut : ouvert · origine : J-2026-12-19-J · lu : backlog@380ac451
+> statut : fait · origine : J-2026-12-19-J · lu : backlog@380ac451 · ref : T-0316, ADR-0145
 
 Le constat 22 de chess (`docs/fabrication/chess/retours-2026-12-19.md`),
 vu en usage réel le 17 décembre, et que Théo a relevé lui-même chez
@@ -36,5 +36,5 @@ en attente) ; le hook ne s'assouplit pas.
 
 ## Satisfait quand
 
-- [ ] Sous une politique qui permet la fusion à l'agent, une reprise sur la branche d'une autre session dont la pull request est ouverte mène cette pull request à la fusion sans renvoyer le geste à l'humain, aux conditions de la fusion par l'agent
-- [ ] Sous une politique qui ne la permet pas, la fusion revient toujours à l'humain
+- [x] Sous une politique qui permet la fusion à l'agent, une reprise sur la branche d'une autre session dont la pull request est ouverte mène cette pull request à la fusion sans renvoyer le geste à l'humain, aux conditions de la fusion par l'agent (T-0316, ADR-0145)
+- [x] Sous une politique qui ne la permet pas, la fusion revient toujours à l'humain (T-0316)
