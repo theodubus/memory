@@ -5,21 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0086 est clos (J-2026-12-16-AF) ; sa pull request, CI verte, attend
-que Théo la fusionne (J-2026-12-17-B). L-0087 (T-0314) n'est pas
-démarré : la semaine est à 89 %, remise à zéro le 21 décembre à 2 h UTC.
-Sa première étape est faite : le hook avant outil rend bien son
-`additionalContext` à l'agent (J-2026-12-17-A, F-0028), la
-spécification de B-0464 tient.
+L-0087 est clos (J-2026-12-19-F) : Théo a validé D-0311, sa pull
+request (#172) se fusionne par l'agent, CI verte. Aucun lot n'est en
+cours.
 
 ## Prochaines étapes
 
-1. La pull request de L-0086 fusionnée par Théo ; puis la distribution
-   vérifiée, `prune-branches`, la pull request de cette branche ouverte.
-2. Après la remise à zéro de la semaine, L-0087 (T-0314) : le code selon
-   la spécification de B-0464 et son ADR, l'auto-test, la note de
-   version, la revue adversariale ; la demande à Théo qui nomme chaque
-   test dont la valeur attendue change.
-3. Au prochain tour de retours des pilotes, la question de
-   C-0035@3e1f2526 à Théo ; puis B-0101, JA-0003 (B-0391), B-0104,
-   B-0158, B-0188, B-0369.
+1. Après la fusion de #172 : la distribution vérifiée, `prune-branches` ;
+   B-0464 clos (`socle close B-0464`), satisfait par T-0314.
+2. Dans une session neuve, le tri des retours de chess du 19 décembre
+   (`docs/fabrication/chess/retours-2026-12-19.md`, constats 20 à 25,
+   J-2026-12-19-H), dont la largeur de la feuille de route, que Théo
+   relève lui-même ; puis la question de C-0035@3e1f2526 à Théo.
+3. Le lot suivant, formé sur le backlog ouvert (T-0311, T-0312 sont
+   prêtes, et ce que le tri ouvre) ; puis B-0101, JA-0003 (B-0391),
+   B-0104, B-0158, B-0188, B-0369.

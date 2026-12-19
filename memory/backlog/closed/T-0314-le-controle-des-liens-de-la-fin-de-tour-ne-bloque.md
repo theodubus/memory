@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0314 — Le contrôle des liens de la fin de tour ne bloque plus : ses constats sont donnés à l'agent au tour suivant
 
-> statut : ouvert · origine : J-2026-12-16-K · ref : D-0304 · besoin : B-0464 · lu : backlog@93b57827
+> statut : fait · origine : J-2026-12-16-K · ref : D-0304, ce commit · besoin : B-0464 · lu : backlog@93b57827
 
 Un commit, sur la décision de Théo (D-0304), l'option (b) de B-0464 :
 le contrôle des liens de la fin de tour (`links.problemes`, appelé par
@@ -17,4 +17,4 @@ témoin sain dans `engine/socle/selftest.py` ; une note de version.
 
 ## Fait quand
 
-- [ ] Un test voit un message au lien mort finir le tour sans blocage, puis le constat donné à l'agent au tour suivant
+- [x] Un test voit un message au lien mort finir le tour sans blocage, puis le constat donné à l'agent au tour suivant (`test_un_lien_mort_finit_le_tour_puis_l_agent_le_recoit_au_tour_suivant`, `tests/test_liens.py`)
