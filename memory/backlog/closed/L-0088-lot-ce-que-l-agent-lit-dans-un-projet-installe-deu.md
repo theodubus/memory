@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0088 — Lot — ce que l'agent lit dans un projet installé : deux consignes de Théo dans AGENTS.md, et la reprise d'une chaîne de sessions
 
-> statut : en cours · origine : J-2026-12-19-J · après : T-0311, T-0312, T-0315 · lu : backlog@01482dd6 · utilisation-début : 14 % @ 2026-12-20T03:10:00Z, 67 % @ 2026-12-20T20:00:00Z
+> statut : fait · origine : J-2026-12-19-J · après : T-0311, T-0312, T-0315 · lu : backlog@01482dd6 · utilisation-début : 14 % @ 2026-12-20T03:10:00Z, 67 % @ 2026-12-20T20:00:00Z · ref : ce commit · utilisation-fin : 58 % @ 2026-12-20T03:10:00Z, 73 % @ 2026-12-20T20:00:00Z
 
 Ce que l'agent d'un projet installé lit et suit, changé dans les gabarits
 du produit, chacun avec son test qui lit le texte et sa note de version :
