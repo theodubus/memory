@@ -232,3 +232,15 @@ Au redémarrage de la session, après la pose de `socle-request` et de
 skills disponibles, chacun avec la description de son en-tête. La
 supposition de D-0042 (qu'il charge un skill de ce dossier sur sa
 description) est vérifiée pour Claude Code ; pour un autre agent, non.
+
+## F-0028 — Sous Claude Code 2.1.351, le additionalContext d'un hook avant outil parvient à l'agent avec le résultat de l'outil
+
+> statut : mesuré · preuve : J-2026-12-17-A · date : 2026-12-17
+
+Un hook `PreToolUse` qui autorise l'outil et rend
+`hookSpecificOutput.additionalContext` voit ce texte parvenir à l'agent,
+joint au résultat de l'outil, préfixé de « PreToolUse:<outil> hook
+additional context: ». Observé dans une session cloud de ce dépôt, le
+moteur de l'arbre exécuté par le hook, sur un appel `Bash`
+(J-2026-12-17-A). C'est le canal que la spécification de B-0464 choisit
+pour rendre au tour suivant les constats des liens.
