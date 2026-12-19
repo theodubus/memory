@@ -1777,6 +1777,29 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
                     else:
                         self.assertGreaterEqual(marge, self.MARGE)
 
+    def test_la_section_dit_l_arbitrage_temporaire_et_ce_que_pour_toi_ne_porte_jamais(self):
+        """T-0311 (B-0465, C-0037) : un arbitrage « pour l'instant », ou sous
+        une condition que l'humain juge, n'écarte pas seul un sujet ; T-0312
+        (B-0462, D-0301) : « Pour toi » ne porte jamais une proposition que
+        l'humain peut ignorer, et ce que l'agent fera seul va sous
+        « Ensuite ». La section posée par l'installeur, dans les deux
+        langues."""
+        attendus = {
+            "fr": ("Un arbitrage « pour l'instant », ou sous une condition que l'humain juge, n'écarte pas seul un "
+                   "sujet : la question lui revient.",
+                   "ou « rien », jamais une proposition qu'il peut ignorer —",
+                   "ce que l'agent fera seul et ce qu'il attend"),
+            "en": ('A ruling made "for now", or under a condition the human judges, does not by itself set a '
+                   "subject aside: the question goes back to them.",
+                   'or "nothing", never a proposal they may ignore —',
+                   "what the agent will do of its own accord and what it is waiting for"),
+        }
+        for lg, phrases in attendus.items():
+            texte = " ".join(self.section(lg).split())
+            for phrase in phrases:
+                with self.subTest(langue=lg, phrase=phrase):
+                    self.assertIn(phrase, texte)
+
     def test_la_section_du_socle_laisse_sa_marge_sous_le_plafond_de_ce_depot(self):
         plafond = self.budgets["AGENTS.md"]["max_bytes"]
         for lg in ("fr", "en"):

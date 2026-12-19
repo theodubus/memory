@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-19-b — Un arbitrage « pour l'instant » n'écarte plus seul un sujet, et « Pour toi » ne porte jamais une proposition que l'humain peut ignorer
+
+Deux règles de plus dans la section du socle d'`AGENTS.md`. Un arbitrage
+de l'humain posé « pour l'instant », ou sous une condition qu'il juge,
+n'écarte pas seul un sujet qui revient : la question lui revient, au
+lieu d'être tranchée par l'agent sur un ancien arbitrage. La ligne
+`Pour toi :` du récap ne porte jamais une proposition que l'humain peut
+ignorer ; ce que l'agent fera seul va sous `Ensuite :`. Pour garder la
+taille de la section, trois précisions qu'un contrôle ou une autre règle
+dit déjà en sortent : le contenu de l'en-tête `description` d'un skill,
+le fait de la mémoire qui dit le choix d'une pull request par tâche, et
+la tâche de priorité basse qu'un lot peut prendre.
+
+À faire : rien ; la mise à jour repose la section.
+
 ## 2026-12-19-a — Un lien que l'humain ne pourra pas suivre ne relance plus le tour : l'agent le reçoit au tour suivant
 
 La fin de tour relançait le tour pour tout lien du dernier message que
