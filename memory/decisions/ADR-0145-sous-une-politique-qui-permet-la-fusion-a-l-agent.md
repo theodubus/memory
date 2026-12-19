@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0145 — Sous une politique qui permet la fusion à l'agent, la session qui reprend sur la branche d'une autre pousse la sienne à sa tête, avant tout commit, puis fusionne sa pull request
 
-> statut : acceptée · date : 2026-12-19 · source : B-0468@ad7462b9, T-0316@51c56377, ADR-0129@c3827e0e, ADR-0126@5547db05 · lu : decisions@80a11eed
+> statut : rejetée · date : 2026-12-19 · source : B-0468@9d671d08, T-0316@85db8c90, ADR-0129@c3827e0e, ADR-0126@5547db05 · lu : decisions@80a11eed
 
 ## Contexte
 

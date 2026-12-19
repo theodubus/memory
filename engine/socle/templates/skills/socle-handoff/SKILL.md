@@ -154,7 +154,8 @@ fusionne.
 Portée par la branche d'une autre session, où la session neuve ne pousse
 pas (une session cloud ne pousse que sur la sienne), la pull request
 devient la sienne de même, sans qu'elle y pousse. Si la politique permet
-à l'agent de fusionner, la session la fusionne d'abord, aux conditions de `socle-batch` : CI verte
+à l'agent de fusionner et que l'outil GitHub de la session le peut, la
+session la fusionne d'abord, aux conditions de `socle-batch` : CI verte
 sur sa tête, qu'elle donne, revue du dernier lot faite, aucune demande
 en attente sur son contenu ; puis elle relance `git fetch --prune origin`
 et la garde, qui trouve la passation sur la branche par défaut. Sinon,
@@ -163,7 +164,6 @@ passation au premier commit, poussé aussitôt ; elle n'ouvre aucune pull
 request, et ne lance `prune-branches`, qu'après la fusion de l'autre :
 « Pour toi » demande à l'humain de la fusionner, avec son lien. La fusion
 par `gh api` reste refusée sur une tête que ce clone n'a pas poussée.
-L'étape de la garde la fait pousser d'abord.
 Sans pull request ouverte sur l'autre branche, rien n'attend de fusion :
 la session ouvre la sienne, qui porte aussi les commits de l'autre
 branche, et lance `prune-branches` après sa fusion.
