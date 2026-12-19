@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0464 — Un lien de pure forme refusé en fin de tour coûte un tour entier relu, même pour un chemin que le message dit à écrire ou retiré
 
-> statut : ouvert · origine : J-2026-12-16-E · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · lu : backlog@61369264 · ref : T-0314, D-0304
 
 Le constat 8 de chess (J-2026-12-16-E) : le contrôle des liens de la fin de tour
 (`links.problemes`) bloque un message qui nomme entre accents graves un
@@ -90,4 +90,4 @@ l'identifiant.
 
 ## Satisfait quand
 
-- [ ] Un défaut de forme d'un lien ne coûte plus un tour entier relu, de la façon que Théo a choisie
+- [x] Un défaut de forme d'un lien ne coûte plus un tour entier relu, de la façon que Théo a choisie (T-0314, D-0304)

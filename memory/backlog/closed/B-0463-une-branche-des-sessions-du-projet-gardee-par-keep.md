@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0463 — Une branche des sessions du projet, gardée par keep_branches parce que son nom a le préfixe de celles d'un autre agent, n'est jamais dite à supprimer, même contenue
 
-> statut : ouvert · origine : J-2026-12-16-E · ref : B-0445 · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · ref : B-0445, T-0313, D-0303 · lu : backlog@61369264
 
 Le constat 6 de chess (J-2026-12-14-A, repris le 16 décembre, J-2026-12-16-E) : la
 politique de chess garde `ccr-*` (`[human] keep_branches`), le préfixe
@@ -24,4 +24,4 @@ une ligne à part.
 
 ## Satisfait quand
 
-- [ ] Une branche d'une session du projet, contenue dans la branche par défaut, revient à l'humain comme supprimable même quand son nom a le préfixe d'une branche gardée ; une branche que l'humain garde exprès ne revient pas
+- [x] Une branche d'une session du projet, contenue dans la branche par défaut, revient à l'humain comme supprimable même quand son nom a le préfixe d'une branche gardée ; une branche que l'humain garde exprès ne revient pas (T-0313)
