@@ -1132,6 +1132,19 @@ class TestLaPassation(unittest.TestCase):
                    "0 if the human wrote in the session; otherwise, that of its handoff, plus one."],
         })
 
+    def test_la_borne_de_la_profondeur_de_lignee(self):
+        """T-0315 (B-0467, ADR-0146) : chez chess, la session créée à la
+        profondeur maximale de la lignée de la plateforme (8 sur 8) ne
+        pouvait ni armer ses réveils ni passer la main ; la session d'avant
+        ne la programme pas, et le récap dit de demander la reprise."""
+        self.lire({
+            "fr": ["quand la plateforme refuse de créer la session, ou la créerait au bout de sa lignée (`lineage` "
+                   "de `get_session` : `depth` + 1 = `limit`), où ni réveil ni passation ne s'arment."],
+            "en": ["when the platform refuses to create the session, or would create it at the end of its lineage "
+                   "(`lineage` of `get_session`: `depth` + 1 = `limit`), where neither a wake-up nor a handoff "
+                   "can be armed."],
+        })
+
     def test_en_session_programmee_le_rangement_programme_la_session_neuve(self):
         """T-0081, T-0182 (D-0190) : le rangement, la passation écrite avec
         `--scheduled`, commitée, poussée et retrouvée par la garde, puis

@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-19-d — Une passation ne programme plus une session au bout de la lignée de la plateforme
+
+Chaque session que crée une passation programmée est un cran de plus
+dans la lignée de la plateforme, bornée (`lineage` de `get_session` :
+`depth`, `limit`, 8 ce jour-là). La session créée au bout de la lignée
+ne pouvait ni armer ses réveils de reprise ni passer la main, et rien ne
+le disait avant ; un message de l'humain, qui remet la chaîne à 0, ne
+remet pas la lignée. Le skill `socle-handoff` en fait une borne : la
+session dont la suivante serait au bout de la lignée ne programme rien,
+et son récap dit de demander la reprise dans une session neuve, qui
+repart à 0.
+
+À faire : rien.
+
 ## 2026-12-19-c — Sous la fusion par l'agent, la reprise sur la branche d'une autre session fusionne sa pull request
 
 Quand la passation est sur la branche d'une autre session, la garde

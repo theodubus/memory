@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-19-d — A handoff no longer schedules a session at the end of the platform's lineage
+
+Each session a scheduled handoff creates is one more step in the
+platform's lineage, which is bounded (`lineage` of `get_session`:
+`depth`, `limit`, 8 that day). The session created at the end of the
+lineage could neither arm its resumption wake-ups nor hand over, and
+nothing said so beforehand; a message from the human, which resets the
+chain to 0, does not reset the lineage. The `socle-handoff` skill makes
+it a bound: the session whose next one would be at the end of the
+lineage schedules nothing, and its recap says to ask for the resumption
+in a new session, which starts again at 0.
+
+To do: nothing.
+
 ## 2026-12-19-c — Under merging by the agent, a resumption on another session's branch merges its pull request
 
 When the handoff is on another session's branch, the guard had its open

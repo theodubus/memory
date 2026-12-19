@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0315 — La passation qui programmerait une session à la profondeur maximale de la plateforme le dit à l'humain, et aucune session ne se fait armer de réveils qu'elle ne peut pas armer
 
-> statut : ouvert · origine : J-2026-12-19-J · besoin : B-0467 · lu : backlog@01482dd6
+> statut : fait · origine : J-2026-12-19-J · besoin : B-0467 · lu : backlog@01482dd6 · ref : ce commit
 
 Un commit. Une borne de plus au skill `socle-handoff` (« Les bornes »),
 dans son gabarit français et anglais : la session dont la suivante serait
@@ -16,4 +16,4 @@ sous son plafond de 10 000 octets ; la copie protégée de ce dépôt suit
 
 ## Fait quand
 
-- [ ] Un test lit la borne de la profondeur de lignée dans le gabarit du skill `socle-handoff`, en français et en anglais
+- [x] Un test lit la borne de la profondeur de lignée dans le gabarit du skill `socle-handoff`, en français et en anglais (`test_la_borne_de_la_profondeur_de_lignee`, `tests/test_skills.py`)
