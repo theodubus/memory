@@ -498,7 +498,13 @@ class TestRecapLuAvantLaCorrectionDesLiens(unittest.TestCase):
         return {"type": "attachment", "attachment": {"type": "hook_blocking_error", "hookName": "Stop",
                                                      "hookEvent": "Stop", "blockingError": {"blockingError": raison}}}
 
-    def fin(self, relance, session="s"):
+    # Le contexte d'une session où changer de session paie (ADR-0140) : les
+    # liens seuls ne relancent plus le tour (B-0464, ADR-0144), et le message
+    # refusé l'est aussi pour ce rappel, que le message qui corrige n'a pas
+    # davantage à redire.
+    LOURD = (50_000, 300_000)
+
+    def fin(self, relance, session="s", contexte=None):
         """Une fin de tour comme `stop` la mène : sa trace d'abord, puis le
         jugement du dernier message."""
         import contextlib
@@ -510,12 +516,12 @@ class TestRecapLuAvantLaCorrectionDesLiens(unittest.TestCase):
         sortie = io.StringIO()
         with contextlib.redirect_stdout(sortie):
             hooks.exiger_recap(self.projet, {"session_id": session, "transcript_path": str(self.transcript),
-                                             "stop_hook_active": relance})
+                                             "stop_hook_active": relance}, contexte=contexte)
         return json.loads(sortie.getvalue()) if sortie.getvalue().strip() else {}
 
     def refuse_puis_corrige(self, refuse, corrige, refus_dans_le_transcript=True):
         self.ecrire({"type": "user", "message": {"role": "user", "content": "fais le travail"}}, self.agent(refuse))
-        premier = self.fin(False)
+        premier = self.fin(False, contexte=self.LOURD)
         self.assertEqual(premier.get("decision"), "block", premier)
         self.ecrire(*([self.refus(premier["reason"])] if refus_dans_le_transcript else []),
                     {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash"}]}},
@@ -570,6 +576,174 @@ class TestRecapLuAvantLaCorrectionDesLiens(unittest.TestCase):
                 hooks.tracer_refus(self.racine, "Stop", quoi, "c")
                 hooks.tracer(self.racine, "Stop", "c")
                 self.assertEqual(hooks.recap_deja_lu(self.projet, entree), lu)
+
+
+
+class TestLiensGardesPourLeTourSuivant(unittest.TestCase):
+    """B-0464 (D-0304) : chez chess, trois des cinq blocages d'une soirée
+    portaient sur des liens de pure forme, chacun un tour entier relu. Les
+    liens seuls ne relancent plus le tour : la fin de tour les dit à
+    l'humain, les garde pour la session, et le hook avant outil les rend à
+    l'agent au premier appel d'outil qui suit, une fois."""
+
+    RECAP = "\n\nPour toi : rien.\nEnsuite : rien."
+
+    def setUp(self):
+        self.dossier = Path(tempfile.mkdtemp(prefix="socle-liens-gardes-"))
+        self.addCleanup(shutil.rmtree, self.dossier, ignore_errors=True)
+        self.racine = self.dossier / "depot"
+        (self.racine / "docs").mkdir(parents=True)
+        git(self.racine, "init", "-q", "-b", "main")
+        (self.racine / "docs/a.md").write_text("# A\n")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "un")
+        self.projet = config.Projet(racine=self.racine)
+        self.transcript = self.dossier / "t.jsonl"
+
+    def fin(self, texte, session="s", relance=False):
+        """La fin de tour sur un dernier message `texte` : ce qu'elle
+        imprime, lu en JSON."""
+        import contextlib
+        import io
+
+        from socle import hooks
+
+        self.transcript.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in (
+            {"type": "user", "message": {"role": "user", "content": "fais le travail"}},
+            {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": texte}]}},
+        )) + "\n")
+        hooks.tracer(self.racine, "Stop", session)
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            hooks.exiger_recap(self.projet, {"session_id": session, "transcript_path": str(self.transcript),
+                                             "stop_hook_active": relance})
+        return json.loads(sortie.getvalue()) if sortie.getvalue().strip() else {}
+
+    def outil(self, session="s", **plus):
+        """Un appel `Bash` ordinaire, vu du hook avant outil : le contexte
+        qu'il rend à l'agent, ou `None`."""
+        import contextlib
+        import io
+
+        from socle import hooks
+
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            hooks.pre_tool_use(self.projet, {"session_id": session, "tool_name": "Bash",
+                                             "tool_input": {"command": "true"}, **plus})
+        if not sortie.getvalue().strip():
+            return None
+        rendu = json.loads(sortie.getvalue())["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", rendu)
+        return rendu.get("additionalContext")
+
+    def test_un_lien_mort_finit_le_tour_puis_l_agent_le_recoit_au_tour_suivant(self):
+        sortie = self.fin("La doc est dans `a.md`." + self.RECAP)
+        self.assertNotIn("decision", sortie)
+        self.assertIn("1 lien(s) du dernier message que l'humain ne pourra pas suivre", sortie["systemMessage"])
+        self.assertIn("le seul fichier suivi de ce nom est `docs/a.md`", sortie["systemMessage"])
+        rendu = self.outil()
+        self.assertIn("Ton message de la fin du tour précédent contenait des liens que l'humain ne pourra pas suivre",
+                      rendu)
+        self.assertIn("le seul fichier suivi de ce nom est `docs/a.md`", rendu)
+        self.assertIn("redonne ces liens corrigés dans ta prochaine réponse", rendu)
+        # Rendus une fois.
+        self.assertIsNone(self.outil())
+
+    def test_une_demande_citee_sans_son_lien_se_rend_de_meme(self):
+        from socle import hooks
+
+        with unittest.mock.patch.object(liens, "problemes", return_value=([], ["D-0007"])):
+            sortie = self.fin("J'ai posé D-0007." + self.RECAP)
+        self.assertNotIn("decision", sortie)
+        self.assertIn("- D-0007 : en attente, citée sans son lien", sortie["systemMessage"])
+        rendu = self.outil()
+        self.assertIn("citait D-0007, en attente de l'humain, sans son lien", rendu)
+        self.assertIn("`socle url D-0007`", rendu)
+        self.assertEqual(rendu, hooks.texte_des_liens_gardes([], ["D-0007"]))
+        self.assertIn("D-0007", hooks.liens_pour_l_humain([], ["D-0007"]))
+
+    def test_ni_un_sous_agent_ni_une_autre_session_ne_les_prennent(self):
+        self.fin("La doc est dans `a.md`." + self.RECAP)
+        # Un sous-agent porte la session de l'agent qui l'a lancé, et
+        # `agent_id` (F-0029).
+        self.assertIsNone(self.outil(agent_id="a1b2", agent_type="general-purpose"))
+        self.assertIsNone(self.outil(session="autre"))
+        self.assertIn("`docs/a.md`", self.outil())
+
+    def test_la_fin_de_tour_suivante_remplace_ou_retire_les_constats(self):
+        self.fin("La doc est dans `a.md`." + self.RECAP)
+        self.fin("Tout est dans `docs/a.md`." + self.RECAP)
+        self.assertIsNone(self.outil())
+        self.fin("La doc est dans `a.md`." + self.RECAP)
+        self.fin("Voir [la doc](docs/a.md)." + self.RECAP)
+        rendu = self.outil()
+        self.assertIn("docs/a.md", rendu)
+        self.assertNotIn("le seul fichier suivi de ce nom", rendu)
+
+    def test_un_autre_refus_relance_le_tour_avec_les_liens_et_rien_ne_se_garde(self):
+        sortie = self.fin("La doc est dans `a.md`.")
+        self.assertEqual(sortie["decision"], "block")
+        self.assertIn("Ton dernier message contient des liens que l'humain ne pourra pas suivre", sortie["reason"])
+        self.assertIn("pas Pour toi :", sortie["reason"])
+        self.assertIsNone(self.outil())
+
+    def test_a_la_relance_les_liens_qui_restent_se_gardent_et_se_disent(self):
+        self.assertEqual(self.fin("La doc est dans `a.md`.")["decision"], "block")
+        sortie = self.fin("La doc est dans `a.md`.", relance=True)
+        self.assertNotIn("decision", sortie)
+        self.assertIn("fin d'intervention sans Pour toi : ni Ensuite :, malgré un rappel", sortie["systemMessage"])
+        self.assertIn("1 lien(s) du dernier message que l'humain ne pourra pas suivre", sortie["systemMessage"])
+        self.assertIn("`docs/a.md`", self.outil())
+
+    def test_une_session_qui_ne_nomme_pas_un_fichier_ne_garde_rien(self):
+        from socle import hooks
+
+        for session in ("", "../evade", "a/b", ".cache"):
+            with self.subTest(session=session):
+                hooks.garder_les_liens(self.racine, session, "constat")
+                self.assertIsNone(hooks.liens_a_rendre(self.racine, {"session_id": session}))
+        self.assertFalse((self.dossier / "evade").exists())
+        self.assertFalse((self.racine / hooks.LIENS_GARDES).exists())
+
+    def test_l_auto_test_ne_compte_pas_comme_une_prise_un_comportement_qui_manque(self):
+        """La revue de L-0087 : l'étage de l'auto-test recopiait dans son
+        diagnostic la sortie des hooks, qui porte les mots que les défauts
+        de liens attendent ; l'ancien blocage rétabli restait attrapé."""
+        from socle import selftest
+
+        class Atelier:
+            def __init__(self, sorties):
+                self.sorties = list(sorties)
+
+            def socle(self, c, *args, entree=None):
+                return subprocess.CompletedProcess(args, 0, self.sorties.pop(0), "")
+
+        mots = "Ton message de la fin du tour précédent contenait des liens que l'humain ne pourra pas suivre"
+        cas = next(c for c in selftest._cas() if c.id == "lien-relatif")
+        for quoi, sorties in (
+                ("tour relancé", [json.dumps({"decision": "block", "reason": "Ton dernier message contient des liens "
+                                              "que l'humain ne pourra pas suivre : il lit…"})]),
+                ("constats non dits", [json.dumps({"systemMessage": "des liens que l'humain ne pourra pas suivre"})]),
+                ("décision ajoutée", [json.dumps({"systemMessage": "1 lien(s) du dernier message"}),
+                                      json.dumps({"hookSpecificOutput": {"permissionDecision": "allow",
+                                                                         "additionalContext": mots}})])):
+            with self.subTest(quoi=quoi):
+                sortie = selftest._etage_stop_puis_outil(Atelier(sorties), self.dossier / "c", "Voir [a](docs/a.md).")
+                self.assertFalse(selftest._attrape_par(cas, sortie), sortie)
+        rendu = selftest._etage_stop_puis_outil(Atelier([json.dumps({"systemMessage": "1 lien(s) du dernier message"}),
+                                                         json.dumps({"hookSpecificOutput": {"additionalContext": mots}})]),
+                                                self.dossier / "c", "Voir [a](docs/a.md).")
+        self.assertTrue(selftest._attrape_par(cas, rendu))
+
+    def test_le_texte_rendu_est_borne(self):
+        from socle import hooks
+
+        hooks.garder_les_liens(self.racine, "s", "x" * (hooks.LIENS_RENDUS_MAX + 500))
+        rendu = hooks.liens_a_rendre(self.racine, {"session_id": "s"})
+        self.assertLessEqual(len(rendu), hooks.LIENS_RENDUS_MAX + 2)
+        self.assertTrue(rendu.endswith("…"))
+        self.assertIsNone(hooks.liens_a_rendre(self.racine, {"session_id": "s"}))
 
 
 if __name__ == "__main__":
