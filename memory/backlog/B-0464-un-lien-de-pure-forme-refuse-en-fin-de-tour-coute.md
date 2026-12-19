@@ -50,7 +50,11 @@ l'implémente la reprend, et une ADR la fixe.
   Claude's context alongside the tool result »), avec la consigne de
   redonner ces liens corrigés dans sa réponse, puis retire le fichier.
   Aucun hook nouveau, donc aucun réglage de Claude Code à changer dans
-  les projets installés. Un hook `UserPromptSubmit`, qui les rendrait au
+  les projets installés. L'appel d'un sous-agent ne les prend pas : il
+  porte la session de l'agent qui l'a lancé, et `agent_id` (F-0029,
+  J-2026-12-19-A), et ces liens sont ceux du message de l'agent
+  principal. Le premier appel est le premier que voit le hook avant
+  outil, dont le `matcher` ne prend ni les lectures ni `Agent`. Un hook `UserPromptSubmit`, qui les rendrait au
   début du tour même sans appel d'outil, demanderait de changer les
   réglages de Claude Code de chaque projet, un fichier protégé.
 - **Quand ils s'effacent.** Rendus une fois ; remplacés à la fin de tour

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0087 — Lot — le lien de pure forme signalé au tour suivant, sans bloquer (T-0314)
 
-> statut : ouvert · origine : J-2026-12-16-W · après : T-0314, L-0086 · lu : backlog@4ab19fc3
+> statut : en cours · origine : J-2026-12-16-W · après : T-0314, L-0086 · lu : backlog@4ab19fc3 · utilisation-début : 30 % @ 2026-12-19T22:10:00Z, 57 % @ 2026-12-20T20:00:00Z
 
 T-0314 seule (B-0464, D-0304) : le contrôle des liens de la fin de
 tour ne bloque plus, ses constats donnés à l'agent au tour suivant.

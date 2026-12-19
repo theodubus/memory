@@ -244,3 +244,18 @@ additional context: ». Observé dans une session cloud de ce dépôt, le
 moteur de l'arbre exécuté par le hook, sur un appel `Bash`
 (J-2026-12-17-A). C'est le canal que la spécification de B-0464 choisit
 pour rendre au tour suivant les constats des liens.
+
+## F-0029 — Sous Claude Code 2.1.353, l'appel d'outil d'un sous-agent parvient au hook avant outil avec la session de l'agent qui l'a lancé, et agent_id
+
+> statut : mesuré · preuve : J-2026-12-19-A · date : 2026-12-19
+
+L'appel `Bash` d'un sous-agent, lancé par l'outil `Agent` dans une session
+cloud de ce dépôt, est parvenu au hook `PreToolUse` avec la même
+`session_id` et le même `transcript_path` que ceux de la session qui l'a
+lancé, et deux champs de plus, `agent_id` (l'identifiant du sous-agent)
+et `agent_type` (`general-purpose`) ; l'appel suivant de la session n'en
+portait aucun (J-2026-12-19-A). Un hook qui ne lit que `session_id`
+confond donc les appels de la session et ceux de ses sous-agents ; c'est
+`agent_id` qui les distingue. Le hook avant outil de ce dépôt ne voit que
+les outils de son `matcher` (`Bash`, les écritures, `AskUserQuestion` et
+`mcp__…`), pas `Read`, `Grep`, `Glob` ni `Agent`.
