@@ -706,6 +706,36 @@ class TestLiensGardesPourLeTourSuivant(unittest.TestCase):
         self.assertFalse((self.dossier / "evade").exists())
         self.assertFalse((self.racine / hooks.LIENS_GARDES).exists())
 
+    def test_l_auto_test_ne_compte_pas_comme_une_prise_un_comportement_qui_manque(self):
+        """La revue de L-0087 : l'étage de l'auto-test recopiait dans son
+        diagnostic la sortie des hooks, qui porte les mots que les défauts
+        de liens attendent ; l'ancien blocage rétabli restait attrapé."""
+        from socle import selftest
+
+        class Atelier:
+            def __init__(self, sorties):
+                self.sorties = list(sorties)
+
+            def socle(self, c, *args, entree=None):
+                return subprocess.CompletedProcess(args, 0, self.sorties.pop(0), "")
+
+        mots = "Ton message de la fin du tour précédent contenait des liens que l'humain ne pourra pas suivre"
+        cas = next(c for c in selftest._cas() if c.id == "lien-relatif")
+        for quoi, sorties in (
+                ("tour relancé", [json.dumps({"decision": "block", "reason": "Ton dernier message contient des liens "
+                                              "que l'humain ne pourra pas suivre : il lit…"})]),
+                ("constats non dits", [json.dumps({"systemMessage": "des liens que l'humain ne pourra pas suivre"})]),
+                ("décision ajoutée", [json.dumps({"systemMessage": "1 lien(s) du dernier message"}),
+                                      json.dumps({"hookSpecificOutput": {"permissionDecision": "allow",
+                                                                         "additionalContext": mots}})])):
+            with self.subTest(quoi=quoi):
+                sortie = selftest._etage_stop_puis_outil(Atelier(sorties), self.dossier / "c", "Voir [a](docs/a.md).")
+                self.assertFalse(selftest._attrape_par(cas, sortie), sortie)
+        rendu = selftest._etage_stop_puis_outil(Atelier([json.dumps({"systemMessage": "1 lien(s) du dernier message"}),
+                                                         json.dumps({"hookSpecificOutput": {"additionalContext": mots}})]),
+                                                self.dossier / "c", "Voir [a](docs/a.md).")
+        self.assertTrue(selftest._attrape_par(cas, rendu))
+
     def test_le_texte_rendu_est_borne(self):
         from socle import hooks
 

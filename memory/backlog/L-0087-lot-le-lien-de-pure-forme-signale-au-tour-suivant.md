@@ -10,3 +10,12 @@ tour ne bloque plus, ses constats donnés à l'agent au tour suivant.
 attendues changées demandent une validation de Théo qui nomme chaque
 test : le lot attend sa réponse avant de fusionner, et suit L-0086 pour
 ne pas en retenir les tâches (J-2026-12-16-W).
+
+## Revues
+
+### Passe 1 — 2026-12-19
+
+Commits : 2e698810..ba55cd08
+
+- Bloquant : l'étage de l'auto-test recopiait la sortie des hooks dans son diagnostic, et un retour de l'ancien blocage restait attrapé
+- Ouvre : rien

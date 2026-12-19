@@ -543,7 +543,8 @@ def _etage_stop_puis_outil(a: Atelier, c: Path, dernier_message: str) -> str:
     sur un appel ordinaire de la même session : ce que celui-ci rend à
     l'agent (`additionalContext`), si la fin de tour n'a pas relancé le tour
     et a dit les liens à l'humain (B-0464, ADR-0144). Sinon, ce qui manque,
-    qu'aucun contrôle ne nomme."""
+    qu'aucun contrôle ne nomme : jamais la sortie des hooks, qui porte les
+    mots que le défaut attend (revue de L-0087)."""
     transcript = c.parent / f"{c.name}-transcript.jsonl"
     transcript.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in (
         {"type": "user", "message": {"role": "user", "content": "fais le travail"}},
@@ -553,14 +554,14 @@ def _etage_stop_puis_outil(a: Atelier, c: Path, dernier_message: str) -> str:
                                                       "transcript_path": str(transcript)}))
     fin = json.loads(r.stdout) if r.stdout.strip() else {}
     if fin.get("decision") == "block":
-        return "le tour est relancé : " + fin.get("reason", "")[:200]
+        return "le tour est relancé"
     if "lien(s) du dernier message" not in fin.get("systemMessage", ""):
-        return f"l'humain ne lit pas les liens : {fin} {r.stderr}"
+        return "l'humain ne lit pas les constats " + r.stderr
     r = a.socle(c, "hook", "pre-tool-use", entree=json.dumps(
         {"session_id": "autotest", "tool_name": "Bash", "tool_input": {"command": "true"}}))
     sortie = json.loads(r.stdout).get("hookSpecificOutput", {}) if r.stdout.strip() else {}
     if "permissionDecision" in sortie:
-        return f"l'appel suivant reçoit une décision : {sortie}"
+        return f"l'appel suivant reçoit une décision : {sortie['permissionDecision']}"
     return sortie.get("additionalContext", "") or "l'appel suivant ne reçoit rien " + r.stderr
 
 
@@ -4494,7 +4495,7 @@ def _temoins() -> list[tuple[str, Callable]]:
                 if r.stdout.strip() else ""
 
         rendu = _etage_stop_puis_outil(a, c, "La doc est dans `docs/calcul.md`." + RECAP)
-        if "liens que l'humain ne pourra pas suivre" not in rendu:
+        if "Ton message de la fin du tour précédent" not in rendu:
             return "le premier appel ne reçoit pas les liens : " + rendu
         if outil():
             return "les liens sont rendus deux fois"
