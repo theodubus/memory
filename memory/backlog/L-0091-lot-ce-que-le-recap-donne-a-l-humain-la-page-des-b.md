@@ -10,3 +10,9 @@ de route que son téléphone coupe. T-0321 touche la section du socle
 d'`AGENTS.md` ou le contrôle des liens de la fin de tour ; T-0322,
 `engine/socle/roadmap.py`, sa spécification et ses tests, après la
 question à Théo qui nomme chaque valeur attendue qui change.
+
+## Revues
+
+### Passe 1 — 2026-12-20
+
+Commits : 52b7bb2a..349f1bce
