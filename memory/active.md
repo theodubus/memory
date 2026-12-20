@@ -5,23 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0089 est fusionné (#175), la distribution passée. Théo a répondu
-(J-2026-12-20-N) : l'atelier passe en mode auto (C-0042, D-0319) ; le
-plafond de la semaine reste à 75 % par défaut et passe à 85 % dans
-l'atelier (D-0320), le geste de Théo dans la politique (T-0319, `pour :
-humain`) ; il retient les trois suggestions de la revue de cap 21
-(B-0475 en réserve, B-0472 corrigé, D-0321, D-0322) et tranche la forme
-de B-0466 (D-0323). La session suivante part tout de suite, programmée
-par l'agent (D-0324). Le socle n'est pas stable (D-0314), sans plus le
-demander à Théo tant que JA-0006 garde des besoins ouverts
-(C-0040@04f6a8c2).
+L-0090 (T-0316, T-0320) est clos, relu par l'agent, dans la pull
+request #176, que l'agent fusionne sur CI verte (J-2026-12-20-S).
+L'atelier est en mode auto (C-0042@50b4127c) : la session suivante est
+programmée. La semaine est à 87 % : L-0091 attend sa remise à zéro, le
+20 décembre à 21 h, heure de Paris.
 
 ## Prochaines étapes
 
-1. Le lot suivant, formé sur le backlog ouvert : T-0316 sur D-0315 ;
-   B-0473 à découper ; B-0472, sa tâche sur la règle des liens ou le
-   contrôle de la fin de tour (D-0322) ; B-0471 sur D-0318 (sa
-   spécification, puis la question qui nomme chaque test dont la valeur
-   attendue change, et les phrases sur le défilement du téléphone) ; à sa
-   clôture, B-0379, B-0380 et B-0381 placés ou triés.
-2. B-0466, sa spécification sur D-0323, dans un lot suivant du jalon.
+1. L-0091 : T-0321 (B-0472, D-0322), puis T-0322 (B-0471, D-0318), sa
+   spécification d'abord, puis la question à Théo qui nomme chaque test
+   dont la valeur attendue change, avant son code.
+2. B-0466, sur D-0323 : sa spécification d'abord, la revue de cap de
+   l'atelier rendue générique.
+3. Revient à Théo : T-0319, le plafond de la semaine à 85 % dans la
+   politique de l'atelier (D-0320).
