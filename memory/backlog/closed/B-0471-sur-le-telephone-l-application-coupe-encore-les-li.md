@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0471 — Sur le téléphone, l'application coupe encore les lignes du bloc de la feuille de route, et leur suite repart en colonne 0 : l'alignement se perd
 
-> statut : ouvert · origine : J-2026-12-20-F · ref : B-0470@d823e1ff, C-0036@1dd1e2aa, D-0228 · lu : backlog@0c558718
+> statut : fait · origine : J-2026-12-20-F · ref : B-0470@d823e1ff, C-0036@1dd1e2aa, D-0228, D-0332 · lu : backlog@0c558718
 
 Théo, mot pour mot, sur la feuille de route de la fin de session du
 20 décembre, collée sans coupure (T-0318), avec une capture de son
@@ -29,4 +29,4 @@ attendue change.
 
 ## Satisfait quand
 
-- [ ] Sur le téléphone de Théo, la feuille de route collée dans la conversation se lit alignée, chaque suite de ligne sous sa colonne
+- [x] Sur le téléphone de Théo, la feuille de route collée dans la conversation se lit alignée, chaque suite de ligne sous sa colonne

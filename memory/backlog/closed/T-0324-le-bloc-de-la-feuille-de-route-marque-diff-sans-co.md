@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0324 — Le bloc de la feuille de route marqué diff, sans coupure, les besoins d'un jalon à 3 espaces ; le terminal garde 48
 
-> statut : ouvert · origine : J-2026-12-20-AE · besoin : B-0477 · ref : D-0329@e0c506dc, D-0330@1f4f115d, ADR-0151@ca898639, ADR-0147@63e3ca40 · lu : backlog@e750728e
+> statut : fait · origine : J-2026-12-20-AE · besoin : B-0477 · ref : D-0329@e0c506dc, D-0330@1f4f115d, ADR-0151@ca898639, ADR-0147@63e3ca40, ce commit · lu : backlog@e750728e
 
 Sur D-0329@e0c506dc (l'option A) : `socle roadmap --format markdown`
 met la feuille de route dans un bloc de code marqué `diff`, que le
@@ -19,6 +19,6 @@ récrivent ; une décision remplace ADR-0151@ca898639.
 
 ## Fait quand
 
-- [ ] La spécification de la feuille de route dit le bloc marqué `diff`, sans coupure
-- [ ] Un test : le bloc s'ouvre par une clôture marquée `diff`, chaque entrée sur sa ligne, les besoins d'un jalon à 3 espaces, le terminal coupé à 48
-- [ ] Un test : la fin de tour reconnaît la sortie collée sans coupure aux besoins à 3 espaces, et refuse celle coupée à 34
+- [x] La spécification de la feuille de route dit le bloc marqué `diff`, sans coupure
+- [x] Un test : le bloc s'ouvre par une clôture marquée `diff`, chaque entrée sur sa ligne, les besoins d'un jalon à 3 espaces, le terminal coupé à 48
+- [x] Un test : la fin de tour reconnaît la sortie collée sans coupure aux besoins à 3 espaces, et refuse celle coupée à 34

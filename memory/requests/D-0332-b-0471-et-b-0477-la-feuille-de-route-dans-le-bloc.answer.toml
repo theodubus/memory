@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0332-b-0471-et-b-0477-la-feuille-de-route-dans-le-bloc.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Oui elle défile et se lit alignée"
+empreinte = "sha256:07f441b468c5099451f8a744572b8cec718b56086927ebb3005241455e9f18bf"

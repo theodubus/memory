@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0474 — Le plafond de la semaine fait attendre une session programmée jusqu'à la remise à zéro de la semaine : ce qui reste de la semaine se perd
 
-> statut : ouvert · origine : J-2026-12-20-H · ref : D-0317@59a08607, D-0306, B-0460 · lu : backlog@e779e3e5
+> statut : fait · origine : J-2026-12-20-H · ref : D-0317@59a08607, D-0306, B-0460, D-0333 · lu : backlog@e779e3e5
 
 Une session programmée ne part jamais sur une semaine au-delà de
 `[handoff] week_ceiling`, 75 % par défaut : son heure recule à la remise
@@ -24,4 +24,4 @@ au-delà du plafond.
 
 ## Satisfait quand
 
-- [ ] Une session programmée ne recule pas jusqu'à la remise à zéro de la semaine quand ce qui reste de la semaine se perdrait
+- [x] Une session programmée ne recule pas jusqu'à la remise à zéro de la semaine quand ce qui reste de la semaine se perdrait
