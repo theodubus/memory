@@ -5,15 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0088 est clos (J-2026-12-19-Q) ; la session qui reprend sa passation
-porte ses commits dans sa pull request. Théo a validé les valeurs
-attendues de T-0318 (D-0312) et de T-0317 (D-0313) (J-2026-12-20-A).
-Deux questions l'attendent encore : le socle stable (C-0035@3e1f2526),
-la voie de T-0316.
+L-0089 (T-0318, T-0317) est commité et poussé, sans pull request : sa
+revue reste à faire (J-2026-12-20-E). Deux questions attendent Théo :
+le socle stable (C-0035@3e1f2526), la voie de T-0316 ; et la forme de
+B-0466.
 
 ## Prochaines étapes
 
-1. La pull request de la session, qui porte L-0088, CI verte, puis
-   fusionnée par l'agent ; la distribution vérifiée ; `prune-branches`.
-2. Le lot suivant : T-0317 et T-0318, sur D-0313 et D-0312 ; T-0316
-   quand Théo choisit sa voie ; puis la revue de cap (cinquième lot).
+1. La revue adversariale de L-0089 (`socle review --base af4053a5`),
+   ses constats traités.
+2. La pull request du lot, CI verte, fusionnée par l'agent ; la
+   distribution vérifiée ; L-0089 clos avec `--usage` (départ : 65 % @
+   2026-12-20T03:10:00Z, 74 % @ 2026-12-20T20:00:00Z) ; la réserve triée,
+   ses besoins sans tri depuis L-0072 ou L-0073 confirmés (`trié :
+   L-0089`) ou placés.
+3. La revue de cap (skill `direction-review`), puis le lot suivant.
