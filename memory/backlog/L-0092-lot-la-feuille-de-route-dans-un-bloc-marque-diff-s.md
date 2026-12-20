@@ -9,3 +9,9 @@ espaces, le terminal à 48. Elle touche `engine/socle/roadmap.py`, les dix
 tests de `tests/test_suite_du_projet.py` que D-0330 nomme, la
 spécification de la feuille de route, le guide, les notes de version et
 une décision qui remplace ADR-0151.
+
+## Revues
+
+### Passe 1 — 2026-12-20
+
+Commits : 0421b5fd..ac20abc4
