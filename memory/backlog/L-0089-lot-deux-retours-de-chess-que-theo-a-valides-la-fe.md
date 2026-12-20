@@ -12,3 +12,9 @@ demande, des sessions finies de la chaîne qui a écrit la passation
 (T-0317, B-0469, D-0313), dans `engine/socle/handoff.py`,
 `engine/socle/sessions.py`, le gabarit des étapes de la reprise et
 `tests/test_passation.py`. Chacune a son ADR et sa note de version.
+
+## Revues
+
+### Passe 1 — 2026-12-20
+
+Commits : af4053a5..8489b3f2
