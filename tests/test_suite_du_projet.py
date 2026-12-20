@@ -124,7 +124,7 @@ class TestCalcul(unittest.TestCase):
         texte = suite.texte(s)
         self.assertIn("Pour toi : L'entrée B-0001 (B-0001)", texte.splitlines())
         self.assertNotIn("B-0002", texte)
-        self.assertEqual(suite.markdown(s), f"```text\n{texte}\n```\n")
+        self.assertEqual(suite.markdown(s), f"```text\n{suite.texte(s, largeur=suite.BLOC, sous_jalon=3)}\n```\n")
 
     def test_les_lots_et_les_jalons_dans_leur_ordre_avec_leur_avancement(self):
         s = suite.calculer(backlog_d_essai())
@@ -307,14 +307,15 @@ class TestLaForme(unittest.TestCase):
     def test_le_bloc_de_code_porte_le_texte_du_terminal(self):
         """D-0228 : rendue en Markdown, la forme n'était pas lisible sur un
         téléphone ; dans un bloc de code, elle garde son alignement. Le bloc
-        porte le texte du terminal sans coupure (B-0470, D-0312)."""
+        porte le texte du terminal coupé à 34 caractères, les besoins d'un
+        jalon à 3 espaces (B-0471, D-0318, D-0326)."""
         for lg in ("fr", "en"):
             with self.subTest(lg), messages.dans(lg):
                 s = suite.calculer(backlog_de_la_maquette(lg))
                 self.assertEqual(suite.markdown(s, nom="Fou", jour=JOUR),
-                                 f"```text\n{suite.texte(s, nom='Fou', jour=JOUR, largeur=None)}\n```\n")
+                                 f"```text\n{suite.texte(s, nom='Fou', jour=JOUR, largeur=34, sous_jalon=3)}\n```\n")
                 self.assertEqual(suite.markdown(s, True, "Fou", JOUR),
-                                 f"```text\n{suite.texte(s, True, 'Fou', JOUR, largeur=None)}\n```\n")
+                                 f"```text\n{suite.texte(s, True, 'Fou', JOUR, largeur=34, sous_jalon=3)}\n```\n")
         # Un titre qui porte trois accents graves allonge la clôture : le
         # bloc ne se ferme pas en route.
         code = suite.calculer(memoire_de(entree("B-0001"), titree("T-0001", "Coller ```text ici", "en cours",
@@ -368,7 +369,7 @@ class TestLaForme(unittest.TestCase):
         tout = suite.texte(s, tout=True).splitlines()
         jalon = tout.index("2. [0/1] L'entrée JA-0002 (JA-0002)")
         self.assertEqual(tout[jalon + 1], "         · L'entrée B-0003 (B-0003)")
-        self.assertIn("2. [0/1] L'entrée JA-0002 (JA-0002)\n         · L'entrée B-0003 (B-0003)\n",
+        self.assertIn("2. [0/1] L'entrée\n         JA-0002 (JA-0002)\n   · L'entrée B-0003 (B-0003)\n",
                       suite.markdown(s, tout=True))
 
     def test_les_trois_marques_d_un_besoin_dans_l_ordre_de_l_apres_du_jalon(self):
@@ -399,7 +400,7 @@ class TestLaForme(unittest.TestCase):
                                                     "     reste : L'entrée T-0001 (T-0001)"])
         self.assertEqual(texte.count("(L-0001)"), 1)
         self.assertEqual(texte.count("B-0002"), 2)
-        self.assertEqual(md.count("L'entrée B-0002"), 1)
+        self.assertEqual(md.count("(B-0002)"), 1)
         # B-0003, d'aucun jalon et que rien ne mène, reste seul en réserve.
         self.assertEqual(texte.splitlines()[-1], "En réserve : 1 besoin")
         # Sans aucun jalon, il n'y a pas d'« Ensuite ».
@@ -416,8 +417,8 @@ class TestLaForme(unittest.TestCase):
                                           entree("L-0001", meta="après : T-0001")))
         self.assertEqual(suite.texte(prete).splitlines()[2:5], ["Maintenant", "   besoin : L'entrée B-0001 (B-0001)",
                                                                 "     prête : L'entrée T-0002 (T-0002)"])
-        self.assertIn("\nMaintenant\n   besoin : L'entrée B-0001 (B-0001)\n     prête : L'entrée T-0002 (T-0002)\n",
-                      suite.markdown(prete))
+        self.assertIn("\nMaintenant\n   besoin : L'entrée\n            B-0001 (B-0001)\n     prête : L'entrée\n"
+                      "             T-0002 (T-0002)\n", suite.markdown(prete))
         rien = suite.calculer(memoire_de(entree("B-0001")))
         self.assertEqual(suite.texte(rien, nom="calc", jour=JOUR).splitlines(),
                          ["La suite de calc — 27 novembre", "", "Maintenant : rien en cours", "",
@@ -477,8 +478,8 @@ class TestLaForme(unittest.TestCase):
         self.assertIn("JA-0001 : rien de prêt, rien d'attendu — découper ses besoins, ou demander ce qui manque",
                       memoire.lignes_ordre(memoire_de(*base, lot)))
         with messages.dans("en"):
-            self.assertIn("\n   ! L'entrée JA-0001 (JA-0001): nothing ready, nothing awaited — split its needs, or ask "
-                          "for what is missing\n", suite.markdown(suite.calculer(memoire_de(*base))))
+            self.assertIn("\n   ! L'entrée JA-0001 (JA-0001):\n     nothing ready, nothing\n     awaited — split its "
+                          "needs, or\n     ask for what is missing\n", suite.markdown(suite.calculer(memoire_de(*base))))
 
     def test_un_lot_en_cours_nomme_ses_besoins_puis_leurs_taches(self):
         """D-0230 : « Maintenant » nomme le lot, puis chaque besoin qu'il
@@ -599,34 +600,56 @@ class TestLaForme(unittest.TestCase):
         self.assertTrue(lignes[besoin + 1].startswith("           ") and lignes[besoin + 1][11] != " ")
         self.assertEqual(" ".join(l.strip() for l in lignes[besoin:]), f"· {suite.court(long)} (B-0002)")
 
-    def test_le_bloc_de_code_ne_passe_pas_a_la_ligne_le_terminal_si(self):
-        """T-0318 (B-0470, D-0312) : collée dans la conversation, la feuille
-        de route ne porte aucun retour à la ligne au milieu d'une entrée,
-        que l'application d'un téléphone recouperait ; chaque entrée tient
-        sur sa ligne, ses retraits gardés. Le terminal garde `LARGEUR`."""
+    def test_le_bloc_de_code_passe_a_la_ligne_a_34_caracteres_le_terminal_a_48(self):
+        """T-0322 (B-0471, D-0318, D-0326) : sur un téléphone, l'application
+        ne fait pas défiler le bloc de code ; elle coupe chaque ligne vers 34
+        caractères, et sa suite repart en colonne 0. Le socle y coupe donc
+        lui-même, à `BLOC`, chaque suite sous sa colonne, la ligne des
+        besoins clos comprise, et les besoins d'un jalon y viennent à 3
+        espaces, sous le crochet du compte. Le terminal garde `LARGEUR`, et
+        ses besoins sous le titre du jalon."""
+        self.assertEqual((suite.BLOC, suite.RETRAIT_BLOC, suite.LARGEUR), (34, 3, 48))
         long = "Un titre sans deux-points qui dépasse la largeur de la ligne lue sur un téléphone"
-        mem = memoire_de(entree("B-0001"), titree("B-0002", long),
-                         titree("T-0001", long, "en cours", meta="besoin : B-0001"),
+        mem = memoire_de(entree("B-0001", "fait"), titree("B-0002", long), entree("B-0003"),
+                         titree("T-0001", long, "en cours", meta="besoin : B-0003"),
                          titree("L-0001", long, "en cours", meta="après : T-0001"),
-                         titree("JA-0001", long, meta="après : B-0002"))
-        s = suite.calculer(mem)
-        terminal = suite.texte(s).splitlines()
-        bloc = suite.markdown(s).splitlines()[1:-1]
-        self.assertTrue(all(len(l) <= suite.LARGEUR for l in terminal), terminal)
-        nomme = f"{suite.court(long)} (L-0001)"
-        self.assertGreater(len(" ▶ " + nomme), suite.LARGEUR)
-        self.assertIn(" ▶ " + nomme, bloc)
-        self.assertNotIn(" ▶ " + nomme, terminal)
-        self.assertIn(f"     reste : {suite.court(long)} (T-0001)", bloc)
-        self.assertIn(f"1. [0/1] {suite.court(long)} (JA-0001)", bloc)
-        self.assertIn(f"         · {suite.court(long)} (B-0002)", bloc)
-        # Le titre reste coupé à sa tête ; une ligne par entrée.
-        self.assertTrue(suite.court(long).endswith("…"))
-        self.assertLess(len(bloc), len(terminal))
-        # Rejointes, les deux formes disent la même chose, ligne à ligne.
-        self.assertEqual(" ".join(" ".join(terminal).split()), " ".join(" ".join(bloc).split()))
-        with messages.dans("en"):
-            self.assertIn(" ▶ " + nomme, suite.markdown(s).splitlines())
+                         titree("JA-0001", long, meta="après : B-0001, B-0002, B-0003"))
+        for lg, reste, clos in (("fr", "     reste : ", "✓ 1 besoin clos"), ("en", "     left: ", "✓ 1 need closed")):
+            with self.subTest(lg), messages.dans(lg):
+                s = suite.calculer(mem)
+                terminal = suite.texte(s, nom="Fou", jour=JOUR).splitlines()
+                bloc = suite.markdown(s, nom="Fou", jour=JOUR).splitlines()[1:-1]
+                self.assertTrue(all(len(l) <= suite.LARGEUR for l in terminal), terminal)
+                self.assertTrue(any(len(l) > suite.BLOC for l in terminal), terminal)
+                self.assertTrue(all(len(l) <= suite.BLOC for l in bloc), bloc)
+                # Chaque suite sous sa colonne : celle du lot sous son titre,
+                # celle d'une tâche sous la sienne, celle du jalon sous son
+                # titre, celle d'un besoin du jalon sous le sien.
+                for tete, ident in ((" ▶ ", "(L-0001)"), (reste, "(T-0001)"), ("1. [1/3] ", "(JA-0001)"),
+                                    ("   · ", "(B-0002)")):
+                    k = next(k for k, l in enumerate(bloc) if l.startswith(tete))
+                    n = next(n for n, l in enumerate(bloc) if l.endswith(ident))
+                    self.assertGreater(n, k, (tete, bloc))
+                    self.assertTrue(all(l.startswith(" " * len(tete)) and l[len(tete)] != " "
+                                        for l in bloc[k + 1:n + 1]), (tete, bloc))
+                # Les besoins du jalon à 3 espaces dans le bloc, sous son
+                # titre au terminal.
+                self.assertIn("   " + clos, bloc)
+                self.assertIn("   ▶ L'entrée B-0003 (B-0003)", bloc)
+                self.assertIn("         " + clos, terminal)
+                self.assertIn("         ▶ L'entrée B-0003 (B-0003)", terminal)
+                self.assertFalse(any(l.startswith("         · ") or l.startswith("         ✓") for l in bloc), bloc)
+                # L'identifiant reste collé au dernier mot du titre.
+                self.assertIn("lue sur un… (B-0002)", bloc[bloc.index("   · Un titre sans deux-points qui") + 2])
+                # Rejointes, les deux formes disent la même chose.
+                self.assertEqual(" ".join(" ".join(terminal).split()), " ".join(" ".join(bloc).split()))
+        # Un mot plus long que la place qui reste se coupe à la largeur ;
+        # l'en-tête, que la fin de tour cherche, reste sur sa ligne.
+        mot = suite.calculer(memoire_de(titree("B-0001", "Anticonstitutionnellement" * 2),
+                                        entree("JA-0001", meta="après : B-0001")))
+        bloc = suite.markdown(mot, nom="un-projet-au-nom-bien-plus-long-que-la-ligne", jour=JOUR).splitlines()[1:-1]
+        self.assertEqual(bloc[0], "La suite d'un-projet-au-nom-bien-plus-long-que-la-ligne — 27 novembre")
+        self.assertTrue(all(len(l) <= suite.BLOC for l in bloc[1:]), bloc)
 
     def test_l_en_tete_nomme_le_projet_et_le_jour(self):
         s = suite.calculer(memoire_de(entree("B-0001")))
@@ -694,7 +717,7 @@ class TestCommande(Projet):
         self.assertEqual(code, 0, sortie)
         self.assertTrue(sortie.startswith(f"```text\n{suite.entete(self.racine.name, datetime.date.today())}\n"),
                         sortie)
-        self.assertIn("\n         ▶ Ajouter triple (B-0001)\n", sortie)
+        self.assertIn("\n   ▶ Ajouter triple (B-0001)\n", sortie)
         self.assertTrue(sortie.rstrip("\n").endswith("\n```"), sortie)
         with contextlib.redirect_stdout(io.StringIO()) as flux:
             self.assertEqual(cli.cmd_roadmap(argparse.Namespace(root=str(self.racine), format="text", all=True)), 0)
@@ -771,8 +794,8 @@ class TestDeclencheurs(Projet):
         texte = resume.read_text(encoding="utf-8")
         self.assertTrue(texte.startswith(f"```text\n{suite.entete(self.racine.name, datetime.date.today())}\n"),
                         texte)
-        self.assertIn("\n ▶ Le premier lot (L-0001)\n   besoin : Ajouter triple (B-0001)\n"
-                      "     reste : Écrire triple (T-0001)\n", texte)
+        self.assertIn("\n ▶ Le premier lot (L-0001)\n   besoin : Ajouter\n            triple (B-0001)\n"
+                      "     reste : Écrire\n             triple (T-0001)\n", texte)
         self.assertFalse([l for l in texte.splitlines() if l.startswith("|")], texte)
 
     def test_le_skill_socle_batch_colle_le_format_compact_au_recap_de_la_cloture(self):
@@ -1153,22 +1176,29 @@ class TestLaFeuilleALaFinDuTour(Projet):
         self.assertEqual(self.fin("Lot clos.\n\nPour toi : rien.\nEnsuite : Le premier jalon (JA-0001), qu'il "
                                   "reste à finir avant JA-0002."), {})
 
-    def test_la_feuille_sans_coupure_collee_telle_quelle_passe(self):
-        """T-0318 (B-0470) : la sortie du bloc de code, qui ne passe plus à
-        la ligne, se colle telle quelle, la fin de tour la reconnaît ; le
-        texte du terminal aussi, et un résumé sous le titre reste refusé."""
+    def test_la_feuille_coupee_a_34_collee_telle_quelle_passe_celle_sans_coupure_non(self):
+        """T-0322 (B-0471, D-0326) : la sortie du bloc de code, coupée à 34
+        caractères, se colle telle quelle, la fin de tour la reconnaît ; le
+        texte du terminal aussi. Celle du bloc sans coupure, que la coupure
+        remplace (C-0019), et un résumé sous le titre restent refusés."""
         self.poser("B-0005", titre="Ajouter sextuple")
         self.poser("JA-0004", "après : JA-0003, B-0005", titre="Un jalon au titre plus long que la largeur de la "
                                                                "ligne du terminal, qui passe à la ligne")
         self.commiter("un jalon long")
         feuille = self.feuille()
-        self.assertIn("\n4. [0/1] Un jalon au titre plus long que la largeur de la ligne du terminal, qui… "
-                      "(JA-0004)\n", feuille)
+        self.assertIn("\n4. [0/1] Un jalon au titre plus\n         long que la largeur de la\n", feuille)
+        self.assertTrue(all(len(l) <= suite.BLOC for l in feuille.splitlines()[2:-1]), feuille)
         code, terminal = self.socle("roadmap")
         self.assertEqual(code, 0, terminal)
         self.assertNotEqual(feuille.splitlines()[1:-1], terminal.rstrip("\n").splitlines())
         self.assertEqual(self.fin("Voici la suite.\n\n" + feuille + RECAP), {})
         self.assertEqual(self.fin("Voici la suite.\n\n```text\n" + terminal + "```\n" + RECAP), {})
+        sans_coupure = suite.texte(suite.calculer(memoire.Memoire.charger(self.racine)), nom=self.racine.name,
+                                   largeur=10_000)
+        self.assertEqual(sans_coupure.splitlines()[-1], "4. [0/1] Un jalon au titre plus long que la largeur de "
+                                                        "la ligne du terminal, qui… (JA-0004)")
+        refus = self.fin("Voici la suite.\n\n```text\n" + sans_coupure + "\n```\n" + RECAP)
+        self.assertEqual(refus.get("decision"), "block", refus)
         titre = feuille.splitlines()[1]
         refus = self.fin("Lot clos.\n\n" + titre + "\n\nEn bref : JA-0001." + RECAP)
         self.assertEqual(refus.get("decision"), "block", refus)

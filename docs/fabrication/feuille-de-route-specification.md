@@ -99,8 +99,10 @@ suite de leur titre sous son texte (D-0318) :
 
 ```text
 1. [111/116] Jalon — la mise à
-             jour de chess d'un…
-             (JA-0006)
+             jour de chess d'un
+             coup, puis les
+             corrections du
+             socl… (JA-0006)
    ✓ 111 besoins clos
    · La revue de cap dans le
      produit (B-0466)

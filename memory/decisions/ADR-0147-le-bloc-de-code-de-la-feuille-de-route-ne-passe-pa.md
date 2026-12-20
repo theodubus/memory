@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0147 — Le bloc de code de la feuille de route ne passe pas à la ligne ; le terminal garde sa largeur
 
-> statut : acceptée · date : 2026-12-20 · source : B-0470@d823e1ff, T-0318@35a3e845, D-0312@fd2fbc61, D-0228@f958083b, ADR-0125@3e50944c · lu : decisions@089fb92e
+> statut : remplacée · date : 2026-12-20 · source : B-0470@d823e1ff, T-0318@35a3e845, D-0312@fd2fbc61, D-0228@f958083b, ADR-0125@3e50944c · lu : decisions@089fb92e · remplacée-par : ADR-0151
 
 ## Contexte
 
