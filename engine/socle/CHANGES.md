@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-20-c — Sous la fusion par l'agent, la session qui reprend sur la branche d'une autre fusionne sa propre pull request, qui porte celle de l'autre
+
+Quand la passation est sur la branche d'une autre session et que la
+politique permet la fusion à l'agent, les étapes de la garde
+(`socle handoff check`) disaient de fusionner d'abord la pull request de
+l'autre « si l'outil GitHub de la session le peut », ce que le hook ne
+laisse jamais faire en session cloud, puis renvoyaient la fusion à
+l'humain. Elles disent désormais à la session d'ouvrir sa propre pull
+request, qui porte les commits de l'autre, et de la fusionner aux
+conditions de la fusion par l'agent ; GitHub tient alors l'autre pour
+fusionnée. Le skill `socle-handoff` le redit. Sans la fusion par
+l'agent, rien ne change.
+
+À faire : rien.
+
 ## 2026-12-20-b — Une reprise que l'humain demande archive la chaîne qui a écrit la passation
 
 Jusqu'ici, seule la session réveillée par sa passation programmée

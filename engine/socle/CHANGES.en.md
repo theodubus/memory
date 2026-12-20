@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-20-c — Under the merge by the agent, the session that resumes on another's branch merges its own pull request, which carries the other's
+
+When the handoff is on another session's branch and the policy lets the
+agent merge, the guard's steps (`socle handoff check`) said to first
+merge the other's pull request "if the session's GitHub tool can", which
+the hook never allows in a cloud session, then handed the merge back to
+the human. They now tell the session to open its own pull request, which
+carries the other's commits, and to merge it under the conditions of the
+merge by the agent; GitHub then counts the other as merged. The
+`socle-handoff` skill says it again. Without the merge by the agent,
+nothing changes.
+
+To do: nothing.
+
 ## 2026-12-20-b — A resumption the human asks for archives the chain that wrote the handoff
 
 Until now, only the session woken by its scheduled handoff archived the
