@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0329-b-0477-le-bloc-de-la-feuille-de-route-marque-diff.md, dont l'empreinte suit.
+reponse = "A"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Ok pour le bloc diff sans coupure"
+empreinte = "sha256:0db197d938d6354f851be26285280848a63b793d97120fcd21aaf82d6017f773"
