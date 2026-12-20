@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0328-lancer-la-session-suivante-30-min-ou-1-h-avant-la.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Pourquoi pas lancer 30 min ou 1h avant le reset ? Pour gratter les 7% semaine tout en continuant dans la session"
+empreinte = "sha256:aa345927f82a4c1dd65d980a627f3463826d6d9bb745ed9b766e8cdd898b8da2"
