@@ -88,37 +88,36 @@ colonne ; l'identifiant reste collé au dernier mot du titre, sauf quand
 les deux ne tiennent plus d'un morceau sur une ligne : l'identifiant passe
 alors seul à la suivante, plutôt que de couper le mot.
 
-**Le bloc de code** se lit sur un téléphone, que l'application ne fait
-pas défiler : elle coupe chaque ligne à sa largeur, environ 34
-caractères, et sa suite repart en colonne 0 (B-0471). Le socle coupe
-donc lui-même : dans le bloc, une ligne passe à la suivante à 34
-caractères, sa suite sous sa propre colonne, comme au terminal, la ligne
-des besoins clos comprise. L'en-tête reste sur sa ligne : la fin de tour
-l'y cherche pour juger la sortie collée. Les besoins du jalon déplié ne
-s'alignent plus sous son titre, qui mangeait plus d'un tiers de la
-largeur : leur marque vient à 3 espaces, sous le crochet du compte, et la
-suite de leur titre sous son texte (D-0318) :
+**Le bloc de code** se lit sur un téléphone. L'application de Théo y
+passe à la ligne un bloc marqué `text`, ou sans langage, vers 34
+caractères, sa suite repartant en colonne 0 (B-0471) ; elle fait
+défiler un bloc marqué `diff` (B-0477, l'essai de Théo du 20 décembre).
+Le bloc s'ouvre donc par une clôture marquée `diff`, et chaque entrée y
+tient sur sa ligne, sans coupure, avec les mêmes mots qu'au terminal
+(D-0329). L'en-tête reste sur sa ligne : la fin de tour l'y cherche pour
+juger la sortie collée. Les besoins du jalon déplié ne s'alignent pas
+sous son titre : leur marque vient à 3 espaces, sous le crochet du compte
+(D-0318) :
 
-```text
-1. [111/116] Jalon — la mise à
-             jour de chess d'un
-             coup, puis les
-             corrections du
-             socl… (JA-0006)
+```diff
+1. [111/116] Jalon — la mise à jour de chess d'un coup, puis les corrections du socl… (JA-0006)
    ✓ 111 besoins clos
-   · La revue de cap dans le
-     produit (B-0466)
+   · La revue de cap dans le produit (B-0466)
 ```
 
-Un mot plus long que la place qui reste se coupe à la largeur. Les
-marques ▶ et ✓, que le téléphone dessine plus larges qu'un caractère,
-comptent pour deux dans la largeur d'une ligne, sans quoi il la recoupe
-(B-0471, ADR-0152). Le
-terminal garde ses 48 caractères et ses besoins sous le titre du jalon.
-La fin de tour, qui juge la sortie collée sous sa ligne de titre contre
-celle que la commande calcule (ADR-0125), reconnaît l'une et l'autre
-forme, mais plus celle du bloc sans coupure, que la coupure remplace
-(C-0019).
+Un rendu `diff` colore une ligne qui commence, en colonne 0, par `+`,
+`-`, `@` ou `!` ; aucune ligne de la sortie ne commence ainsi : chacune
+s'ouvre par une lettre, un chiffre ou une espace.
+
+Le terminal garde ses 48 caractères et ses besoins sous le titre du
+jalon. Un mot plus long que la place qui reste s'y coupe à la largeur.
+Les marques ▶ et ✓, qu'un téléphone dessine plus larges qu'un caractère,
+comptent pour deux dans la largeur d'une ligne coupée (B-0471,
+ADR-0152). La fin de tour, qui juge la sortie collée sous sa ligne de
+titre contre celle que la commande calcule (ADR-0125), reconnaît l'une et
+l'autre forme : celle du terminal, coupée à 48, et celle du bloc, sans
+coupure, les besoins d'un jalon à 3 espaces ; plus celle coupée à 34, que
+le bloc sans coupure remplace (C-0019).
 
 ## Un texte, et son bloc de code
 
@@ -128,8 +127,9 @@ forme, mais plus celle du bloc sans coupure, que la coupure remplace
   identifiant : collé dans une réponse, ce texte ne cite aucune demande
   sans son lien.
 - **La conversation et le résumé de la CI** (`--format markdown`) : le
-  même texte, dans un bloc de code, où il garde son alignement, coupé à
-  34 caractères et les besoins d'un jalon retirés de 3 espaces. C'est lui que le skill `socle-batch` colle au récap
+  même texte, dans un bloc de code marqué `diff`, où il garde son
+  alignement, sans coupure, les besoins d'un jalon retirés de 3 espaces
+  (D-0329). C'est lui que le skill `socle-batch` colle au récap
   de la clôture d'un lot (B-0470). Une première version le rendait en Markdown, chaque titre un lien, en
   listes imbriquées ; sur le téléphone, ce rendu n'était pas lisible, et
   Théo l'a écarté pour le bloc de texte (D-0228).
@@ -176,6 +176,7 @@ chiffres compris ; le seul premier jalon déplié, et `--all` ; les trois
 marques d'un besoin ; le travail hors jalon sous « Maintenant » et nulle
 part ailleurs ; aucun identifiant de demande, ni dans le texte ni dans
 son bloc de code ; aucune ligne vide de « Pour toi » ou de « En
-réserve » ; aucun tableau ; dans le bloc, chaque ligne tient en 34
-caractères, sa suite sous sa colonne, et les besoins d'un jalon retirés de
-3 espaces (B-0471, D-0318).
+réserve » ; aucun tableau ; dans le bloc, marqué `diff`, chaque entrée
+tient sur sa ligne, sans coupure, aucune ne commence par `+`, `-`, `@` ou
+`!`, et les besoins d'un jalon sont retirés de 3 espaces (B-0477, D-0329,
+D-0318).
