@@ -5,20 +5,21 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0091 est clos et fusionné (#179, J-2026-12-20-AH), la distribution
-faite. Aucun lot en cours ; la session neuve que Théo ouvrira forme celui de
-T-0324 (J-2026-12-20-AH).
+L-0092 est clos (J-2026-12-20-AK) : T-0324 livrée, la feuille de route
+collée dans un bloc marqué `diff`, sans coupure (ADR-0153), sa revue
+sans bloquant. Sa pull request, #180, qui porte aussi la mémoire de la
+session d'avant, se fusionne sur sa CI verte, puis la distribution se
+vérifie.
 
-Théo a choisi le bloc marqué `diff`, sans coupure (D-0329), et validé
-les dix tests qui changent (D-0330).
+La semaine est à 94 % ; elle repart le 21 décembre à 14 h UTC.
 
 ## Prochaines étapes
 
-1. Le lot de T-0324 : la spécification d'abord, puis le code et les
-   dix tests de D-0330, une décision qui remplace ADR-0151, les notes
-   de version et le guide ; sa revue, sa pull request, sa fusion.
-2. À sa clôture, la feuille de route dans le bloc marqué `diff`, et
-   demander à Théo si elle défile et se lit alignée (B-0477, B-0471).
+1. #180 fusionnée par l'agent, la distribution vérifiée,
+   `socle prune-branches`.
+2. La réponse de Théo : le bloc marqué `diff` défile-t-il, et se lit-il
+   aligné, sur son téléphone ? Oui : B-0477 et B-0471 se closent ; non :
+   la question revient à Théo (C-0036@1dd1e2aa).
 3. Au backlog, s'il passe le tri : la garde de la passation ne lit
    pas un commit de fusion.
 4. B-0466, sur D-0323 : sa spécification d'abord.
