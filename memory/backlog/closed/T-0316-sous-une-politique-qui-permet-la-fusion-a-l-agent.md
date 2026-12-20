@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0316 — Sous une politique qui permet la fusion à l'agent, la garde mène à la fusion la pull request ouverte de la session d'avant au lieu de la renvoyer à l'humain
 
-> statut : ouvert · origine : J-2026-12-19-J · besoin : B-0468 · lu : backlog@01482dd6
+> statut : fait · origine : J-2026-12-19-J · besoin : B-0468 · lu : backlog@01482dd6 · ref : ce commit
 
 Un commit, sur la réponse de Théo à la question qui choisit la voie
 (J-2026-12-19-P). Le texte de l'étape `autre-branche-fusion`
@@ -25,5 +25,5 @@ l'humain le relise. Une ADR ; une note de version.
 
 ## Fait quand
 
-- [ ] Un test lit, dans le texte de l'étape imprimé sous une politique qui permet la fusion à l'agent, la voie que Théo a choisie, en français et en anglais
-- [ ] Sous une politique qui ne permet pas la fusion à l'agent, les étapes imprimées ne changent pas
+- [x] Un test lit, dans le texte de l'étape imprimé sous une politique qui permet la fusion à l'agent, la voie que Théo a choisie, en français et en anglais
+- [x] Sous une politique qui ne permet pas la fusion à l'agent, les étapes imprimées ne changent pas

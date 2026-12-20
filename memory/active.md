@@ -5,28 +5,18 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0089 (T-0318, T-0317) est clos, sa revue sans bloquant
-(J-2026-12-20-K) ; sa pull request se fusionne par l'agent, la
-passation pour dernier commit (J-2026-12-20-M), au prompt à copier
-(C-0003@b3e65851). La revue de cap 21 est faite (J-2026-12-20-L) : ses
-trois suggestions attendent Théo. Le socle n'est pas stable (D-0314),
-sans plus le demander à Théo tant que JA-0006 garde des besoins ouverts
-(C-0040@04f6a8c2).
-
-Attendent Théo, à consigner en séance, mot pour mot : les suggestions
-1 (le mode de C-0003@b3e65851 et le plafond de la semaine, qui englobe
-la question d'intention de B-0474), 2 (un contrôle qui refuse une entrée
-restée à son gabarit) et 3 (le constat de B-0472 corrigé avant son
-découpage) ; la forme de B-0466.
+L-0090 (T-0316, T-0320) est clos, relu par l'agent, dans la pull
+request #176, que l'agent fusionne sur CI verte (J-2026-12-20-S).
+L'atelier est en mode auto (C-0042@50b4127c) : la session suivante est
+programmée. La semaine est à 87 % : L-0091 attend sa remise à zéro, le
+20 décembre à 21 h, heure de Paris.
 
 ## Prochaines étapes
 
-1. À la reprise, si la pull request de L-0089 n'est pas fusionnée, la
-   fusionner, CI verte ; la distribution vérifiée ; `prune-branches`.
-2. Consigner les réponses de Théo ; ce qu'il retient de la revue de cap
-   entre au backlog, au lot dont la règle s'applique.
-3. Le lot suivant : T-0316 sur D-0315, B-0473 à découper, B-0472 selon
-   la suggestion 3, B-0471 sur D-0318 (sa spécification, puis la
-   question qui nomme chaque test dont la valeur attendue change, et les
-   phrases sur le défilement du téléphone) ; à sa clôture, B-0379,
-   B-0380 et B-0381 placés ou triés.
+1. L-0091 : T-0321 (B-0472, D-0322), puis T-0322 (B-0471, D-0318), sa
+   spécification d'abord, puis la question à Théo qui nomme chaque test
+   dont la valeur attendue change, avant son code.
+2. B-0466, sur D-0323 : sa spécification d'abord, la revue de cap de
+   l'atelier rendue générique.
+3. Revient à Théo : T-0319, le plafond de la semaine à 85 % dans la
+   politique de l'atelier (D-0320).

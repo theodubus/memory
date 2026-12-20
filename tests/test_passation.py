@@ -219,6 +219,38 @@ class TestEcrire(Depots):
     def test_le_lot_de_l_etat(self):
         self.assertEqual(passation.lot_de_l_etat(self.partante), ("L-0001", ["T-0002"], True))
 
+    def test_la_borne_compte_ce_que_l_agent_mene_sans_l_humain(self):
+        """T-0320 (B-0473) : un lot dont les tâches sont closes, qui n'attend
+        plus que sa revue et sa livraison, et un lot qui attend une demande
+        quand une tâche est prête hors de lui, laissent partir la passation
+        programmée ; une tâche pour l'humain ne compte pas, avec ou sans
+        lot."""
+        projet = self.projet(self.partante)
+        cas = {
+            "le lot n'attend que sa livraison": ({**BACKLOG, **dict([entree("T-0002", "fait", meta="besoin : B-0001")])},
+                                                 ("L-0001", [], True)),
+            "une tâche prête hors du lot": ({**SANS_TACHE_PRETE, **dict([entree("T-0004", meta="besoin : B-0001")])},
+                                            ("L-0002", ["T-0003"], True)),
+            "seule une tâche pour l'humain, hors du lot": (
+                {**SANS_TACHE_PRETE, **dict([entree("T-0004", meta="besoin : B-0001 · pour : humain")])},
+                ("L-0002", ["T-0003"], False)),
+            "sans lot, seule une tâche pour l'humain": (
+                dict([entree("B-0001"), entree("T-0004", meta="besoin : B-0001 · pour : humain")]),
+                (None, [], False)),
+        }
+        for nom, (backlog, attendu) in cas.items():
+            with self.subTest(cas=nom):
+                for chemin in (*BACKLOG, *SANS_TACHE_PRETE, entree("T-0004")[0]):
+                    (self.partante / chemin).unlink(missing_ok=True)
+                commiter(self.partante, nom, backlog, date=AVANT)
+                self.assertEqual(passation.lot_de_l_etat(self.partante), attendu)
+                if attendu[2]:
+                    passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
+                else:
+                    with self.assertRaises(passation.PassationRefusee) as refus:
+                        passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
+                    self.assertIn("le prochain lot n'a aucune tâche prête", str(refus.exception))
+
     def test_la_passation_dans_la_langue_de_la_memoire(self):
         ecrire(self.partante, ".socle/policy.toml", '[memory]\nlanguage = "en"\n')
         passation.ecrire(self.projet(self.partante), maintenant=HEURE)
@@ -909,14 +941,53 @@ class TestLesEtapes(Depots):
         self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
                                   etape("premier-commit", chemin="memory/handoff.md"),
                                   etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
-        # La politique permet à l'agent de fusionner : il fusionne d'abord, si
-        # l'outil de sa session le peut, puis relance la garde.
+        # La politique permet à l'agent de fusionner : il ouvre sa pull
+        # request, qui porte les commits de l'autre, et la fusionne (T-0316).
         ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
         self.assertEtapes(neuve, [etape("autre-branche-fusion", branche="travail", distant="origin",
                                         defaut="origin/main"),
                                   etape("partir-de-la-reference", ref="origin/travail", branche="travail"),
                                   etape("premier-commit", chemin="memory/handoff.md"),
                                   etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
+
+    def test_sous_la_fusion_par_l_agent_la_session_fusionne_sa_pull_request_qui_porte_celle_de_l_autre(self):
+        """T-0316 (B-0468, D-0315) : sur la branche d'une autre session, sous
+        une politique qui permet la fusion à l'agent, le texte des étapes
+        imprimées dit la voie (a) de chess, que Théo a choisie : la session
+        ne fusionne pas la pull request de l'autre, dont le hook lui refuse
+        la tête ; elle ouvre la sienne, qui en porte les commits, et la
+        fusionne. Sans la politique, rien ne change : l'humain fusionne."""
+        self.passer()
+        neuve = self.clone("neuve")
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        sans = {lg: self.textes(neuve, lg) for lg in ("fr", "en")}
+        ecrire(neuve, ".socle/policy.toml", "[irreversible]\ntools = []\n")
+        avec = {lg: self.textes(neuve, lg) for lg in ("fr", "en")}
+        voie = {"fr": ["la session ne fusionne pas la pull request de travail, dont le hook lui refuse la tête",
+                       "elle ouvre la sienne, qui en porte les commits, et la fusionne",
+                       "ouvrir la pull request de la session, qui porte les commits de travail, même si travail a "
+                       "la sienne ouverte, et la fusionner dès que les conditions de la fusion par l'agent sont "
+                       "remplies"],
+                "en": ["the session does not merge the pull request of travail, whose head the hook refuses it",
+                       "it opens its own, which carries its commits, and merges it",
+                       "open the session's pull request, which carries the commits of travail, even if travail "
+                       "has its own open, and merge it as soon as the conditions of the merge by the agent hold"]}
+        humain = {"fr": "n'en ouvrir aucune avant sa fusion, que « Pour toi » demande à l'humain",
+                  "en": "open none before its merge, which `For you:` asks of the human"}
+        for lg in ("fr", "en"):
+            with self.subTest(langue=lg):
+                texte = " ".join(avec[lg])
+                for phrase in voie[lg]:
+                    self.assertIn(phrase, texte)
+                self.assertNotIn(humain[lg], texte)
+                self.assertNotIn("GitHub", " ".join(sans[lg]))
+                self.assertIn(humain[lg], " ".join(sans[lg]))
+
+    def textes(self, racine: Path, lg: str) -> list[str]:
+        """Les étapes que la garde imprime dans `racine`, dans la langue `lg`."""
+        trouvee, projet = self.trouver(racine), self.projet(racine)
+        with messages.dans(lg):
+            return passation.etapes(projet, trouvee.passation, trouvee.verdict, hooks.fusion_permise(projet))
 
     def test_sur_la_branche_d_une_autre_session_sans_pull_request_ouverte_la_session_ouvre_la_sienne(self):
         """T-0271 : la branche d'une autre session qui n'a pas de pull request

@@ -27,22 +27,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 — J-2026-11-25-T, après une roadmap détaillée.
 
-## C-0003 — Atelier : prompt à copier, commutateur manuel tant que Théo jongle entre ses comptes
-
-> statut : en vigueur · source : D-0173, D-0182, J-2026-11-24-BE · date : 2026-11-24
-
-> Une fois que l'enchaînement de session sera complément implementé, pour l'atelier du socle nous resterons en mode manuel pour l'instant pour que je puisse jongler entre les comptes, bien que pour le socle enchainer et créer automatiquement reste le comportement par defaut du commutateur
-
-— D-0173.
-
-> 3 ok
-
-— D-0182 : l'essai de la passation programmée dans l'atelier, quand Théo ne jongle plus entre ses comptes.
-
-> […] Prompt a copier, j'avais dit dans une session précédente que pour l'instant le commutateur est en mode manuel
-
-— J-2026-11-24-BE.
-
 ## C-0004 — Le hook de l'agent est terminé : rien sans preuve vue dans une session (ADR-0098)
 
 > statut : en vigueur · source : J-2026-11-20-B, D-0143 · date : 2026-11-20
@@ -439,3 +423,13 @@ besoin ouvert.
 
 — J-2026-12-20-F, sur le récap qui lui donnait deux branches à
 supprimer par leur nom seul ; ici, https://github.com/theodubus/memory/branches.
+
+## C-0042 — Atelier en mode auto : l'agent programme lui-même la session suivante
+
+> statut : en vigueur · source : D-0319, J-2026-12-20-N · date : 2026-12-20
+
+> Passer en mode auto l'atelier
+
+— D-0319, sur la question de la revue de cap 21 qui lui demandait de
+garder le prompt à copier de C-0003@1acbfaaf ou de passer l'atelier en session
+programmée par défaut. Lève C-0003@1acbfaaf.

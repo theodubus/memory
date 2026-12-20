@@ -30,6 +30,15 @@ tranchée. Théo la place dans le jalon en cours (D-0307) ; sa forme reste
 à lui poser : la revue de l'atelier rendue générique d'abord, les
 entrées propres au projet ensuite, que l'agent recommande.
 
+La forme est tranchée (D-0323, J-2026-12-20-N) : d'abord la revue de
+cap de l'atelier rendue générique, un skill posé par l'installeur, tous
+les N lots, réglable, un relecteur sans contexte, une part calculée pour
+tout projet (les entrées ouvertes et fermées, les besoins rouverts, les
+lots repoussés, la réserve qui grossit) et au plus trois suggestions
+que l'humain retient ou écarte ; les entrées propres au projet, que
+fournirait son adaptateur, dans un second temps. Le lot qui le prend
+écrit sa spécification d'abord.
+
 ## Satisfait quand
 
 - [ ] Un projet installé tient, au rythme qu'il règle, une revue de cap qui juge le cap contre son objectif écrit, sur une part calculée et ses propres entrées, et en sort des suggestions que l'humain retient ou écarte

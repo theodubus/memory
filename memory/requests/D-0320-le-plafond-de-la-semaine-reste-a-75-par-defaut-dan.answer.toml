@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0320-le-plafond-de-la-semaine-reste-a-75-par-defaut-dan.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Garder 75% defaut produit mais passer à 85% l'atelier"
+empreinte = "sha256:e8f45119ca141a0e8e5a5b0e8fbbc0038dac53b14f3587285bdb7c2c961b99c7"

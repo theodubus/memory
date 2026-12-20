@@ -1,6 +1,7 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-12-20T03:58:05Z · branche : claude/blissful-archimedes-qtg63w · chaîne : 0
+> écrite : 2026-12-20T07:19:40Z · branche : claude/blissful-archimedes-qtg63w · chaîne : 1
+> départ : 2026-12-20T20:05:00Z · utilisation : 66 % @ 2026-12-20T08:10:00Z, 87 % @ 2026-12-20T20:00:00Z · coût : 49 % (L-0087), 6 % (L-0089)
 
-Ce qui attend : La pull request #175 de L-0089, la passation pour dernier commit : si elle n'est pas fusionnée à la reprise, la fusionner, CI verte, puis la distribution vérifiée et prune-branches. Attendent Théo, à consigner en séance, mot pour mot (J-2026-12-20-L, J-2026-12-20-M) : les trois suggestions de la revue de cap 21 — la 1, le mode de C-0003@b3e65851 et le plafond de la semaine, qui englobe la question d'intention de B-0474 ; la 2, un contrôle qui refuse une entrée restée à son gabarit ; la 3, le constat de B-0472 corrigé avant son découpage — et la forme de B-0466. Puis le lot de T-0316 sur D-0315, B-0473, B-0472 selon la réponse, B-0471 sur D-0318 ; à sa clôture, B-0379, B-0380 et B-0381 placés ou triés.
+Ce qui attend : Session programmée en mode auto (C-0042@50b4127c). L-0090 est clos dans la pull request #176, que la session d'avant fusionne sur CI verte ; si elle ne l'est pas, la mener à la fusion, puis vérifier la distribution. Puis mener L-0091 : T-0321 (B-0472) sur D-0322 ; T-0322 (B-0471) sur D-0318, sa spécification d'abord, puis la question à Théo qui nomme chaque test dont la valeur attendue change, avant son code. Revient à Théo : T-0319, le plafond de la semaine à 85 % dans la politique de l'atelier (D-0320).

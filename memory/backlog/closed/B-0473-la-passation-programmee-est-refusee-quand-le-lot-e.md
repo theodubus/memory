@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0473 — La passation programmée est refusée quand le lot en cours n'attend plus que sa revue et sa livraison : la borne « aucune tâche prête » le prend pour un lot qui attend l'humain
 
-> statut : ouvert · origine : J-2026-12-20-G · ref : D-0316@5544e347, L-0089 · lu : backlog@5053746c
+> statut : fait · origine : J-2026-12-20-G · ref : D-0316@5544e347, L-0089, T-0320 · lu : backlog@5053746c
 
 Vu le 20 décembre : Théo demande de programmer la session suivante
 (D-0316@5544e347). `socle handoff write --scheduled` refuse : « le
@@ -17,4 +17,4 @@ parole de Théo.
 
 ## Satisfait quand
 
-- [ ] Une passation programmée part quand le lot en cours n'attend plus que sa revue et sa livraison, ou qu'une tâche est prête hors de lui ; elle reste refusée quand rien ne peut avancer sans l'humain
+- [x] Une passation programmée part quand le lot en cours n'attend plus que sa revue et sa livraison, ou qu'une tâche est prête hors de lui ; elle reste refusée quand rien ne peut avancer sans l'humain

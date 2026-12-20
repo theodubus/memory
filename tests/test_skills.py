@@ -1297,10 +1297,12 @@ class TestLaPassation(unittest.TestCase):
                 self.assertIn(phrase, texte, (lg, phrase))
 
     def test_la_pull_request_portee_par_la_branche_d_une_autre_session(self):
-        """T-0266 (B-0400) : sur la branche d'une autre session, où elle ne
-        pousse pas, la session neuve fusionne la pull request si la
-        politique et son outil le permettent, et relance la garde ; sinon,
-        elle part sa branche d'elle, y retire la passation, et n'ouvre la
+        """T-0266 (B-0400), puis T-0316 (B-0468, D-0315) : sur la branche
+        d'une autre session, où elle ne pousse pas, la session neuve part sa
+        branche d'elle et y retire la passation. Si la politique permet la
+        fusion à l'agent, elle ouvre sa propre pull request, qui porte les
+        commits de l'autre, et la fusionne : GitHub tient l'autre pour
+        fusionnée, dont le hook lui refuse la tête ; sinon, elle n'ouvre la
         sienne qu'après la fusion par l'humain. Le skill le dit, dans les
         deux langues ; la section d'`AGENTS.md`, sans marge pour une phrase
         de plus, laisse la voie au skill et à la garde."""
@@ -1308,23 +1310,27 @@ class TestLaPassation(unittest.TestCase):
             "fr": ["Portée par la branche d'une autre session, où la session neuve ne pousse pas (une session "
                    "cloud ne pousse que sur la sienne), la pull request devient la sienne de même, sans qu'elle y "
                    "pousse.",
-                   "la session la fusionne d'abord, aux conditions de `socle-batch` : CI verte sur sa tête, qu'elle "
-                   "donne, revue du dernier lot faite, aucune demande en attente sur son contenu ; puis elle relance "
-                   "`git fetch --prune origin` et la garde, qui trouve la passation sur la branche par défaut.",
-                   "Sinon, elle se place sur cette branche, part la sienne d'elle, et y retire la passation au "
-                   "premier commit, poussé aussitôt ; elle n'ouvre aucune pull request, et ne lance "
-                   "`prune-branches`, qu'après la fusion de l'autre",
-                   "La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas poussée."],
+                   "La session se place sur cette branche, part la sienne d'elle, et y retire la passation au "
+                   "premier commit, poussé aussitôt.",
+                   "La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas poussée, celle de "
+                   "l'autre.",
+                   "Si la politique permet à l'agent de fusionner, la session ouvre donc sa propre pull request, "
+                   "qui porte les commits de l'autre, et la fusionne aux conditions de `socle-batch` : CI verte sur "
+                   "sa tête, qu'elle donne, revue du dernier lot faite, aucune demande en attente sur son contenu ; "
+                   "GitHub tient alors l'autre pour fusionnée",
+                   "Sinon, elle n'ouvre aucune pull request, et ne lance `prune-branches`, qu'après la fusion de "
+                   "l'autre"],
             "en": ["Carried by another session's branch, where the new session does not push (a cloud session "
                    "pushes only to its own), the pull request becomes its own all the same, without its pushing "
                    "there.",
-                   "the session merges it first, under the conditions of `socle-batch`: CI green on its head, which "
-                   "it gives, the last batch's review done, no request pending on its content; then it reruns `git "
-                   "fetch --prune origin` and the guard, which finds the handoff on the default branch.",
-                   "Otherwise, it places itself on that branch, starts its own from it, and removes the handoff "
-                   "there in its first commit, pushed at once; it opens no pull request, and runs no "
-                   "`prune-branches`, until the other is merged",
-                   "Merging through `gh api` remains refused on a head this clone did not push."],
+                   "The session places itself on that branch, starts its own from it, and removes the handoff "
+                   "there in its first commit, pushed at once.",
+                   "Merging through `gh api` remains refused on a head this clone did not push, the other's.",
+                   "If the policy allows the agent to merge, the session therefore opens its own pull request, "
+                   "which carries the other's commits, and merges it under the conditions of `socle-batch`: CI "
+                   "green on its head, which it gives, the last batch's review done, no request pending on its "
+                   "content; GitHub then counts the other as merged",
+                   "Otherwise, it opens no pull request, and runs no `prune-branches`, until the other is merged"],
         })
 
     def test_la_reprise_suit_la_garde_sans_charger_le_skill(self):

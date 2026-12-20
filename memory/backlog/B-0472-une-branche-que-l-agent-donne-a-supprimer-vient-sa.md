@@ -17,6 +17,18 @@ recopierait ; B-0112 la voulait déjà pour une branche inactive. La
 consigne C-0041@f39ac7aa couvre l'agent de l'atelier ; un projet installé n'a
 qu'elle, s'il l'écrit lui-même.
 
+Corrigé par la revue de cap 21 (J-2026-12-20-L), que Théo retient
+(D-0322) : la phrase « Vérifié : ni l'état… » est fausse pour l'état.
+L'état imprime déjà la page des branches sous chaque branche à
+supprimer (`engine/socle/human.py`, `page = f"{depot}/branches"`), livrée
+le 31 octobre par B-0112 ; le 20 décembre, les deux branches étaient
+« contenues dans `main` », le cas même de `branches_a_supprimer`. Le
+lien se perd entre l'état et le récap de l'agent : la tâche vise la
+règle des liens de la section du socle d'`AGENTS.md`, qui ne nomme pas
+les branches, ou le contrôle des liens de la fin de tour, et non une
+sortie de plus du moteur ; la section d'`AGENTS.md` n'a plus que
+603 octets de marge (J-2026-12-19-K).
+
 ## Satisfait quand
 
 - [ ] Une branche que l'agent d'un projet installé donne à supprimer à l'humain vient avec le lien de la page des branches du dépôt
