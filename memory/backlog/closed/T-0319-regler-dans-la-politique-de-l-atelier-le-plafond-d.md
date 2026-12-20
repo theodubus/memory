@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0319 — Régler, dans la politique de l'atelier, le plafond de la semaine d'une session programmée à 85 %
 
-> statut : ouvert · origine : J-2026-12-20-N · besoin : B-0474 · pour : humain · ref : D-0320 · lu : backlog@21450dd1
+> statut : fait · origine : J-2026-12-20-N · besoin : B-0474 · pour : humain · ref : D-0320, ce commit · lu : backlog@21450dd1
 
 Théo, mot pour mot : « Garder 75% defaut produit mais passer à 85%
 l'atelier » (D-0320). Le défaut du produit ne change pas ; seul
@@ -21,4 +21,4 @@ semaine, plus le coût estimé du lot, reste sous 85 %.
 
 ## Fait quand
 
-- [ ] `.socle/policy.toml` règle `[handoff] week_ceiling = 85`, et une passation programmée à une semaine sous 85 % n'attend plus sa remise à zéro
+- [x] `.socle/policy.toml` règle `[handoff] week_ceiling = 85`, et une passation programmée à une semaine sous 85 % n'attend plus sa remise à zéro

@@ -9,7 +9,9 @@ L-0091 (J-2026-12-20-V, J-2026-12-20-W, J-2026-12-20-X) : T-0321 et
 T-0323 sont fusionnées (#177, ADR-0150). T-0322 a sa spécification, et
 Théo a validé ses dix tests (D-0326@57d8cffc) : son code reste, dans une
 session neuve programmée à la remise à zéro de la semaine. Théo règle
-lui-même le plafond de la semaine par la pull request 178 (T-0319).
+lui-même le plafond de la semaine à 85 %, approuvé par D-0327 : sa
+branche est fusionnée dans celle de l'agent, T-0319 close
+(J-2026-12-20-Y).
 
 ## Prochaines étapes
 
@@ -21,7 +23,8 @@ lui-même le plafond de la semaine par la pull request 178 (T-0319).
    pièges du prototype sont au journal (J-2026-12-20-W). Puis L-0091 clos
    avec `--usage` (départ : 76 % @ 2026-12-20T08:10:00Z, 88 % @
    2026-12-20T20:00:00Z), livré et fusionné.
-2. T-0319 close après la fusion de la pull request 178 de Théo.
+2. La pull request de la session livre aussi la 178 de Théo, que GitHub
+   tiendra pour fusionnée.
 3. Au backlog, s'il passe le tri : le contrôle de la feuille recopiée a
    pris pour elle une liste numérotée de tests qui citait « 2. [0/1] »
    (vu le 20 décembre, un tour relancé).
