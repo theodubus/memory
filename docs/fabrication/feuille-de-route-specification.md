@@ -83,9 +83,11 @@ Les besoins à découper et ceux à fermer restent à l'état
 **Un titre** se lit jusqu'à son premier « : » suivi d'une espace, comme
 aujourd'hui, hors d'une citation entre guillemets ou d'un code en ligne ;
 cette tête se coupe au-delà de 72 caractères, d'un « … ». Dans le
-terminal, une ligne passe à la suivante à 48 caractères, la largeur d'un
-bloc de code sur un téléphone, sous sa propre colonne ; l'identifiant
-reste collé au dernier mot du titre.
+terminal, une ligne passe à la suivante à 48 caractères, sous sa propre
+colonne ; l'identifiant reste collé au dernier mot du titre. Le bloc de
+code ne passe pas à la ligne : chaque entrée tient sur la sienne, ses
+retraits gardés, que l'application d'un téléphone fait défiler, ou coupe
+une seule fois, sans retrait qui la recoupe (B-0470, D-0312).
 
 ## Un texte, et son bloc de code
 
@@ -96,7 +98,8 @@ reste collé au dernier mot du titre.
   sans son lien. C'est le texte que le skill `socle-batch` colle, dans un
   bloc de code, au récap de la clôture d'un lot.
 - **La conversation et le résumé de la CI** (`--format markdown`) : le
-  même texte, dans un bloc de code, où il garde son alignement. Une
+  même texte, dans un bloc de code, où il garde son alignement, sans
+  passer à la ligne. Une
   première version le rendait en Markdown, chaque titre un lien, en
   listes imbriquées ; sur le téléphone, ce rendu n'était pas lisible, et
   Théo l'a écarté pour le bloc de texte (D-0228).
