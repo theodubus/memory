@@ -6,7 +6,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 ## En cours
 
 L-0091 est clos et fusionné (#179, J-2026-12-20-AH), la distribution
-faite. Aucun lot en cours ; la session neuve programmée forme celui de
+faite. Aucun lot en cours ; la session neuve que Théo ouvrira forme celui de
 T-0324 (J-2026-12-20-AH).
 
 Théo a choisi le bloc marqué `diff`, sans coupure (D-0329), et validé
