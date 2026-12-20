@@ -219,6 +219,38 @@ class TestEcrire(Depots):
     def test_le_lot_de_l_etat(self):
         self.assertEqual(passation.lot_de_l_etat(self.partante), ("L-0001", ["T-0002"], True))
 
+    def test_la_borne_compte_ce_que_l_agent_mene_sans_l_humain(self):
+        """T-0320 (B-0473) : un lot dont les tâches sont closes, qui n'attend
+        plus que sa revue et sa livraison, et un lot qui attend une demande
+        quand une tâche est prête hors de lui, laissent partir la passation
+        programmée ; une tâche pour l'humain ne compte pas, avec ou sans
+        lot."""
+        projet = self.projet(self.partante)
+        cas = {
+            "le lot n'attend que sa livraison": ({**BACKLOG, **dict([entree("T-0002", "fait", meta="besoin : B-0001")])},
+                                                 ("L-0001", [], True)),
+            "une tâche prête hors du lot": ({**SANS_TACHE_PRETE, **dict([entree("T-0004", meta="besoin : B-0001")])},
+                                            ("L-0002", ["T-0003"], True)),
+            "seule une tâche pour l'humain, hors du lot": (
+                {**SANS_TACHE_PRETE, **dict([entree("T-0004", meta="besoin : B-0001 · pour : humain")])},
+                ("L-0002", ["T-0003"], False)),
+            "sans lot, seule une tâche pour l'humain": (
+                dict([entree("B-0001"), entree("T-0004", meta="besoin : B-0001 · pour : humain")]),
+                (None, [], False)),
+        }
+        for nom, (backlog, attendu) in cas.items():
+            with self.subTest(cas=nom):
+                for chemin in (*BACKLOG, *SANS_TACHE_PRETE, entree("T-0004")[0]):
+                    (self.partante / chemin).unlink(missing_ok=True)
+                commiter(self.partante, nom, backlog, date=AVANT)
+                self.assertEqual(passation.lot_de_l_etat(self.partante), attendu)
+                if attendu[2]:
+                    passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
+                else:
+                    with self.assertRaises(passation.PassationRefusee) as refus:
+                        passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
+                    self.assertIn("le prochain lot n'a aucune tâche prête", str(refus.exception))
+
     def test_la_passation_dans_la_langue_de_la_memoire(self):
         ecrire(self.partante, ".socle/policy.toml", '[memory]\nlanguage = "en"\n')
         passation.ecrire(self.projet(self.partante), maintenant=HEURE)

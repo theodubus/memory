@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-20-d — The scheduled handoff no longer stops on a batch that awaits only its delivery
+
+`socle handoff write --scheduled` refused to schedule the next session
+when the next batch had no ready task, even when all its tasks were
+closed and it awaited only its review and delivery, or when a task was
+ready outside it. Conversely, without a batch, a task ready for the
+human (`pour : humain`) was enough to let it start. The bound now
+counts what the agent carries on without the human: a task of the batch
+to resume, the batch whose every dependency is closed, or a task ready
+outside it that is not the human's. The refusal's message does not
+change.
+
+To do: nothing.
+
 ## 2026-12-20-c — Under the merge by the agent, the session that resumes on another's branch merges its own pull request, which carries the other's
 
 When the handoff is on another session's branch and the policy lets the

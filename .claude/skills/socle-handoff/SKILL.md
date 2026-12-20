@@ -57,9 +57,9 @@ le découper.
 
 Rien ne se programme, et le récap dit de demander la reprise :
 
-- quand le prochain lot n'a aucune tâche prête dans l'état, parce
-  qu'une décision revient à l'humain ou que rien n'est prêt ; une
-  demande en attente qui ne le bloque pas ne l'arrête pas ;
+- quand le prochain lot n'a aucune tâche prête dans l'état, ni le
+  backlog hors de celles de l'humain, sauf s'il n'attend que sa revue
+  et sa livraison ; une demande qui ne le bloque pas ne l'arrête pas ;
 - après deux lots menés sans message de l'humain, le lot en cours
   compris ;
 - quand la plateforme refuse de créer la session, ou la créerait au bout

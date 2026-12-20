@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0320 — La passation programmée part quand le prochain lot n'attend plus que sa revue et sa livraison, ou qu'une tâche est prête hors de lui, sans compter une tâche pour l'humain
 
-> statut : ouvert · origine : J-2026-12-20-G · besoin : B-0473 · lu : backlog@4ecdc010
+> statut : fait · origine : J-2026-12-20-G · besoin : B-0473 · lu : backlog@4ecdc010 · ref : ce commit
 
 Un commit. La borne de `socle handoff write --scheduled`
 (`lot_de_l_etat`, `engine/socle/handoff.py`) ne compte, dans un lot,
@@ -18,5 +18,5 @@ version.
 
 ## Fait quand
 
-- [ ] Un test : un lot dont toutes les tâches sont closes, et un lot qui attend une demande alors qu'une tâche est prête hors de lui, laissent partir la passation programmée
-- [ ] Un test : un lot qui attend une demande, avec pour seule tâche prête une tâche pour l'humain, la fait toujours refuser, et sans lot de même
+- [x] Un test : un lot dont toutes les tâches sont closes, et un lot qui attend une demande alors qu'une tâche est prête hors de lui, laissent partir la passation programmée
+- [x] Un test : un lot qui attend une demande, avec pour seule tâche prête une tâche pour l'humain, la fait toujours refuser, et sans lot de même

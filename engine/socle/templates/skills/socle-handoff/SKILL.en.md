@@ -56,9 +56,9 @@ refused: split it.
 
 Nothing is scheduled, and the recap says to ask for the resumption:
 
-- when the next batch has no ready task in the state, because a
-  decision is up to the human or nothing is ready; a pending request
-  that does not block it does not stop it;
+- when the next batch has no ready task in the state, nor the backlog
+  outside the human's, unless it awaits only its review and delivery; a
+  request that does not block it does not stop it;
 - after two batches run without a message from the human, the current
   batch included;
 - when the platform refuses to create the session, or would create it at

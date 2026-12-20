@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-20-d — La passation programmée ne bloque plus sur un lot qui n'attend que sa livraison
+
+`socle handoff write --scheduled` refusait de programmer la session
+suivante quand le prochain lot n'avait aucune tâche prête, même quand
+toutes ses tâches étaient closes et qu'il n'attendait plus que sa revue
+et sa livraison, ou qu'une tâche était prête hors de lui. À l'inverse,
+sans lot, une tâche prête pour l'humain (`pour : humain`) suffisait à la
+faire partir. La borne compte désormais ce que l'agent mène sans
+l'humain : une tâche du lot à reprendre, le lot dont tout ce qu'il
+attend est clos, ou une tâche prête hors de lui qui ne revient pas à
+l'humain. Le message du refus ne change pas.
+
+À faire : rien.
+
 ## 2026-12-20-c — Sous la fusion par l'agent, la session qui reprend sur la branche d'une autre fusionne sa propre pull request, qui porte celle de l'autre
 
 Quand la passation est sur la branche d'une autre session et que la
