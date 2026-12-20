@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0313-le-test-test-les-deux-langues-ont-les-memes-etapes.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Je valide la valeur attendue de l'archivage de la chaîne d'avant (T-0317, B-0469)"
+empreinte = "sha256:6865144515275d3a2ac7dd9fa3eaee05fb54465ee687b448b0266b0fcb6fc042"
