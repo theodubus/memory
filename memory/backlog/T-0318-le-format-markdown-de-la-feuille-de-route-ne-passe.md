@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0318 — Le format markdown de la feuille de route ne passe plus à la ligne ; le rendu du terminal garde sa largeur
 
-> statut : ouvert · origine : J-2026-12-19-J · besoin : B-0470 · lu : backlog@01482dd6
+> statut : ouvert · origine : J-2026-12-19-J · besoin : B-0470 · ref : D-0312@fd2fbc61 · lu : backlog@01482dd6
 
 Un commit, sur la réponse de Théo à la question qui nomme les deux tests
 dont la valeur attendue change, dans `tests/test_suite_du_projet.py` :
