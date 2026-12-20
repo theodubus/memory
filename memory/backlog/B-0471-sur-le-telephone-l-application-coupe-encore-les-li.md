@@ -14,7 +14,9 @@ taille de police (« l'humain demande n'archive pas les » tient, le mot
 suivant passe à la ligne), et la suite d'une ligne repart en colonne 0,
 sous le numéro ou la marque, et non sous sa colonne. Le retrait des
 besoins d'une étape (13 espaces sous « 1. [109/111] ») mange plus d'un
-tiers de la largeur. Avant T-0318, la coupure à 48 caractères était
+tiers de la largeur. Théo le précise, mot pour mot : « Le probleme de la
+roadmap n'est pas que le scroll : regarde la capture, l'indentation des
+besoin du jalon en court fait la moitié de l'écran » (J-2026-12-20-G). Avant T-0318, la coupure à 48 caractères était
 recoupée de même vers 35 (B-0470@d823e1ff). Théo dit avoir désactivé
 « wrap long lines » dans les réglages de l'application, sans effet ici.
 

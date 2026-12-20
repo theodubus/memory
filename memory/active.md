@@ -12,7 +12,7 @@ JA-0006 garde des besoins ouverts (C-0040@04f6a8c2) ; T-0316 suit la
 voie (a) (D-0315). Au jalon, B-0471 (la feuille de route que son
 téléphone coupe encore) attend sa réponse à la question d'intention,
 B-0472 (le lien de la page des branches) est à découper, et la forme de
-B-0466 reste à lui poser.
+B-0466 reste à lui poser. Cette fois, la session suivante est programmée (D-0316).
 
 ## Prochaines étapes
 
