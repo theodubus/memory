@@ -16,6 +16,12 @@ Le plafond garde de la semaine pour autre chose ; il n'a de sens que si
 ce qu'il garde peut servir avant la remise à zéro. La règle qui le
 remplace n'est pas tranchée : sa question d'intention se pose à Théo.
 
+L'intention est tranchée (D-0320, J-2026-12-20-N), Théo, mot pour mot :
+« Garder 75% defaut produit mais passer à 85% l'atelier ». Le défaut du
+produit ne change pas ; l'atelier règle son plafond à 85 % dans sa
+politique, le geste de Théo (T-0319). D-0310 l'avait déjà fait partir
+au-delà du plafond.
+
 ## Satisfait quand
 
 - [ ] Une session programmée ne recule pas jusqu'à la remise à zéro de la semaine quand ce qui reste de la semaine se perdrait

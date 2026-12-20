@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0319-l-atelier-passe-en-mode-auto-l-agent-programme-lui.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Passer en mode auto l'atelier"
+empreinte = "sha256:ef55edde4bec443307ebb29469c90848b8bd5626f183f32e4cc58237866dbe0e"

@@ -5,28 +5,23 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0089 (T-0318, T-0317) est clos, sa revue sans bloquant
-(J-2026-12-20-K) ; sa pull request se fusionne par l'agent, la
-passation pour dernier commit (J-2026-12-20-M), au prompt à copier
-(C-0003@b3e65851). La revue de cap 21 est faite (J-2026-12-20-L) : ses
-trois suggestions attendent Théo. Le socle n'est pas stable (D-0314),
-sans plus le demander à Théo tant que JA-0006 garde des besoins ouverts
+L-0089 est fusionné (#175), la distribution passée. Théo a répondu
+(J-2026-12-20-N) : l'atelier passe en mode auto (C-0042, D-0319) ; le
+plafond de la semaine reste à 75 % par défaut et passe à 85 % dans
+l'atelier (D-0320), le geste de Théo dans la politique (T-0319, `pour :
+humain`) ; il retient les trois suggestions de la revue de cap 21
+(B-0475 en réserve, B-0472 corrigé, D-0321, D-0322) et tranche la forme
+de B-0466 (D-0323). La session suivante part tout de suite, programmée
+par l'agent (D-0324). Le socle n'est pas stable (D-0314), sans plus le
+demander à Théo tant que JA-0006 garde des besoins ouverts
 (C-0040@04f6a8c2).
-
-Attendent Théo, à consigner en séance, mot pour mot : les suggestions
-1 (le mode de C-0003@b3e65851 et le plafond de la semaine, qui englobe
-la question d'intention de B-0474), 2 (un contrôle qui refuse une entrée
-restée à son gabarit) et 3 (le constat de B-0472 corrigé avant son
-découpage) ; la forme de B-0466.
 
 ## Prochaines étapes
 
-1. À la reprise, si la pull request de L-0089 n'est pas fusionnée, la
-   fusionner, CI verte ; la distribution vérifiée ; `prune-branches`.
-2. Consigner les réponses de Théo ; ce qu'il retient de la revue de cap
-   entre au backlog, au lot dont la règle s'applique.
-3. Le lot suivant : T-0316 sur D-0315, B-0473 à découper, B-0472 selon
-   la suggestion 3, B-0471 sur D-0318 (sa spécification, puis la
-   question qui nomme chaque test dont la valeur attendue change, et les
-   phrases sur le défilement du téléphone) ; à sa clôture, B-0379,
-   B-0380 et B-0381 placés ou triés.
+1. Le lot suivant, formé sur le backlog ouvert : T-0316 sur D-0315 ;
+   B-0473 à découper ; B-0472, sa tâche sur la règle des liens ou le
+   contrôle de la fin de tour (D-0322) ; B-0471 sur D-0318 (sa
+   spécification, puis la question qui nomme chaque test dont la valeur
+   attendue change, et les phrases sur le défilement du téléphone) ; à sa
+   clôture, B-0379, B-0380 et B-0381 placés ou triés.
+2. B-0466, sa spécification sur D-0323, dans un lot suivant du jalon.

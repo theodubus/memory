@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0324-l-agent-lance-lui-meme-la-session-suivante-mainten.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Lance une session toi meme maintenant"
+empreinte = "sha256:6f11750f04e667e81f1a9a19eb7a29e59a4465e98a77d660e70a6606abfa73ff"
