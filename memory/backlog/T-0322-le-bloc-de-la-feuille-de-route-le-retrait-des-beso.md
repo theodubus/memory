@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0322 — Le bloc de la feuille de route : le retrait des besoins sous un jalon à 3 espaces, les lignes coupées par le socle à 34 caractères, la suite sous le texte
 
-> statut : bloqué · origine : J-2026-12-20-S · besoin : B-0471 · ref : D-0318@f07a8144 · lu : backlog@ae694a60
+> statut : ouvert · origine : J-2026-12-20-S · besoin : B-0471 · ref : D-0318@f07a8144, D-0326@57d8cffc · lu : backlog@ae694a60
 
 Sur D-0318@f07a8144 (A et B2) : dans le bloc de code de
 `socle roadmap --format markdown`, le retrait des besoins sous un jalon
