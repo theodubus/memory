@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0460 — Une passation programmée ne peut pas porter l'heure de départ que l'humain demande : elle écrit l'heure qu'elle calcule
 
-> statut : ouvert · origine : J-2026-12-16-E · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · lu : backlog@61369264 · ref : T-0309
 
 Le constat 9 de chess du 16 décembre (J-2026-12-16-E) : Théo, mot pour mot,
 « Fais lancer la seance C5 apres remise a 0 ». `socle handoff write
@@ -16,4 +16,4 @@ week_ceiling` (J-2026-12-16-B).
 
 ## Satisfait quand
 
-- [ ] Une passation programmée porte l'heure de départ que l'humain demande, et la garde l'imprime avec le nom de la session ; l'heure calculée reste le défaut
+- [x] Une passation programmée porte l'heure de départ que l'humain demande, et la garde l'imprime avec le nom de la session ; l'heure calculée reste le défaut (T-0309)

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0461 — L'état redemande l'ordre de deux jalons que l'humain a mis au même rang pour les mener de front
 
-> statut : ouvert · origine : J-2026-12-16-E · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · lu : backlog@61369264 · ref : T-0310
 
 Le constat 12 de chess du 16 décembre (J-2026-12-16-E) : Théo a voulu mener de
 front deux jalons de chess, ses 4 et 9, qui n'emploient pas la
@@ -13,4 +13,4 @@ l'humain a posé est un ordre donné : de front.
 
 ## Satisfait quand
 
-- [ ] Deux jalons auxquels l'humain a donné le même rang ne se signalent plus comme un ordre à demander, ni dans l'état ni dans la feuille de route ; deux jalons sans rang le sont toujours
+- [x] Deux jalons auxquels l'humain a donné le même rang ne se signalent plus comme un ordre à demander, ni dans l'état ni dans la feuille de route ; deux jalons sans rang le sont toujours (T-0310)

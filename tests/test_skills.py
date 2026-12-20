@@ -1132,6 +1132,19 @@ class TestLaPassation(unittest.TestCase):
                    "0 if the human wrote in the session; otherwise, that of its handoff, plus one."],
         })
 
+    def test_la_borne_de_la_profondeur_de_lignee(self):
+        """T-0315 (B-0467, ADR-0146) : chez chess, la session créée à la
+        profondeur maximale de la lignée de la plateforme (8 sur 8) ne
+        pouvait ni armer ses réveils ni passer la main ; la session d'avant
+        ne la programme pas, et le récap dit de demander la reprise."""
+        self.lire({
+            "fr": ["quand la plateforme refuse de créer la session, ou la créerait au bout de sa lignée (`lineage` "
+                   "de `get_session` : `depth` + 1 = `limit`), où ni réveil ni passation ne s'arment."],
+            "en": ["when the platform refuses to create the session, or would create it at the end of its lineage "
+                   "(`lineage` of `get_session`: `depth` + 1 = `limit`), where neither a wake-up nor a handoff "
+                   "can be armed."],
+        })
+
     def test_en_session_programmee_le_rangement_programme_la_session_neuve(self):
         """T-0081, T-0182 (D-0190) : le rangement, la passation écrite avec
         `--scheduled`, commitée, poussée et retrouvée par la garde, puis
@@ -1776,6 +1789,29 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
                         self.assertGreaterEqual(marge, 0)
                     else:
                         self.assertGreaterEqual(marge, self.MARGE)
+
+    def test_la_section_dit_l_arbitrage_temporaire_et_ce_que_pour_toi_ne_porte_jamais(self):
+        """T-0311 (B-0465, C-0037) : un arbitrage « pour l'instant », ou sous
+        une condition que l'humain juge, n'écarte pas seul un sujet ; T-0312
+        (B-0462, D-0301) : « Pour toi » ne porte jamais une proposition que
+        l'humain peut ignorer, et ce que l'agent fera seul va sous
+        « Ensuite ». La section posée par l'installeur, dans les deux
+        langues."""
+        attendus = {
+            "fr": ("Un arbitrage « pour l'instant », ou sous une condition que l'humain juge, n'écarte pas seul un "
+                   "sujet : la question lui revient.",
+                   "ou « rien », jamais une proposition qu'il peut ignorer —",
+                   "ce que l'agent fera seul et ce qu'il attend"),
+            "en": ('A ruling made "for now", or under a condition the human judges, does not by itself set a '
+                   "subject aside: the question goes back to them.",
+                   'or "nothing", never a proposal they may ignore —',
+                   "what the agent will do of its own accord and what it is waiting for"),
+        }
+        for lg, phrases in attendus.items():
+            texte = " ".join(self.section(lg).split())
+            for phrase in phrases:
+                with self.subTest(langue=lg, phrase=phrase):
+                    self.assertIn(phrase, texte)
 
     def test_la_section_du_socle_laisse_sa_marge_sous_le_plafond_de_ce_depot(self):
         plafond = self.budgets["AGENTS.md"]["max_bytes"]

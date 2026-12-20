@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0462 — « Pour toi » range ce qui ne revient pas à l'humain, une proposition qu'il peut ignorer, sans que rien le voie
 
-> statut : ouvert · origine : J-2026-12-16-E · lu : backlog@61369264
+> statut : fait · origine : J-2026-12-16-E · lu : backlog@61369264 · ref : T-0312, D-0301
 
 Le constat 4 de chess (J-2026-12-16-E) : des récaps de chess ont rangé dans « Pour
 toi », plusieurs fois, ce qui ne revenait pas à l'humain, comme une
@@ -23,4 +23,4 @@ les instructions installées, pas un contrôle ; sa tâche est T-0312.
 
 ## Satisfait quand
 
-- [ ] « Pour toi » ne présente plus à l'humain une proposition qu'il peut ignorer comme un geste à faire
+- [x] « Pour toi » ne présente plus à l'humain une proposition qu'il peut ignorer comme un geste à faire (T-0312, D-0301)
