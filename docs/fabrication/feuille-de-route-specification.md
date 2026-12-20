@@ -108,7 +108,10 @@ suite de leur titre sous son texte (D-0318) :
      produit (B-0466)
 ```
 
-Un mot plus long que la place qui reste se coupe à la largeur. Le
+Un mot plus long que la place qui reste se coupe à la largeur. Les
+marques ▶ et ✓, que le téléphone dessine plus larges qu'un caractère,
+comptent pour deux dans la largeur d'une ligne, sans quoi il la recoupe
+(B-0471, ADR-0152). Le
 terminal garde ses 48 caractères et ses besoins sous le titre du jalon.
 La fin de tour, qui juge la sortie collée sous sa ligne de titre contre
 celle que la commande calcule (ADR-0125), reconnaît l'une et l'autre

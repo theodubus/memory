@@ -24,10 +24,11 @@ marque. La sortie de `socle roadmap --format markdown`, que l'agent colle
 dans la conversation et que la CI met dans son résumé, passe donc
 elle-même à la ligne à 34 caractères, chaque suite sous sa colonne ; les
 besoins d'un jalon y viennent à 3 espaces, sous le crochet de son compte,
-au lieu de s'aligner sous son titre. L'en-tête reste sur sa ligne. Le
-rendu du terminal garde ses 48 caractères. La fin de tour reconnaît la
-sortie collée coupée à 34 ou à 48, mais plus celle qui ne passait pas à
-la ligne.
+au lieu de s'aligner sous son titre. Les marques ▶ et ✓, qu'un téléphone
+dessine plus larges qu'un caractère, comptent pour deux. L'en-tête reste
+sur sa ligne. Le rendu du terminal garde ses 48 caractères. La fin de
+tour reconnaît la sortie collée coupée à 34 ou à 48, mais plus celle qui
+ne passait pas à la ligne.
 
 À faire : rien.
 

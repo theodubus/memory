@@ -53,6 +53,10 @@ RESTE = 3
 # La marque d'un besoin d'une étape dépliée : clos, servi par une tâche d'un
 # lot en cours, autre.
 CLOS, SERVI, AUTRE = "✓", "▶", "·"
+# Les marques qu'un téléphone dessine plus larges qu'un caractère, de près
+# des trois quarts : une ligne qui les porte se mesure en les comptant pour
+# deux, sans quoi il la recoupe et sa fin repart en colonne 0 (B-0471).
+LARGES = (CLOS, SERVI)
 MOIS = (a_traduire("janvier"), a_traduire("février"), a_traduire("mars"), a_traduire("avril"), a_traduire("mai"),
         a_traduire("juin"), a_traduire("juillet"), a_traduire("août"), a_traduire("septembre"),
         a_traduire("octobre"), a_traduire("novembre"), a_traduire("décembre"))
@@ -417,12 +421,15 @@ def _compte(e: Etape, largeur: int) -> str:
 
 def _plier(texte_: str, tete: str, retrait: int | None = None, largeur: int = LARGEUR) -> list[str]:
     """Un texte derrière sa tête, passé à la ligne à `largeur` : les lignes
-    qui suivent commencent sous sa première lettre, ou à `retrait`. Un mot
+    qui suivent commencent sous sa première lettre, ou à `retrait`. Une
+    marque large de la tête (`LARGES`) compte pour deux caractères. Un mot
     plus long que la place qui reste se coupe."""
     retrait = len(tete) if retrait is None else retrait
-    colonnes = max(largeur - retrait, 16)
-    lignes = textwrap.wrap(texte_, colonnes, break_on_hyphens=False) or [""]
-    return [(tete + lignes[0]).replace("\u00a0", " "), *(" " * retrait + l.replace("\u00a0", " ") for l in lignes[1:])]
+    premiere = len(tete) + sum(tete.count(m) for m in LARGES)
+    enveloppe = textwrap.TextWrapper(max(largeur, premiere + 16, retrait + 16), initial_indent="\x00" * premiere,
+                                     subsequent_indent=" " * retrait, break_on_hyphens=False)
+    lignes = enveloppe.wrap(texte_) or ["\x00" * premiere]
+    return [(tete + lignes[0][premiere:]).replace("\u00a0", " "), *(l.replace("\u00a0", " ") for l in lignes[1:])]
 
 
 def _nomme(e: memoire.Entree) -> str:

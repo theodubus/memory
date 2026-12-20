@@ -23,7 +23,9 @@ mark. The output of `socle roadmap --format markdown`, which the agent
 pastes into the conversation and the CI puts in its summary, therefore
 wraps by itself at 34 characters, each continuation under its column; a
 milestone's needs come 3 spaces in, under the bracket of its count,
-instead of aligned under its title. The heading stays on its line. The
+instead of aligned under its title. The marks ▶ and ✓, which a phone
+draws wider than one character, count as two. The heading stays on its
+line. The
 terminal rendering keeps its 48 characters. The end of turn recognizes
 the pasted output wrapped at 34 or at 48, but no longer the one that did
 not wrap.

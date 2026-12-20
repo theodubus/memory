@@ -651,6 +651,25 @@ class TestLaForme(unittest.TestCase):
         self.assertEqual(bloc[0], "La suite d'un-projet-au-nom-bien-plus-long-que-la-ligne — 27 novembre")
         self.assertTrue(all(len(l) <= suite.BLOC for l in bloc[1:]), bloc)
 
+    def test_une_marque_large_compte_pour_deux_dans_la_largeur_du_bloc(self):
+        """B-0471 : le téléphone de Théo dessine ▶ et ✓ plus larges qu'un
+        caractère ; une ligne de 34 caractères qui porte l'une passait sa
+        fin en colonne 0. Elle se mesure en la comptant pour deux ; « · »
+        compte pour un."""
+        titre = "Aaaa bbbb cccc ddddd"
+        mem = memoire_de(titree("B-0002", titre), titree("B-0003", titre),
+                         entree("T-0001", "en cours", meta="besoin : B-0002"),
+                         entree("L-0001", "en cours", meta="après : T-0001"),
+                         entree("JA-0001", meta="après : B-0002, B-0003"))
+        bloc = suite.markdown(suite.calculer(mem)).splitlines()[1:-1]
+        servi, autre = f"   ▶ {titre} (B-0002)", f"   · {titre} (B-0003)"
+        self.assertEqual((len(servi), len(autre)), (suite.BLOC, suite.BLOC))
+        self.assertNotIn(servi, bloc)
+        self.assertEqual(bloc[bloc.index("   ▶ Aaaa bbbb cccc") + 1], "     ddddd (B-0002)")
+        self.assertIn(autre, bloc)
+        self.assertTrue(all(len(l) + sum(l.count(m) for m in suite.LARGES) <= suite.BLOC for l in bloc), bloc)
+        self.assertEqual(suite.LARGES, ("✓", "▶"))
+
     def test_l_en_tete_nomme_le_projet_et_le_jour(self):
         s = suite.calculer(memoire_de(entree("B-0001")))
         self.assertEqual(suite.entete("calc", JOUR), "La suite de calc — 27 novembre")
