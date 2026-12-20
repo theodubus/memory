@@ -949,6 +949,55 @@ class TestLesEtapes(Depots):
                                   etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
                                   etape("chaine", suite=1)])
 
+    def test_le_commit_de_la_passation_nomme_sa_session_la_reprise_demandee_archive_sa_chaine(self):
+        """T-0317 (B-0469, D-0313) : le commit qui a écrit la passation nomme,
+        dans son trailer `Claude-Session`, la session cloud qui l'a écrite ;
+        la garde imprime après la chaîne l'archivage de la chaîne qui l'a
+        écrite, cette session nommée, en français et en anglais, la
+        passation sur sa branche comme fusionnée. Sans ce trailer, ou quand
+        c'est la session en cours, les étapes d'avant."""
+        passation.ecrire(self.projet(self.partante), attente="la CI du commit de tête", maintenant=HEURE)
+        self.tete = commiter(self.partante, "la passation\n\nClaude-Session: https://claude.ai/code/session_01Avant",
+                             {}, date=PASSEE)
+        git(self.partante, "push", "-q", "origin", "travail")
+        neuve = self.clone("neuve")
+        avant = [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
+                 etape("prune"), etape("chaine", suite=1)]
+        with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Neuve"}):
+            self.assertEqual(sessions.du_commit(neuve, self.tete), "session_01Avant")
+            self.assertEtapes(neuve, avant + [etape("chaine-d-avant", session="session_01Avant")])
+            for langue, morceaux in (
+                    ("fr", ("Demandée par l'humain, la reprise archive (`archive_session`) la chaîne qui a écrit la "
+                            "passation", "d'abord sa session, session_01Avant, si elle ne travaille pas",
+                            "`completed`, ou `blocked`", "sans travail non poussé (`unpushed_work`)",
+                            "(`list_triggers`)", "de créatrice en créatrice (`parent_session_id` de `get_session`)")),
+                    ("en", ("Asked for by the human, the resumption archives (`archive_session`) the chain that "
+                            "wrote the handoff", "first its session, session_01Avant, if it is not working",
+                            "`completed`, or `blocked`", "with no unpushed work (`unpushed_work`)",
+                            "(`list_triggers`)", "from creator to creator (`parent_session_id` of `get_session`)"))):
+                with messages.dans(langue):
+                    trouvee = self.trouver(neuve)
+                    texte = passation.etapes(self.projet(neuve), trouvee.passation, trouvee.verdict)[-1]
+                for morceau in morceaux:
+                    with self.subTest(langue=langue, morceau=morceau):
+                        self.assertIn(morceau, texte)
+        # La session en cours, qui reprendrait sa propre passation, ne
+        # s'archive pas.
+        with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Avant"}):
+            self.assertIsNone(sessions.du_commit(neuve, self.tete))
+            self.assertEtapes(neuve, avant)
+        # Fusionnée, la passation se lit dans la branche par défaut ; le
+        # commit qui l'a écrite nomme toujours sa session.
+        self.fusionner(supprimer=True)
+        with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Neuve"}):
+            git(neuve, "fetch", "-q", "--prune", "origin")
+            git(neuve, "checkout", "-q", "--detach", "origin/main")
+            self.assertEtapes(neuve, [etape("branche-par-defaut", defaut="origin/main"),
+                                      etape("premier-commit", chemin="memory/handoff.md"), etape("prune"),
+                                      etape("chaine", suite=1), etape("chaine-d-avant", session="session_01Avant")])
+        # Sans trailer, les étapes d'avant.
+        self.assertIsNone(sessions.du_commit(neuve, git(neuve, "rev-parse", "origin/main~1").strip()))
+
     def test_le_depot_a_son_adresse_la_reprise_passe_a_coche_ses_sessions_terminees(self):
         """T-0295 (B-0446) : la reprise fait passer à ✅ les sessions
         terminées du projet dont le nom dit encore ✋ ou ▶️, en ne changeant
@@ -1052,7 +1101,8 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
         self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
                                           "partir-de-la-reference", "autre-branche", "premier-commit",
-                                          "prune-apres-fusion", "prune", "chaine", "renommer", "reveils"])
+                                          "prune-apres-fusion", "prune", "chaine", "chaine-d-avant", "renommer",
+                                          "reveils"])
         self.assertEqual(list(anglais), list(francais))
         for cle, texte in francais.items():
             with self.subTest(cle=cle):

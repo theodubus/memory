@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0317 — Une reprise que l'humain demande archive les sessions finies de la chaîne qui a écrit la passation
 
-> statut : ouvert · origine : J-2026-12-19-J · besoin : B-0469 · ref : D-0313@a61e42d2 · lu : backlog@01482dd6
+> statut : fait · origine : J-2026-12-19-J · besoin : B-0469 · ref : D-0313@a61e42d2, J-2026-12-20-D · lu : backlog@01482dd6
 
 Un commit, sur la réponse de Théo à la question qui nomme le test dont la
 valeur attendue change : `test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres`
@@ -20,5 +20,5 @@ valeur attendue ne bouge. Une ADR ; une note de version.
 
 ## Fait quand
 
-- [ ] Un test voit la garde, sur une passation dont le commit nomme sa session, imprimer après `chaine` l'archivage de la chaîne qui l'a écrite, cette session nommée, en français et en anglais ; sans ce trailer, les étapes d'avant
-- [ ] Le test des conditions d'archivage de la session réveillée par sa tâche programmée passe inchangé
+- [x] Un test voit la garde, sur une passation dont le commit nomme sa session, imprimer après `chaine` l'archivage de la chaîne qui l'a écrite, cette session nommée, en français et en anglais ; sans ce trailer, les étapes d'avant
+- [x] Le test des conditions d'archivage de la session réveillée par sa tâche programmée passe inchangé
