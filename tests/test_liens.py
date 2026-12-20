@@ -92,6 +92,38 @@ class TestLiensDuDepot(unittest.TestCase):
         self.assertEqual(url, f"{DEPOT}/blob/{self.main}/docs/a.md")
         self.assertEqual(avertissement, "")
 
+    def test_la_page_de_modification_d_un_fichier_de_la_branche_par_defaut(self):
+        """B-0476 (ADR-0150) : `socle url --edit` donne la page où l'humain
+        écrit le fichier ; un fichier que la branche par défaut distante n'a
+        pas n'en reçoit aucune."""
+        self.assertEqual(liens.page_de_modification(self.projet, ".socle/policy.toml"),
+                         (f"{DEPOT}/edit/main/.socle/policy.toml", ""))
+        url, pourquoi = liens.page_de_modification(self.projet, "docs/b.md")
+        self.assertIsNone(url)
+        self.assertIn("absent de la branche par défaut distante", pourquoi)
+
+    def test_pour_toi_donne_la_branche_et_le_fichier_avec_leur_lien(self):
+        """B-0472, B-0476 (ADR-0150) : Théo cherchait la page des branches et
+        le fichier à régler que le récap lui nommait sans lien."""
+        def message(pour_toi):
+            return f"Voir `docs/a.md`.\n\nPour toi : {pour_toi}\nEnsuite : relire `docs/b.md`."
+
+        nus = message("régler `.socle/policy.toml:2`, puis supprimer la branche distante `claude/vieille`.")
+        constats = liens.sans_lien_pour_toi(self.projet, nus, DEPOT)
+        self.assertEqual(len(constats), 2, constats)
+        self.assertIn(f"`claude/vieille`) : donner {DEPOT}/branches", constats[0])
+        self.assertIn("`.socle/policy.toml` nommé dans « Pour toi » sans son lien", constats[1])
+        self.assertIn("socle url --edit .socle/policy.toml", constats[1])
+        # Le contrôle des liens de la fin de tour les porte.
+        self.assertTrue(set(constats) <= set(liens.problemes(self.projet, nus)[0]))
+        lies = message(f"régler `.socle/policy.toml` ({DEPOT}/edit/main/.socle/policy.toml), puis supprimer la "
+                       f"branche distante `claude/vieille` ({DEPOT}/branches).")
+        self.assertEqual(liens.sans_lien_pour_toi(self.projet, lies, DEPOT), [])
+        # Un permalien vaut aussi ; hors de « Pour toi », rien n'est exigé.
+        self.assertEqual(liens.sans_lien_pour_toi(
+            self.projet, message(f"lire `docs/a.md` ({DEPOT}/blob/{self.main}/docs/a.md)."), DEPOT), [])
+        self.assertEqual(liens.sans_lien_pour_toi(self.projet, message("rien."), DEPOT), [])
+
     def test_permalien_a_la_branche_distante_du_meme_nom(self):
         """B-0134 : une branche repartie de `origin/main` le suit ; ses
         fichiers se poussent sous son nom, et le permalien les y trouve."""
