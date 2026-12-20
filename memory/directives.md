@@ -433,3 +433,14 @@ supprimer par leur nom seul ; ici, https://github.com/theodubus/memory/branches.
 — D-0319, sur la question de la revue de cap 21 qui lui demandait de
 garder le prompt à copier de C-0003@1acbfaaf ou de passer l'atelier en session
 programmée par défaut. Lève C-0003@1acbfaaf.
+
+## C-0043 — Une action sur GitHub donnée à l'humain vient avec le lien du fichier qu'elle touche
+
+> statut : en vigueur · source : J-2026-12-20-U · date : 2026-12-20
+
+> Tu m'as encore donné une action github a faire sans donner de lien, c'est pénible pour moi d'aller chercher le fichier correspondant
+
+— J-2026-12-20-U, sur le récap qui lui faisait régler la politique de
+l'atelier (T-0319) sans le lien du fichier ; ici, sa page de
+modification, https://github.com/theodubus/memory/edit/main/.socle/policy.toml.
+Elle généralise C-0041@f39ac7aa, la page des branches.

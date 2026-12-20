@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0321 — Le récap qui donne à l'humain une branche à supprimer la donne avec le lien de la page des branches du dépôt, que l'état imprime déjà
 
-> statut : ouvert · origine : J-2026-12-20-S · besoin : B-0472 · ref : D-0322@f91c0eee, C-0041@f39ac7aa · lu : backlog@ae694a60
+> statut : fait · origine : J-2026-12-20-S · besoin : B-0472 · ref : D-0322@f91c0eee, C-0041@f39ac7aa, ce commit · lu : backlog@ae694a60
 
 Un commit, sur D-0322@f91c0eee : l'état imprime déjà la page des
 branches sous chaque branche à supprimer (B-0112) ; le lien se perd
@@ -13,4 +13,4 @@ branche à supprimer sans ce lien. Une note de version.
 
 ## Fait quand
 
-- [ ] Un test : un projet installé dit à son agent, ou le contrôle de la fin de tour lui rappelle, de donner une branche à supprimer avec le lien de la page des branches du dépôt
+- [x] Un test : un projet installé dit à son agent, ou le contrôle de la fin de tour lui rappelle, de donner une branche à supprimer avec le lien de la page des branches du dépôt
