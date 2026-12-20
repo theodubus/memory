@@ -20,9 +20,12 @@ besoin du jalon en court fait la moitié de l'écran » (J-2026-12-20-G). Avant 
 recoupée de même vers 35 (B-0470@d823e1ff). Théo dit avoir désactivé
 « wrap long lines » dans les réglages de l'application, sans effet ici.
 
-La conception n'est pas tranchée : la question d'intention se pose à
-Théo (une largeur à celle du téléphone mesurée, des retraits plus
-courts, ou les deux), avant la spécification.
+L'intention est tranchée (D-0318@f07a8144, J-2026-12-20-I) : dans le
+bloc de code, le retrait des besoins sous un jalon passe à 3 espaces, au
+lieu de s'aligner sous son titre, et le socle coupe lui-même les lignes à
+34 caractères, la suite sous le texte. Le lot qui le prend écrit la
+spécification d'abord, puis nomme à Théo chaque test dont la valeur
+attendue change.
 
 ## Satisfait quand
 
