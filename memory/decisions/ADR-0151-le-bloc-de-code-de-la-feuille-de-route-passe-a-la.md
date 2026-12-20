@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0151 — Le bloc de code de la feuille de route passe à la ligne à 34 caractères, la suite sous sa colonne, les besoins d'un jalon à 3 espaces ; le terminal garde 48
 
-> statut : acceptée · date : 2026-12-20 · validation : D-0318@f07a8144 · source : B-0471@ff2a4b8b, T-0322@14255050, D-0326@57d8cffc, ADR-0147@63e3ca40, ADR-0125@3e50944c, C-0019@d9242bea · lu : decisions@47c29992
+> statut : remplacée · date : 2026-12-20 · validation : D-0318@f07a8144 · source : B-0471@ff2a4b8b, T-0322@14255050, D-0326@57d8cffc, ADR-0147@63e3ca40, ADR-0125@3e50944c, C-0019@d9242bea · lu : decisions@47c29992 · remplacée-par : ADR-0153
 
 ## Contexte
 
