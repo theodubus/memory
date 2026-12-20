@@ -16,3 +16,10 @@ question à Théo qui nomme chaque valeur attendue qui change.
 ### Passe 1 — 2026-12-20
 
 Commits : 52b7bb2a..349f1bce
+
+Préparée, sans relecteur : le correctif 0fbbc5f9 est venu avant lui, et
+la passe 2 relit le tout (J-2026-12-20-AC).
+
+### Passe 2 — 2026-12-20
+
+Commits : 52b7bb2a..c5cefa3a
