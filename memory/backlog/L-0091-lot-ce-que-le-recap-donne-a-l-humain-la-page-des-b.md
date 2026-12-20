@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0091 — Lot — ce que le récap donne à l'humain : la page des branches avec la branche à supprimer, et la feuille de route lisible sur son téléphone
 
-> statut : ouvert · origine : J-2026-12-20-S · après : T-0321, T-0322 · lu : backlog@ae694a60
+> statut : ouvert · origine : J-2026-12-20-S · après : T-0321, T-0323, T-0322 · lu : backlog@ae694a60
 
 Deux retours de Théo sur ce que le récap de l'agent lui donne à lire
 dans la conversation, deux gênes qu'il nomme (B-0472, B-0471) : la

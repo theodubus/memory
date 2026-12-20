@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0325-mener-un-petit-lot-dans-les-12-de-la-semaine-qui-r.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Tu as de quoi faire un petit lot dans les 12% semaine restants ? (Ici ou nouvelle session)"
+empreinte = "sha256:0f6dca75719cef088f5af8b00a0e9bccf639ab6ce130b49898d61fc7d8028e1f"
