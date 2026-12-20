@@ -63,3 +63,6 @@ allowed = []
 
 # [private]
 # mode = "compagnon"   # ou "chiffre" — jalon 7
+
+[handoff]
+week_ceiling = 85
