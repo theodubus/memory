@@ -84,7 +84,9 @@ Les besoins à découper et ceux à fermer restent à l'état
 aujourd'hui, hors d'une citation entre guillemets ou d'un code en ligne ;
 cette tête se coupe au-delà de 72 caractères, d'un « … ». Dans le
 terminal, une ligne passe à la suivante à 48 caractères, sous sa propre
-colonne ; l'identifiant reste collé au dernier mot du titre.
+colonne ; l'identifiant reste collé au dernier mot du titre, sauf quand
+les deux ne tiennent plus d'un morceau sur une ligne : l'identifiant passe
+alors seul à la suivante, plutôt que de couper le mot.
 
 **Le bloc de code** se lit sur un téléphone, que l'application ne fait
 pas défiler : elle coupe chaque ligne à sa largeur, environ 34
@@ -99,14 +101,19 @@ suite de leur titre sous son texte (D-0318) :
 
 ```text
 1. [111/116] Jalon — la mise à
-             jour de chess d'un…
-             (JA-0006)
+             jour de chess d'un
+             coup, puis les
+             corrections du
+             socl… (JA-0006)
    ✓ 111 besoins clos
    · La revue de cap dans le
      produit (B-0466)
 ```
 
-Un mot plus long que la place qui reste se coupe à la largeur. Le
+Un mot plus long que la place qui reste se coupe à la largeur. Les
+marques ▶ et ✓, que le téléphone dessine plus larges qu'un caractère,
+comptent pour deux dans la largeur d'une ligne, sans quoi il la recoupe
+(B-0471, ADR-0152). Le
 terminal garde ses 48 caractères et ses besoins sous le titre du jalon.
 La fin de tour, qui juge la sortie collée sous sa ligne de titre contre
 celle que la commande calcule (ADR-0125), reconnaît l'une et l'autre
