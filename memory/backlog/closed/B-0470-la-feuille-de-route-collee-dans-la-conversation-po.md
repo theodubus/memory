@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0470 — La feuille de route collée dans la conversation porte des retours à la ligne à 48 caractères, que l'application recoupe sur un téléphone : l'humain préfère la faire défiler
 
-> statut : ouvert · origine : J-2026-12-19-J · ref : J-2026-12-19-H, J-2026-12-19-I, D-0228 · lu : backlog@380ac451
+> statut : fait · origine : J-2026-12-19-J · ref : J-2026-12-19-H, J-2026-12-19-I, D-0228, T-0318 · lu : backlog@380ac451
 
 Le constat 25 de chess (`docs/fabrication/chess/retours-2026-12-19.md`),
 que Théo relève lui-même, chez chess et ici, le 19 décembre : une gêne
@@ -38,5 +38,5 @@ demandée.
 
 ## Satisfait quand
 
-- [ ] La feuille de route au format `markdown` ne porte aucun retour à la ligne au milieu d'une entrée : chaque entrée tient sur sa ligne, que l'application fait défiler
-- [ ] Le rendu du terminal garde sa largeur
+- [x] La feuille de route au format `markdown` ne porte aucun retour à la ligne au milieu d'une entrée : chaque entrée tient sur sa ligne, que l'application fait défiler
+- [x] Le rendu du terminal garde sa largeur

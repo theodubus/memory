@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0469 — Une reprise que l'humain demande n'archive pas les sessions finies de la chaîne d'avant : seule la session réveillée par sa tâche programmée remonte sa chaîne
 
-> statut : ouvert · origine : J-2026-12-19-J · ref : B-0441 · lu : backlog@380ac451
+> statut : fait · origine : J-2026-12-19-J · ref : B-0441, T-0317 · lu : backlog@380ac451
 
 Le constat 24 de chess (`docs/fabrication/chess/retours-2026-12-19.md`),
 vu en usage réel le 18 décembre, et que Théo a relevé lui-même chez
@@ -34,5 +34,5 @@ qu'une tâche programmée vise reste, et la session qui reprend se garde.
 
 ## Satisfait quand
 
-- [ ] Après une reprise que l'humain demande sur une passation, les sessions finies de la chaîne qui l'a écrite sont archivées, aux conditions de la reprise programmée
-- [ ] Une session qui travaille, a du travail non poussé ou qu'une tâche programmée vise n'est toujours pas archivée
+- [x] Après une reprise que l'humain demande sur une passation, les sessions finies de la chaîne qui l'a écrite sont archivées, aux conditions de la reprise programmée
+- [x] Une session qui travaille, a du travail non poussé ou qu'une tâche programmée vise n'est toujours pas archivée

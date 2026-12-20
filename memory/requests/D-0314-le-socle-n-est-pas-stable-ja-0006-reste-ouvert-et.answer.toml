@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0314-le-socle-n-est-pas-stable-ja-0006-reste-ouvert-et.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-20"
+canal = "conversation"
+citation = "Socle sable : tu vois bien que non, en plus il reste des elements dans le jalon 6, ça sert a rien de me le demander"
+empreinte = "sha256:0c706564e92aa9e836eb494c9931b9965d83ba5e050c65d6d43e826bf2ea6be4"

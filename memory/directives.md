@@ -420,3 +420,22 @@ le rythme de C-0006@9442eb95.
 — D-0309, sur la recommandation de l'agent : la revue de cap tous les
 cinq lots, et à la clôture d'un jalon, à la place des trois lots de
 C-0006@9442eb95, levée ; son rôle, le fond aussi (C-0038@f34b7bc2).
+
+## C-0040 — La question du socle stable ne se pose pas tant que JA-0006 garde des besoins ouverts
+
+> statut : en vigueur · source : D-0314, J-2026-12-20-F · date : 2026-12-20
+
+> Socle sable : tu vois bien que non, en plus il reste des elements dans le jalon 6, ça sert a rien de me le demander
+
+— D-0314, sur la question que C-0035@3e1f2526 fait poser après chaque
+tour de retours des pilotes : elle attend que JA-0006 n'ait plus de
+besoin ouvert.
+
+## C-0041 — Une branche donnée à supprimer vient avec le lien de la page des branches du dépôt
+
+> statut : en vigueur · source : J-2026-12-20-F · date : 2026-12-20
+
+> Tu as (encore) oublié de me donner la page des branches en me disant de supprimer, c'est une gene deja signalée chez chess (et ici aussi je crois)
+
+— J-2026-12-20-F, sur le récap qui lui donnait deux branches à
+supprimer par leur nom seul ; ici, https://github.com/theodubus/memory/branches.
