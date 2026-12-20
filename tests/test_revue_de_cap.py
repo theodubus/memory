@@ -16,7 +16,7 @@ from pathlib import Path
 from socle import config, direction, installer as installeur, memory as memoire, state as etat
 from socle.checks_ratchet import assouplissements
 from socle.checks_skills import DU_SOCLE
-from tests.test_ordre import sujet
+from tests.test_ordre import memoire_de, sujet
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 SKILL = "socle-direction-review"
@@ -234,6 +234,85 @@ class TestProjetInstalle(unittest.TestCase):
         self.poser_revue("L-0002")
         texte = direction.dossier(config.Projet.charger(self.racine))
         self.assertIn("le commit qui l'a écrite : introuvable", texte)
+
+
+class TestPartCalculee(unittest.TestCase):
+    """T-0326 : la part calculée, une mesure par test, entre la mémoire du
+    commit de la dernière revue (`avant`) et celle d'aujourd'hui."""
+
+    def part(self, avant: list[str], apres: list[str]) -> direction.Part:
+        return direction.part_calculee(memoire_de(*avant), memoire_de(*apres))
+
+    def test_entrees_ouvertes_et_closes_par_forme(self):
+        p = self.part([sujet("B-0001"), sujet("T-0001", besoin="B-0001"), sujet("T-0003", "fait", besoin="B-0001")],
+                      [sujet("B-0001", "fait"), sujet("T-0001", "fait", besoin="B-0001"),
+                       sujet("T-0003", "fait", besoin="B-0001"), sujet("B-0002"),
+                       sujet("T-0002", "abandonné", besoin="B-0002"), sujet("L-0001", "fait", apres="T-0001")])
+        self.assertEqual(p.ouvertes, {"B": ["B-0002"], "T": ["T-0002"], "L": ["L-0001"], "JA": []})
+        # T-0003, close avant la revue, ne compte pas.
+        self.assertEqual(p.faites, {"B": ["B-0001"], "T": ["T-0001"], "L": ["L-0001"], "JA": []})
+        self.assertEqual(p.abandonnees, {"B": [], "T": ["T-0002"], "L": [], "JA": []})
+
+    def test_besoins_rouverts(self):
+        p = self.part([sujet("B-0001", "fait"), sujet("B-0002", "fait"), sujet("B-0003")],
+                      [sujet("B-0001"), sujet("B-0002", "fait"), sujet("B-0003"), sujet("B-0004")])
+        self.assertEqual(p.rouverts, ["B-0001"])
+
+    def test_lots_repousses(self):
+        p = self.part([sujet("L-0001"), sujet("L-0002", "en cours"), sujet("L-0003")],
+                      [sujet("L-0001"), sujet("L-0002", "en cours"), sujet("L-0003", "fait"), sujet("L-0004")])
+        self.assertEqual(p.lots_repousses, ["L-0001", "L-0002"])
+
+    def test_taches_passees_d_un_lot_a_un_autre(self):
+        taches = [sujet("B-0001"), sujet("T-0001", besoin="B-0001"), sujet("T-0002", besoin="B-0001")]
+        p = self.part(taches + [sujet("L-0001", apres="T-0001, T-0002")],
+                      taches + [sujet("L-0001", apres="T-0002"), sujet("L-0002", apres="T-0001")])
+        self.assertEqual(p.taches_deplacees, [("T-0001", "L-0001", "L-0002")])
+
+    def test_la_reserve_qui_grossit(self):
+        jalon = sujet("JA-0001", apres="B-0001")
+        p = self.part([jalon, sujet("B-0001"), sujet("B-0002")],
+                      [jalon, sujet("B-0001"), sujet("B-0002"), sujet("B-0003"), sujet("B-0004")])
+        self.assertEqual((p.reserve_avant, p.reserve_apres), (["B-0002"], ["B-0002", "B-0003", "B-0004"]))
+        self.assertEqual((p.entres_en_reserve, p.sortis_de_reserve), (["B-0003", "B-0004"], []))
+
+    def test_les_lignes_de_la_part_comptent_et_plafonnent_les_identifiants(self):
+        besoins = [sujet(f"B-{n:04d}") for n in range(1, 13)]
+        lignes = direction.lignes_de_la_part(self.part([], besoins))
+        self.assertIn("- entrées ouvertes : 12 (besoins 12)", lignes)
+        self.assertIn("- entrées closes : 0 faites, 0 abandonnées", lignes)
+        self.assertIn("- la réserve : 0 besoin(s) alors, 12 aujourd'hui ; entrés : 12 — B-0001, B-0002, B-0003, "
+                      "B-0004, B-0005, B-0006, B-0007, B-0008, B-0009, B-0010, et 2 autre(s) ; sortis : 0", lignes)
+
+
+class TestLeDossierPorteLaPart(TestProjetInstalle):
+    def test_le_dossier_porte_la_part_depuis_le_commit_de_la_derniere_revue(self):
+        self.poser_lots(2)
+        (self.backlog / "B-0001-essai.md").write_text(sujet("B-0001", "fait"))
+        self.poser_revue("L-0002")
+        self.commiter()
+        (self.backlog / "B-0001-essai.md").write_text(sujet("B-0001"))
+        (self.backlog / "B-0002-essai.md").write_text(sujet("B-0002"))
+        (self.backlog / "L-0003-essai.md").write_text(sujet("L-0003", "fait"))
+        texte = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("## La part calculée", texte)
+        self.assertIn("comparé à celui du commit de la dernière revue", texte)
+        self.assertIn("- entrées ouvertes : 2 (besoins 1, lots 1)", texte)
+        self.assertIn("- entrées closes : 1 (lots 1) faites, 0 abandonnées", texte)
+        self.assertIn("- besoins rouverts, clos alors et ouverts aujourd'hui : 1 — B-0001", texte)
+        self.assertIn("- la réserve : 0 besoin(s) alors, 2 aujourd'hui ; entrés : 2 — B-0001, B-0002", texte)
+
+    def test_la_premiere_revue_compare_a_une_memoire_vide(self):
+        self.poser_lots(2)
+        texte = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("comparé à une mémoire vide : c'est la première revue", texte)
+        self.assertIn("- entrées ouvertes : 2 (lots 2)", texte)
+
+    def test_le_commit_introuvable_compare_a_une_memoire_vide_et_le_dit(self):
+        self.poser_lots(2)
+        self.poser_revue("L-0001")
+        texte = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("comparé à une mémoire vide : le commit de la dernière revue est introuvable", texte)
 
 
 if __name__ == "__main__":

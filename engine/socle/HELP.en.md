@@ -272,10 +272,12 @@ batches, the `[direction_review] every_batches` setting of the
 guardrails, the state says the direction review is due; it is also held
 when a milestone closes, or when you ask for it. A reviewer without
 context receives its file (`python3 .socle/socle direction`): the window
-since the last review, the files where the project writes its goal, and
-the commands for the rest. It judges whether the effort goes towards that
-goal, and the substance: loops from one batch to the next, blind spots,
-improvements nobody proposes. It returns at most three suggestions, with
+since the last review, what changed in the backlog since then (entries
+opened and closed, needs reopened, batches pushed back, the reserve), the
+files where the project writes its goal, and the commands for the rest.
+It judges whether the effort goes towards that goal, and the substance:
+loops from one batch to the next, blind spots, improvements nobody
+proposes. It returns at most three suggestions, with
 their evidence, that the agent checks and then gives you: you keep or set
 aside each one, and nothing enters the backlog without your agreement.
 The review's journal entry carries the `direction-review` field, from

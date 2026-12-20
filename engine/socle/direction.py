@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from socle import config, language as langue, memory as memoire, utils as outils
-from socle.messages import trad
+from socle.messages import a_traduire, trad
 
 
 # Les lots clos de la fenêtre que le dossier nomme, les plus récents : au-delà,
@@ -85,6 +85,110 @@ def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
     return res
 
 
+# Les formes du backlog, dans l'ordre où la part calculée les compte.
+FORMES = ("B", "T", "L", "JA")
+NOMS_DES_FORMES = {"B": a_traduire("besoins"), "T": a_traduire("tâches"), "L": a_traduire("lots"),
+                   "JA": a_traduire("jalons")}
+# Les identifiants qu'une mesure nomme, au plus : au-delà, son nombre.
+IDS_MONTRES = 10
+
+
+@dataclass(frozen=True)
+class Part:
+    """La part calculée de la revue de cap (T-0326) : ce qui a changé dans le
+    backlog entre la mémoire du commit de la dernière revue et celle
+    d'aujourd'hui, chaque mesure par identifiants."""
+
+    ouvertes: dict[str, list[str]]
+    faites: dict[str, list[str]]
+    abandonnees: dict[str, list[str]]
+    rouverts: list[str]
+    lots_repousses: list[str]
+    taches_deplacees: list[tuple[str, str, str]]
+    reserve_avant: list[str]
+    reserve_apres: list[str]
+
+    @property
+    def entres_en_reserve(self) -> list[str]:
+        return [i for i in self.reserve_apres if i not in self.reserve_avant]
+
+    @property
+    def sortis_de_reserve(self) -> list[str]:
+        return [i for i in self.reserve_avant if i not in self.reserve_apres]
+
+
+def _backlog(mem: memoire.Memoire) -> dict[str, memoire.Entree]:
+    """Les entrées du backlog d'une mémoire, archivées et basculées à part,
+    comme la feuille de route les lit."""
+    return memoire.Graphe(mem).entrees
+
+
+def _lot_des_taches(entrees: dict[str, memoire.Entree]) -> dict[str, str]:
+    """Le lot de chaque tâche, celui dont l'`après` la nomme."""
+    return {d: i for i, e in sorted(entrees.items()) if memoire.est_lot(e)
+            for d in memoire.dependances(e) if memoire.type_d_id(d) == "T"}
+
+
+def part_calculee(avant: memoire.Memoire, apres: memoire.Memoire) -> Part:
+    """Ce qui a changé dans le backlog entre deux mémoires, `avant` celle du
+    commit de la dernière revue, vide pour la première : les entrées
+    ouvertes et closes, par forme ; les besoins rouverts ; les lots
+    repoussés, ouverts alors et toujours ouverts ; les tâches passées d'un
+    lot à un autre ; la réserve, alors et aujourd'hui."""
+    a, b = _backlog(avant), _backlog(apres)
+    clos = memoire.BACKLOG_CLOS
+
+    def par_forme(ids) -> dict[str, list[str]]:
+        ids = list(ids)
+        return {f: sorted(i for i in ids if b[i].type == f) for f in FORMES}
+
+    ouvertes = [i for i in b if i not in a]
+    closes = [i for i in b if b[i].statut in clos and (i not in a or a[i].statut not in clos)]
+    lots_a, lots_b = _lot_des_taches(a), _lot_des_taches(b)
+    return Part(
+        ouvertes=par_forme(ouvertes),
+        faites=par_forme(i for i in closes if b[i].statut == "fait"),
+        abandonnees=par_forme(i for i in closes if b[i].statut == "abandonne"),
+        rouverts=sorted(i for i in b if memoire.est_besoin(b[i]) and b[i].statut not in clos
+                        and i in a and a[i].statut in clos),
+        lots_repousses=sorted(i for i in b if memoire.est_lot(b[i]) and b[i].statut not in clos
+                              and i in a and a[i].statut not in clos),
+        taches_deplacees=sorted((t, lots_a[t], lots_b[t]) for t in lots_b if t in lots_a and lots_a[t] != lots_b[t]),
+        reserve_avant=sorted(e.id for e in memoire.reserve(memoire.Graphe(avant))),
+        reserve_apres=sorted(e.id for e in memoire.reserve(memoire.Graphe(apres))),
+    )
+
+
+def _ids(ids: list[str]) -> str:
+    """Un nombre, puis ses identifiants, les `IDS_MONTRES` premiers."""
+    if not ids:
+        return "0"
+    reste = trad(", et {n} autre(s)", n=len(ids) - IDS_MONTRES) if len(ids) > IDS_MONTRES else ""
+    return f"{len(ids)} — {', '.join(ids[:IDS_MONTRES])}{reste}"
+
+
+def _par_forme(mesure: dict[str, list[str]]) -> str:
+    total = sum(len(v) for v in mesure.values())
+    detail = ", ".join(f"{trad(NOMS_DES_FORMES[f])} {len(mesure[f])}" for f in FORMES if mesure[f])
+    return f"{total} ({detail})" if detail else "0"
+
+
+def lignes_de_la_part(part: Part) -> list[str]:
+    """La part calculée telle que le dossier la donne, une mesure par ligne."""
+    return [
+        trad("- entrées ouvertes : {n}", n=_par_forme(part.ouvertes)),
+        trad("- entrées closes : {faites} faites, {abandonnees} abandonnées", faites=_par_forme(part.faites),
+             abandonnees=_par_forme(part.abandonnees)),
+        trad("- besoins rouverts, clos alors et ouverts aujourd'hui : {ids}", ids=_ids(part.rouverts)),
+        trad("- lots repoussés, ouverts alors et toujours ouverts : {ids}", ids=_ids(part.lots_repousses)),
+        trad("- tâches passées d'un lot à un autre : {ids}",
+             ids=_ids([f"{t} ({x} → {y})" for t, x, y in part.taches_deplacees])),
+        trad("- la réserve : {avant} besoin(s) alors, {apres} aujourd'hui ; entrés : {entres} ; sortis : {sortis}",
+             avant=len(part.reserve_avant), apres=len(part.reserve_apres), entres=_ids(part.entres_en_reserve),
+             sortis=_ids(part.sortis_de_reserve)),
+    ]
+
+
 def dossier(projet: config.Projet) -> str:
     """Ce que reçoit le relecteur de la revue de cap, qui n'a pas la
     conversation, en Markdown."""
@@ -108,6 +212,18 @@ def dossier(projet: config.Projet) -> str:
     if len(ids) > LOTS_MONTRES:
         liste = trad("… {liste}", liste=liste)
     s.append(trad("Lots clos depuis : {n}{liste}.", n=len(clos), liste=f" — {liste}" if ids else ""))
+    s += ["", trad("## La part calculée"), ""]
+    avant = memoire.Memoire(projet.racine, None)
+    if revue is None:
+        s.append(trad("Le backlog d'aujourd'hui, comparé à une mémoire vide : c'est la première revue."))
+    elif revue.commit is None:
+        s.append(trad("Le backlog d'aujourd'hui, comparé à une mémoire vide : le commit de la dernière revue est "
+                      "introuvable."))
+    else:
+        avant = memoire.Memoire.charger(projet.racine, rev=revue.commit)
+        s.append(trad("Le backlog d'aujourd'hui, comparé à celui du commit de la dernière revue ({commit}). Si les "
+                      "ouvertures rattrapent les fermetures, c'est la première suggestion.", commit=revue.commit[:10]))
+    s += [""] + lignes_de_la_part(part_calculee(avant, mem))
     s += ["", trad("## Le but écrit"), "",
           trad("La mesure de tout le reste. Un projet qui ne l'a écrit nulle part reçoit d'abord cette suggestion : "
                "l'écrire."), ""]

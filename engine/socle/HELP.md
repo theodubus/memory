@@ -282,7 +282,9 @@ si elles servent le but du projet. Tous les cinq lots clos, réglage
 cap due ; elle se tient aussi à la clôture d'un jalon, ou quand vous la
 demandez. Un relecteur sans contexte reçoit son dossier
 (`python3 .socle/socle direction`) : la fenêtre depuis la dernière revue,
-les fichiers où le projet écrit son but, et les commandes du reste. Il
+ce qui a changé depuis dans le backlog (les entrées ouvertes et closes,
+les besoins rouverts, les lots repoussés, la réserve), les fichiers où le
+projet écrit son but, et les commandes du reste. Il
 juge si l'effort va vers ce but, et le fond : les boucles d'un lot à
 l'autre, les angles morts, les améliorations que personne ne propose. Il
 rend au plus trois suggestions, preuves à l'appui, que l'agent vérifie

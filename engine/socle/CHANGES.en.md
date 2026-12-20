@@ -20,7 +20,8 @@ Tracking the backlog says whether tasks move forward, not whether they
 serve the project's goal. A new skill, `socle-direction-review`, laid by
 the installer, holds the direction review: a reviewer without context
 receives its file (`socle direction`: the window since the last review,
-the files where the project writes its goal, the commands for the rest),
+what changed in the backlog since then, the files where the project
+writes its goal, the commands for the rest),
 judges whether the effort goes towards that goal, and the substance, then
 returns at most three suggestions, with their evidence, that the human
 keeps or sets aside. The review's journal entry carries the

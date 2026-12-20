@@ -21,7 +21,8 @@ Le suivi du backlog dit si les tâches avancent, pas si elles servent le
 but du projet. Un skill nouveau, `socle-direction-review`, que pose
 l'installeur, tient la revue de cap : un relecteur sans contexte reçoit
 son dossier (`socle direction` : la fenêtre depuis la dernière revue,
-les fichiers où le projet écrit son but, les commandes du reste), juge si
+ce qui a changé depuis dans le backlog, les fichiers où le projet écrit
+son but, les commandes du reste), juge si
 l'effort va vers ce but, et le fond, puis rend au plus trois suggestions,
 preuves à l'appui, que l'humain retient ou écarte. L'entrée du journal de
 la revue porte le champ `revue-de-cap` (`direction-review`), le plus haut

@@ -2967,6 +2967,30 @@ MESSAGES: dict[str, str] = {
         "other repository declared without approval, so that its paths escape the check",
     "budget de mémoire relevé":
         "memory budget raised",
+    "besoins": "needs",
+    "tâches": "tasks",
+    "lots": "batches",
+    "jalons": "milestones",
+    ", et {n} autre(s)": ", and {n} other(s)",
+    "- entrées ouvertes : {n}": "- entries opened: {n}",
+    "- entrées closes : {faites} faites, {abandonnees} abandonnées":
+        "- entries closed: {faites} done, {abandonnees} abandoned",
+    "- besoins rouverts, clos alors et ouverts aujourd'hui : {ids}":
+        "- needs reopened, closed then and open today: {ids}",
+    "- lots repoussés, ouverts alors et toujours ouverts : {ids}":
+        "- batches pushed back, open then and still open: {ids}",
+    "- tâches passées d'un lot à un autre : {ids}": "- tasks moved from one batch to another: {ids}",
+    "- la réserve : {avant} besoin(s) alors, {apres} aujourd'hui ; entrés : {entres} ; sortis : {sortis}":
+        "- the reserve: {avant} need(s) then, {apres} today; entered: {entres}; left: {sortis}",
+    "## La part calculée": "## The computed share",
+    "Le backlog d'aujourd'hui, comparé à une mémoire vide : c'est la première revue.":
+        "Today's backlog, compared with an empty memory: this is the first review.",
+    "Le backlog d'aujourd'hui, comparé à une mémoire vide : le commit de la dernière revue est introuvable.":
+        "Today's backlog, compared with an empty memory: the commit of the last review is not found.",
+    "Le backlog d'aujourd'hui, comparé à celui du commit de la dernière revue ({commit}). Si les ouvertures "
+    "rattrapent les fermetures, c'est la première suggestion.":
+        "Today's backlog, compared with the one of the last review's commit ({commit}). If openings catch up with "
+        "closings, that is the first suggestion.",
     "rythme de la revue de cap relevé": "direction review rhythm raised",
     "baisser le rythme de la revue de cap est libre : la CI passe": "lowering the direction review rhythm is free: "
                                                                      "the CI passes",
