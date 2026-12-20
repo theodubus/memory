@@ -651,6 +651,25 @@ class TestLaForme(unittest.TestCase):
         self.assertEqual(bloc[0], "La suite d'un-projet-au-nom-bien-plus-long-que-la-ligne — 27 novembre")
         self.assertTrue(all(len(l) <= suite.BLOC for l in bloc[1:]), bloc)
 
+    def test_un_mot_qui_tient_sur_sa_ligne_ne_se_coupe_pas_pour_son_identifiant(self):
+        """La revue de L-0091 : l'identifiant collé au dernier mot formait
+        avec lui un morceau plus long qu'une ligne de 34 caractères sous
+        « besoin : » ou « reste : » ; le mot, qui tenait seul, se coupait
+        en son milieu, ou l'identifiant passait une colonne trop à droite.
+        L'identifiant passe alors seul à la ligne, sous sa colonne."""
+        besoin, tache = "Un clone neuf échoue sur memoire.references", "Le skill socle-request"
+        mem = memoire_de(titree("B-0003", besoin), titree("T-0001", tache, "en cours", meta="besoin : B-0003"),
+                         entree("L-0001", "en cours", meta="après : T-0001"),
+                         entree("JA-0001", meta="après : B-0003"))
+        bloc = suite.texte(suite.calculer(mem), largeur=34, sous_jalon=3).splitlines()
+        for tete, ident, titre in (("   besoin : ", "(B-0003)", besoin), ("     reste : ", "(T-0001)", tache)):
+            k = next(k for k, l in enumerate(bloc) if l.startswith(tete))
+            n = next(n for n, l in enumerate(bloc) if l.endswith(ident))
+            self.assertTrue(all(len(l) <= 34 for l in bloc[k:n + 1]), bloc)
+            self.assertTrue(all(l.startswith(" " * len(tete)) and l[len(tete)] != " "
+                                for l in bloc[k + 1:n + 1]), (tete, bloc))
+            self.assertEqual(" ".join(" ".join(bloc[k:n + 1])[len(tete):].split()), f"{titre} {ident}")
+
     def test_une_marque_large_compte_pour_deux_dans_la_largeur_du_bloc(self):
         """B-0471 : le téléphone de Théo dessine ▶ et ✓ plus larges qu'un
         caractère ; une ligne de 34 caractères qui porte l'une passait sa

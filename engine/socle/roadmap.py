@@ -423,12 +423,18 @@ def _plier(texte_: str, tete: str, retrait: int | None = None, largeur: int = LA
     """Un texte derrière sa tête, passé à la ligne à `largeur` : les lignes
     qui suivent commencent sous sa première lettre, ou à `retrait`. Une
     marque large de la tête (`LARGES`) compte pour deux caractères. Un mot
-    plus long que la place qui reste se coupe."""
+    plus long que la place qui reste se coupe. L'identifiant collé au
+    dernier mot (`_nomme`) passe seul à la ligne quand les deux ne tiennent
+    plus d'un morceau sur une ligne : sinon le mot, qui tiendrait seul, se
+    couperait en son milieu (la revue de L-0091)."""
     retrait = len(tete) if retrait is None else retrait
     premiere = len(tete) + sum(tete.count(m) for m in LARGES)
     enveloppe = textwrap.TextWrapper(max(largeur, premiere + 16, retrait + 16), initial_indent="\x00" * premiere,
                                      subsequent_indent=" " * retrait, break_on_hyphens=False)
     lignes = enveloppe.wrap(texte_) or ["\x00" * premiere]
+    colle = next((m for m in texte_.split(" ") if "\u00a0" in m), None)
+    if colle is not None and not any(colle in l for l in lignes):
+        lignes = enveloppe.wrap(texte_.replace("\u00a0", " "))
     return [(tete + lignes[0][premiere:]).replace("\u00a0", " "), *(l.replace("\u00a0", " ") for l in lignes[1:])]
 
 

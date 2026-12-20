@@ -84,7 +84,9 @@ Les besoins à découper et ceux à fermer restent à l'état
 aujourd'hui, hors d'une citation entre guillemets ou d'un code en ligne ;
 cette tête se coupe au-delà de 72 caractères, d'un « … ». Dans le
 terminal, une ligne passe à la suivante à 48 caractères, sous sa propre
-colonne ; l'identifiant reste collé au dernier mot du titre.
+colonne ; l'identifiant reste collé au dernier mot du titre, sauf quand
+les deux ne tiennent plus d'un morceau sur une ligne : l'identifiant passe
+alors seul à la suivante, plutôt que de couper le mot.
 
 **Le bloc de code** se lit sur un téléphone, que l'application ne fait
 pas défiler : elle coupe chaque ligne à sa largeur, environ 34
