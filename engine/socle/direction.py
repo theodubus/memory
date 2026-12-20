@@ -1,0 +1,139 @@
+"""Le dossier de la revue de cap (B-0466).
+
+À intervalles fixes, un relecteur sans contexte juge si l'effort du projet
+va vers son but écrit, et rend au plus trois suggestions que l'humain
+retient ou écarte. Le moteur ne lance aucun agent : il prépare ce que le
+relecteur reçoit ; la procédure vit dans le skill `socle-direction-review`.
+L'entrée du journal qui consigne une revue porte le champ `revue-de-cap`,
+le plus haut lot de chaque zone ; l'état compte les lots clos au-delà
+(`memory.lots_clos_depuis_la_revue_de_cap`).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from socle import config, language as langue, memory as memoire, utils as outils
+from socle.messages import trad
+
+
+# Les lots clos de la fenêtre que le dossier nomme, les plus récents : au-delà,
+# leur nombre suffit, et la première revue d'un projet en a des dizaines.
+LOTS_MONTRES = 10
+
+
+@dataclass(frozen=True)
+class Revue:
+    """La dernière revue de cap : son entrée du journal, les lots qu'elle
+    nomme, et le commit qui l'a écrite (`None` s'il est introuvable, dans un
+    clone superficiel par exemple)."""
+
+    entree: memoire.Entree
+    lots: str
+    commit: str | None
+
+
+def derniere_revue(projet: config.Projet, mem: memoire.Memoire) -> Revue | None:
+    """L'entrée du journal qui nomme le plus haut lot dans son champ
+    `revue-de-cap`, la plus récente à égalité ; `None` sans revue."""
+    meilleure, cle = None, None
+    for e in mem.entrees("J"):
+        nums = [n for t, c in e.refs("revue-de-cap") if t == "id"
+                for n in [memoire._numero_de_lot(c, False), memoire._numero_de_lot(c, True)] if n is not None]
+        if not nums:
+            continue
+        k = (max(nums), e.id)
+        if cle is None or k > cle:
+            meilleure, cle = e, k
+    if meilleure is None:
+        return None
+    lots = ", ".join(c for t, c in meilleure.refs("revue-de-cap") if t == "id")
+    return Revue(meilleure, lots, commit_de_l_entree(projet.racine, meilleure))
+
+
+def commit_de_l_entree(racine: Path, e: memoire.Entree) -> str | None:
+    """Le commit qui a écrit le titre d'une entrée, le plus ancien de
+    l'historique de son fichier : son SHA entier ; `None` s'il est
+    introuvable."""
+    chemin = racine / e.fichier
+    if not outils.est_depot(chemin.parent):
+        return None
+    motif = "^#+ " + re.escape(e.id) + " "
+    sortie = outils.git(chemin.parent, "log", "--format=%H", "-G", motif, "--", chemin.name, check=False)
+    return sortie.split()[-1] if sortie.strip() else None
+
+
+def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
+    """Où le projet écrit son but, parmi ce qui existe : le fichier
+    d'instructions, la mémoire canonique, les jalons ouverts et ce que
+    garde `memory/archives/` (le document de cadrage)."""
+    racine, ch = projet.racine, projet.chemins
+    res = []
+    nom = next((n for n in (config.INSTRUCTIONS, "CLAUDE.md") if (racine / n).is_file()), None)
+    if nom:
+        res.append(trad("`{chemin}`, sa partie qui précède la section du socle", chemin=nom))
+    if (racine / ch.canonique).is_file():
+        res.append(f"`{ch.canonique}`")
+    g = memoire.Graphe(mem)
+    for j in memoire.jalons_ouverts(g):
+        res.append(trad("le jalon ouvert {id} — {titre}", id=j, titre=g.entrees[j].titre))
+    archives = racine / ch.archives
+    if archives.is_dir():
+        res += [f"`{ch.archives}/{f.name}`" for f in sorted(archives.iterdir()) if f.suffix == ".md"]
+    return res
+
+
+def dossier(projet: config.Projet) -> str:
+    """Ce que reçoit le relecteur de la revue de cap, qui n'a pas la
+    conversation, en Markdown."""
+    mem = memoire.Memoire.charger(projet.racine)
+    champ = langue.mot(langue.CHAMPS, "revue-de-cap", langue.du_projet(projet))
+    revue = derniere_revue(projet, mem)
+    clos = memoire.lots_clos_depuis_la_revue_de_cap(mem)
+    s = [trad("# Le dossier de la revue de cap"), ""]
+    s += [trad("## La fenêtre"), ""]
+    if revue is None:
+        s.append(trad("Première revue : aucune entrée du journal ne porte le champ `{champ}` ; la fenêtre est tout "
+                      "l'historique.", champ=champ))
+    else:
+        commit = revue.commit[:10] if revue.commit else trad("introuvable : l'entrée n'est pas encore commitée, "
+                                                              "ou le clone est superficiel (`git fetch --unshallow`)")
+        s.append(trad("Depuis la dernière revue de cap, {id} « {titre} », tenue à {lots} ; le commit qui l'a "
+                      "écrite : {commit}.", id=revue.entree.id, titre=revue.entree.titre, lots=revue.lots,
+                      commit=commit))
+    ids = [e.id for e in clos]
+    liste = ", ".join(ids[-LOTS_MONTRES:])
+    if len(ids) > LOTS_MONTRES:
+        liste = trad("… {liste}", liste=liste)
+    s.append(trad("Lots clos depuis : {n}{liste}.", n=len(clos), liste=f" — {liste}" if ids else ""))
+    s += ["", trad("## Le but écrit"), "",
+          trad("La mesure de tout le reste. Un projet qui ne l'a écrit nulle part reçoit d'abord cette suggestion : "
+               "l'écrire."), ""]
+    s += [f"- {x}" for x in sources_du_but(projet, mem)] or [trad("- rien : aucun de ces fichiers n'existe")]
+    depuis = f"{revue.commit[:10]}..HEAD " if revue is not None and revue.commit else ""
+    s += ["", trad("## Les commandes du reste"), "",
+          trad("Le reste se lit par ses commandes, pas en entier :"), "",
+          trad("- la feuille de route : `python3 .socle/socle roadmap --format markdown` ;"),
+          trad("- l'index du backlog, et l'`origine` de chaque entrée : `python3 .socle/socle show --index "
+               "backlog` ;"),
+          trad("- l'effort, par dossier : `git log --shortstat --format='%h %ad %s' --date=short {depuis}-- "
+               "<dossier>` ;", depuis=depuis),
+          trad("- le journal, par mot : `grep -rn \"<mot>\" {journal}/` ;", journal=projet.chemins.journal),
+          trad("- les décisions : `python3 .socle/socle show --index decisions` ; une entrée : `python3 "
+               ".socle/socle show <ID>`."),
+          "", trad("## Ce que tu rends"), "",
+          trad("Au plus trois suggestions, la plus utile d'abord, chacune avec ce qu'elle propose, sa preuve "
+               "(chiffrée, avec les identifiants, commits et commandes qui la redonnent) et ce qu'elle changerait. "
+               "« Rien à suggérer » est une réponse. Puis, en quelques lignes, ce que tu as regardé sans rien "
+               "trouver. Interdits : écrire dans le dépôt, ouvrir une entrée, une suggestion sans preuve."),
+          "", trad("## Le champ de l'entrée du journal"), ""]
+    valeur = memoire.valeur_de_revue_de_cap(mem)
+    if valeur:
+        s.append(trad("L'entrée du journal de cette revue porte, sur sa ligne de métadonnées, `{champ} : {valeur}`.",
+                      champ=champ, valeur=valeur))
+    else:
+        s.append(trad("Aucun lot au backlog : l'entrée du journal de cette revue n'a pas de champ `{champ}`.",
+                      champ=champ))
+    return "\n".join(s) + "\n"
