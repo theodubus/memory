@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0476 — Une action sur GitHub que l'agent donne à l'humain vient sans le lien du fichier qu'elle touche, que l'humain doit chercher
 
-> statut : ouvert · origine : J-2026-12-20-U · ref : C-0043@a4dcc23b, C-0041@f39ac7aa, B-0472@010c33f1, T-0319 · lu : backlog@bc8578eb
+> statut : fait · origine : J-2026-12-20-U · ref : C-0043@a4dcc23b, C-0041@f39ac7aa, B-0472@010c33f1, T-0319, commit:31d52ba6 · lu : backlog@bc8578eb
 
 Théo, mot pour mot, le 20 décembre, sur le récap qui lui faisait régler
 la politique de l'atelier (T-0319) en nommant le fichier sans son lien :
@@ -20,4 +20,4 @@ installé n'a qu'elle, s'il l'écrit lui-même.
 
 ## Satisfait quand
 
-- [ ] Un fichier que l'agent d'un projet installé donne à modifier à l'humain sur GitHub vient avec le lien de sa page de modification
+- [x] Un fichier que l'agent d'un projet installé donne à modifier à l'humain sur GitHub vient avec le lien de sa page de modification

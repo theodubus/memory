@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0472 — Une branche que l'agent donne à supprimer vient sans le lien de la page des branches du dépôt, que l'humain doit chercher
 
-> statut : ouvert · origine : J-2026-12-20-F · ref : C-0041@f39ac7aa, C-0018@9386292f, C-0025@76701895, B-0112, C-0036@1dd1e2aa · lu : backlog@0c558718
+> statut : fait · origine : J-2026-12-20-F · ref : C-0041@f39ac7aa, C-0018@9386292f, C-0025@76701895, B-0112, C-0036@1dd1e2aa, commit:31d52ba6 · lu : backlog@0c558718
 
 Théo, mot pour mot, le 20 décembre, sur le récap qui lui donnait deux
 branches à supprimer par leur nom seul : « Tu as (encore) oublié de me
@@ -31,4 +31,4 @@ sortie de plus du moteur ; la section d'`AGENTS.md` n'a plus que
 
 ## Satisfait quand
 
-- [ ] Une branche que l'agent d'un projet installé donne à supprimer à l'humain vient avec le lien de la page des branches du dépôt
+- [x] Une branche que l'agent d'un projet installé donne à supprimer à l'humain vient avec le lien de la page des branches du dépôt
