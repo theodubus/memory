@@ -95,12 +95,11 @@ une seule fois, sans retrait qui la recoupe (B-0470, D-0312).
   texte brut, aligné, chaque titre suivi de son identifiant entre
   parenthèses. Une demande en attente se dit par son titre seul, sans
   identifiant : collé dans une réponse, ce texte ne cite aucune demande
-  sans son lien. C'est le texte que le skill `socle-batch` colle, dans un
-  bloc de code, au récap de la clôture d'un lot.
+  sans son lien.
 - **La conversation et le résumé de la CI** (`--format markdown`) : le
   même texte, dans un bloc de code, où il garde son alignement, sans
-  passer à la ligne. Une
-  première version le rendait en Markdown, chaque titre un lien, en
+  passer à la ligne. C'est lui que le skill `socle-batch` colle au récap
+  de la clôture d'un lot (B-0470). Une première version le rendait en Markdown, chaque titre un lien, en
   listes imbriquées ; sur le téléphone, ce rendu n'était pas lisible, et
   Théo l'a écarté pour le bloc de texte (D-0228).
 
