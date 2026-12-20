@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0477 — Savoir si un bloc de code peut défiler sur le téléphone de Théo, plutôt que d'être coupé par le socle
 
-> statut : ouvert · origine : J-2026-12-20-AD · ref : B-0471@ff2a4b8b, B-0470@d823e1ff, ADR-0147@63e3ca40, ADR-0151@ca898639, D-0318@f07a8144, J-2026-12-20-AB, C-0020@5cf320e9, C-0036@1dd1e2aa · lu : backlog@36ee709a
+> statut : fait · origine : J-2026-12-20-AD · ref : B-0471@ff2a4b8b, B-0470@d823e1ff, ADR-0147@63e3ca40, ADR-0151@ca898639, D-0318@f07a8144, J-2026-12-20-AB, C-0020@5cf320e9, C-0036@1dd1e2aa, D-0332 · lu : backlog@36ee709a
 
 Théo, mot pour mot, le 20 décembre, dans la session d'avant, après
 qu'elle lui a dit que le socle ne peut pas imposer le défilement à
@@ -30,4 +30,4 @@ valeur avant et après.
 ## Satisfait quand
 
 - [x] Théo a dit si une forme de bloc, ou son agrandissement, défile sur son téléphone
-- [ ] La feuille de route collée dans la conversation suit sa réponse
+- [x] La feuille de route collée dans la conversation suit sa réponse
