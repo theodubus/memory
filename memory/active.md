@@ -27,5 +27,6 @@ branche est fusionnée dans celle de l'agent, T-0319 close
    tiendra pour fusionnée.
 3. Au backlog, s'il passe le tri : le contrôle de la feuille recopiée a
    pris pour elle une liste numérotée de tests qui citait « 2. [0/1] »
-   (vu le 20 décembre, un tour relancé).
+   (un tour relancé) ; la garde de la passation ne lit pas un commit de
+   fusion (`--no-merges`).
 4. B-0466, sur D-0323 : sa spécification d'abord.
