@@ -293,8 +293,10 @@ class Demarrage(unittest.TestCase):
                                      rf"{80 - len(faits)} fait\(s\) sur 80 : lire memory/canonical\.md$")
 
     def test_quand_tout_depasse_chaque_partie_garde_sa_part(self):
-        """Aucune partie ne mange celle d'une autre : sans rien à partager,
-        chacune tient dans sa part, et la ligne de coupe les dit toutes."""
+        """Aucune partie ne mange celle d'une autre, sauf les consignes, à
+        qui les faits puis les décisions cèdent la leur (B-0489) : sans rien
+        à partager, l'état et le chantier actif tiennent dans leur part, et
+        la ligne de coupe les dit toutes."""
         self.actif(120)
         self.consignes(40)
         self.faits(80)
@@ -306,19 +308,18 @@ class Demarrage(unittest.TestCase):
         self.assertLessEqual(octets(sortie), borne)
         groupes = {"etat": lignes[:lignes.index("--- memory/active.md ---") - 1],
                    "actif": entre(lignes, "--- memory/active.md ---", "--- memory/directives.md"),
-                   "consignes": entre(lignes, "--- memory/directives.md", "--- memory/canonical.md"),
-                   "faits": entre(lignes, "--- memory/canonical.md", "--- les "),
-                   "decisions": entre(lignes, "--- les ", "!! coupé")}
+                   "consignes": entre(lignes, "--- memory/directives.md", "!! coupé")}
+        parts = {**etat.PARTS, "consignes": sum(etat.PARTS[g] for g in ("consignes", "faits", "decisions"))}
         for groupe, contenu in groupes.items():
-            self.assertLessEqual(sum(len(l.encode("utf-8")) + 1 for l in contenu), int(borne * etat.PARTS[groupe]),
-                                 groupe)
-        montrees = len([l for l in lignes if l.startswith("ADR-")])
-        self.assertIn(f"--- les {montrees} dernières décisions sur 40, ", sortie)
+            self.assertLessEqual(sum(len(l.encode("utf-8")) + 1 for l in contenu), int(borne * parts[groupe]), groupe)
+        self.assertGreater(sum(len(l.encode("utf-8")) + 1 for l in groupes["consignes"]),
+                           int(borne * etat.PARTS["consignes"]))
+        self.assertEqual([l for l in lignes if l.startswith(("F-", "ADR-", "--- memory/canonical.md", "--- les "))], [])
         note = lignes[-1]
         for debut in ("l'état dérivé, ", "le chantier actif, ", "les consignes, ", "les faits, ", "les décisions, "):
             self.assertIn(debut, note)
         self.assertIn("`python3 .socle/socle state --short`", note)
-        self.assertIn(f"{10 - montrees} des 10 dernières décisions : `python3 .socle/socle show --index decisions`",
+        self.assertIn("10 des 10 dernières décisions : `python3 .socle/socle show --index decisions`",
                       note)
 
     def test_la_sortie_du_hook_reste_sous_la_borne_avec_une_ligne_d_outil_de_plusieurs_ko(self):
