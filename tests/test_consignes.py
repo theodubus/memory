@@ -566,6 +566,36 @@ class TestDemarrage(Depot):
                                      r"memory/directives\.md ; les faits, ")
 
 
+    def test_les_faits_puis_les_decisions_cedent_leur_place_avant_qu_une_consigne_soit_coupee(self):
+        """B-0489 : la coupe retirait les consignes les plus récentes quand
+        des titres de faits s'affichaient."""
+        def partie(groupe: str, n: int, marque: str) -> etat.Partie:
+            return etat.Partie(groupe, [f"{marque}{i:02d}".ljust(99, ".") for i in range(1, n + 1)],
+                               lambda k, t, g=groupe: f"{k}/{t} de {g}", lambda m, t, g=groupe: ["", f"--- {g} ---"])
+
+        def montrees(consignes: int, faits: int = 15) -> tuple[int, ...]:
+            parties = [partie("etat", 30, "e"), partie("actif", 15, "a"), partie("consignes", consignes, "c"),
+                       partie("faits", faits, "f"), partie("decisions", 10, "d")]
+            sortie = etat.borner(parties, 9500)
+            self.assertLessEqual(sum(len(l.encode("utf-8")) + 1 for l in sortie), 9500)
+            for p in parties:  # chacune perd sa fin, jamais son début
+                gardees = [l for l in sortie if l in p.lignes]
+                self.assertEqual(gardees, p.lignes[:len(gardees)])
+            return tuple(sum(l.startswith(m) for l in sortie) for m in "cfd")
+
+        self.assertEqual(montrees(20)[0], 20)
+        vues = {n: montrees(n) for n in range(20, 80)}
+        for n, (c, f, d) in vues.items():
+            # Une consigne manque : plus un fait ni une décision.
+            self.assertTrue(c == n or f == d == 0, (n, c, f, d))
+        # Les faits d'abord : les décisions restent quand ils suffisent.
+        self.assertEqual(vues[35][0], 35)
+        self.assertLess(vues[35][1], montrees(20)[1])
+        self.assertGreater(vues[35][2], 0)
+        self.assertTrue(any(c < n for n, (c, _, _) in vues.items()))
+        self.assertEqual(etat.CEDENT_AUX_CONSIGNES, ("faits", "decisions"))
+
+
 class Installe(unittest.TestCase):
     """Un projet installé, sur un dépôt neuf."""
 
