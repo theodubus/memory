@@ -6,8 +6,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 ## En cours
 
 L-0097 est clos (J-2026-12-21-AB) : B-0466, B-0481 et B-0482 satisfaits.
-La session passe la main à une session programmée (J-2026-12-21-AC),
-qui mène L-0098 (T-0333, sur B-0405). JA-0006 garde aussi B-0483 à
+La session passe la main par une passation manuelle (D-0339) : la
+session neuve mène L-0098 (T-0333, sur B-0405). JA-0006 garde aussi B-0483 à
 B-0485, à découper, et B-0486, bloqué derrière eux tous.
 
 ## Prochaines étapes
