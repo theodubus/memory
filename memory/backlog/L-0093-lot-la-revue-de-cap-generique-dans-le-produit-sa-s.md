@@ -19,3 +19,5 @@ code.
 ### Passe 1 — 2026-12-21
 
 Commits : e95cbb7b..fb2440e8
+- Bloquant : le commit de l'entrée de la revue pris à la limite d'un clone superficiel
+- Ouvre : rien

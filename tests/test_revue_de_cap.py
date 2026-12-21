@@ -131,8 +131,8 @@ class TestDue(unittest.TestCase):
         self.assertIn(SKILL, DU_SOCLE)
 
 
-class TestProjetInstalle(unittest.TestCase):
-    """Dans un projet installé : le skill posé, l'état, le dossier."""
+class ProjetInstalle(unittest.TestCase):
+    """Un projet installé, ses lots et sa revue posés à la demande."""
 
     def setUp(self):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-cap-"))
@@ -156,6 +156,10 @@ class TestProjetInstalle(unittest.TestCase):
         for cmd in (["add", "-A"], ["-c", "user.name=essai", "-c", "user.email=essai@example.org", "commit", "-q",
                                     "--no-verify", "-m", "essai"]):
             subprocess.run(["git", *cmd], cwd=self.racine, check=True)
+
+
+class TestProjetInstalle(ProjetInstalle):
+    """Dans un projet installé : le skill posé, l'état, le dossier."""
 
     def test_l_installeur_pose_le_skill_dans_les_deux_langues(self):
         for lg, debut in (("fr", "description: Tenir la revue de cap"),
@@ -229,6 +233,27 @@ class TestProjetInstalle(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("# Le dossier de la revue de cap", sortie.getvalue())
 
+    def test_dans_un_clone_superficiel_la_limite_n_est_pas_le_commit_de_l_entree(self):
+        """Relevé par la revue de L-0093 : la limite d'un clone superficiel
+        montre tout son arbre comme ajouté, et `git log -G` la rendait pour
+        le commit qui a écrit l'entrée ; le dossier la prenait sans le dire."""
+        self.poser_lots(1)
+        self.poser_revue("L-0001")
+        self.commiter()
+        for n in (1, 2):
+            (self.backlog / f"B-000{n}-essai.md").write_text(sujet(f"B-000{n}"))
+            self.commiter()
+        clone = Path(tempfile.mkdtemp(prefix="socle-cap-clone-")) / "c"
+        self.addCleanup(shutil.rmtree, clone.parent, ignore_errors=True)
+        subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{self.racine}", str(clone)], check=True,
+                       capture_output=True)
+        self.assertEqual(direction.limites_superficielles(self.racine), set())
+        self.assertEqual(len(direction.limites_superficielles(clone)), 1)
+        revue = direction.derniere_revue(config.Projet.charger(clone), memoire.Memoire.charger(clone))
+        self.assertEqual(revue.entree.id, "J-2026-12-01-A")
+        self.assertIsNone(revue.commit)
+        self.assertIn("le commit qui l'a écrite : introuvable", direction.dossier(config.Projet.charger(clone)))
+
     def test_le_dossier_dit_le_commit_introuvable(self):
         self.poser_lots(3)
         self.poser_revue("L-0002")
@@ -285,7 +310,7 @@ class TestPartCalculee(unittest.TestCase):
                       "B-0004, B-0005, B-0006, B-0007, B-0008, B-0009, B-0010, et 2 autre(s) ; sortis : 0", lignes)
 
 
-class TestLeDossierPorteLaPart(TestProjetInstalle):
+class TestLeDossierPorteLaPart(ProjetInstalle):
     def test_le_dossier_porte_la_part_depuis_le_commit_de_la_derniere_revue(self):
         self.poser_lots(2)
         (self.backlog / "B-0001-essai.md").write_text(sujet("B-0001", "fait"))

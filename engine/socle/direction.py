@@ -62,7 +62,21 @@ def commit_de_l_entree(racine: Path, e: memoire.Entree) -> str | None:
         return None
     motif = "^#+ " + re.escape(e.id) + " "
     sortie = outils.git(chemin.parent, "log", "--format=%H", "-G", motif, "--", chemin.name, check=False)
-    return sortie.split()[-1] if sortie.strip() else None
+    if not sortie.strip():
+        return None
+    commit = sortie.split()[-1]
+    # La limite d'un clone superficiel montre tout son arbre comme ajouté :
+    # elle n'est pas le commit qui a écrit l'entrée.
+    return None if commit in limites_superficielles(chemin.parent) else commit
+
+
+def limites_superficielles(dossier: Path) -> set[str]:
+    """Les commits à la limite d'un clone superficiel, que git garde dans
+    son fichier `shallow` ; aucun dans un clone complet."""
+    if outils.git(dossier, "rev-parse", "--is-shallow-repository", check=False).strip() != "true":
+        return set()
+    fichier = Path(outils.git(dossier, "rev-parse", "--absolute-git-dir", check=False).strip()) / "shallow"
+    return set(fichier.read_text().split()) if fichier.is_file() else set()
 
 
 def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
