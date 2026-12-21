@@ -13,3 +13,9 @@ les entrées propres au projet par son adaptateur, vient au lot suivant :
 D-0323 la place dans un second temps, et le contrat de l'adaptateur,
 un format que d'autres parties lisent, pose sa question à Théo avant le
 code.
+
+## Revues
+
+### Passe 1 — 2026-12-21
+
+Commits : e95cbb7b..fb2440e8

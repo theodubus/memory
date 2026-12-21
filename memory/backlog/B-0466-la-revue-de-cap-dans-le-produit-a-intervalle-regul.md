@@ -39,6 +39,20 @@ que l'humain retient ou écarte ; les entrées propres au projet, que
 fournirait son adaptateur, dans un second temps. Le lot qui le prend
 écrit sa spécification d'abord.
 
+## Modèle de menace
+
+Le rythme de la revue de cap, `[direction_review] every_batches` des
+garde-fous, est un garde-fou au sens du cliquet : relevé, il espacerait
+la revue en silence. Ce qu'il arrête : le rythme relevé, ou remplacé par
+une valeur qui n'est pas un nombre, sans demande validée, que le cliquet
+refuse en CI comme `[batches] max_tasks` (le défaut injecté du selftest
+le prouve) ; un champ `revue-de-cap` qui nommerait un lot inexistant pour
+taire l'état, que le contrôle des références refuse. Ce qu'il laisse
+passer : une entrée du journal qui porte le champ sans qu'une revue se
+soit tenue ; le journal est en ajout seul et l'humain la lit, comme toute
+parole de l'agent. La ligne de l'état n'est qu'un avertissement : rien
+ne refuse un lot annoncé alors que la revue est due.
+
 ## Satisfait quand
 
 - [ ] Un projet installé tient, au rythme qu'il règle, une revue de cap qui juge le cap contre son objectif écrit, sur une part calculée et ses propres entrées, et en sort des suggestions que l'humain retient ou écarte
