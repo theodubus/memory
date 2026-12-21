@@ -529,6 +529,80 @@ class Demarrage(unittest.TestCase):
         self.assertIn("max_bytes = 6000", gf.read_text())
         gf.write_text(gf.read_text().replace("max_bytes = 6000", "max_bytes = 1650"))
         self.assertEqual(installeur.alerte_chantier_actif(self.racine), [])
+
+    def test_une_couche_que_son_entree_suivante_ferait_deborder_se_dit_avec_sa_voie(self):
+        """B-0405, ADR-0154 : la mémoire canonique et les consignes, que leur
+        entrée suivante, estimée à la plus longue de leurs cinq dernières,
+        ferait refuser par `memoire.budgets`, se disent dans l'état avec leur
+        voie ; à une entrée près de leur budget, mais dans lui, rien."""
+        from socle import memory as memoire
+
+        def budget(chemin: str, octets: int):
+            gf = self.racine / ".socle/guardrails.toml"
+            texte, n = re.subn(rf'"{re.escape(chemin)}" = \{{ max_bytes = \d+ \}}',
+                               f'"{chemin}" = {{ max_bytes = {octets} }}', gf.read_text())
+            self.assertEqual(n, 1)
+            gf.write_text(texte)
+
+        def lignes() -> list[str]:
+            return etat.couches_presque_pleines(self.projet(), memoire.Memoire.charger(self.racine))
+
+        def taille(chemin: str) -> int:
+            return len((self.racine / chemin).read_bytes())
+
+        # Loin de leur budget, l'état n'en dit rien.
+        self.consignes(8)
+        self.assertEqual(lignes(), [])
+        self.assertNotIn("le ferait refuser par `memoire.budgets`", self.sortie())
+        # La plus longue des cinq derniers faits, sa ligne vide comprise.
+        self.faits(9)
+        long = fait(10).replace("Son détail.", "Son détail, " * 20 + "long.")
+        (self.racine / "memory/canonical.md").write_text((self.racine / "memory/canonical.md").read_text() + long)
+        estimee = len(long.rstrip("\n").encode("utf-8")) + 2
+        canonique = taille("memory/canonical.md")
+        budget("memory/canonical.md", canonique + estimee)
+        self.assertEqual(lignes(), [])
+        budget("memory/canonical.md", canonique + estimee - 1)
+        attendue = (f"!! memory/canonical.md : {canonique} octets pour un budget de {canonique + estimee - 1} ; son "
+                    f"entrée suivante, estimée à {estimee} octets (la plus longue de ses 5 dernière(s)), le ferait "
+                    "refuser par `memoire.budgets` : archiver dans le journal les faits qui ne servent plus, les "
+                    "réfutés d'abord, ou demander à l'humain un budget plus grand, par une demande : relever un "
+                    "budget assouplit un garde-fou")
+        self.assertEqual(lignes(), [attendue])
+        self.assertIn(attendue, self.sortie().splitlines())
+        self.assertIn(attendue, etat.calculer(self.projet(), contenus=False).splitlines())
+        # Les consignes : sans levée, leur texte ne se resserre pas ; avec,
+        # `socle archive` les range.
+        consignes = taille("memory/directives.md")
+        budget("memory/directives.md", consignes)
+        estimee = len("## C-0008 — La consigne numéro 8 de l'humain, dite sur sa ligne de résumé\n\n> statut : en "
+                      "vigueur · source : D-0001 · date : 2026-11-12\n\n> « La consigne 8. »".encode("utf-8")) + 2
+        self.assertEqual(lignes()[1], (
+            f"!! memory/directives.md : {consignes} octets pour un budget de {consignes} ; son entrée suivante, "
+            f"estimée à {estimee} "
+            "octets (la plus longue de ses 5 dernière(s)), le ferait refuser par `memoire.budgets` : le texte "
+            "d'une consigne en vigueur ne se resserre pas : demander à l'humain un budget plus grand, ou de lever "
+            "celles qui ne valent plus, par une demande : relever un budget assouplit un garde-fou"))
+        fichier = self.racine / "memory/directives.md"
+        fichier.write_text(fichier.read_text().replace(
+            "> statut : en vigueur · source : D-0001", "> statut : levée · levée-par : D-0002 · source : D-0001", 2))
+        self.assertTrue(lignes()[1].endswith(
+            " : ranger ses 2 consigne(s) levée(s) dans le journal (`python3 .socle/socle archive`), ou demander à "
+            "l'humain un budget plus grand, par une demande : relever un budget assouplit un garde-fou"))
+        # La zone privée, en mode compagnon, sous le budget de la publique ;
+        # chiffrée, rien.
+        prive = self.racine / "memory/private/canonical.md"
+        (prive.parent / ".git").mkdir(parents=True, exist_ok=True)
+        prive.write_text((self.racine / "memory/canonical.md").read_text().replace("zone=publique", "zone=privee")
+                         + "\n\n")
+        self.assertEqual([l.split(" : ")[0] for l in lignes()],
+                         ["!! memory/canonical.md", "!! memory/private/canonical.md", "!! memory/directives.md"])
+        prive.write_text("AGE-ENCRYPTED-FILE\n")
+        self.assertEqual(len(lignes()), 2)
+        # Une couche vide s'estime à 600 octets.
+        (self.racine / "memory/canonical.md").write_text("<!-- socle: couche=canonique zone=publique -->\n# Faits\n")
+        budget("memory/canonical.md", taille("memory/canonical.md") + etat.ENTREE_SANS_MESURE - 1)
+        self.assertIn("estimée à 600 octets (faute d'entrée à mesurer)", lignes()[0])
 class TestBorner(unittest.TestCase):
     """Le partage de la borne, sur des parties de lignes de 100 octets."""
 
