@@ -6,8 +6,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 ## En cours
 
 L-0099 est clos (J-2026-12-21-AK) : B-0484 et B-0485 satisfaits. Sa
-pull request attend sa CI verte et la fusion par la session programmée,
-qui mène ensuite L-0100 (T-0336, T-0337, le fichier protégé de
+pull request attend sa CI verte et la fusion par la session suivante,
+que Théo ouvre sur un autre compte par « reprends » (D-0340), et qui
+mène ensuite L-0100 (T-0336, T-0337, le fichier protégé de
 l'humain), dernier lot de JA-0006 avant B-0486.
 
 ## Prochaines étapes
