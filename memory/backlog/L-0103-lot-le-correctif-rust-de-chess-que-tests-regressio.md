@@ -5,3 +5,9 @@
 
 Une tâche seule, urgente : B-0490 arrête deux pull requests de chess. Il
 passe avant la fin de L-0102, et la mise à jour de chess le suit.
+
+## Revues
+
+### Passe 1 — 2026-12-21
+
+Commits : 5b8290ca..134724cb
