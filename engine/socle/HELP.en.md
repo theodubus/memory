@@ -341,7 +341,10 @@ reset”) is written as is, in place of its own. The chain
 stops without you, and the recap tells you to ask for the resumption, when
 nothing moves without you (a decision is up to you, for example),
 after two batches run without a message from you, or if Claude Code
-refuses to create the session. The **prompt to copy**: you open a new
+refuses to create the session. A session that ends its turn waiting for
+your answer first prepares its handoff: you answer in the same session,
+or in a new one, by writing "resume" there, then your answer. The
+**prompt to copy**: you open a new
 session whenever you want, from one account or another, and ask there
 for the resumption: "resume", "continue", or any other message that says
 so; it is the mode of whoever has several accounts or wants to keep

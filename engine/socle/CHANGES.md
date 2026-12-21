@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-a — Avant de finir un tour sur l'attente de la réponse de l'humain, la session prépare sa passation
+
+Une session qui finissait son tour en attendant la réponse de l'humain,
+à une demande ou à une question, ne laissait aucune passation : il ne
+pouvait répondre que dans elle, lourde de son contexte. Les skills
+`socle-batch` (« Changer de session ») et `socle-handoff` (« Le moment »)
+nomment désormais cette attente : la passation s'écrit avant elle, sans
+`--scheduled`, puisque l'attente n'a pas d'heure, et le récap dit à
+l'humain de répondre dans la session même ou dans une session neuve, en
+y écrivant « reprends » puis sa réponse. S'il répond dans la session
+même, elle retire la passation à son premier commit et continue.
+
+À faire : rien ; les skills sont rafraîchis par la mise à jour.
+
 ## 2026-12-20-h — La revue de cap : tous les cinq lots clos, un relecteur sans contexte juge si le projet va vers son but
 
 Le suivi du backlog dit si les tâches avancent, pas si elles servent le

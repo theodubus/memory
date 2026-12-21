@@ -1051,6 +1051,43 @@ class TestLaPassation(unittest.TestCase):
                 with self.subTest(gabarit=gabarit, phrase=phrase):
                     self.assertIn(phrase, plat)
 
+    def test_la_passation_se_prepare_avant_d_attendre_la_reponse_de_l_humain(self):
+        """T-0328 (B-0479) : une session qui finit son tour en attendant la
+        réponse de l'humain lui prépare d'abord sa passation, sans heure de
+        départ, pour qu'il puisse répondre dans une session neuve ; s'il
+        répond dans la session même, elle retire la passation et continue.
+        Le skill de la passation le dit, et « Changer de session » de
+        `socle-batch` y renvoie."""
+        self.lire({
+            "fr": ["avant d'attendre la réponse de l'humain — écrire la passation",
+                   "à une borne, et avant d'attendre la réponse de l'humain.",
+                   "| Avant de finir un tour sur l'attente de la réponse de l'humain (une demande, une question) | "
+                   "aucune : la passation sans `--scheduled` |",
+                   "L'attente de la réponse de l'humain n'a pas d'heure : la passation se prépare avant elle, et "
+                   "rien ne se programme. Le récap lui dit de répondre ici, ou dans une session neuve en y "
+                   "écrivant « reprends » puis sa réponse. S'il répond ici, la session retire la passation à son "
+                   "premier commit, et continue."],
+            "en": ["before waiting for the human's answer — write the handoff",
+                   "at a bound, and before waiting for the human's answer.",
+                   "| Before ending a turn on waiting for the human's answer (a request, a question) | none: the "
+                   "handoff without `--scheduled` |",
+                   "Waiting for the human's answer has no set time: the handoff is prepared before it, and nothing "
+                   "is scheduled. The recap tells them to answer here, or in a new session by writing \"resume\" "
+                   "there, then their answer. If they answer here, the session removes the handoff in its first "
+                   "commit, and carries on."],
+        })
+        for lg, titre, phrase in (
+                ("fr", "## Changer de session",
+                 "ou avant de finir un tour sur l'attente de la réponse de l'humain, qui n'a pas d'heure : la "
+                 "passation prête, il peut répondre dans une session neuve. Ranger d'abord :"),
+                ("en", "## Changing sessions",
+                 "or before ending a turn on waiting for the human's answer, which has no set time: the handoff "
+                 "ready, they can answer in a new session. Tidy up first:")):
+            installeur.poser_skills(self.racine, lg)
+            texte = (self.racine / installeur.SKILLS / "socle-batch" / "SKILL.md").read_text(encoding="utf-8")
+            section = texte.split(titre, 1)[1].split("\n## ", 1)[0]
+            self.assertIn(phrase, " ".join(section.split()), lg)
+
     def lire(self, attendus: dict[str, list[str]]) -> None:
         for lg, phrases in attendus.items():
             texte = " ".join(self.texte(lg).split())

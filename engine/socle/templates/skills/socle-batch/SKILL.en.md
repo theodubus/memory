@@ -148,8 +148,10 @@ blocking findings are fixed.
 
 ## Changing sessions
 
-When the next batch does not fit, near a limit or before a wait of more
-than an hour. Tidy up first:
+When the next batch does not fit, near a limit, before a wait of more
+than an hour, or before ending a turn on waiting for the human's answer,
+which has no set time: the handoff ready, they can answer in a new
+session. Tidy up first:
 
 1. the active work gives the batch and what is waiting, the journal the
    handoff;

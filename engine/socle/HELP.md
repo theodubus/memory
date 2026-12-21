@@ -356,7 +356,10 @@ passation dit sur quels chiffres elle part. Une heure que vous lui demandez
 vous, et le récap vous dit de demander la reprise, quand rien n'avance
 sans vous (une décision vous revient, par exemple), après
 deux lots menés sans message de votre part, ou si Claude Code refuse de
-créer la session. Le **prompt à copier** : vous ouvrez une session neuve
+créer la session. Une session qui finit son tour en attendant votre
+réponse prépare d'abord sa passation : vous répondez dans la session
+même, ou dans une session neuve, en y écrivant « reprends » puis votre
+réponse. Le **prompt à copier** : vous ouvrez une session neuve
 quand vous voulez, d'un compte comme d'un autre, et y demandez la
 reprise : « reprends », « continue », ou tout autre message qui le dise ;
 c'est le mode de qui a plusieurs comptes ou veut garder la main. Pour changer de mode, dites-le à l'agent (« passe au prompt à

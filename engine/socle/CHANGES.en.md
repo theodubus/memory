@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-a — Before ending a turn on waiting for the human's answer, the session prepares its handoff
+
+A session that ended its turn waiting for the human's answer, to a
+request or a question, left no handoff: they could only answer in it,
+heavy with its context. The `socle-batch` ("Changing sessions") and
+`socle-handoff` ("The moment") skills now name this wait: the handoff is
+written before it, without `--scheduled`, since the wait has no set
+time, and the recap tells the human to answer in the same session or in
+a new one, by writing "resume" there, then their answer. If they answer
+in the same session, it removes the handoff in its first commit and
+carries on.
+
+To do: nothing; the skills are refreshed by the update.
+
 ## 2026-12-20-h — The direction review: every five closed batches, a reviewer without context judges whether the project is heading for its goal
 
 Tracking the backlog says whether tasks move forward, not whether they
