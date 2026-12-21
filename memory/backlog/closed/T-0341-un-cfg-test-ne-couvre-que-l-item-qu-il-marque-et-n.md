@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0341 — Un #[cfg(test)] ne couvre que l'item qu'il marque, et n'ouvre une zone de tests que devant un item à accolades
 
-> statut : ouvert · origine : J-2026-12-21-AX · priorité : haute · besoin : B-0490 · lu : backlog@73a2e636
+> statut : fait · origine : J-2026-12-21-AX · priorité : haute · besoin : B-0490 · lu : backlog@73a2e636 · ref : ce commit
 
 Un commit dans `zones_de_test` : devant `mod` ou un autre item à
 accolades (`fn`, `impl`…), la zone va jusqu'à la fin de son bloc, comme
@@ -14,5 +14,5 @@ Un correctif : son test échoue sur le commit parent.
 
 ## Fait quand
 
-- [ ] Un test : un `#[cfg(test)]` sur un champ, puis sur une instruction, avant un bloc `impl`, ne couvre que sa ligne ; un module de tests reste couvert en entier
-- [ ] Un test de `tests.regression` : le cas de chess, un appel ajouté dans un `impl` qui suit un champ marqué, n'est pas greffé sur le parent, et le correctif passe
+- [x] Un test : un `#[cfg(test)]` sur un champ, puis sur une instruction, avant un bloc `impl`, ne couvre que sa ligne ; un module de tests reste couvert en entier
+- [x] Un test de `tests.regression` : le cas de chess, un appel ajouté dans un `impl` qui suit un champ marqué, n'est pas greffé sur le parent, et le correctif passe

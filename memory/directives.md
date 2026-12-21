@@ -454,3 +454,13 @@ Elle généralise C-0041@f39ac7aa, la page des branches.
 — J-2026-12-21-B, après une session qui avait fini plusieurs tours en
 attendant sa réponse sur trois valeurs attendues, sans passation : la
 réponse ne pouvait venir que dans cette session.
+
+## C-0045 — Les limites d'usage sont doublées jusqu'au 4 janvier : un coût en points y vaut moitié moins
+
+> statut : en vigueur · source : J-2026-12-21-BA · date : 2026-12-21
+
+> Concernant la consommation, anthropic accorde un x2 jusqu'au 4 janvier donc attention c'est pas tout a fait pareil
+
+— J-2026-12-21-BA. Un coût mesuré en points d'une fenêtre sous cette offre
+compte double pour estimer un lot d'après ; passé le 4 janvier, elle n'a
+plus d'objet.

@@ -182,6 +182,105 @@ class TestTestDuModule(unittest.TestCase):
             self.assertFalse(controles_tests.est_correctif(projet, message), message)
 
 
+# Le cas de chess (B-0490) : un champ marqué `#[cfg(test)]`, avant l'`impl`
+# que le correctif change, et le module de tests en fin de fichier.
+RECHERCHE = """pub struct Recherche {
+    pub coups: u32,
+    #[cfg(test)]
+    base: usize,
+}
+
+impl Recherche {
+    pub fn note(&self) -> i32 {
+        1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn avec_des_coups() {
+        assert_eq!(Recherche { coups: 3, base: 0 }.note(), 1);
+    }
+}
+"""
+RECHERCHE_CORRIGEE = RECHERCHE.replace("pub struct", """fn pat(coups: u32) -> bool {
+    coups == 0
+}
+
+pub struct""", 1).replace("        1\n", """        if pat(self.coups) {
+            return 0;
+        }
+        1
+""").replace(""", 1);
+    }
+""", """, 1);
+    }
+
+    #[test]
+    fn le_pat_est_nul() {
+        assert_eq!(Recherche { coups: 0, base: 0 }.note(), 0);
+    }
+""")
+# Tient lieu de cargo : une fonction appelée sans être définie ne compile
+# pas ; sinon, le test du pat passe si le code le traite.
+CARGO = """import sys
+t = open("src/lib.rs").read()
+if "if pat(" in t and "fn pat(" not in t:
+    sys.exit("error[E0425]: cannot find function `pat` in this scope")
+sys.exit(0 if "if pat(" in t else "assertion failed")
+"""
+
+
+class TestAttributDeTestSurUnChamp(unittest.TestCase):
+    """B-0490 : le `#[cfg(test)]` d'un champ faisait passer l'`impl` suivant
+    pour du test ; greffé sur le parent, son appel ajouté n'y trouvait pas
+    sa fonction, et un correctif juste était refusé."""
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-regression-rust-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        git(self.racine, "init", "-q", "-b", "main")
+        (self.racine / "src").mkdir()
+        (self.racine / "src/lib.rs").write_text(RECHERCHE)
+        (self.racine / "cargo.py").write_text(CARGO)
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(self.racine, "rust", "@essai", source=MOTEUR)
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "base", "--no-verify")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+
+    def corriger(self, texte):
+        (self.racine / "src/lib.rs").write_text(texte)
+        git(self.racine, "commit", "-qam", "fix: le pat est nul", "--no-verify")
+        projet = config.Projet.charger(self.racine)
+        projet.adaptateur["capabilities"]["regression"]["module_command"] = "python3 cargo.py {names}"
+        return contexte.Contexte(projet, etage="ci", base=self.base, tete="HEAD")
+
+    def erreurs(self, ctx) -> list[str]:
+        r = Rapport()
+        controles_tests.regression(ctx, r)
+        return [c.message for c in r.erreurs("tests.regression")]
+
+    def test_le_code_qui_suit_un_champ_marque_n_est_pas_greffe(self):
+        ctx = self.corriger(RECHERCHE_CORRIGEE)
+        fichiers, noms = controles_tests.tests_du_module(ctx, "HEAD~1", "HEAD", ["src/lib.rs"])
+        self.assertEqual(noms, ["le_pat_est_nul"])
+        self.assertNotIn("pat(self.coups)", fichiers["src/lib.rs"], "le code du parent reste")
+        self.assertIn("fn le_pat_est_nul()", fichiers["src/lib.rs"], "le test suit")
+        self.assertEqual(self.erreurs(ctx), [])
+
+    def test_un_test_qui_passe_deja_sur_le_parent_reste_refuse(self):
+        (self.racine / "cargo.py").write_text("")  # tout y passe, le parent aussi
+        git(self.racine, "commit", "-qam", "outil", "--no-verify")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+        erreurs = self.erreurs(self.corriger(RECHERCHE_CORRIGEE))
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("passe déjà sur le parent", erreurs[0])
+
+
 class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
     """D-0088 : un correctif qui ne touche aucun fichier qu'un adaptateur
     juge (du Dart, sous un adaptateur Python) ne se prouve par aucun test ;
