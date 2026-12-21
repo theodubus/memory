@@ -124,8 +124,9 @@ class TestSkillsDuSocle(unittest.TestCase):
         for nom in controles.DU_SOCLE:
             texte = (self.racine / installeur.SKILLS / nom / "SKILL.md").read_text()
             self.assertTrue(texte.startswith(f"---\nname: {nom}\n"))
-        self.assertEqual(sorted(controles.DU_SOCLE), ["socle-batch", "socle-handoff", "socle-private-memory",
-                                                      "socle-request", "socle-resume", "socle-review", "socle-update"])
+        self.assertEqual(sorted(controles.DU_SOCLE), ["socle-batch", "socle-direction-review", "socle-handoff",
+                                                      "socle-private-memory", "socle-request", "socle-resume",
+                                                      "socle-review", "socle-update"])
         self.assertIn(".claude/skills/socle-*/**", config.Projet.charger(self.racine).chemins_proteges())
         self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []})
 
@@ -143,8 +144,9 @@ class TestSkillsDuSocle(unittest.TestCase):
 
     def test_dans_les_deux_langues_ils_passent_leurs_controles(self):
         self.assertEqual(installeur.poser_skills(self.racine, "en"),
-                         ["skills du socle posés dans .claude/skills : socle-batch, socle-handoff, "
-                          "socle-private-memory, socle-request, socle-resume, socle-review, socle-update"])
+                         ["skills du socle posés dans .claude/skills : socle-batch, socle-direction-review, "
+                          "socle-handoff, socle-private-memory, socle-request, socle-resume, socle-review, "
+                          "socle-update"])
         texte = (self.racine / ".claude/skills/socle-request/SKILL.md").read_text()
         self.assertIn("description: Write a request for a human decision", texte)
         self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []})
@@ -1786,7 +1788,7 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
         for lg in ("fr", "en"):
             installeur.poser_skills(self.racine, lg)
             skills = sorted((self.racine / installeur.SKILLS).glob("socle-*/SKILL.md"))
-            self.assertEqual(len(skills), 7, lg)
+            self.assertEqual(len(skills), 8, lg)
             for f in skills:
                 marge = plafond - len(f.read_bytes())
                 with self.subTest(langue=lg, skill=f.parent.name, marge=marge):

@@ -444,3 +444,13 @@ programmée par défaut. Lève C-0003@1acbfaaf.
 l'atelier (T-0319) sans le lien du fichier ; ici, sa page de
 modification, https://github.com/theodubus/memory/edit/main/.socle/policy.toml.
 Elle généralise C-0041@f39ac7aa, la page des branches.
+
+## C-0044 — Finir en attendant la réponse de l'humain : la passation d'abord, qu'il réponde dans une session neuve
+
+> statut : en vigueur · source : J-2026-12-21-B · date : 2026-12-21
+
+> C'est dommage si tu avais preparé une passation j'aurai pu repondre dans une autre session
+
+— J-2026-12-21-B, après une session qui avait fini plusieurs tours en
+attendant sa réponse sur trois valeurs attendues, sans passation : la
+réponse ne pouvait venir que dans cette session.

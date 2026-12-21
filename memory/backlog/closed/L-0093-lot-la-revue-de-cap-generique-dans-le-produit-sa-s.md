@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0093 — Lot — la revue de cap générique dans le produit, sa spécification et sa part calculée
 
-> statut : en cours · origine : J-2026-12-20-AO · après : T-0325, T-0326 · lu : backlog@deeebfb4 · utilisation-début : 71 % @ 2026-12-21T00:00:00Z, 7 % @ 2026-12-27T20:00:00Z
+> statut : fait · origine : J-2026-12-20-AO · après : T-0325, T-0326 · lu : backlog@deeebfb4 · utilisation-début : 71 % @ 2026-12-21T00:00:00Z, 7 % @ 2026-12-27T20:00:00Z · ref : ce commit · utilisation-fin : 21 % @ 2026-12-21T10:00:00Z, 16 % @ 2026-12-27T20:00:00Z
 
 T-0325 et T-0326, sur D-0323 : la revue de cap de l'atelier rendue
 générique dans le produit. T-0325 écrit sa spécification, pose le skill
