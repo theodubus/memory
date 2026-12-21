@@ -36,8 +36,16 @@ un clone jetable.
 - `docs/fabrication/chess/cout-et-frictions-2026-11-29.md` — le relevé d'après de la
   quatrième mise à jour, jugé sur les cinq critères de JA-0006, et le tri
   de ses constats (B-0401 à B-0405).
-- `docs/fabrication/chess/prompt-mise-a-jour.md` — le prompt de la mise à jour du socle sur
-  chess, qui dit aussi ce qui a été ajouté et corrigé depuis l'installation.
+- `docs/fabrication/chess/retours-2026-12-16.md` et
+  `docs/fabrication/chess/retours-2026-12-19.md` — les constats de chess
+  collés par Théo après la mise à jour du 15 décembre, à trier.
+- `docs/fabrication/chess/mise-a-jour-2026-12-21.md` — le compte rendu de
+  la mise à jour du 21 décembre, la première par le skill `socle-update`
+  seul, et son tri.
+- `docs/fabrication/chess/prompt-mise-a-jour.md` — le prompt des mises à
+  jour jusqu'au 15 décembre. Sans objet depuis le 21 décembre (D-0337) :
+  un pilote se met à jour par « mets à jour le socle » dans une de ses
+  sessions, que mène le skill `socle-update`.
 - `docs/fabrication/chess/prompt-installation.md` — les deux prompts de l'installation, à
   coller dans la session de chess : installer, puis poser la feuille de route.
 

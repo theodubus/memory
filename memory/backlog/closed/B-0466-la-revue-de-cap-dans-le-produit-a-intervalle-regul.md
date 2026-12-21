@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0466 — La revue de cap dans le produit : à intervalle régulier, un relecteur sans contexte juge si le projet va vers son but, sur une part calculée et les entrées propres au projet
 
-> statut : ouvert · origine : J-2026-12-16-J · ref : C-0037@c9dc4351, C-0006@9442eb95, D-0183, D-0145, B-0310 · lu : backlog@ac377a9d
+> statut : fait · origine : J-2026-12-16-J · ref : C-0037@c9dc4351, C-0006@9442eb95, D-0183, D-0145, B-0310, J-2026-12-21-X · lu : backlog@ac377a9d
 
 Le constat 11 de chess du 16 décembre
 (`docs/fabrication/chess/retours-2026-12-16.md`), écarté à tort au tri
@@ -55,4 +55,4 @@ ne refuse un lot annoncé alors que la revue est due.
 
 ## Satisfait quand
 
-- [ ] Un projet installé tient, au rythme qu'il règle, une revue de cap qui juge le cap contre son objectif écrit, sur une part calculée et ses propres entrées, et en sort des suggestions que l'humain retient ou écarte
+- [x] Un projet installé tient, au rythme qu'il règle, une revue de cap qui juge le cap contre son objectif écrit, sur une part calculée et ses propres entrées, et en sort des suggestions que l'humain retient ou écarte
