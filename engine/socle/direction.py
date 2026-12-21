@@ -85,8 +85,13 @@ def limites_superficielles(dossier: Path) -> set[str]:
 
 def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
     """Où le projet écrit son but, parmi ce qui existe : le fichier
-    d'instructions, la mémoire canonique, les jalons ouverts et ce que
-    garde `memory/archives/` (le document de cadrage)."""
+    d'instructions, la mémoire canonique, les consignes de l'humain en
+    vigueur, sa parole mot pour mot, où il dit souvent le but (B-0481), les
+    jalons ouverts et ce que garde `memory/archives/` (le document de
+    cadrage). Les consignes privées n'y sont pas : le dossier ne nomme que
+    la mémoire publique."""
+    from socle import state as etat
+
     racine, ch = projet.racine, projet.chemins
     res = []
     nom = next((n for n in (config.INSTRUCTIONS, "CLAUDE.md") if (racine / n).is_file()), None)
@@ -94,6 +99,10 @@ def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
         res.append(trad("`{chemin}`, sa partie qui précède la section du socle", chemin=nom))
     if (racine / ch.canonique).is_file():
         res.append(f"`{ch.canonique}`")
+    consignes = etat.consignes_en_vigueur(mem, ch.consignes)
+    if consignes:
+        res.append(trad("`{chemin}`, les consignes de l'humain en vigueur ({n}), sa parole mot pour mot",
+                        chemin=ch.consignes, n=len(consignes)))
     g = memoire.Graphe(mem)
     for j in memoire.jalons_ouverts(g):
         res.append(trad("le jalon ouvert {id} — {titre}", id=j, titre=g.entrees[j].titre))

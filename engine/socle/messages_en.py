@@ -5177,6 +5177,8 @@ MESSAGES: dict[str, str] = {
         "repository, opening an entry, a suggestion without evidence.",
     "## Le champ de l'entrée du journal": "## The journal entry's field",
     "`{chemin}`, sa partie qui précède la section du socle": "`{chemin}`, its part before the socle's section",
+    "`{chemin}`, les consignes de l'humain en vigueur ({n}), sa parole mot pour mot":
+        "`{chemin}`, the human's directives in force ({n}), their words verbatim",
     "le jalon ouvert {id} — {titre}": "the open milestone {id} — {titre}",
     "Première revue : aucune entrée du journal ne porte le champ `{champ}` ; la fenêtre est tout l'historique.":
         "First review: no journal entry carries the `{champ}` field; the window is the whole history.",

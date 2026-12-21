@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-e — The direction review's dossier leads to the directives in force, where the human often writes the goal
+
+The goal's sources, in the direction review's dossier, were the
+instructions file, the canonical memory, the open milestones and the
+archives: never the directives, although the human often dictates the
+project's goal there, word for word. The reviewer only received it if one
+of the adapter's own inputs cited it. The directives file is now listed,
+as soon as a directive is in force.
+
+To do: nothing; the next direction review reads it.
+
 ## 2026-12-21-d — A session that the resumption would keep for unpushed work is first judged on its last message
 
 The resumption kept every finished session that had unpushed work:

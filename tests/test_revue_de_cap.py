@@ -223,6 +223,27 @@ class TestProjetInstalle(ProjetInstalle):
         self.assertIn("le jalon ouvert JA-0001 — Le sujet JA-0001", sources)
         self.assertIn("`memory/archives/cadrage.md`", sources)
 
+    def test_les_consignes_en_vigueur_sont_une_source_du_but(self):
+        """B-0481 : chez chess, le but que Théo a dicté vit dans ses
+        consignes ; le dossier y mène, et ne les nomme pas sans consigne en
+        vigueur."""
+        from tests.test_consignes import consigne
+
+        directives = self.racine / "memory/directives.md"
+        entete = directives.read_text(encoding="utf-8")
+        projet = config.Projet.charger(self.racine)
+
+        def sources():
+            return [s for s in direction.sources_du_but(projet, memoire.Memoire.charger(self.racine))
+                    if "memory/directives.md" in s]
+
+        self.assertEqual(sources(), [])
+        directives.write_text(entete + consigne(1, statut="levée"), encoding="utf-8")
+        self.assertEqual(sources(), [])
+        directives.write_text(entete + consigne(1, statut="levée") + consigne(2) + consigne(3), encoding="utf-8")
+        self.assertEqual(sources(), ["`memory/directives.md`, les consignes de l'humain en vigueur (2), sa parole mot "
+                                     "pour mot"])
+
     def test_la_commande_imprime_le_dossier(self):
         from socle import cli
 

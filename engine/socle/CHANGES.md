@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-e — Le dossier de la revue de cap mène aux consignes en vigueur, où l'humain écrit souvent le but
+
+Les sources du but, dans le dossier de la revue de cap, étaient le
+fichier d'instructions, la mémoire canonique, les jalons ouverts et les
+archives : jamais les consignes, alors que l'humain y dicte souvent le
+but du projet, mot pour mot. Le relecteur ne le recevait que si une
+entrée propre de l'adaptateur le citait. Le fichier des consignes y
+figure désormais, dès qu'une consigne est en vigueur.
+
+À faire : rien ; la prochaine revue de cap le lit.
+
 ## 2026-12-21-d — Une session que la reprise garderait pour du travail non poussé se juge d'abord sur son dernier message
 
 La reprise gardait toute session finie qui avait du travail non poussé :
