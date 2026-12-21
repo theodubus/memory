@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0336-le-format-des-entrees-propres-au-projet-dans-l-ada.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-21"
+canal = "conversation"
+citation = "Valider D0336"
+empreinte = "sha256:8333d60b8d0d62f1eb13799ff78878de303c4ca60ffe8042b0e863c8e0dc9831"
