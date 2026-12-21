@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-b — The resumption also archives the project's finished sessions that its chain does not reach
+
+The resumption archived the finished sessions by walking up its chain,
+from creator to creator, and from the session that wrote the handoff.
+When this walk broke, on a session not found or one the human opened,
+the older sessions stayed in the human's list: the step that turns them
+to ✅ did not archive them. It now archives them, those it renames and
+those of the project already at ✅, under the same conditions (not
+working, no scheduled task targeting them) and without unpushed work;
+the recap names those it keeps for unpushed work, which only the human
+decides to archive.
+
+To do: nothing; the next resumption applies the step.
+
 ## 2026-12-21-a — Before ending a turn on waiting for the human's answer, the session prepares its handoff
 
 A session that ended its turn waiting for the human's answer, to a

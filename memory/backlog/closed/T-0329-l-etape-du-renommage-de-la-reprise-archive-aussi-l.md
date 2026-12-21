@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0329 — L'étape du renommage de la reprise archive aussi les sessions finies du projet qu'elle passe à ✅ ou trouve déjà à ✅, aux conditions de la chaîne
 
-> statut : ouvert · origine : J-2026-12-21-F · besoin : B-0480 · lu : backlog@6066685d
+> statut : fait · origine : J-2026-12-21-F · besoin : B-0480 · lu : backlog@6066685d · ref : ce commit
 
 L'étape `renommer` de `engine/socle/templates/handoff-steps.md`, et son
 pendant anglais : parmi les sessions du projet qu'elle balaie, celles
@@ -13,5 +13,5 @@ s'archive jamais.
 
 ## Fait quand
 
-- [ ] Un test : l'étape `renommer`, en français et en anglais, dit archiver les sessions finies du projet, aux conditions de la chaîne, et nommer au récap celles gardées pour du travail non poussé
-- [ ] La note de version, française et anglaise
+- [x] Un test : l'étape `renommer`, en français et en anglais, dit archiver les sessions finies du projet, aux conditions de la chaîne, et nommer au récap celles gardées pour du travail non poussé
+- [x] La note de version, française et anglaise

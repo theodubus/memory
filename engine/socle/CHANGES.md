@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-b — La reprise archive aussi les sessions finies du projet que sa chaîne n'atteint pas
+
+La reprise archivait les sessions finies en remontant sa chaîne, de
+créatrice en créatrice, et depuis la session qui avait écrit la
+passation. Quand cette remontée cassait, une session introuvable ou
+ouverte par l'humain, les sessions plus anciennes restaient dans la
+liste de l'humain : l'étape qui les passe à ✅ ne les archivait pas.
+Elle les archive désormais, celles qu'elle renomme et celles du projet
+déjà à ✅, aux mêmes conditions (elles ne travaillent pas, aucune tâche
+programmée ne les vise) et sans travail non poussé ; le récap nomme
+celles qu'elle garde pour du travail non poussé, que l'humain seul
+décide d'archiver.
+
+À faire : rien ; la prochaine reprise applique l'étape.
+
 ## 2026-12-21-a — Avant de finir un tour sur l'attente de la réponse de l'humain, la session prépare sa passation
 
 Une session qui finissait son tour en attendant la réponse de l'humain,
