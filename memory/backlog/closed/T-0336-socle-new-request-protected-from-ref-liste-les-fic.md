@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0336 — socle new request --protected --from <ref> liste les fichiers protégés qu'une branche ou un commit de l'humain change, chacun avec son empreinte à cette référence
 
-> statut : ouvert · origine : J-2026-12-21-AG · besoin : B-0483 · lu : backlog@837280e2
+> statut : fait · origine : J-2026-12-21-AG · besoin : B-0483 · lu : backlog@837280e2 · ref : ce commit
 
 Un commit. `--protected` ne voit que les changements non commités
 (`lignes_d_empreinte`, `engine/socle/cli.py`) : chez chess, la ligne
@@ -16,4 +16,4 @@ l'aide, la note de version, française et anglaise.
 
 ## Fait quand
 
-- [ ] Un test commite un fichier protégé changé sur une autre branche et lit dans la demande que pose `--protected --from` sa ligne d'empreinte, celle que `protege.fichiers` attend après la fusion ; une référence sans fichier protégé changé est refusée
+- [x] Un test commite un fichier protégé changé sur une autre branche et lit dans la demande que pose `--protected --from` sa ligne d'empreinte, celle que `protege.fichiers` attend après la fusion ; une référence sans fichier protégé changé est refusée

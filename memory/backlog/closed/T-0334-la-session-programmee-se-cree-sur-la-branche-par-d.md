@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0334 — La session programmée se crée sur la branche par défaut, qui ne disparaît pas ; la garde la place sur la référence de la passation
 
-> statut : ouvert · origine : J-2026-12-21-AG · besoin : B-0484 · lu : backlog@837280e2
+> statut : fait · origine : J-2026-12-21-AG · besoin : B-0484 · lu : backlog@837280e2 · ref : ce commit
 
 Un commit. Le skill `socle-handoff` (gabarit français et anglais, copie
 remise par l'installeur en mode amont) crée la session programmée avec
@@ -15,4 +15,4 @@ commit vérifie. `outcome_branch` reste la branche de travail. Le test de
 
 ## Fait quand
 
-- [ ] Le test du skill `socle-handoff` dans `tests/test_skills.py` lit, en français et en anglais, `source_revision` la branche par défaut, sans exception pour la branche de travail
+- [x] Le test du skill `socle-handoff` dans `tests/test_skills.py` lit, en français et en anglais, `source_revision` la branche par défaut, sans exception pour la branche de travail

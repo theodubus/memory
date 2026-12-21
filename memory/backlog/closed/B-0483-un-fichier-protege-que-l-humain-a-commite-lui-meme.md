@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0483 — Un fichier protégé que l'humain a commité lui-même, depuis l'éditeur web de GitHub, n'a pas de chemin pour entrer : une quinzaine d'appels à chess pour le faire approuver
 
-> statut : ouvert · origine : J-2026-12-21-X · ref : B-0466, B-0434 · lu : backlog@ec8caed0
+> statut : fait · origine : J-2026-12-21-X · ref : B-0466, B-0434, ce commit · lu : backlog@ec8caed0
 
 Vu en usage réel le 21 décembre (le constat 26 de chess,
 `docs/fabrication/chess/mise-a-jour-2026-12-21.md`), sur le chemin que
@@ -22,4 +22,4 @@ branche, et ce chemin écrit dans un skill.
 
 ## Satisfait quand
 
-- [ ] Un fichier protégé que l'humain a commité lui-même, sur une branche à lui, entre dans la branche de l'agent et se fait approuver en quelques appels, par un chemin qu'un skill écrit, sans terminal pour l'humain
+- [x] Un fichier protégé que l'humain a commité lui-même, sur une branche à lui, entre dans la branche de l'agent et se fait approuver en quelques appels, par un chemin qu'un skill écrit, sans terminal pour l'humain
