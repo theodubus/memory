@@ -5,15 +5,15 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0094 est clos (J-2026-12-21-N) : T-0327 et T-0328 livrées, la revue
-adversariale sans bloquant. L-0095 est clos (J-2026-12-21-H). Les deux
-lots sont dans la pull request 183, à fusionner par l'agent sur sa CI
-verte.
+Aucun lot en cours. L-0096 est clos (T-0330, J-2026-12-21-R), sur la
+branche de la session, dans la pull request 184. La revue de cap 22
+(J-2026-12-21-P) attend la réponse de Théo à ses deux suggestions.
+B-0466 reste ouvert : l'atelier ne déclare aucune entrée propre.
 
 ## Prochaines étapes
 
-1. La pull request 183 fusionnée sur sa CI verte, la distribution
-   vérifiée, `socle prune-branches`.
-2. La revue de cap due (cinq lots clos depuis L-0089, et JA-0006 qui
-   n'a plus que des besoins à satisfaire à l'usage : B-0479, B-0480),
-   avant L-0096 (T-0330) : ses suggestions vont à Théo.
+1. La pull request 184 fusionnée sur sa CI verte, la distribution
+   vérifiée ; la passation, sans heure (C-0044@1bc0d551), en est le
+   dernier commit.
+2. Les réponses de Théo aux deux suggestions consignées ; ce qu'il
+   retient entre au backlog. Aucune tâche n'est prête sans elles.

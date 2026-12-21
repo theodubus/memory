@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0330 — Une session gardée pour du travail non poussé se juge sur son dernier message : remis à une session dont le lot est clos depuis, elle s'archive ; sinon, le récap dit ce qu'il en reste
 
-> statut : ouvert · origine : J-2026-12-21-K · besoin : B-0480 · lu : backlog@aefcc036
+> statut : fait · origine : J-2026-12-21-K · besoin : B-0480 · lu : backlog@aefcc036 · ref : ce commit
 
 L'étape `renommer` des étapes de la reprise
 (`engine/socle/templates/handoff-steps.md` et son pendant anglais) : une
@@ -14,5 +14,5 @@ reste, pour que l'humain décide sans aller le lire.
 
 ## Fait quand
 
-- [ ] Un test : l'étape `renommer`, en français et en anglais, fait lire le dernier message d'une session gardée pour du travail non poussé, l'archive si ce travail a été remis et son lot clos, et sinon dit au récap ce qu'il en reste
-- [ ] La note de version, française et anglaise
+- [x] Un test : l'étape `renommer`, en français et en anglais, fait lire le dernier message d'une session gardée pour du travail non poussé, l'archive si ce travail a été remis et son lot clos, et sinon dit au récap ce qu'il en reste
+- [x] La note de version, française et anglaise
