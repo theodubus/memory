@@ -12,3 +12,9 @@ change le texte des skills `socle-batch` et `socle-handoff`, qu'elle
 recopie dans leur copie protégée : elle se mène pendant l'attente de la
 réponse. Les deux changent ce que reçoit un projet installé et ajoutent
 à la même note de version ; elles se relisent ensemble.
+
+## Revues
+
+### Passe 1 — 2026-12-21
+
+Commits : f68a9136..458efacf
