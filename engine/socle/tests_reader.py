@@ -325,7 +325,11 @@ def enonces(lignes: list[str], debut: re.Pattern, cfg: dict) -> dict[str, list[s
 # un séparateur, un `else`. Une autre ligne en commence un nouveau.
 SUITE_D_UN_BLOC = re.compile(r"\s*(?:[;,?=]|\.(?!\.)|else\b)")
 # Ce qui précède le `|` qui ouvre les paramètres d'une fermeture.
-AVANT_UNE_FERMETURE = re.compile(r"(?:[=>:]|\bmove)\s*$")
+AVANT_UNE_FERMETURE = re.compile(r"(?:[=>:&]|\b(?:move|mut))\s*$")
+# Une chaîne brute de Rust, dont les littéraux sont ceux par défaut : elle
+# finit au guillemet suivi d'autant de `#` qu'à son début.
+CHAINE_BRUTE = re.compile(r'\b[bc]?r(#*)"[\s\S]*?"\1')
+FIN_DE_CHAINE = re.compile(r'(?:\\[\s\S]|[^"\\])*"')
 
 
 def _apres_les_attributs(lignes: list[str], i: int, cfg: dict) -> tuple[int, int]:
@@ -369,29 +373,53 @@ def _fin_de_l_item(lignes: list[str], i: int, cfg: dict) -> int:
     (B-0490). Un module, une fonction, un `impl` finissent avec leur bloc ;
     un champ, une variante, une instruction, un `use`, à leur virgule ou à
     leur point-virgule, ou avant la fermante de ce qui les contient. Une
-    virgule entre chevrons, dans une clause `where` ou dans les paramètres
-    d'une fermeture ne finit rien."""
+    virgule entre chevrons, dans une clause `where`, dans les paramètres
+    d'une fermeture ou dans une chaîne, même de plusieurs lignes, ne finit
+    rien."""
     litteraux, commentaire = cfg.get("strings", LITTERAUX), cfg.get("line_comment", COMMENTAIRE)
-    debut, colonne = _apres_les_attributs(lignes, i, cfg)
+    bloc = re.compile(cfg["block_comment"]) if cfg.get("block_comment") else None
+    brutes = "strings" not in cfg
+
+    def nue(ligne: str) -> str:
+        """La ligne, colonnes gardées : un littéral y reste visible, sans
+        rien qui se lise, car il commence aussi bien un item (`"a" => …`)."""
+        motif = f"{CHAINE_BRUTE.pattern}|{litteraux}" if brutes else litteraux
+        ligne = re.sub(motif, lambda m: "\0" * len(m.group(0)), ligne)
+        return _masquer(ligne, r"(?!)", commentaire)
+
+    def finit_au_bloc(j: int, reste: str) -> bool:
+        """Rien ne prolonge l'item après le `}` qui ferme son bloc."""
+        if (bloc.sub("", reste) if bloc else reste).strip():
+            return False
+        suite = next((l for l in map(nue, lignes[j + 1:]) if l.strip()), "")
+        return not SUITE_D_UN_BLOC.match(suite)
+
+    j, k = _apres_les_attributs(lignes, i, cfg)
     groupes, accolades, chevrons = 0, 0, 0
     clause = fermeture = False
-    derniere = debut
-    for j in range(debut, len(lignes)):
-        nu = _masquer(lignes[j], litteraux, commentaire)
-        for k in range(colonne if j == debut else 0, len(nu)):
-            c, avant = nu[k], nu[:k]
+    derniere = j
+    while j < len(lignes):
+        nu = "\0" * k + nue(lignes[j][k:])
+        while k < len(nu):
+            c, avant, ici = nu[k], nu[:k], j
+            k += 1
             if c.isspace():
                 continue
             if accolades:  # dans le bloc, seules les accolades comptent
                 accolades += (c == "{") - (c == "}")
                 derniere = j
-                if accolades == 0:
-                    suite = nu[k + 1:] if nu[k + 1:].strip() else next(
-                        (l for l in (_masquer(x, litteraux, commentaire) for x in lignes[j + 1:]) if l.strip()), "")
-                    if not nu[k + 1:].strip() and not SUITE_D_UN_BLOC.match(suite):
-                        return j
+                if accolades == 0 and finit_au_bloc(j, nu[k:]):
+                    return j
                 continue
-            if fermeture:
+            brute = brutes and c in "bcr" and not re.search(r"\w$", avant) and re.match(r'[bc]?r#*"', lignes[j][k - 1:])
+            if brute or c == '"':  # une chaîne que sa ligne ne ferme pas
+                m = (CHAINE_BRUTE.match("\n".join([lignes[j][k - 1:], *lignes[j + 1:]])) if brute else
+                     FIN_DE_CHAINE.match("\n".join([lignes[j][k:], *lignes[j + 1:]])))
+                if m and "\n" in m.group(0):
+                    j += m.group(0).count("\n")
+                    k = len(m.group(0).rsplit("\n", 1)[-1])
+                    nu = "\0" * k + nue(lignes[j][k:])
+            elif fermeture:
                 fermeture = c != "|"
             elif groupes:
                 groupes += (c in "([{") - (c in ")]}")
@@ -402,16 +430,17 @@ def _fin_de_l_item(lignes: list[str], i: int, cfg: dict) -> int:
             elif c == "{":
                 accolades, chevrons = 1, 0
             elif c == ";" or (c == "," and not chevrons and not clause):
-                return j
+                return ici
             elif c == "|" and AVANT_UNE_FERMETURE.search(avant):
                 fermeture = True
-            elif c == "<" and re.search(r"[\w:]$", avant):
-                chevrons += 1
+            elif c == "<" and (re.search(r"[\w:]$", avant) or (chevrons and nu[k:k + 1].strip(" ="))):
+                chevrons += 1  # `Vec<`, `::<` ; entre chevrons, aussi `<I as Iterator>::Item`
             elif c == ">" and chevrons and avant[-1:] not in ("-", "="):
                 chevrons -= 1
-            elif c == "w" and re.match(r"\bwhere\b", nu[k:]) and not re.search(r"\w$", avant):
+            elif c == "w" and re.match(r"where\b", nu[k - 1:]) and not re.search(r"\w$", avant):
                 clause = True
             derniere = j
+        j, k = j + 1, 0
     return derniere
 
 

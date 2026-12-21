@@ -87,28 +87,56 @@ class TestRust(unittest.TestCase):
             with self.subTest(champ=item):
                 self.assertEqual(self.zones(f"struct Search {{\n    a: u8,\n{marque}{item}\n}}\n{suite}"),
                                  [marque + item])
-        for item in ("    self.compte += 1;", "    let x = S { a: 1, b: 2 };", "    let f = |a: u8, b: u8| {\n        a\n    };",
+        for item in ("    self.compte += 1;", "    let x = S { a: 1, b: 2 };",
+                     "    let f = |a: u8, b: u8| {\n        a\n    };",
+                     "    let f = &mut |a: u8, b: u8| {\n        a\n    };",
                      "    let y = if a {\n        1\n    } else {\n        2\n    };", "    {\n        vu();\n    }",
-                     "    let z = {\n        1\n    }\n    .max(2);", "    use a::{b, c};", "    if a < b {\n        vu();\n    }"):
+                     "    let z = {\n        1\n    }\n    .max(2);", "    use a::{b, c};",
+                     '    ouvre("r", {\n        "w"\n    });', "    if a < b {\n        vu();\n    }"):
             with self.subTest(instruction=item):
                 self.assertEqual(self.zones(f"fn f() {{\n{marque}{item}\n    g(1);\n}}\n{suite}"), [marque + item])
-        for item in ("mod tests;", "use std::fmt;", "const N: [u8; 2] = [1, 2];"):
+        for item in ("mod tests;", "use std::fmt;", "const N: [u8; 2] = [1, 2];",
+                     "type S<A, B> = Vue<\n    A,\n    <B as X>::Cle,\n    <<B as X>::Cle as Y>::Valeur,\n>;"):
             with self.subTest(item=item):
                 self.assertEqual(self.zones(f"#[cfg(test)]\n{item}\n{suite}"), [f"#[cfg(test)]\n{item}"])
         self.assertEqual(self.zones(f"fn f() {{\n    match a {{\n{marque}        A => {{\n            1\n        }}\n"
                                     f"        B => 2,\n    }}\n}}\n{suite}"),
                          [f"{marque}        A => {{\n            1\n        }}"])
 
+    def test_un_litteral_apres_un_bloc_marque_commence_un_autre_item(self):
+        """Revue de L-0103 : effacé par des espaces, `"prod" =>` se lisait
+        comme la suite du bras marqué."""
+        for marque, autre in (('"essai"', '"prod"'), ("'a'", "'b'")):
+            with self.subTest(marque=marque):
+                bras = f"        #[cfg(test)]\n        {marque} => {{\n            1\n        }}"
+                self.assertEqual(self.zones(f"fn f() {{\n    match s {{\n{bras}\n        {autre} => {{\n            2\n"
+                                            "        }\n        _ => 0,\n    }\n}\n"), [bras])
+        bloc = "    #[cfg(test)]\n    {\n        vu();\n    }"
+        self.assertEqual(self.zones(f'fn f() -> String {{\n{bloc}\n    "x".to_string()\n}}\n'), [bloc])
+
+    def test_une_virgule_dans_une_chaine_de_plusieurs_lignes_ne_finit_rien(self):
+        for item in ('const SQL: &str = "\n    SELECT a, b;\n    FROM t\n";',
+                     'const M: &str = "un, \\\n    deux, \\"trois\\", \\\n    quatre";',
+                     'const J: &str = r#"{\n  "a": 1, "b": 2;\n"#;', 'const K: &str = r#"{"a": "b, c";"#;',
+                     'static T: (&str, u8) = ("a,\n  b", 2);'):
+            with self.subTest(item=item):
+                self.assertEqual(self.zones(f"#[cfg(test)]\n{item}\nfn g() {{\n    1\n}}\n"), [f"#[cfg(test)]\n{item}"])
+
     def test_un_cfg_test_couvre_en_entier_un_item_a_accolades(self):
         corps = " {\n    fn aide(&self) -> (u8, u8) {\n        (1, 2)\n    }\n\n    const A: u8 = 1;\n}"
         for tete in ("mod tests", "pub(crate) mod tests", "#[allow(dead_code)]\nmod tests", "// dit { et ;\nmod tests",
                      "impl<A, B> Vue<A, B> for S<A, B>", "impl<A, B> Vue for S<A, B>\nwhere\n    A: X,\n    B: Y,\n",
-                     "trait Vue"):
+                     "trait Vue", "impl<I: Iterator> Vue<<I as Iterator>::Item, I> for S<I>"):
             with self.subTest(tete=tete):
                 item = f"#[cfg(test)]\n{tete}{corps}"
                 self.assertEqual(self.zones(f"fn f() {{}}\n\n{item}\n\nfn g() {{\n    1\n}}\n"), [item])
         item = "#[cfg(test)]\nfn aide(a: [u8; 2], b: u8) -> Result<u8, E> {\n    Ok(1)\n}"
         self.assertEqual(self.zones(f"{item}\nfn g() {{\n    1\n}}\n"), [item])
+        item = ("#[cfg(test)]\nfn aide<I: Iterator>(mut i: I) -> Result<<I as Iterator>::Item, String> {\n"
+                '    i.next().ok_or("vide".to_string())\n}')
+        self.assertEqual(self.zones(f"{item}\nfn g() {{\n    1\n}}\n"), [item])
+        self.assertEqual(self.zones("#[cfg(test)]\nmod t {\n    fn a() {}\n} /* fin */\nfn g() {}\n"),
+                         ["#[cfg(test)]\nmod t {\n    fn a() {}\n} /* fin */"])
         self.assertEqual(self.zones("#[cfg(test)] mod t {\n    fn a() {}\n}\nfn g() {}\n"),
                          ["#[cfg(test)] mod t {\n    fn a() {}\n}"])
 

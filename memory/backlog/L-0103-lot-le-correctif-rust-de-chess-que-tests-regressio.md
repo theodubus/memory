@@ -11,3 +11,7 @@ passe avant la fin de L-0102, et la mise à jour de chess le suit.
 ### Passe 1 — 2026-12-21
 
 Commits : 5b8290ca..134724cb
+- Bloquant : un littéral effacé par des espaces, la ligne d'après lue comme la suite du bloc
+- Bloquant : le second chevron de `<<` pas compté, le corps d'une fonction marquée perdu
+- Bloquant : une virgule dans une chaîne de plusieurs lignes finit l'item
+- Ouvre : rien
