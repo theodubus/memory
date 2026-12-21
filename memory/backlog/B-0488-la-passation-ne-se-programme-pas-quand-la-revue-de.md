@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0488 — La passation ne se programme pas quand la revue de cap est le seul travail prêt : le mode automatique s'arrête, et l'humain doit écrire « reprends »
 
-> statut : ouvert · origine : J-2026-12-21-AQ · ref : C-0042@50b4127c · lu : backlog@bdbd3ff1 · réserve : vu une fois, le 21 décembre ; hors de ce que Théo a demandé pour le jalon · trié : L-0100
+> statut : ouvert · origine : J-2026-12-21-AQ · ref : C-0042@50b4127c, D-0343@227ba949 · lu : backlog@bdbd3ff1
 
 Le 21 décembre, L-0100 clos et aucune tâche prête, la revue de cap était
 due : `socle handoff write --scheduled` a refusé (« le prochain lot n'a
