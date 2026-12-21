@@ -1,5 +1,8 @@
 # Le prompt de la mise à jour du socle sur turtle_survival
 
+> Sans objet depuis le 21 décembre 2026, comme son pendant de chess
+> (`docs/fabrication/chess/prompt-mise-a-jour.md`), qui dit pourquoi.
+
 À coller dans une session de turtle_survival, qui ne lit pas ce dépôt.
 Le projet a été équipé du socle le 30 novembre, en adoption, avec un
 adaptateur qui lui est propre (J-2026-11-30-A). Théo a dit à son agent

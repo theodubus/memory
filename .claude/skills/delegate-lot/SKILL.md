@@ -1,6 +1,6 @@
 ---
 name: delegate-lot
-description: Mener un lot du backlog dans ce dépôt, en orchestrateur : ce qui s'ajoute ici au skill du produit socle-batch (le modèle, la consigne des sous-agents, la revue, la fusion par l'agent, la distribution, le prompt de mise à jour de chess, les mesures de l'atelier). À utiliser dans ce dépôt quand la session annonce un lot, à chaque étape du lot, et à la reprise d'un lot en cours après un compactage ou un changement de modèle.
+description: Mener un lot du backlog dans ce dépôt, en orchestrateur : ce qui s'ajoute ici au skill du produit socle-batch (le modèle, la consigne des sous-agents, la revue, la fusion par l'agent, la distribution, la mise à jour des pilotes, les mesures de l'atelier). À utiliser dans ce dépôt quand la session annonce un lot, à chaque étape du lot, et à la reprise d'un lot en cours après un compactage ou un changement de modèle.
 ---
 
 # Mener un lot dans ce dépôt
@@ -99,27 +99,16 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   échec devient un correctif, que le lot annoncé prend.
 - Après la fusion, vérifier que la distribution a tourné
   (`.github/workflows/distribution.yml`).
-- Le prompt des pilotes (`docs/fabrication/chess/prompt-mise-a-jour.md`
-  et son pendant de turtle_survival) fait suivre le skill `socle-update`
-  et ne redit aucune note (ADR-0143) ; un lot complète son supplément
-  quand il touche un point propre à un pilote (J-2026-11-13-L). Il ne
-  suppose pas la copie en place (B-0435) : un tel point finit par les
-  notes qu'il couvre, et ne vaut que si l'installeur imprime l'une
-  d'elles. Le prompt ne fait pas écrire un
-  même texte dans deux entrées, que `docs.copie` refuse : il dit
-  laquelle le porte, l'autre y renvoyant ; il ne fait pas vérifier sur
-  un clone fabriqué ce qu'un test joue déjà (J-2026-11-28-A) ; il fait nommer un fichier que git ne suit pas, le
-  journal local des hooks par exemple, sans accents graves, que le
-  contrôle de fin de tour refuserait (J-2026-11-28-D) ; un texte qu'il
-  fait recopier dans une entrée tient en 5 000 octets ; sa porte,
-  `socle ci` seul, suit la réponse à la demande des fichiers protégés
-  (J-2026-11-29-AD). La revue d'un lot qui le change le relit contre
-  ces règles.
-- Le prompt de mise à jour de chess ne se donne que sur une CI où
-  `tests/test_mise_a_jour_rejouee.py` passe ; après la mise à jour de
-  chess, sa constante `MOTEUR_DE_CHESS` avance au commit dont chess a reçu
-  le moteur (B-0368), dans le premier lot qui change ensuite `engine/` :
-  avant, la mise à jour rejouée n'a rien à changer, et le test échoue
+- Un pilote se met à jour par « mets à jour le socle », que Théo écrit
+  dans une de ses sessions : le skill `socle-update` qu'il a reçu mène
+  tout, sans prompt de l'atelier (D-0337). Le compte rendu que Théo
+  rapporte se garde tel quel sous `docs/fabrication/<pilote>/`, puis se
+  trie (C-0029@4ec7bc8f).
+- La mise à jour de chess ne se demande que sur une CI où
+  `tests/test_mise_a_jour_rejouee.py` passe ; après elle, sa constante
+  `MOTEUR_DE_CHESS` avance au commit dont chess a reçu le moteur
+  (B-0368), dans le premier lot qui change ensuite `engine/` : avant, la
+  mise à jour rejouée n'a rien à changer, et le test échoue
   (J-2026-11-28-A).
 - La réponse de l'humain se consigne, se commite et se pousse dès qu'elle
   est donnée ; la tâche qui fera le changement la cite, et la couvre tant

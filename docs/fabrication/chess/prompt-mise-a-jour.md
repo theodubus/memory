@@ -1,5 +1,10 @@
 # Le prompt de la mise à jour du socle sur chess
 
+> Sans objet depuis le 21 décembre 2026 (D-0337) : le pilote se met à
+> jour par « mets à jour le socle » dans une de ses sessions, que mène le
+> skill `socle-update` qu'il a reçu le 15 décembre. Ce prompt reste pour
+> l'histoire des mises à jour d'avant.
+
 À coller dans une session de chess, qui tourne sur un autre compte et ne lit
 pas ce dépôt. Il met à jour le socle installé le 29 novembre
 (`docs/fabrication/chess/mise-a-jour-2026-11-29.md`) vers la version
