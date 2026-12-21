@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0337-revue-de-cap-22-suggestion-1-la-mise-a-jour-des-pi.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-21"
+canal = "conversation"
+citation = "Ok pour mettre à jour maintenant \nEn revanche, je ne comprends pas pourquoi il y a besoin de prompt de mise a jour, on avait pas deja fait un skill ou les projets se débrouillaient et voyaient tout seuls ce qu'il y avait de nouveau ?\n\nNormalement avec le skill j'avais juste a dire de mettre a jour dans les sessions"
+empreinte = "sha256:2e156ecab3c069dd36f4a605dcc5400466aed5e1b980fcfbdc83349da0faa06d"
