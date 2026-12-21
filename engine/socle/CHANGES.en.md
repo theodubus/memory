@@ -14,6 +14,25 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-c — The direction review file carries the project's own inputs, declared by its adapter
+
+The direction review file carried only what is computed for any project,
+the backlog's movement: nothing of the measures of its domain, the
+strength of a game engine or the accuracy of a model, which say whether
+it is getting closer to its goal. The adapter can now declare them, one
+`[[direction_review.inputs]]` table per input: `title`, `about`, what it
+measures and how to read it against the goal, then `command`, a command
+that reads measures already taken, whose output enters the file (4,000
+bytes at most, a 60-second timeout by default, set by `timeout`), or
+`path`, a file that the reviewer reads itself. The file gives them in a
+section "The project's own inputs", after "The written goal"; a
+malformed input appears there as such, without being run. With no input
+declared, the file is unchanged. The adapters specification details it,
+in its section on the direction review's inputs.
+
+To do: nothing; only the human can declare inputs, in the adapter, which
+then becomes an adapted copy that updates keep.
+
 ## 2026-12-21-b — The resumption also archives the project's finished sessions that its chain does not reach
 
 The resumption archived the finished sessions by walking up its chain,

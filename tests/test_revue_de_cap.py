@@ -340,5 +340,179 @@ class TestLeDossierPorteLaPart(ProjetInstalle):
         self.assertIn("comparé à une mémoire vide : le commit de la dernière revue est introuvable", texte)
 
 
+def table(**cles) -> str:
+    """Une table `[[direction_review.inputs]]`, ses valeurs en TOML."""
+    return "\n[[direction_review.inputs]]\n" + "".join(f"{k} = {v}\n" for k, v in cles.items())
+
+
+class TestEntreesPropres(ProjetInstalle):
+    """Les entrées propres au projet que déclarent ses adaptateurs (T-0327,
+    D-0336), au dossier de la revue de cap."""
+
+    ELO = table(title='"La trajectoire de l\'Elo"', about='"L\'Elo à chaque mesure ; le but : 2200"',
+                command="\"printf '1800\\\\n1950\\\\n'\"")
+
+    def declarer(self, *tables: str, chemin: str = ".socle/adapter.toml"):
+        p = self.racine / chemin
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text((p.read_text() if p.is_file() else "") + "".join(tables))
+
+    def dossier(self) -> str:
+        return direction.dossier(config.Projet.charger(self.racine))
+
+    def section(self, texte: str) -> str:
+        debut = texte.index("## Les entrées propres au projet")
+        return texte[debut:texte.index("## Les commandes du reste")]
+
+    def test_une_commande_sa_sortie_sous_son_titre_et_son_about(self):
+        self.declarer(self.ELO)
+        texte = self.dossier()
+        self.assertLess(texte.index("## Le but écrit"), texte.index("## Les entrées propres au projet"))
+        self.assertIn("### La trajectoire de l'Elo\n\nL'Elo à chaque mesure ; le but : 2200\n\n"
+                      "La sortie de `printf '1800\\n1950\\n'` :\n\n```text\n1800\n1950\n```\n", texte)
+        self.assertNotIn("Déclarée par l'adaptateur", texte)
+        self.assertIn("Une preuve peut citer une entrée propre au projet par son titre.", texte)
+
+    def test_une_sortie_trop_longue_coupee_et_dite(self):
+        self.declarer(table(title='"Long"', command="\"python3 -c 'print(\\\"é\\\" * 3000)'\""))
+        section = self.section(self.dossier())
+        self.assertIn("Sortie coupée : ses 4000 premiers octets sur 6000.", section)
+        self.assertIn("é" * 2000 + "\n```", section)
+        self.assertNotIn("é" * 2001, section)
+
+    def test_une_commande_qui_echoue_ou_depasse_son_delai_le_dossier_imprime(self):
+        self.declarer(table(title='"Échoue"', command='"echo un; echo deux >&2; exit 3"'),
+                      table(title='"Lente"', command='"echo debut; sleep 5"', timeout="0.3"),
+                      table(title='"Muette"', command='"exit 4"'))
+        section = self.section(self.dossier())
+        self.assertIn("`echo un; echo deux >&2; exit 3` a rendu 3 ; ses dernières lignes :\n\n"
+                      "```text\nun\ndeux\n```", section)
+        self.assertIn("`echo debut; sleep 5` a dépassé son délai de 0.3 s", section)
+        self.assertIn("`exit 4` a rendu 4, sans rien imprimer.", section)
+
+    def test_un_chemin_nomme_ou_dit_qu_il_manque(self):
+        (self.racine / "docs").mkdir(exist_ok=True)
+        (self.racine / "docs/gain.md").write_text("# Gain\n")
+        self.declarer(table(title='"Le registre"', path='"docs/gain.md"'),
+                      table(title='"Les mesures"', path='"docs"'),
+                      table(title='"Absent"', path='"docs/absent.md"'))
+        section = self.section(self.dossier())
+        self.assertIn("### Le registre\n\nÀ lire : `docs/gain.md`, un fichier.", section)
+        self.assertIn("À lire : `docs`, un dossier.", section)
+        self.assertIn("`docs/absent.md` manque : l'entrée ne montre rien.", section)
+
+    def test_une_entree_mal_formee_dite_et_non_lancee(self):
+        self.declarer(table(command='"touch lance"', path='"x"'), table(title='"Seul"'),
+                      table(title='"Hors"', path='"../ailleurs"'),
+                      table(title='"Délai"', command='"touch lance"', timeout="0"))
+        section = self.section(self.dossier())
+        self.assertFalse((self.racine / "lance").exists())
+        self.assertIn("La table n° 1 de `[[direction_review.inputs]]` dans `.socle/adapter.toml` : sans `title` ; "
+                      "avec `command` et `path` à la fois. Elle n'est pas lancée ; seul l'humain corrige "
+                      "l'adaptateur, et l'agent le lui dit.", section)
+        self.assertIn("La table n° 2 de `[[direction_review.inputs]]` dans `.socle/adapter.toml` (« Seul ») : sans "
+                      "`command` ni `path`.", section)
+        self.assertIn("(« Hors ») : `path` sort du projet.", section)
+        self.assertIn("(« Délai ») : `timeout` n'est pas un nombre de secondes positif.", section)
+        self.assertEqual(section.count("### Une entrée mal formée"), 4)
+
+    def test_une_table_direction_review_d_une_autre_forme_est_mal_formee(self):
+        self.declarer("\n[direction_review.inputs]\ntitle = \"Seule\"\npath = \"x\"\n")
+        self.assertIn("`direction_review.inputs` n'est pas une liste de tables", self.section(self.dossier()))
+
+    def test_deux_adaptateurs_chaque_entree_nomme_le_sien(self):
+        self.declarer(self.ELO)
+        self.declarer(table(title='"Les mesures du client"', path='"client"'), chemin=".socle/adapters/kotlin.toml")
+        section = self.section(self.dossier())
+        self.assertIn("### La trajectoire de l'Elo\n\nDéclarée par l'adaptateur `python` (`.socle/adapter.toml`).",
+                      section)
+        self.assertIn("### Les mesures du client\n\nDéclarée par l'adaptateur `kotlin` "
+                      "(`.socle/adapters/kotlin.toml`).", section)
+        self.assertLess(section.index("La trajectoire"), section.index("Les mesures du client"))
+
+    def test_sans_entree_le_dossier_inchange_a_l_octet_pres(self):
+        self.poser_lots(2)
+        sans = self.dossier()
+        self.assertNotIn("entrée propre au projet", sans)
+        self.assertNotIn("## Les entrées propres au projet", sans)
+        self.declarer("\n[direction_review]\n")
+        self.assertEqual(self.dossier(), sans)
+        self.declarer(self.ELO)
+        avec = self.dossier()
+        retire = avec.replace(self.section(avec), "").replace(
+            " Une preuve peut citer une entrée propre au projet par son titre.", "")
+        self.assertEqual(retire, sans)
+
+    def test_le_dossier_en_anglais(self):
+        from socle import messages
+
+        self.declarer(self.ELO, table(path='"x"'))
+        with messages.dans("en"):
+            section = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("## The project's own inputs", section)
+        self.assertIn("The output of `printf '1800\\n1950\\n'`:", section)
+        self.assertIn("Table no. 2 of `[[direction_review.inputs]]` in `.socle/adapter.toml`: without `title`.",
+                      section)
+        self.assertIn("A piece of evidence may cite one of the project's own inputs by its title.", section)
+
+
+class TestEntreesPropresUnitaires(unittest.TestCase):
+    def test_defauts_de_l_entree(self):
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "command": "c"}), [])
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "path": "a/b", "about": "x", "timeout": 5}),
+                         [])
+        self.assertEqual(direction.defauts_de_l_entree("x"), ["ce n'est pas une table"])
+        self.assertEqual(direction.defauts_de_l_entree({"title": " ", "command": 3, "about": 1, "timeout": True}),
+                         ["sans `title`", "`command` n'est pas un texte", "`about` n'est pas un texte",
+                          "`timeout` n'est pas un nombre de secondes positif"])
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "path": "/etc"}), ["`path` sort du projet"])
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "path": "a/../../b"}), ["`path` sort du projet"])
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "path": "a/../b"}), [])
+        self.assertEqual(direction.defauts_de_l_entree({"title": "T", "command": "c", "timeout": float("inf")}),
+                         ["`timeout` n'est pas un nombre de secondes positif"])
+
+    def test_entrees_propres_dans_l_ordre_des_adaptateurs(self):
+        principal = {"language": "python", "direction_review": {"inputs": [{"title": "A", "path": "a"},
+                                                                           {"title": "B"}]}}
+        projet = config.Projet(Path("."), adaptateur=principal, autres_adaptateurs=[
+            config.Adaptateur("go", ".socle/adapters/go.toml", {"direction_review": {"inputs": [
+                {"title": "C", "command": "c"}]}}),
+            config.Adaptateur("rust", ".socle/adapters/rust.toml", {"direction_review": 3})])
+        entrees = direction.entrees_propres(projet)
+        self.assertEqual([(e.adaptateur.nom, e.rang, e.valeur("title")) for e in entrees],
+                         [("python", 1, "A"), ("python", 2, "B"), ("go", 1, "C"), ("rust", 1, None)])
+        self.assertEqual([bool(e.defauts) for e in entrees], [False, True, False, True])
+        self.assertEqual(direction.entrees_propres(config.Projet(Path("."), adaptateur={"language": "python"})), [])
+
+    def test_borner_coupe_sur_un_caractere_entier(self):
+        self.assertEqual(direction.borner("abc", 3), "abc")
+        self.assertEqual(direction.borner("éé", 3), "é")
+        self.assertEqual(direction.borner("aéé", 4, fin=True), "éé")
+        self.assertEqual(direction.borner("aéé", 3, fin=True), "é")
+
+    def test_bloc_de_code_et_code_en_ligne_plus_longs_que_le_texte(self):
+        self.assertEqual(direction.bloc_de_code("a\n```\nb"), ["````text", "a", "```", "b", "````"])
+        self.assertEqual(direction.bloc_de_code(""), ["```text", "", "```"])
+        self.assertEqual(direction.code_en_ligne("a  b\nc"), "`a b c`")
+        self.assertEqual(direction.code_en_ligne("a `b` c"), "``a `b` c``")
+        self.assertEqual(direction.code_en_ligne("`a`"), "`` `a` ``")
+
+    def test_lancer_l_entree(self):
+        racine = Path(tempfile.mkdtemp(prefix="socle-cap-lancer-"))
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        self.assertEqual(direction.lancer_l_entree(racine, "pwd; echo err >&2", 10), (0, f"{racine}\nerr\n"))
+        self.assertEqual(direction.lancer_l_entree(racine, "read x; echo ${x:-vide}", 10), (0, "vide\n"))
+        self.assertEqual(direction.lancer_l_entree(racine, "echo a; sleep 5", 0.3)[0], None)
+
+    def test_lignes_de_l_entree_et_de_la_section(self):
+        projet = config.Projet(Path("."), adaptateur={"language": "python"})
+        a = projet.adaptateurs[0]
+        e = direction.EntreePropre(a, 1, {"title": "Le  titre\n", "path": "absent-de-l-essai"}, ())
+        self.assertEqual(direction.lignes_de_l_entree(projet, e),
+                         ["### Le titre", "", "`absent-de-l-essai` manque : l'entrée ne montre rien."])
+        self.assertEqual(direction.lignes_des_entrees_propres(projet, []), [])
+        self.assertEqual(direction.lignes_des_entrees_propres(projet, [e])[:2], ["", "## Les entrées propres au projet"])
+
+
 if __name__ == "__main__":
     unittest.main()

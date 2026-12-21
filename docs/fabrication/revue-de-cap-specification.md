@@ -203,7 +203,8 @@ path = "docs/gain-cout.md"
   relecteur n'en sait rien d'autre ;
 - `command` ou `path`, l'un des deux :
   - `command` se lance à la racine du projet quand `socle direction`
-    imprime le dossier, comme une étape de l'adaptateur ; sa sortie entre
+    imprime le dossier, comme une étape de l'adaptateur, sans entrée
+    standard ; sa sortie, ses deux flux mêlés dans leur ordre, entre
     au dossier, bornée à 4 000 octets, coupée au-delà avec une ligne qui
     le dit. Elle lit des mesures déjà faites, elle n'en fait pas : la
     revue ne relance pas un banc. Son délai, `timeout`, est de 60 secondes
@@ -226,7 +227,8 @@ citer une entrée par son titre. Un projet dont aucun adaptateur n'en
 déclare reçoit le dossier d'aujourd'hui, à l'octet près.
 
 **Une entrée mal formée**, sans `title`, ou sans `command` ni `path`, ou
-avec les deux, paraît au dossier comme telle, avec le fichier qui la
+avec les deux, ou avec une valeur d'un mauvais type, ou un `path` qui sort
+du projet, paraît au dossier comme telle, avec le fichier qui la
 porte, et ne se lance pas. L'agent le dit à l'humain, seul à pouvoir
 corriger l'adaptateur. Aucun contrôle nouveau : l'adaptateur ne se lit
 pour cela qu'à la revue.

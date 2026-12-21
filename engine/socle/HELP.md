@@ -284,7 +284,13 @@ demandez. Un relecteur sans contexte reçoit son dossier
 (`python3 .socle/socle direction`) : la fenêtre depuis la dernière revue,
 ce qui a changé depuis dans le backlog (les entrées ouvertes et closes,
 les besoins rouverts, les lots repoussés, la réserve), les fichiers où le
-projet écrit son but, et les commandes du reste. Il
+projet écrit son but, ses entrées propres, et les commandes du reste. Les
+entrées propres sont des mesures du domaine du projet, la force d'un
+moteur de jeu ou la précision d'un modèle, que son adaptateur déclare,
+chacune une
+commande qui lit des mesures déjà faites ou un fichier à lire (la
+[spécification des adaptateurs](adapters/README.md), « Les entrées de la
+revue de cap ») : seul l'humain les écrit, comme tout l'adaptateur. Il
 juge si l'effort va vers ce but, et le fond : les boucles d'un lot à
 l'autre, les angles morts, les améliorations que personne ne propose. Il
 rend au plus trois suggestions, preuves à l'appui, que l'agent vérifie

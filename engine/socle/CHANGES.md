@@ -15,6 +15,27 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-c — Le dossier de la revue de cap porte les entrées propres au projet, que déclare son adaptateur
+
+Le dossier de la revue de cap ne portait que ce qui se calcule pour tout
+projet, le mouvement du backlog : rien des mesures de son domaine, la
+force d'un moteur de jeu ou la précision d'un modèle, qui disent s'il
+approche son but.
+L'adaptateur peut désormais les déclarer, une table
+`[[direction_review.inputs]]` par entrée : `title`, `about`, ce qu'elle
+mesure et comment la lire contre le but, puis `command`, une commande qui
+lit des mesures déjà faites, dont la sortie entre au dossier (4 000
+octets au plus, 60 secondes de délai par défaut, réglable par `timeout`),
+ou `path`, un fichier que le relecteur lit lui-même. Le dossier les donne
+dans une section « Les entrées propres au projet », après « Le but
+écrit » ; une entrée mal formée y paraît comme telle, sans se lancer.
+Sans entrée déclarée, le dossier est inchangé. La spécification des
+adaptateurs le détaille, section « Les entrées de la revue de cap ».
+
+À faire : rien ; l'humain seul peut déclarer des entrées, dans
+l'adaptateur, qui devient alors une copie adaptée que les mises à jour
+gardent.
+
 ## 2026-12-21-b — La reprise archive aussi les sessions finies du projet que sa chaîne n'atteint pas
 
 La reprise archivait les sessions finies en remontant sa chaîne, de

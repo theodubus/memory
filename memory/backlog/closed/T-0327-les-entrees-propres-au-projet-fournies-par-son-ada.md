@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0327 — Les entrées propres au projet, fournies par son adaptateur, dans le dossier de la revue de cap
 
-> statut : ouvert · origine : J-2026-12-20-AL · après : T-0326 · ref : D-0323@f86da1f7 · besoin : B-0466 · lu : backlog@6789b96b
+> statut : fait · origine : J-2026-12-20-AL · après : T-0326 · ref : D-0323@f86da1f7, J-2026-12-21-M · besoin : B-0466 · lu : backlog@6789b96b
 
 Sur D-0323@f86da1f7, dans un second temps : les entrées propres au
 projet (chez chess, la trajectoire d'Elo, le calibrage des attendus),
@@ -11,5 +11,5 @@ que d'autres parties lisent, sa question à Théo avant le code.
 
 ## Fait quand
 
-- [ ] La spécification dit comment l'adaptateur fournit ses entrées à la revue de cap
-- [ ] Un test : un adaptateur d'essai qui fournit une entrée la voit au dossier de la revue ; un adaptateur qui n'en fournit pas ne change rien
+- [x] La spécification dit comment l'adaptateur fournit ses entrées à la revue de cap
+- [x] Un test : un adaptateur d'essai qui fournit une entrée la voit au dossier de la revue ; un adaptateur qui n'en fournit pas ne change rien
