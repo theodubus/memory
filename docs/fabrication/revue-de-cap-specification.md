@@ -6,8 +6,8 @@ l'installeur, tous les N lots, un relecteur sans contexte, une part
 calculée pour tout projet, au plus trois suggestions que l'humain retient
 ou écarte. T-0325 en pose la procédure, le réglage et le rendez-vous ;
 T-0326, la part calculée de son dossier. Les entrées propres au projet,
-fournies par son adaptateur, viennent dans un second temps (T-0327) et ne
-sont pas spécifiées ici.
+fournies par son adaptateur, viennent dans un second temps (T-0327) :
+leur section, « Les entrées propres au projet », est à la fin.
 
 ## Ce qui manque aujourd'hui
 
@@ -169,3 +169,94 @@ le consigne, avec `revue-de-cap : L-0089`.
   déplacées, réserve ;
 - le dossier porte la part calculée, la fenêtre et la valeur du champ ; il
   dit la première revue, et le commit introuvable.
+
+## Les entrées propres au projet
+
+Spécification de T-0327, le second temps de D-0323.
+
+**Ce qui manque.** La part calculée dit ce qui bouge dans le backlog, pas
+si le projet approche son but. Chez chess, ce sont la force du moteur
+(la trajectoire de son Elo), le calibrage de ses attendus, le gain et le
+coût de chaque chantier : des mesures du domaine, que le moteur du socle
+ne connaît pas et ne doit pas connaître. Le projet les déclare ; le
+relecteur, sans contexte, les reçoit avec ce qu'elles mesurent.
+
+**Où elles se déclarent.** Dans l'adaptateur du projet,
+`.socle/adapter.toml`, et dans chacun des autres langages d'un projet
+qui en a plusieurs : un fichier protégé, que seul l'humain change. Ce que la revue lance et fait lire est
+ainsi choisi par lui, comme la commande des tests. Une table par entrée :
+
+```toml
+[[direction_review.inputs]]
+title = "La trajectoire de l'Elo"
+about = "L'Elo du moteur à chaque mesure, contre la même référence ; le but écrit : 2200"
+command = "python3 tools/elo.py --history"
+
+[[direction_review.inputs]]
+title = "Le registre gain-coût"
+about = "Chaque chantier, son gain mesuré et son coût"
+path = "docs/gain-cout.md"
+```
+
+- `title` : le nom de l'entrée dans le dossier ;
+- `about` : ce qu'elle mesure et comment la lire contre le but ; le
+  relecteur n'en sait rien d'autre ;
+- `command` ou `path`, l'un des deux :
+  - `command` se lance à la racine du projet quand `socle direction`
+    imprime le dossier, comme une étape de l'adaptateur, sans entrée
+    standard ; sa sortie, ses deux flux mêlés dans leur ordre, entre
+    au dossier, bornée à 4 000 octets, coupée au-delà avec une ligne qui
+    le dit. Elle lit des mesures déjà faites, elle n'en fait pas : la
+    revue ne relance pas un banc. Son délai, `timeout`, est de 60 secondes
+    par défaut. Un échec (un code non nul, le délai dépassé) n'empêche pas
+    le dossier : il y paraît, avec le code et les dernières lignes de la
+    sortie ;
+  - `path`, un fichier ou un dossier du projet, que le relecteur lit
+    lui-même : le dossier le nomme, ou dit qu'il manque.
+
+Les clés sont en anglais, comme toutes celles de l'adaptateur ; `title`
+et `about` s'écrivent dans la langue du projet, que le moteur ne traduit
+pas.
+
+**Dans le dossier.** Une section « Les entrées propres au projet », après
+« Le but écrit », qu'elles mesurent : chaque entrée dans l'ordre de son
+adaptateur, le principal d'abord, avec son titre, son `about`, puis sa
+sortie dans un bloc de code, ou son chemin. Avec plusieurs adaptateurs,
+chacune nomme le sien. « Ce que tu rends » ajoute qu'une preuve peut
+citer une entrée par son titre. Un projet dont aucun adaptateur n'en
+déclare reçoit le dossier d'aujourd'hui, à l'octet près.
+
+**Une entrée mal formée**, sans `title`, ou sans `command` ni `path`, ou
+avec les deux, ou avec une valeur d'un mauvais type, ou un `path` qui sort
+du projet, paraît au dossier comme telle, avec le fichier qui la
+porte, et ne se lance pas. L'agent le dit à l'humain, seul à pouvoir
+corriger l'adaptateur. Aucun contrôle nouveau : l'adaptateur ne se lit
+pour cela qu'à la revue.
+
+**L'installation et la mise à jour.** Aucun adaptateur maintenu ne
+déclare d'entrée : elles sont propres au projet. Une copie qui en ajoute
+devient une copie adaptée, gardée aux mises à jour, comme celle qui
+ajoute une étape (`[[steps]]`).
+
+**Ce que cela ouvre.** Une commande nouvelle que lance le socle, à la
+revue, à la main de l'agent ; mais elle vient d'un fichier protégé,
+qu'aucun agent n'écrit, comme les étapes de `verify` : rien que l'humain
+n'ait écrit ne s'y lance. Aucun garde-fou ne change.
+
+**Où cela s'écrit dans le produit.** `engine/socle/direction.py` ; une
+section de `engine/socle/adapters/README.md`, le contrat des
+adaptateurs ; le paragraphe de la revue de cap du guide, en français et
+en anglais ; une phrase du skill `socle-direction-review` (« Son
+dossier »), et sa copie protégée ; la note de version, française et
+anglaise.
+
+**Les tests.**
+
+- une entrée `command` : sa sortie au dossier, sous son titre et son
+  `about` ; une sortie trop longue, coupée et dite ; une commande qui
+  échoue ou dépasse son délai : son code au dossier, le dossier imprimé ;
+- une entrée `path` : son chemin, ou qu'il manque ;
+- une entrée mal formée : dite, et non lancée ;
+- deux adaptateurs : chaque entrée nomme le sien ;
+- sans entrée déclarée : le dossier inchangé, à l'octet près ;
+- le dossier en anglais, pour un projet en anglais.

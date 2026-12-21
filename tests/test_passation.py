@@ -1108,6 +1108,37 @@ class TestLesEtapes(Depots):
                 with self.subTest(langue=langue, morceau=morceau):
                     self.assertIn(morceau, texte)
 
+    def test_la_reprise_archive_aussi_les_sessions_finies_que_la_chaine_n_atteint_pas(self):
+        """T-0329 (B-0480) : chez l'atelier, le 21 décembre, deux sessions
+        finies de la chaîne d'avant restaient dans la liste de l'humain : la
+        session de la passation, introuvable, avait cassé la remontée, et
+        l'étape qui passe les sessions à ✅ ne les archivait pas. Elle les
+        archive désormais, celles qu'elle renomme et celles déjà à ✅, aux
+        mêmes conditions et sans travail non poussé ; le récap nomme celles
+        qu'elle garde pour du travail non poussé."""
+        self.passer()
+        neuve = self.clone("neuve")
+        ecrire(neuve, ".socle/policy.toml", '[human]\nrepo_url = "https://github.com/o/projet"\n')
+        projet = self.projet(neuve)
+        for langue, morceaux in (
+                ("fr", ("Puis archiver (`archive_session`) chacune de ces sessions, et celles du projet déjà à ✅, "
+                        "non archivées, aux mêmes conditions et sans travail non poussé (`unpushed_work`)",
+                        "celles que la chaîne n'atteint pas, quand une session de la remontée est introuvable ou "
+                        "sans créatrice",
+                        "Le récap nomme celles qu'elle a renommées et archivées, et chacune qu'elle garde pour du "
+                        "travail non poussé, que l'humain seul décide d'archiver.")),
+                ("en", ("Then archive (`archive_session`) each of these sessions, and those of the project already "
+                        "at ✅, not archived, under the same conditions and without unpushed work (`unpushed_work`)",
+                        "those the chain does not reach, when a session of the walk is not found or has no creator",
+                        "The recap names those it renamed and archived, and each one it keeps for unpushed work, "
+                        "which only the human decides to archive."))):
+            with messages.dans(langue):
+                trouvee = self.trouver(neuve)
+                texte = passation.etapes(projet, trouvee.passation, trouvee.verdict)[-1]
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change(self):
         """B-0374 : les instructions que la session a chargées au démarrage
         sont celles d'avant la passation ; la première étape les fait lire."""
