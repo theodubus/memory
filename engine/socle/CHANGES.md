@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-j — La demande d'approbation lit les fichiers protégés que l'humain a commités lui-même sur une branche
+
+`socle new request "<décision>" --protected` ne voyait que les changements
+non commités : un fichier protégé que l'humain avait commité depuis
+l'éditeur web de GitHub, sur une branche à lui, obligeait à écrire sa ligne
+d'empreinte à la main. `--from <ref>`, une branche ou un commit, liste
+maintenant les fichiers protégés que fusionner cette référence apporterait,
+chacun avec son empreinte là-bas, celle que la CI attendra après la fusion ;
+un fichier qu'elle supprime y a son mot. Ce que la branche par défaut a déjà
+ne se liste pas. Une référence inconnue, ou qui ne change aucun fichier
+protégé, est refusée, comme un fichier changé aussi sur la branche de
+l'agent, qui n'aurait pas cette empreinte une fois fusionné.
+
+À faire : rien ; l'option sert la prochaine fois que l'humain commite
+lui-même un fichier protégé.
+
 ## 2026-12-21-i — Une passation programmée se récrit sans relire les fenêtres tant que son départ est à venir
 
 Un commit nécessaire après une passation programmée la fait récrire dans
