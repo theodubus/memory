@@ -104,12 +104,12 @@ relance.
 La passation écrite avec `--scheduled` (plus haut, `socle-batch` rangé) :
 
 1. `create_session`, sans `prompt` : `source_url` l'adresse du dépôt ;
-   `source_revision` la branche de travail, ou la branche par défaut
-   quand la fusion l'a supprimée ; `outcome_branch` la branche de travail ;
-   `model` celui de
-   cette session ; `effort` le sien, qui ne s'hérite pas (refusé, l'appel
-   se refait sans lui) ; `title` et `append_system_prompt`, le `titre` et
-   la `consigne` que la garde imprime ; `tags` `["passation"]`.
+   `source_revision` la branche par défaut, toujours : la garde place la
+   session sur la passation ; `outcome_branch` la branche de travail ;
+   `model` celui de cette session ; `effort` le sien, qui ne s'hérite
+   pas (refusé, l'appel se refait sans lui) ; `title` et
+   `append_system_prompt`, le `titre` et la `consigne` que la garde
+   imprime ; `tags` `["passation"]`.
 2. `create_trigger` : `name` « Passation — <dépôt> » ;
    `persistent_session_id` la session créée ; `run_once_at` le `départ`
    que la garde imprime ;

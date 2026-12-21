@@ -447,6 +447,23 @@ class TestTrouver(Depots):
         self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place), ([], "origin/main"))
         self.assertEqual(trouvee.verdict.sha, git(self.dossier / "github", "rev-parse", "HEAD").strip())
 
+    def test_creee_sur_la_branche_par_defaut_elle_se_place_sur_la_passation_fusionnee_ou_non(self):
+        """T-0334 (B-0484) : la session programmée se crée sur la branche par
+        défaut, avant ou après la fusion par l'agent ; la garde la place sur
+        la branche de travail tant qu'elle porte la passation, puis sur la
+        branche par défaut, la fusion faite après sa création et la branche
+        supprimée."""
+        self.passer()
+        neuve = self.clone("neuve")
+        self.assertEqual(git(neuve, "rev-parse", "--abbrev-ref", "HEAD").strip(), "main")
+        trouvee = self.trouver(neuve)
+        self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place, trouvee.verdict.sha),
+                         ([], "origin/travail", self.tete))
+        self.fusionner(supprimer=True)
+        trouvee = self.trouver(neuve)
+        self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place, trouvee.verdict.sha),
+                         ([], "origin/main", git(self.dossier / "github", "rev-parse", "HEAD").strip()))
+
     def test_fusionnee_par_squash_sa_branche_supprimee_elle_repart_de_main(self):
         """Refusée tant que la garde cherchait la tête nommée : le commit de
         squash qui porte la passation devient la tête, même quand le `git

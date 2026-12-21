@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-h — The scheduled session is always created on the default branch
+
+The `socle-handoff` skill created the scheduled session on the work
+branch, or on the default branch when the merge had deleted it. A merge
+by the agent made after the creation deleted that branch too: the
+session would have started on a branch that no longer existed, and the
+chain would have broken without anything saying so. The skill now says
+`source_revision` the default branch, always, which does not disappear;
+the guard places the new session on the handoff's reference in any case,
+the work branch while it carries the handoff, the default branch once
+the pull request is merged.
+
+To do: nothing; the next scheduled handoff follows the skill.
+
 ## 2026-12-21-g — The state warns of a canonical memory or directives file that its next entry would overflow
 
 The `memoire.budgets` refusal fell without warning, at the commit of the

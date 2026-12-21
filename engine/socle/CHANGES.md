@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-h — La session programmée se crée toujours sur la branche par défaut
+
+Le skill `socle-handoff` créait la session programmée sur la branche de
+travail, ou sur la branche par défaut quand la fusion l'avait supprimée.
+Une fusion par l'agent faite après la création supprimait aussi cette
+branche : la session serait partie sur une branche disparue, et la chaîne
+se serait rompue sans que rien le dise. Le skill dit maintenant
+`source_revision` la branche par défaut, toujours, qui ne disparaît pas ;
+la garde place de toute façon la session neuve sur la référence de la
+passation, la branche de travail tant qu'elle la porte, la branche par
+défaut une fois la pull request fusionnée.
+
+À faire : rien ; la prochaine passation programmée suit le skill.
+
 ## 2026-12-21-g — L'état prévient d'une mémoire canonique ou de consignes que leur entrée suivante ferait déborder
 
 Le refus de `memoire.budgets` tombait sans prévenir, au commit du fait ou

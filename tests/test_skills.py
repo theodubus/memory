@@ -1243,11 +1243,16 @@ class TestLaPassation(unittest.TestCase):
             self.assertLess(section.index(phrases[0]), section.index("handoff check"), lg)
             aide = " ".join((Path(cli.__file__).parent / guide).read_text(encoding="utf-8").split())
             self.assertIn(gain, aide, guide)
-            depart = {"fr": "`source_revision` la branche de travail, ou la branche par défaut quand la fusion "
-                            "l'a supprimée ; `outcome_branch` la branche de travail",
-                      "en": "`source_revision` the work branch, or the default branch when the merge deleted "
-                            "it; `outcome_branch` the work branch"}[lg]
+            # T-0334 (B-0484) : la branche par défaut, toujours, sans
+            # exception pour la branche de travail, qu'une fusion faite
+            # après la création supprime aussi.
+            depart = {"fr": "`source_revision` la branche par défaut, toujours : la garde place la session sur la "
+                            "passation ; `outcome_branch` la branche de travail",
+                      "en": "`source_revision` the default branch, always: the guard places the session on the "
+                            "handoff; `outcome_branch` the work branch"}[lg]
             self.assertIn(depart, " ".join(texte.split()), lg)
+            self.assertNotIn({"fr": "`source_revision` la branche de travail",
+                              "en": "`source_revision` the work branch"}[lg], " ".join(texte.split()), lg)
 
     def test_apres_le_retrait_de_la_passation_l_agent_supprime_la_branche_d_avant(self):
         """T-0192 (B-0351, ADR-0114) : le retrait de la passation poussé, la
