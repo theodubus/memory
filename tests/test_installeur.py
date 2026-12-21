@@ -446,8 +446,8 @@ class TestFenetresDeCompactage(unittest.TestCase):
     du gabarit, sans toucher aux autres réglages, garde celle que le projet a
     choisie, et n'écrit pas le fichier à contenu égal."""
 
-    MODELES = ("claude-fable-5-2", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5",
-               "claude-haiku-5-5")
+    MODELES = ("claude-fable-5-2", "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-6",
+               "claude-sonnet-5-5", "claude-sonnet-5", "claude-haiku-5-5")
 
     def lire(self, racine: Path) -> dict:
         import json
@@ -467,7 +467,7 @@ class TestFenetresDeCompactage(unittest.TestCase):
         self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
         installer(racine)
         conf = self.lire(racine)
-        self.assertEqual(list(conf), ["$schema", "modelSettings", "hooks"])
+        self.assertEqual(list(conf), ["$schema", "autoCompactWindow", "modelSettings", "hooks"])
         for nom in self.MODELES:
             self.assertEqual(conf["modelSettings"][nom], {"autoCompactWindow": 1000000}, nom)
         self.assertTrue(any(".socle/socle hook stop" in h["command"] for b in conf["hooks"]["Stop"] for h in b["hooks"]))
@@ -516,6 +516,33 @@ class TestFenetresDeCompactage(unittest.TestCase):
         installer(racine)
         self.assertEqual(self.lire(racine)["modelSettings"]["claude-haiku-5-5"], {"autoCompactWindow": 1000000})
         self.assertIn('\n  "modelSettings": {\n', chemin.read_text(encoding="utf-8"))
+
+    def test_la_generation_5_6_et_tout_modele_non_nomme_ont_la_fenetre_entiere(self):
+        """T-0338 (B-0487) : un projet équipé avant la 5.6 la reçoit à la mise
+        à jour, avec la clé générale, ses autres réglages gardés."""
+        import json
+
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        (racine / ".claude").mkdir()
+        (racine / ".claude/settings.json").write_text(json.dumps({
+            "permissions": {"allow": ["Bash(make:*)"]},
+            "modelSettings": {"claude-opus-5-5": {"autoCompactWindow": 1000000},
+                              "claude-opus-5-6": {"effortLevel": "high"}}}), encoding="utf-8")
+        installer(racine)
+        conf = self.lire(racine)
+        self.assertEqual(conf["autoCompactWindow"], 1000000)
+        self.assertEqual(conf["modelSettings"]["claude-opus-5-6"], {"effortLevel": "high", "autoCompactWindow": 1000000})
+        self.assertEqual(conf["modelSettings"]["claude-sonnet-5-6"], {"autoCompactWindow": 1000000})
+        self.assertEqual(conf["permissions"], {"allow": ["Bash(make:*)"]})
+
+    def test_la_fenetre_generale_choisie_par_le_projet_se_garde_et_aucun_modele_ne_la_couvre(self):
+        modeles = {"claude-opus-5-6": {"autoCompactWindow": 1000000}, "claude-haiku-5-5": {"autoCompactWindow": 1000000}}
+        conf = {"autoCompactWindow": 300000, "modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 200000}}}
+        self.assertEqual(installeur.fenetres_de_compactage(conf, modeles, 1000000),
+                         ["autoCompactWindow : 300000", "claude-haiku-5-5 : 200000"])
+        self.assertEqual(conf, {"autoCompactWindow": 300000,
+                                "modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 200000}}})
 
     def test_fenetres_de_compactage_rend_celles_que_le_projet_garde(self):
         modeles = {"claude-opus-5-5": {"autoCompactWindow": 1000000}, "claude-haiku-5-5": {"autoCompactWindow": 1000000}}
