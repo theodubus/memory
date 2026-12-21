@@ -8,6 +8,7 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 import unittest.mock
@@ -19,6 +20,7 @@ from tests import depots_modeles
 from tests.test_approbation import MOTEUR, git
 
 WORKFLOW = ".github/workflows/socle.yml"
+SESSION = "session-d-essai"
 
 
 class ProjetPousse(unittest.TestCase):
@@ -143,6 +145,110 @@ class TestProtectedFrom(ProjetPousse):
         self.assertEqual(code, 2)
         self.assertIn(f"`{WORKFLOW}` a changé aussi sur cette branche", erreurs)
         self.assertEqual(self.demandes(), [])
+
+
+class TestLeCheminDuSkill(ProjetPousse):
+    """T-0337 : le chemin que dit le skill `socle-request`, rejoué hooks git
+    compris, chaque geste celui d'un agent."""
+
+    SECTIONS = {
+        "Décision demandée": "Accepter dans la branche de travail le workflow que tu as changé sur la tienne ?",
+        "Contexte": (
+            "**Le projet.** Un petit calcul en Python, tenu par une seule personne, avec sa vérification "
+            "automatique à chaque envoi sur le dépôt commun.\n\n"
+            "**Le chantier.** Le calcul change de valeur ; il est fait sur la branche de travail, et il reste à y "
+            "faire entrer ton changement de la vérification automatique avant de tout fusionner.\n\n"
+            "**La question.** Tu as changé toi-même, depuis ton navigateur, le fichier qui décrit cette "
+            "vérification. Il est protégé : il n'entre dans la branche de travail qu'avec ton accord écrit, même "
+            "quand le changement vient de toi."),
+        "Où regarder": "- https://github.com/x/y/tree/humain — la ligne ajoutée à la fin du workflow.",
+        "Options": ("- **Accepter** : effort nul, risque faible, réversible par un commit.\n"
+                    "- **Refuser** : effort nul, risque nul, réversible."),
+        "Conséquences": ("- Si tu valides : ta branche se fusionne dans la branche de travail.\n"
+                         "- Si tu refuses : ton changement reste sur ta branche.\n"
+                         "- Sans réponse : rien ne se fusionne."),
+        "Recommandation": "Valider. Vérifié : une seule ligne change. Supposé : elle est voulue.",
+        "Réponses possibles": ("- `valider` — le workflow entre tel que tu l'as écrit.\n"
+                               "- `refuser` — rien n'entre.\n"
+                               "- `contexte-insuffisant` — je récris la demande."),
+    }
+
+    def agent(self, *args, check: bool = True) -> subprocess.CompletedProcess:
+        """Une commande git de l'agent, tous ses hooks git actifs."""
+        hooks.tracer(self.racine, "PreToolUse", SESSION, "Bash")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+        env |= {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                "GIT_COMMITTER_EMAIL": "t@t", "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": SESSION}
+        r = subprocess.run(["git", *args], cwd=self.racine, capture_output=True, text=True, env=env)
+        if check:
+            self.assertEqual(r.returncode, 0, f"git {' '.join(args)} : {r.stdout}{r.stderr}")
+        return r
+
+    def livrer(self, message: str):
+        self.agent("add", "-A")
+        self.agent("commit", "-q", "-m", message)
+        self.agent("push", "-q", "-u", "origin", "travail")
+
+    def remplir(self, demande: Path):
+        """Les huit champs, les lignes d'empreinte laissées telles que `new
+        request` les a écrites."""
+        tete, *sections = demande.read_text().split("\n## ")
+        res = [tete]
+        for s in sections:
+            titre, corps = s.split("\n", 1)
+            if titre == "Éléments cités":
+                corps = "\n" + "\n".join(l for l in corps.splitlines() if " sha256:" in l) + "\n"
+            else:
+                corps = f"\n{self.SECTIONS[titre]}\n"
+            res.append(f"{titre}\n{corps}")
+        demande.write_text("\n## ".join(res))
+
+    def test_la_demande_la_reponse_puis_la_fusion_passent_les_hooks(self):
+        self.assertEqual(git(self.racine, "config", "core.hooksPath").strip(), ".socle/git-hooks")
+        hooks.tracer(self.racine, "SessionStart", SESSION, "startup")
+        self.changer(WORKFLOW, "humain")
+        git(self.racine, "push", "-q", "--no-verify", "origin", "humain")
+        git(self.racine, "checkout", "-q", "-b", "travail", "main")
+        # Sans la demande, la fusion est refusée : le défaut que le chemin lève.
+        r = self.agent("merge", "--no-edit", "--no-ff", "origin/humain", check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("protege.fichiers", r.stdout + r.stderr)
+        git(self.racine, "merge", "--abort")
+
+        self.assertEqual(self.nouvelle_demande("--protected", "--from", "origin/humain"), (0, ""))
+        demande, = self.demandes()
+        self.remplir(demande)
+        self.livrer("mémoire: la demande")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as erreurs:
+            code = cli.main(["--root", str(self.racine), "answer", "D-0001", "valider", "--relayed", "--by", "Théo",
+                             "--quote", "oui, valide"])
+        self.assertEqual(code, 0, erreurs.getvalue())
+        self.livrer("mémoire: la réponse")
+        self.agent("merge", "--no-edit", "origin/humain")
+
+        self.assertEqual(git(self.racine, "status", "--porcelain"), "")
+        self.assertEqual(git(self.racine, "rev-list", "--count", "--merges", "origin/main..HEAD").strip(), "1")
+        self.assertEqual(git(self.racine, "diff", "--name-only", "humain", "HEAD", "--", WORKFLOW), "")
+        # La CI, qui juge la branche contre `main`, le laisse passer aussi.
+        r = Rapport()
+        checks_ratchet.proteges(contexte.Contexte(config.Projet.charger(self.racine), base="origin/main",
+                                                  tete="HEAD"), r)
+        self.assertEqual([c.message for c in r.erreurs()], [])
+        self.assertIn("validée par D-0001", r.texte())
+        self.agent("push", "-q", "origin", "travail")
+
+    def test_le_skill_dit_ce_chemin_dans_cet_ordre(self):
+        etapes = {"fr": ["jamais dans une copie détachée", "--protected --from origin/<sa branche>",
+                         "la réponse, consignée, commitée et poussée", "git merge --no-edit origin/<sa branche>"],
+                  "en": ["never in a detached copy", "--protected --from origin/<their branch>",
+                         "the answer, recorded, committed and pushed", "git merge --no-edit origin/<their branch>"]}
+        for lg, attendues in etapes.items():
+            installeur.poser_skills(self.racine, lg)
+            texte = " ".join((self.racine / installeur.SKILLS / "socle-request/SKILL.md").read_text().split())
+            places = [texte.find(e) for e in attendues]
+            with self.subTest(langue=lg):
+                self.assertNotIn(-1, places)
+                self.assertEqual(places, sorted(places))
 
 
 if __name__ == "__main__":

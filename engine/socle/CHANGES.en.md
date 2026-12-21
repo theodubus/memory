@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-k — The `socle-request` skill says how to bring in a protected file the human committed themselves
+
+Nothing told the agent in which order to go about it: merging the human's
+branch first runs into the pre-commit hook, and the staged file can no
+longer be restored once the request cites it. The skill now gives the
+path, on the agent's branch, never in a detached copy: the request written
+by `--protected --from origin/<their branch>`, committed and pushed; the
+answer recorded, committed and pushed; then `git merge --no-edit
+origin/<their branch>`.
+
+To do: nothing; the skill serves the next time the human commits a
+protected file themselves.
+
 ## 2026-12-21-j — The approval request reads the protected files the human committed themselves on a branch
 
 `socle new request "<decision>" --protected` saw only uncommitted changes:

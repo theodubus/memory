@@ -15,6 +15,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-k — Le skill `socle-request` dit comment faire entrer un fichier protégé que l'humain a commité lui-même
+
+Rien ne disait à l'agent dans quel ordre s'y prendre : fusionner d'abord la
+branche de l'humain bute sur le hook avant commit, et le fichier indexé ne
+se restaure plus une fois cité par la demande. Le skill dit maintenant le
+chemin, sur la branche de l'agent, jamais dans une copie détachée : la
+demande posée par `--protected --from origin/<sa branche>`, commitée et
+poussée ; la réponse consignée, commitée et poussée ; puis `git merge
+--no-edit origin/<sa branche>`.
+
+À faire : rien ; le skill sert la prochaine fois que l'humain commite
+lui-même un fichier protégé.
+
 ## 2026-12-21-j — La demande d'approbation lit les fichiers protégés que l'humain a commités lui-même sur une branche
 
 `socle new request "<décision>" --protected` ne voyait que les changements
