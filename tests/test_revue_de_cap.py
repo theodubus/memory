@@ -322,6 +322,27 @@ class TestPartCalculee(unittest.TestCase):
         self.assertEqual((p.reserve_avant, p.reserve_apres), (["B-0002"], ["B-0002", "B-0003", "B-0004"]))
         self.assertEqual((p.entres_en_reserve, p.sortis_de_reserve), (["B-0003", "B-0004"], []))
 
+    def test_sous_les_entrees_ouvertes_celles_qui_le_restent(self):
+        """B-0482 : « entrées ouvertes » compte ce qui s'est ouvert pendant
+        la fenêtre ; la ligne d'après, ce qui en reste ouvert."""
+        p = self.part([sujet("B-0001")], [sujet("B-0001", "fait"), sujet("B-0002"), sujet("B-0003", "fait"),
+                                          sujet("L-0001")])
+        lignes = direction.lignes_de_la_part(p)
+        self.assertIn("- entrées ouvertes : 3 (besoins 2, lots 1)", lignes)
+        self.assertEqual(lignes[lignes.index("- entrées ouvertes : 3 (besoins 2, lots 1)") + 1],
+                         "- dont encore ouvertes aujourd'hui : 2 (besoins 1, lots 1)")
+
+    def test_un_besoin_passe_par_la_reserve_y_entre_et_en_sort(self):
+        """B-0482 : un besoin passé par la réserve, absent de ses deux bouts,
+        compte parmi les entrés et les sortis ; ni une tâche, ni un besoin
+        déjà compté à un bout."""
+        jalon = sujet("JA-0001", apres="B-0003")
+        p = direction.part_calculee(memoire_de(jalon, sujet("B-0001"), sujet("B-0003")),
+                                    memoire_de(jalon, sujet("B-0002"), sujet("B-0003")),
+                                    {"B-0001", "B-0002", "B-0003", "T-0001"})
+        self.assertEqual(p.traversees, ["B-0003"])
+        self.assertEqual((p.entres_en_reserve, p.sortis_de_reserve), (["B-0002", "B-0003"], ["B-0001", "B-0003"]))
+
     def test_les_lignes_de_la_part_comptent_et_plafonnent_les_identifiants(self):
         besoins = [sujet(f"B-{n:04d}") for n in range(1, 13)]
         lignes = direction.lignes_de_la_part(self.part([], besoins))
@@ -353,6 +374,48 @@ class TestLeDossierPorteLaPart(ProjetInstalle):
         texte = direction.dossier(config.Projet.charger(self.racine))
         self.assertIn("comparé à une mémoire vide : c'est la première revue", texte)
         self.assertIn("- entrées ouvertes : 2 (lots 2)", texte)
+
+    def en_reserve(self, ident: str):
+        (self.backlog / f"{ident}-essai.md").write_text(sujet(ident).replace(
+            "origine : J-2026-10-30-A", "origine : J-2026-10-30-A · réserve : pour l'essai"))
+
+    def test_la_reserve_compte_le_besoin_qui_l_a_traversee_a_la_premiere_revue(self):
+        """B-0482, le cas de chess : à la première revue, comparée à une
+        mémoire vide, un besoin entré dans la réserve puis placé dans un
+        jalon en est sorti ; l'historique git le dit."""
+        self.poser_lots(1)
+        self.en_reserve("B-0001")
+        self.commiter()
+        (self.backlog / "B-0001-essai.md").write_text(sujet("B-0001"))
+        (self.backlog / "JA-0001-essai.md").write_text(sujet("JA-0001", apres="B-0001"))
+        self.commiter()
+        projet = config.Projet.charger(self.racine)
+        self.assertEqual(direction.passes_en_reserve(projet, None), {"B-0001"})
+        texte = direction.dossier(projet)
+        self.assertIn("comparé à une mémoire vide : c'est la première revue", texte)
+        self.assertIn("- la réserve : 0 besoin(s) alors, 0 aujourd'hui ; entrés : 1 — B-0001 ; sortis : 1 — B-0001",
+                      texte)
+
+    def test_la_reserve_compte_le_besoin_qui_l_a_traversee_depuis_la_derniere_revue(self):
+        """B-0482 : depuis le commit de la dernière revue, seuls comptent
+        les passages de la fenêtre ; un besoin resté en réserve d'un bout à
+        l'autre ne la traverse pas."""
+        self.poser_lots(2)
+        self.en_reserve("B-0001")
+        self.en_reserve("B-0002")
+        self.commiter()
+        (self.backlog / "B-0002-essai.md").write_text(sujet("B-0002"))
+        (self.backlog / "JA-0001-essai.md").write_text(sujet("JA-0001", apres="B-0002"))
+        self.poser_revue("L-0002")
+        self.commiter()
+        self.en_reserve("B-0003")
+        self.commiter()
+        (self.backlog / "B-0003-essai.md").write_text(sujet("B-0003", "fait"))
+        self.commiter()
+        texte = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("comparé à celui du commit de la dernière revue", texte)
+        self.assertIn("- la réserve : 1 besoin(s) alors, 1 aujourd'hui ; entrés : 1 — B-0003 ; sortis : 1 — B-0003",
+                      texte)
 
     def test_le_commit_introuvable_compare_a_une_memoire_vide_et_le_dit(self):
         self.poser_lots(2)

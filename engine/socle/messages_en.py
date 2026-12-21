@@ -2973,6 +2973,7 @@ MESSAGES: dict[str, str] = {
     "jalons": "milestones",
     ", et {n} autre(s)": ", and {n} other(s)",
     "- entrées ouvertes : {n}": "- entries opened: {n}",
+    "- dont encore ouvertes aujourd'hui : {n}": "- of which still open today: {n}",
     "- entrées closes : {faites} faites, {abandonnees} abandonnées":
         "- entries closed: {faites} done, {abandonnees} abandoned",
     "- besoins rouverts, clos alors et ouverts aujourd'hui : {ids}":
