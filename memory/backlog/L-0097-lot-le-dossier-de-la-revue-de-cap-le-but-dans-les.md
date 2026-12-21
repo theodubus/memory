@@ -9,3 +9,9 @@ ses messages traduits, `tests/test_revue_de_cap.py` et les notes de
 version. Le premier lot qui change `engine/` depuis la mise à jour de
 chess ; `MOTEUR_DE_CHESS` reste au moteur de turtle_survival, qui se met
 à jour ensuite (B-0368).
+
+## Revues
+
+### Passe 1 — 2026-12-21
+
+Commits : 81c938c2..5759d198
