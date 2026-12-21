@@ -26,7 +26,7 @@ même branche tant qu'il est à venir, avec son utilisation, son coût et
 son plafond : seuls « ce qui attend », la chaîne et l'heure d'écriture
 changent, et la tâche programmée, déjà à cette heure, n'a pas à bouger.
 Départ passé, autre branche ou passation non programmée : `--usage` reste
-exigé. Le skill `socle-handoff` le dit (ADR-0155).
+exigé. Le skill `socle-handoff` le dit.
 
 À faire : rien ; la prochaine récriture d'une passation programmée peut
 omettre `--usage`.

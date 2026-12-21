@@ -25,7 +25,7 @@ is still to come, with its usage, its cost and its ceiling: only “what
 is waiting”, the chain and the time written change, and the scheduled
 task, already at that time, need not move. Departure past, another
 branch or a handoff that is not scheduled: `--usage` is still required.
-The `socle-handoff` skill says so (ADR-0155).
+The `socle-handoff` skill says so.
 
 To do: nothing; the next rewrite of a scheduled handoff can leave out
 `--usage`.
