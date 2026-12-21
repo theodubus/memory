@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0484 — La session programmée se crée sur la branche de travail, que la fusion par l'agent supprime ensuite : elle part sur une branche disparue
 
-> statut : ouvert · origine : J-2026-12-21-X · lu : backlog@ec8caed0
+> statut : fait · origine : J-2026-12-21-X · lu : backlog@ec8caed0 · ref : ce commit
 
 Vu en usage réel le 21 décembre (le constat 27 de chess,
 `docs/fabrication/chess/mise-a-jour-2026-12-21.md`). Le skill
@@ -17,4 +17,4 @@ neuve sur la référence de la passation (« se placer sur origin/… »).
 
 ## Satisfait quand
 
-- [ ] Une session programmée part sur une référence qui existe encore à son départ, que la fusion par l'agent ait eu lieu avant ou après sa création
+- [x] Une session programmée part sur une référence qui existe encore à son départ, que la fusion par l'agent ait eu lieu avant ou après sa création

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0485 — Chaque commit poussé après une passation programmée la fait récrire, l'utilisation des deux fenêtres relue, quand seul ce qui attend change
 
-> statut : ouvert · origine : J-2026-12-21-X · ref : B-0479 · lu : backlog@ec8caed0
+> statut : fait · origine : J-2026-12-21-X · ref : B-0479, ce commit · lu : backlog@ec8caed0
 
 Vu en usage réel le 21 décembre (le constat 28 de chess,
 `docs/fabrication/chess/mise-a-jour-2026-12-21.md`). Le skill
@@ -16,4 +16,4 @@ prépare sa passation : le cas revient plus souvent.
 
 ## Satisfait quand
 
-- [ ] Une passation dont seul « ce qui attend » change se récrit sans relire l'utilisation des fenêtres, son départ et son utilisation gardés tant qu'ils valent
+- [x] Une passation dont seul « ce qui attend » change se récrit sans relire l'utilisation des fenêtres, son départ et son utilisation gardés tant qu'ils valent
