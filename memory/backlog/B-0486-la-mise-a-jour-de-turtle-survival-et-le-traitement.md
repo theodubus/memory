@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0486 — La mise à jour de turtle_survival, et le traitement des défauts dit à chess, attendent que les défauts connus du jalon soient corrigés
 
-> statut : bloqué · origine : J-2026-12-21-AA · après : B-0405, B-0481, B-0482, B-0483, B-0484, B-0485, B-0487, B-0488, B-0489 · ref : D-0337, C-0023@08cf1608 · lu : backlog@96198e10
+> statut : bloqué · origine : J-2026-12-21-AA · après : B-0405, B-0481, B-0482, B-0483, B-0484, B-0485, B-0487, B-0488, B-0489, B-0490 · ref : D-0337, C-0023@08cf1608 · lu : backlog@96198e10
 
 Une attente que Théo pose le 21 décembre, ses mots au journal
 (J-2026-12-21-AA) : mettre à jour turtle_survival une fois « ces nouveaux
