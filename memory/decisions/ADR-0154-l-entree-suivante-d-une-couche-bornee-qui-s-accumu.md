@@ -51,9 +51,10 @@ faite sur celles qui la précèdent :
    a ; sinon demander à l'humain un budget plus grand, ou de lever celles
    qui ne valent plus. Relever un budget assouplit un garde-fou : une
    demande.
-4. **La zone privée se juge comme la publique**, sous le même budget,
-   quand elle se lit ici ; chiffrée, elle ne se mesure pas. La ligne n'en
-   nomme que le chemin et les tailles.
+4. **La zone privée se juge comme la publique**, sous les budgets de son
+   miroir public et les siens, quand elle se lit ici ; chiffrée, elle ne
+   se mesure pas. La ligne n'en nomme que le chemin, les tailles et, pour
+   les consignes, le nombre des levées : ni identifiant ni contenu.
 
 ## Conséquences
 
