@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0481 — Le dossier de la revue de cap ne nomme pas les consignes en vigueur parmi les sources du but : le but que l'humain a dicté n'arrive au relecteur que si une entrée le cite
 
-> statut : ouvert · origine : J-2026-12-21-X · ref : B-0466 · lu : backlog@ec8caed0
+> statut : fait · origine : J-2026-12-21-X · ref : B-0466, J-2026-12-21-AB · lu : backlog@ec8caed0
 
 Vu en usage réel le 21 décembre, à la première revue de cap de chess
 (sa première gêne de la revue, `docs/fabrication/chess/mise-a-jour-2026-12-21.md`).
@@ -17,4 +17,4 @@ s'écrit mot pour mot, et le but est la mesure de toute la revue.
 
 ## Satisfait quand
 
-- [ ] Le dossier de la revue de cap mène le relecteur au but que l'humain a écrit dans ses consignes, sans qu'une entrée propre le cite
+- [x] Le dossier de la revue de cap mène le relecteur au but que l'humain a écrit dans ses consignes, sans qu'une entrée propre le cite

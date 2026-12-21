@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0482 — La part calculée de la revue de cap trompe : « entrées ouvertes » compte tout ce qui s'est ouvert pendant la fenêtre, et la réserve ne voit pas un besoin qui y est entré puis en est sorti
 
-> statut : ouvert · origine : J-2026-12-21-X · ref : B-0466, J-2026-12-21-A, J-2026-12-21-P · lu : backlog@ec8caed0
+> statut : fait · origine : J-2026-12-21-X · ref : B-0466, J-2026-12-21-A, J-2026-12-21-P, J-2026-12-21-AB · lu : backlog@ec8caed0
 
 Vu en usage réel le 21 décembre, à la première revue de cap de chess
 (son constat 29 et sa deuxième gêne de la revue,
@@ -19,6 +19,13 @@ première revue, comparée à une mémoire vide, rien n'en sort jamais. Le
 relecteur de chess a recompté, ce qui lui a coûté des appels ; celui de
 l'atelier aussi, à la revue 22 (J-2026-12-21-P).
 
+Satisfait par T-0332 (L-0097), avec une limite que sa revue a mesurée :
+la réserve ne voit passer que les besoins qui ont porté le champ
+`réserve` dans la fenêtre. Sur un historique où ce champ manquait, la
+première revue compterait trop peu de sortis : sur tout l'historique de
+l'atelier, 4 contre au moins 272, mais tous depuis ADR-0118. La limite
+revient si elle se voit à une première revue.
+
 ## Satisfait quand
 
-- [ ] Chaque ligne de la part calculée se lit juste sans recompter : ce qui s'est ouvert pendant la fenêtre séparé de ce qui reste ouvert, et la réserve comptant les besoins qui y sont entrés ou en sont sortis pendant la fenêtre, à la première revue comme aux suivantes
+- [x] Chaque ligne de la part calculée se lit juste sans recompter : ce qui s'est ouvert pendant la fenêtre séparé de ce qui reste ouvert, et la réserve comptant les besoins qui y sont entrés ou en sont sortis pendant la fenêtre, à la première revue comme aux suivantes
