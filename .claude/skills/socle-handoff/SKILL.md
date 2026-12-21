@@ -1,6 +1,6 @@
 ---
 name: socle-handoff
-description: Passer la main à une session neuve, à la fin d'un lot, près d'une limite d'usage, avant une longue attente ou avant d'attendre la réponse de l'humain — écrire la passation dans la mémoire, puis programmer la session suivante ou dire à l'humain de demander la reprise, selon le mode, avec la garde contre le travail en double. À utiliser après le rangement de socle-batch, quand l'humain change de mode, et quand la garde d'une reprise refuse la passation ; acceptée, la reprise suit ses étapes sans ce skill.
+description: Passer la main à une session neuve, à la fin d'un lot, près d'une limite d'usage ou avant une longue attente — écrire la passation dans la mémoire, puis programmer la session suivante ou dire à l'humain de demander la reprise, selon le mode, avec la garde contre le travail en double. À utiliser après le rangement de socle-batch, quand l'humain change de mode, et quand la garde d'une reprise refuse la passation ; acceptée, la reprise suit ses étapes sans ce skill.
 ---
 
 # Passer la main à une session neuve
@@ -28,7 +28,7 @@ le dit, avec le lien de chaque session annulée.
 
 Le prompt à copier s'applique aussi, le récap disant pourquoi, hors d'une
 session cloud de Claude Code (sans `create_session` ni `create_trigger`),
-à une borne, et avant d'attendre la réponse de l'humain.
+et à une borne.
 
 ## Le moment
 
@@ -37,15 +37,9 @@ session cloud de Claude Code (sans `create_session` ni `create_trigger`),
 | Lot livré | tout de suite : la minute qui suit |
 | Rangement à dix points d'une limite (`socle-batch`) | la remise à zéro de cette fenêtre, plus cinq minutes |
 | Avant une attente de plus d'une heure (une CI longue, une heure donnée) | la fin de l'attente |
-| Avant de finir un tour sur l'attente de la réponse de l'humain (une demande, une question) | aucune : la passation sans `--scheduled` |
+| Avant d'attendre la réponse de l'humain | aucune : sans `--scheduled` |
 
 Une attente plus courte part en arrière-plan, la main rendue.
-
-L'attente de la réponse de l'humain n'a pas d'heure : la passation se
-prépare avant elle, et rien ne se programme. Le récap lui dit de
-répondre ici, ou dans une session neuve en y écrivant « reprends » puis
-sa réponse. S'il répond ici, la session retire la passation à son
-premier commit, et continue.
 
 Une session ne part que si le coût estimé de son lot tient dans ce qui
 reste de la fenêtre de cinq heures, la marge du rangement comprise, et
@@ -57,8 +51,7 @@ cette heure, ou prend celle que l'humain demande (`--start`) : avec `--scheduled
 zéro>,<semaine>@<remise à zéro>`, lues comme pour les réveils
 (`--help`). Le coût est le plus grand des trois
 derniers lots clos mesurés ; sans mesure, `--cost <cinq heures>,<semaine>`
-le donne. Un lot qui ne tient dans aucune fenêtre entière est refusé :
-le découper.
+le donne.
 
 ## Les bornes
 

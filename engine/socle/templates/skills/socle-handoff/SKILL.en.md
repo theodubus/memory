@@ -1,6 +1,6 @@
 ---
 name: socle-handoff
-description: Hand over to a new session, at the end of a batch, near a usage limit, before a long wait or before waiting for the human's answer — write the handoff in the memory, then schedule the next session or tell the human to ask for the resumption, depending on the mode, with the guard against duplicated work. Use it after the tidying up of socle-batch, when the human changes the mode, and when the guard of a resumption refuses the handoff; accepted, the resumption follows its steps without this skill.
+description: Hand over to a new session, at the end of a batch, near a usage limit or before a long wait — write the handoff in the memory, then schedule the next session or tell the human to ask for the resumption, depending on the mode, with the guard against duplicated work. Use it after the tidying up of socle-batch, when the human changes the mode, and when the guard of a resumption refuses the handoff; accepted, the resumption follows its steps without this skill.
 ---
 
 # Handing over to a new session
@@ -27,8 +27,8 @@ task deleted (`delete_trigger`) and the created session archived
 session.
 
 The prompt to copy also applies, the recap saying why, outside a Claude
-Code cloud session (without `create_session` or `create_trigger`), at a
-bound, and before waiting for the human's answer.
+Code cloud session (without `create_session` or `create_trigger`), and
+at a bound.
 
 ## The moment
 
@@ -37,15 +37,9 @@ bound, and before waiting for the human's answer.
 | Batch delivered | right away: the next minute |
 | Tidying up ten points from a limit (`socle-batch`) | the reset of that window, plus five minutes |
 | Before a wait of more than an hour (a long CI, a given time) | the end of the wait |
-| Before ending a turn on waiting for the human's answer (a request, a question) | none: the handoff without `--scheduled` |
+| Before waiting for the human's answer | none: without `--scheduled` |
 
 A shorter wait runs in the background, control handed back.
-
-Waiting for the human's answer has no set time: the handoff is prepared
-before it, and nothing is scheduled. The recap tells them to answer
-here, or in a new session by writing "resume" there, then their answer.
-If they answer here, the session removes the handoff in its first
-commit, and carries on.
 
 A session starts only if its batch's estimated cost fits in what
 remains of the five-hour window, the tidying-up margin included, and
@@ -56,8 +50,7 @@ command computes this time, or takes the one the human asks for
 (`--start`): with `--scheduled`, `--usage <five hours>@<reset>,<week>@<reset>`, read as for
 the wake-ups (`--help`). The cost is the largest
 of the last three measured closed batches; without a measure, `--cost
-<five hours>,<week>` gives it. A batch that fits in no whole window is
-refused: split it.
+<five hours>,<week>` gives it.
 
 ## The bounds
 

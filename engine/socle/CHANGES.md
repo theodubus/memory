@@ -34,13 +34,18 @@ décide d'archiver.
 
 Une session qui finissait son tour en attendant la réponse de l'humain,
 à une demande ou à une question, ne laissait aucune passation : il ne
-pouvait répondre que dans elle, lourde de son contexte. Les skills
+pouvait répondre que dans elle, lourde de son contexte. Le skill
+`socle-request` le dit dans une section nouvelle, « Attendre la
+réponse » : la passation s'écrit avant cette attente, sans
+`--scheduled`, puisqu'elle n'a pas d'heure, et le récap dit à l'humain
+de répondre dans la session même ou dans une session neuve, en y
+écrivant « reprends » puis sa réponse. S'il répond dans la session même,
+elle retire la passation à son premier commit et continue. Les skills
 `socle-batch` (« Changer de session ») et `socle-handoff` (« Le moment »)
-nomment désormais cette attente : la passation s'écrit avant elle, sans
-`--scheduled`, puisque l'attente n'a pas d'heure, et le récap dit à
-l'humain de répondre dans la session même ou dans une session neuve, en
-y écrivant « reprends » puis sa réponse. S'il répond dans la session
-même, elle retire la passation à son premier commit et continue.
+nomment l'attente ; pour leur garder leur marge, deux phrases qu'un
+autre texte dit déjà en sortent : le lot qui ne part qu'une fois ses
+bloquants corrigés (le skill `socle-review`), et le lot trop gros pour
+une fenêtre entière (la commande le refuse en le disant).
 
 À faire : rien ; les skills sont rafraîchis par la mise à jour.
 

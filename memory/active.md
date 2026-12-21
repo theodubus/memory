@@ -5,19 +5,24 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0093 est clos (J-2026-12-21-C) : la revue de cap dans le produit,
-relue, son bloquant corrigé, les trois valeurs attendues changées sur
-D-0335. Sa pull request se fusionne sur sa CI verte, puis la
-distribution se vérifie.
+L-0094 est en cours : T-0328 livrée (J-2026-12-21-G, J-2026-12-21-I),
+T-0327 attend la réponse de Théo à D-0336, le format des entrées propres
+au projet dans l'adaptateur ; sa spécification est écrite. L-0095 est
+clos (T-0329, J-2026-12-21-H). Les deux lots sont sur la branche de la
+session, sans pull request encore.
 
 Sur C-0044 : une session qui finit en attendant la réponse de Théo lui
-prépare d'abord sa passation.
+prépare d'abord sa passation (le skill `socle-request`, « Attendre la
+réponse »).
 
 ## Prochaines étapes
 
-1. La pull request de L-0093 fusionnée par l'agent, la distribution
-   vérifiée, `socle prune-branches`.
-2. Le lot suivant : T-0327 (sa spécification, puis sa question à Théo
-   avant le code) et T-0328 (B-0479, l'attente de la réponse de
-   l'humain dans `socle-batch` et `socle-handoff`).
-3. Découper les besoins hors du jalon JA-0006.
+1. La réponse de Théo à D-0336 consignée, puis le code de T-0327 selon
+   elle, ses tests, le contrat des adaptateurs, le guide, le skill de la
+   revue de cap et la note de version.
+2. La revue adversariale de L-0094 (un format que d'autres parties
+   lisent), sa clôture, la pull request ouverte et fusionnée sur sa CI
+   verte, la distribution vérifiée.
+3. JA-0006 n'aura plus alors que des besoins à satisfaire à l'usage
+   (B-0479, B-0480) ; la revue de cap de sa clôture passe avant le lot
+   suivant.

@@ -32,13 +32,17 @@ To do: nothing; the next resumption applies the step.
 
 A session that ended its turn waiting for the human's answer, to a
 request or a question, left no handoff: they could only answer in it,
-heavy with its context. The `socle-batch` ("Changing sessions") and
-`socle-handoff` ("The moment") skills now name this wait: the handoff is
-written before it, without `--scheduled`, since the wait has no set
-time, and the recap tells the human to answer in the same session or in
-a new one, by writing "resume" there, then their answer. If they answer
-in the same session, it removes the handoff in its first commit and
-carries on.
+heavy with its context. The `socle-request` skill says so in a new
+section, "Waiting for the answer": the handoff is written before this
+wait, without `--scheduled`, since it has no set time, and the recap
+tells the human to answer in the same session or in a new one, by
+writing "resume" there, then their answer. If they answer in the same
+session, it removes the handoff in its first commit and carries on. The
+`socle-batch` ("Changing sessions") and `socle-handoff` ("The moment")
+skills name the wait; to keep their margin, two sentences that another
+text already says leave them: the batch that leaves only once its
+blocking findings are fixed (the `socle-review` skill), and the batch
+too big for a whole window (the command refuses it, saying so).
 
 To do: nothing; the skills are refreshed by the update.
 

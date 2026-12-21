@@ -1056,37 +1056,34 @@ class TestLaPassation(unittest.TestCase):
         réponse de l'humain lui prépare d'abord sa passation, sans heure de
         départ, pour qu'il puisse répondre dans une session neuve ; s'il
         répond dans la session même, elle retire la passation et continue.
-        Le skill de la passation le dit, et « Changer de session » de
-        `socle-batch` y renvoie."""
-        self.lire({
-            "fr": ["avant d'attendre la réponse de l'humain — écrire la passation",
-                   "à une borne, et avant d'attendre la réponse de l'humain.",
-                   "| Avant de finir un tour sur l'attente de la réponse de l'humain (une demande, une question) | "
-                   "aucune : la passation sans `--scheduled` |",
-                   "L'attente de la réponse de l'humain n'a pas d'heure : la passation se prépare avant elle, et "
-                   "rien ne se programme. Le récap lui dit de répondre ici, ou dans une session neuve en y "
-                   "écrivant « reprends » puis sa réponse. S'il répond ici, la session retire la passation à son "
-                   "premier commit, et continue."],
-            "en": ["before waiting for the human's answer — write the handoff",
-                   "at a bound, and before waiting for the human's answer.",
-                   "| Before ending a turn on waiting for the human's answer (a request, a question) | none: the "
-                   "handoff without `--scheduled` |",
-                   "Waiting for the human's answer has no set time: the handoff is prepared before it, and nothing "
-                   "is scheduled. The recap tells them to answer here, or in a new session by writing \"resume\" "
-                   "there, then their answer. If they answer here, the session removes the handoff in its first "
-                   "commit, and carries on."],
-        })
-        for lg, titre, phrase in (
-                ("fr", "## Changer de session",
-                 "ou avant de finir un tour sur l'attente de la réponse de l'humain, qui n'a pas d'heure : la "
-                 "passation prête, il peut répondre dans une session neuve. Ranger d'abord :"),
-                ("en", "## Changing sessions",
-                 "or before ending a turn on waiting for the human's answer, which has no set time: the handoff "
-                 "ready, they can answer in a new session. Tidy up first:")):
+        Le skill des demandes le dit, celui de la passation en donne le
+        moment, et « Changer de session » de `socle-batch` le nomme. Les deux
+        derniers, à leur marge, n'en portent que la ligne."""
+        self.lire({"fr": ["| Avant d'attendre la réponse de l'humain | aucune : sans `--scheduled` |"],
+                   "en": ["| Before waiting for the human's answer | none: without `--scheduled` |"]})
+        for lg, skill, titre, phrase in (
+                ("fr", "socle-batch", "## Changer de session",
+                 "Quand le lot suivant ne tient pas, près d'une limite, avant une attente de plus d'une heure ou "
+                 "celle de la réponse de l'humain. Ranger d'abord :"),
+                ("en", "socle-batch", "## Changing sessions",
+                 "When the next batch does not fit, near a limit, before a wait of more than an hour or the wait "
+                 "for the human's answer. Tidy up first:"),
+                ("fr", "socle-request", "## Attendre la réponse",
+                 "Une demande posée, ou une question dans la conversation : le tour qui finit sur l'attente de la "
+                 "réponse, qui n'a pas d'heure, prépare d'abord la passation (skill `socle-handoff`), sans heure "
+                 "de départ. L'humain répond ici, ou dans une session neuve, où il écrit « reprends » puis sa "
+                 "réponse ; le récap lui dit les deux. S'il répond ici, la session retire la passation à son "
+                 "premier commit, et continue."),
+                ("en", "socle-request", "## Waiting for the answer",
+                 "A request posed, or a question in the conversation: the turn that ends on waiting for the "
+                 "answer, which has no set time, first prepares the handoff (the `socle-handoff` skill), with no "
+                 "start time. The human answers here, or in a new session, where they write \"resume\", then "
+                 "their answer; the recap tells them both. If they answer here, the session removes the handoff "
+                 "in its first commit, and carries on.")):
             installeur.poser_skills(self.racine, lg)
-            texte = (self.racine / installeur.SKILLS / "socle-batch" / "SKILL.md").read_text(encoding="utf-8")
+            texte = (self.racine / installeur.SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
             section = texte.split(titre, 1)[1].split("\n## ", 1)[0]
-            self.assertIn(phrase, " ".join(section.split()), lg)
+            self.assertIn(phrase, " ".join(section.split()), (lg, skill))
 
     def lire(self, attendus: dict[str, list[str]]) -> None:
         for lg, phrases in attendus.items():
