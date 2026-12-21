@@ -5,17 +5,16 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot en cours. La pull request 185 porte la reprise, D-0338, le
-tri de la mise à jour de chess et de sa première revue de cap
-(J-2026-12-21-W, J-2026-12-21-X) ; B-0466 est clos. JA-0006 garde
-B-0405 et B-0481 à B-0485, à découper.
+L-0097 est clos (J-2026-12-21-AB) : B-0466, B-0481 et B-0482 satisfaits.
+La session passe la main à une session programmée (J-2026-12-21-AC),
+qui mène L-0098 (T-0333, sur B-0405). JA-0006 garde aussi B-0483 à
+B-0485, à découper, et B-0486, bloqué derrière eux tous.
 
 ## Prochaines étapes
 
-1. La pull request 185 fusionnée sur sa CI verte, puis
-   `socle prune-branches`.
-2. Découper B-0405 et B-0481 à B-0485 en tâches, en lots. Le premier lot
-   qui change `engine/` avance `MOTEUR_DE_CHESS` à
-   c0218cc4a46e73ac021436dceade8bd3369d5b95 (B-0368).
-3. La mise à jour de turtle_survival, que Théo lance ; son compte rendu
-   se trie (C-0029@4ec7bc8f).
+1. L-0098 : l'état prévient d'une couche de la mémoire presque pleine ;
+   le seuil en ADR.
+2. Découper B-0483 à B-0485. B-0484 change une valeur attendue de
+   `tests/test_skills.py` : la demande d'abord.
+3. Tous clos : dire à Théo de mettre à jour turtle_survival puis chess
+   (B-0486). `MOTEUR_DE_CHESS` reste au moteur de turtle_survival.
