@@ -16,4 +16,4 @@ déjà d'où vient sa fenêtre.
 ## Fait quand
 
 - [ ] Un test de l'installeur lit la fenêtre posée pour chaque modèle de la génération 5.6, les autres réglages gardés
-- [ ] Une session neuve sous Opus 5.6 dans ce dépôt, ses réglages approuvés, montre la fenêtre entière (`autocompact_state` de `get_session`), notée au journal
+- [ ] Une session neuve sous Opus 5.6 dans ce dépôt, ses réglages approuvés, montre la fenêtre entière (`autocompact_state` de `get_session`) et sa `source` à `settings`, notée au journal

@@ -9,8 +9,10 @@ nommé un à un dans le gabarit des réglages (ADR-0137), qui s'arrête à la
 génération 5.5. Mesuré le même jour par `get_session`, dans ce dépôt :
 une session sous Opus 5.6 a une fenêtre effective de 380 000 jetons et un
 seuil de 367 000 (`source` : `experiment`) ; une session sous Opus 5.5,
-980 000 et 901 600 (`source` : `settings`).
+980 000 et 901 600 (`source` : `settings`). Le défaut varie d'une session
+à l'autre : une autre session sous Opus 5.6, sans réglage, a eu 980 000
+(`source` : `model-default`, J-2026-12-21-AR).
 
 ## Satisfait quand
 
-- [ ] Une session neuve sous un modèle de la génération 5.6, dans un projet à jour, compacte à la fenêtre d'un million, comme sous la 5.5
+- [ ] Une session neuve sous un modèle de la génération 5.6, dans un projet à jour, compacte à la fenêtre d'un million, comme sous la 5.5, parce que ses réglages le disent (`source` : `settings`)
