@@ -15,6 +15,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-m — Une revue de cap due suffit à programmer la session suivante
+
+En session programmée, `socle handoff write --scheduled` refusait quand
+aucune tâche n'était prête, même quand la revue de cap était due : l'agent
+demandait à l'humain d'écrire « reprends » pour un travail qu'il mène
+seul. La commande l'accepte maintenant ; la borne des lots menés sans
+message de l'humain reste. Le skill `socle-handoff` le dit.
+
+À faire : rien.
+
 ## 2026-12-21-l — La fenêtre de compactage entière vaut aussi pour la génération 5.6, et pour tout modèle à venir
 
 La liste des modèles que pose l'installeur s'arrêtait à la génération

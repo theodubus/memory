@@ -14,6 +14,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-m — A due direction review is enough to schedule the next session
+
+In scheduled-session mode, `socle handoff write --scheduled` refused when
+no task was ready, even when the direction review was due: the agent asked
+the human to write “resume” for work it does alone. The command now
+accepts it; the bound on batches run without a message from the human
+stays. The `socle-handoff` skill says so.
+
+To do: nothing.
+
 ## 2026-12-21-l — The whole compaction window also covers the 5.6 generation, and any model to come
 
 The list of models the installer sets stopped at the 5.5 generation: a

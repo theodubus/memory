@@ -251,6 +251,27 @@ class TestEcrire(Depots):
                         passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES, cout=COUT)
                     self.assertIn("le prochain lot n'a aucune tâche prête", str(refus.exception))
 
+    def test_une_revue_de_cap_due_se_programme_sans_tache_prete(self):
+        """B-0488 : L-0100 clos, la revue de cap due, la borne a refusé la
+        session programmée faute de tâche prête."""
+        projet = config.Projet.charger(self.partante)
+        for chemin in BACKLOG:
+            (self.partante / chemin).unlink()
+        clos = dict(entree(f"L-{n:04d}", meta="ref : commit:1111111", statut="fait") for n in range(10, 15))
+        commiter(self.partante, "cinq lots clos, aucune tâche prête", {**SANS_TACHE_PRETE, **clos}, date=AVANT)
+        self.assertFalse(passation.lot_de_l_etat(self.partante)[2])
+        programmer = lambda **k: passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=LIBRES,
+                                                  cout=COUT, **k)
+        self.assertIsNotNone(programmer().depart)
+        # La borne de la chaîne reste ; un lot de moins, la revue n'est pas due.
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            programmer(chaine=passation.BORNE_DE_LA_CHAINE)
+        self.assertIn("sans message de l'humain", str(refus.exception))
+        (self.partante / next(iter(clos))).unlink()
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            programmer()
+        self.assertIn("le prochain lot n'a aucune tâche prête", str(refus.exception))
+
     def test_la_passation_dans_la_langue_de_la_memoire(self):
         ecrire(self.partante, ".socle/policy.toml", '[memory]\nlanguage = "en"\n')
         passation.ecrire(self.projet(self.partante), maintenant=HEURE)

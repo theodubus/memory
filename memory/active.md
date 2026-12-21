@@ -5,14 +5,16 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0101 est clos : la fenêtre de compactage de la génération 5.6, mesurée
-(J-2026-12-21-AU). L-0102 suit, sur la même branche : le démarrage montre
-toutes les consignes (T-0339), une revue de cap due se programme (T-0340).
+L-0102 : T-0340 est faite, et part avec L-0101 dans une même pull
+request, que l'agent fusionne sur sa CI verte. T-0339 (toutes les
+consignes au démarrage) est écrite, gardée dans
+`docs/fabrication/passation-L-0102/`, et attend la réponse de Théo à
+D-0344 : un test qui affirme la règle d'avant.
 
 ## Prochaines étapes
 
-1. L-0102, puis la pull request qui porte les deux lots, sa fusion sur CI
-   verte, et la distribution vérifiée.
+1. La réponse à D-0344 consignée, `git apply` du correctif, le dossier
+   retiré, T-0339, B-0489 et L-0102 clos, une seconde pull request.
 2. Puis dire à Théo de mettre à jour turtle_survival, puis chess (B-0486),
    pas avant. `MOTEUR_DE_CHESS` avance ensuite, et leurs comptes rendus se
    trient dans JA-0006.
