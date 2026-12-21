@@ -15,6 +15,22 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-21-i — Une passation programmée se récrit sans relire les fenêtres tant que son départ est à venir
+
+Un commit nécessaire après une passation programmée la fait récrire dans
+ce même commit, et `socle handoff write --scheduled` exigeait chaque fois
+`--usage`, l'utilisation des deux fenêtres à relire, même quand seul
+« ce qui attend » changeait. Sans `--usage`, `--cost` ni `--start`, la
+commande garde maintenant le départ de la passation programmée de la
+même branche tant qu'il est à venir, avec son utilisation, son coût et
+son plafond : seuls « ce qui attend », la chaîne et l'heure d'écriture
+changent, et la tâche programmée, déjà à cette heure, n'a pas à bouger.
+Départ passé, autre branche ou passation non programmée : `--usage` reste
+exigé. Le skill `socle-handoff` le dit (ADR-0155).
+
+À faire : rien ; la prochaine récriture d'une passation programmée peut
+omettre `--usage`.
+
 ## 2026-12-21-h — La session programmée se crée toujours sur la branche par défaut
 
 Le skill `socle-handoff` créait la session programmée sur la branche de

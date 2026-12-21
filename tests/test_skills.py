@@ -1227,14 +1227,17 @@ class TestLaPassation(unittest.TestCase):
                   "quand l'agent la fusionne lui-même, elle en est le dernier commit, `--waiting` disant la "
                   "fusion à venir",
                   "la branche, que l'hébergeur supprime, ne se repousse plus",
-                  "un commit nécessaire après, avant la fusion, réécrit la passation"),
+                  "un commit nécessaire après, avant la fusion, réécrit la passation",
+                  # T-0335 (B-0485, ADR-0155) : programmée, sans relire les fenêtres.
+                  "réécrit la passation (`write`, sans `--usage` avant son départ) dans ce même commit"),
                  "HELP.md", "aucune branche de session ne vous reste à supprimer"),
                 ("en", "## Writing the handoff",
                  ("The handoff is committed last and pushed, before any merge of the pull request",
                   "when the agent merges it itself, the handoff is its last commit, `--waiting` stating the "
                   "merge to come",
                   "the branch, which the host deletes, is not pushed again",
-                  "a commit needed later, before the merge, rewrites the handoff"),
+                  "a commit needed later, before the merge, rewrites the handoff",
+                  "rewrites the handoff (`write`, without `--usage` before its departure) in that same commit"),
                  "HELP.en.md", "no session branch is left for you to delete")):
             texte = self.texte(lg)
             section = " ".join(texte.split(ecrire, 1)[1].split("\n## ", 1)[0].split())

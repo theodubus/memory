@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0335 — Une passation programmée récrite sans --usage garde son départ et ses chiffres tant que son départ est à venir, sur la même branche
 
-> statut : ouvert · origine : J-2026-12-21-AG · besoin : B-0485 · lu : backlog@837280e2
+> statut : fait · origine : J-2026-12-21-AG · besoin : B-0485 · lu : backlog@837280e2 · ref : ce commit
 
 Un commit. `socle handoff write --scheduled` sans `--usage`, `--cost` ni
 `--start`, sur une passation programmée de la même branche dont le départ
@@ -16,4 +16,4 @@ note de version, française et anglaise.
 
 ## Fait quand
 
-- [ ] Un test récrit une passation programmée sans `--usage` et y lit le même départ et les mêmes chiffres, « ce qui attend » changé ; départ passé ou autre branche, la récriture sans `--usage` est refusée
+- [x] Un test récrit une passation programmée sans `--usage` et y lit le même départ et les mêmes chiffres, « ce qui attend » changé ; départ passé ou autre branche, la récriture sans `--usage` est refusée

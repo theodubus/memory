@@ -14,6 +14,22 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-21-i — A scheduled handoff is rewritten without reading the windows again while its departure is still to come
+
+A commit needed after a scheduled handoff has it rewritten in that same
+commit, and `socle handoff write --scheduled` required `--usage` each
+time, the usage of both windows to read again, even when only “what is
+waiting” changed. Without `--usage`, `--cost` or `--start`, the command
+now keeps the departure of the same branch's scheduled handoff while it
+is still to come, with its usage, its cost and its ceiling: only “what
+is waiting”, the chain and the time written change, and the scheduled
+task, already at that time, need not move. Departure past, another
+branch or a handoff that is not scheduled: `--usage` is still required.
+The `socle-handoff` skill says so (ADR-0155).
+
+To do: nothing; the next rewrite of a scheduled handoff can leave out
+`--usage`.
+
 ## 2026-12-21-h — The scheduled session is always created on the default branch
 
 The `socle-handoff` skill created the scheduled session on the work

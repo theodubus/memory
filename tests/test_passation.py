@@ -1659,6 +1659,78 @@ class TestLaPassationProgrammee(Depots):
         p = passation.ecrire(self.projet(self.partante), maintenant=HEURE)
         self.assertEqual((p.depart, p.plafond), (None, ""))
 
+    def test_recrite_sans_chiffres_elle_garde_son_depart_tant_qu_il_est_a_venir(self):
+        """T-0335 (B-0485, ADR-0155) : récrite sans `--usage`, `--cost` ni
+        `--start`, sur la même branche, la passation programmée dont le
+        départ est à venir garde son départ et ses chiffres ; seuls « ce qui
+        attend », la chaîne et l'heure écrite changent."""
+        self.regler("80")
+        projet = self.projet(self.partante)
+        p = passation.ecrire(projet, chaine=1, attente="la CI", programmee=True, maintenant=HEURE,
+                             utilisation=fenetres(68, 40), cout=(25, 5))
+        self.assertEqual(p.depart, REMISE_5H + timedelta(minutes=5))
+        plus_tard = HEURE + timedelta(minutes=20)
+        recrite = passation.ecrire(projet, chaine=0, attente="la CI, puis la fusion", programmee=True,
+                                   maintenant=plus_tard)
+        lue = memoire.lire_passation(self.texte())[0]
+        self.assertEqual((lue.depart, lue.utilisation, lue.cout, lue.plafond),
+                         (p.depart, p.utilisation, p.cout, p.plafond))
+        self.assertEqual((lue.utilisation, lue.cout, lue.plafond),
+                         ("68 % @ 2026-11-24T10:40:00Z, 40 % @ 2026-11-26T12:05:00Z",
+                          "25 % (--cost), 5 % (--cost)", "80 %"))
+        self.assertEqual((lue.ecrite, lue.branche, lue.chaine, lue.attente),
+                         (plus_tard, "travail", 0, "Ce qui attend : la CI, puis la fusion."))
+        self.assertEqual(recrite.motifs, ("le départ de la passation écrite à 2026-11-24T10:05:00Z, gardé avec "
+                                          "ses chiffres : il est à venir, sur la même branche",))
+        # La borne de la chaîne vaut toujours.
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, chaine=2, programmee=True, maintenant=plus_tard)
+        self.assertIn("sa borne est 2", str(refus.exception))
+        # Un seul chiffre donné : comme avant, `--usage` exigé.
+        for chiffre in ({"cout": COUT}, {"demande": REMISE_SEMAINE}):
+            with self.subTest(chiffre=chiffre), self.assertRaises(passation.PassationRefusee) as refus:
+                passation.ecrire(projet, programmee=True, maintenant=plus_tard, **chiffre)
+            self.assertIn("une session programmée part sur l'utilisation de chaque fenêtre", str(refus.exception))
+
+    def test_recrite_sans_chiffres_depart_passe_ou_autre_branche_elle_est_refusee(self):
+        """T-0335 : départ passé, autre branche ou passation non programmée,
+        la récriture sans `--usage` est refusée comme avant, et le fichier
+        ne change pas."""
+        projet = self.projet(self.partante)
+        p = passation.ecrire(projet, programmee=True, maintenant=HEURE, utilisation=fenetres(68, 40),
+                             cout=(25, 5))
+        avant = self.texte()
+        refus_usage = "une session programmée part sur l'utilisation de chaque fenêtre"
+        for nom, quand in (("départ à l'heure d'écriture", p.depart), ("départ passé", p.depart + timedelta(hours=1))):
+            with self.subTest(cas=nom), self.assertRaises(passation.PassationRefusee) as refus:
+                passation.ecrire(projet, programmee=True, maintenant=quand)
+            self.assertIn(refus_usage, str(refus.exception))
+        git(self.partante, "checkout", "-q", "-b", "autre")
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, programmee=True, maintenant=HEURE + timedelta(minutes=1))
+        self.assertIn(refus_usage, str(refus.exception))
+        self.assertEqual(self.texte(), avant)
+        git(self.partante, "checkout", "-q", "travail")
+        passation.ecrire(projet, maintenant=HEURE + timedelta(minutes=2))
+        with self.assertRaises(passation.PassationRefusee) as refus:
+            passation.ecrire(projet, programmee=True, maintenant=HEURE + timedelta(minutes=3))
+        self.assertIn(refus_usage, str(refus.exception))
+
+    def test_la_commande_recrit_sans_usage_et_dit_le_depart_garde(self):
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"68@{int((maintenant + timedelta(hours=1)).timestamp())},"
+                 f"40@{int((maintenant + timedelta(days=2)).timestamp())}")
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "25,5")
+        self.assertEqual((code, erreur), (0, ""))
+        premiere = memoire.lire_passation(self.texte())[0]
+        code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled", "--waiting", "la fusion")
+        self.assertEqual((code, erreur), (0, ""))
+        self.assertIn(f"départ : {premiere.depart.strftime(passation.FORMAT_HEURE)} — le départ de la passation "
+                      f"écrite à {premiere.heure}, gardé avec ses chiffres", sortie)
+        lue = memoire.lire_passation(self.texte())[0]
+        self.assertEqual((lue.depart, lue.utilisation, lue.cout, lue.attente),
+                         (premiere.depart, premiere.utilisation, premiere.cout, "Ce qui attend : la fusion."))
+
     def test_check_imprime_le_plafond_que_la_passation_note(self):
         self.regler("100")
         maintenant = datetime.now(timezone.utc)

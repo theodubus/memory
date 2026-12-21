@@ -4962,6 +4962,9 @@ MESSAGES: dict[str, str] = {
         "--start {heure}: the requested departure time is past (it is {maintenant}, in UTC)",
     "l'heure demandée par l'humain, écrite sans calcul":
         "the time the human asked for, written without computation",
+    "le départ de la passation écrite à {heure}, gardé avec ses chiffres : il est à venir, sur la même branche":
+        "the departure of the handoff written at {heure}, kept with its figures: it is still to come, on the same "
+        "branch",
     "--start {valeur} : l'heure de départ demandée, en secondes depuis 1970 ou en heure ISO, en UTC "
     "(`2026-12-17T03:25:00Z`)":
         "--start {valeur}: the requested departure time, in seconds since 1970 or as an ISO time, in UTC "

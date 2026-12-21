@@ -6,9 +6,9 @@ description: Hand over to a new session, at the end of a batch, near a usage lim
 # Handing over to a new session
 
 A session chains the batches its budget allows (the `socle-batch`
-skill). When it stops, it writes its handoff in the memory, commits and
-pushes it; the next session finds it and judges its guard. The handoff's times are in UTC; those the human reads,
-in their own time.
+skill). When it stops, it writes its handoff, commits and pushes it; the
+next session finds it and judges its guard. The handoff's times are in
+UTC; those the human reads, in their own time.
 
 ## The two modes
 
@@ -68,8 +68,8 @@ Nothing is scheduled, and the recap says to ask for the resumption:
 The chain (`--chain`) counts these batches: 0 if the human wrote in the
 session; otherwise, that of its handoff, plus one. Their message
 relayed, or written in the previous session since the handoff, counts. The prompt to copy
-carries 0. With `--scheduled`, the command refuses the handoff at the
-first two bounds, saying so.
+carries 0. With `--scheduled`, the command refuses it at the first two
+bounds.
 
 ## Writing the handoff
 
@@ -95,8 +95,8 @@ python3 .socle/socle handoff check
 ```
 
 Nothing is pushed afterwards; a commit needed later, before the merge,
-rewrites the handoff (`write`) in that same commit, and the guard runs
-again.
+rewrites the handoff (`write`, without `--usage` before its departure)
+in that same commit, and the guard runs again.
 
 ## Scheduling
 
