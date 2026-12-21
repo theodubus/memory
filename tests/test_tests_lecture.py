@@ -71,6 +71,47 @@ class TestRust(unittest.TestCase):
         self.assertEqual(lignes[10], "#[cfg(test)]")
         self.assertEqual(lignes[20], "}")
 
+    def zones(self, texte):
+        lignes = texte.splitlines()
+        return ["\n".join(lignes[d:f]) for d, f in sorted(tests_lecture.zones_de_test(texte, "x", self.c))]
+
+    def test_un_cfg_test_ne_couvre_que_l_item_qu_il_marque(self):
+        """B-0490 : sur un champ ou une instruction, la zone prenait le bloc
+        suivant entier, du code, pour du test."""
+        suite = "\nimpl Search {\n    fn cherche(&self) -> u8 {\n        1\n    }\n}\n"
+        marque = "    #[cfg(test)]\n"
+        for item in ("    path_base: usize,", "    pub(crate) vus: HashMap<String, Vec<u8>>,",
+                     "    vus: HashMap<\n        String,\n        u8,\n    >,", "    dernier: u8",
+                     "    Variante { a: u8, b: u8 },", "    #[allow(dead_code)]\n    // un {\n    x: u8,",
+                     "    /* un {\n       deux */\n    x: u8,", "    #[doc(\n        hidden\n    )]\n    x: u8,"):
+            with self.subTest(champ=item):
+                self.assertEqual(self.zones(f"struct Search {{\n    a: u8,\n{marque}{item}\n}}\n{suite}"),
+                                 [marque + item])
+        for item in ("    self.compte += 1;", "    let x = S { a: 1, b: 2 };", "    let f = |a: u8, b: u8| {\n        a\n    };",
+                     "    let y = if a {\n        1\n    } else {\n        2\n    };", "    {\n        vu();\n    }",
+                     "    let z = {\n        1\n    }\n    .max(2);", "    use a::{b, c};", "    if a < b {\n        vu();\n    }"):
+            with self.subTest(instruction=item):
+                self.assertEqual(self.zones(f"fn f() {{\n{marque}{item}\n    g(1);\n}}\n{suite}"), [marque + item])
+        for item in ("mod tests;", "use std::fmt;", "const N: [u8; 2] = [1, 2];"):
+            with self.subTest(item=item):
+                self.assertEqual(self.zones(f"#[cfg(test)]\n{item}\n{suite}"), [f"#[cfg(test)]\n{item}"])
+        self.assertEqual(self.zones(f"fn f() {{\n    match a {{\n{marque}        A => {{\n            1\n        }}\n"
+                                    f"        B => 2,\n    }}\n}}\n{suite}"),
+                         [f"{marque}        A => {{\n            1\n        }}"])
+
+    def test_un_cfg_test_couvre_en_entier_un_item_a_accolades(self):
+        corps = " {\n    fn aide(&self) -> (u8, u8) {\n        (1, 2)\n    }\n\n    const A: u8 = 1;\n}"
+        for tete in ("mod tests", "pub(crate) mod tests", "#[allow(dead_code)]\nmod tests", "// dit { et ;\nmod tests",
+                     "impl<A, B> Vue<A, B> for S<A, B>", "impl<A, B> Vue for S<A, B>\nwhere\n    A: X,\n    B: Y,\n",
+                     "trait Vue"):
+            with self.subTest(tete=tete):
+                item = f"#[cfg(test)]\n{tete}{corps}"
+                self.assertEqual(self.zones(f"fn f() {{}}\n\n{item}\n\nfn g() {{\n    1\n}}\n"), [item])
+        item = "#[cfg(test)]\nfn aide(a: [u8; 2], b: u8) -> Result<u8, E> {\n    Ok(1)\n}"
+        self.assertEqual(self.zones(f"{item}\nfn g() {{\n    1\n}}\n"), [item])
+        self.assertEqual(self.zones("#[cfg(test)] mod t {\n    fn a() {}\n}\nfn g() {}\n"),
+                         ["#[cfg(test)] mod t {\n    fn a() {}\n}"])
+
 
 class TestFonctionDansUneChaine(unittest.TestCase):
     """B-0025 : le banc garde le code de ses projets d'essai dans des
