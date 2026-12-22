@@ -42,6 +42,8 @@ un clone jetable.
 - `docs/fabrication/chess/mise-a-jour-2026-12-21.md` — le compte rendu de
   la mise à jour du 21 décembre, la première par le skill `socle-update`
   seul, et son tri.
+- `docs/fabrication/chess/mise-a-jour-2026-12-22.md` — le compte rendu de
+  la mise à jour du 22 décembre, et son tri (B-0492).
 - `docs/fabrication/chess/prompt-mise-a-jour.md` — le prompt des mises à
   jour jusqu'au 15 décembre. Sans objet depuis le 21 décembre (D-0337) :
   un pilote se met à jour par « mets à jour le socle » dans une de ses
