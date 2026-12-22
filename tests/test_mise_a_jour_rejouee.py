@@ -9,7 +9,11 @@ commitent et poussent vers un dépôt nu ; le moteur de la tête le met à jour,
 comme en session cloud ; puis, dans l'ordre que disent les étapes « Et
 maintenant » de l'installeur, la demande seule se commite et se pousse par
 les vrais hooks git, et après la réponse de l'humain, les fichiers de la
-mise à jour."""
+mise à jour.
+
+T-0353 (ADR-0164) : la même mise à jour part aussi de la première version
+numérotée, et de la dernière publiée : « mets à jour le socle » suffit d'où
+que parte un projet qui en a une."""
 
 import os
 import re
@@ -19,7 +23,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import verification
+from socle import verification, versions
 from socle.selftest import DEMANDE_BONNE
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -33,6 +37,35 @@ RACINE = Path(__file__).resolve().parent.parent
 # reçu le moteur suivant, celui de la PR #193 (note 2026-12-21-o) : le plus
 # ancien des deux se rejoue.
 MOTEUR_DE_CHESS = "c4f88285e09dcf14755322564135026df692963e"
+
+# La première version dont la mise à jour est garantie (C-0047).
+PREMIERE_VERSION = (0, 3, 0)
+FICHIER_DU_NUMERO = "engine/socle/__init__.py"
+
+
+def versions_publiees(depot: Path) -> dict[versions.Numero, str]:
+    """Chaque version numérotée depuis la première garantie, et le commit
+    qui l'a publiée : celui de la branche par défaut (`origin/main`) où le
+    numéro a changé, que la distribution a poussé tel quel. L'historique le
+    dit : aucune table à tenir."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=depot, env=environnement(), capture_output=True, text=True).stdout
+
+    res: dict[versions.Numero, str] = {}
+    for sha in git("log", "--first-parent", "--reverse", "--format=%H", "origin/main", "--", FICHIER_DU_NUMERO).split():
+        m = re.search(r'(?m)^VERSION = "([^"]+)"$', git("show", f"{sha}:{FICHIER_DU_NUMERO}"))
+        n = versions.numero(m[1] if m else None)
+        if n and n >= PREMIERE_VERSION:
+            res.setdefault(n, sha)
+    return res
+
+
+def a_rejouer(publiees: dict[versions.Numero, str]) -> list[str]:
+    """Les commits d'où rejouer la mise à jour : la première version et la
+    dernière. Celles d'entre les deux, que ces deux bornes encadrent, ne
+    coûtent rien à la CI."""
+    return list(dict.fromkeys([publiees[min(publiees)], publiees[max(publiees)]])) if publiees else []
+
 
 ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
@@ -149,6 +182,77 @@ class TestMiseAJourDeChessRejouee(unittest.TestCase):
         self.lancer("git", "push", "-q")
         self.assertEqual(self.lancer("git", "status", "--porcelain"), "")
         self.assertEqual(self.lancer("git", "rev-parse", "origin/maj"), self.lancer("git", "rev-parse", "HEAD"))
+
+
+class TestMiseAJourDepuisLaPremiereVersion(TestMiseAJourDeChessRejouee):
+    """La même, depuis la première version numérotée. Une version dont le
+    moteur est celui de la tête, juste après sa publication, n'a rien à
+    mettre à jour : elle ne se rejoue pas."""
+
+    RANG = 0
+
+    def setUp(self):
+        commits = [c for c in a_rejouer(versions_publiees(RACINE))
+                   if subprocess.run(["git", "diff", "--quiet", c, "--", "engine/socle"], cwd=RACINE,
+                                     env=environnement()).returncode]
+        if len(commits) <= self.RANG:
+            self.skipTest("aucune version numérotée publiée à ce rang n'a un autre moteur que la tête")
+        self.ANCIEN = commits[self.RANG]
+        super().setUp()
+
+
+class TestMiseAJourDepuisLaDerniereVersion(TestMiseAJourDepuisLaPremiereVersion):
+    """Et depuis la dernière publiée, quand c'en est une autre."""
+
+    RANG = 1
+
+
+class TestVersionsPubliees(unittest.TestCase):
+    """Le commit qui a publié chaque version, lu dans l'historique."""
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-publiees-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        (self.racine / "engine/socle").mkdir(parents=True)
+        self.git("init", "-q", "-b", "main")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.racine, env=environnement(), capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def fusionner(self, *numeros: str) -> str:
+        """Une branche d'un commit par numéro, fusionnée dans `main` ; rend
+        le commit de fusion."""
+        self.git("checkout", "-q", "-b", "travail")
+        for i, numero in enumerate(numeros):
+            (self.racine / FICHIER_DU_NUMERO).write_text(f'"""Le moteur."""\n\nVERSION = "{numero}"\n')
+            (self.racine / "autre.txt").write_text(f"{numeros} {i}")
+            self.git("add", "-A")
+            self.git("commit", "-qm", f"{numero}")
+        self.git("checkout", "-q", "main") if self.git("branch", "--list", "main") else self.git("branch", "main")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "--allow-unrelated-histories", "-m", f"fusion {numeros}", "travail")
+        self.git("branch", "-qD", "travail")
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+        return self.git("rev-parse", "main")
+
+    def test_le_commit_de_fusion_qui_change_le_numero_publie_la_version(self):
+        self.fusionner("0.1.0")
+        self.fusionner("0.2.0")
+        self.assertEqual(versions_publiees(self.racine), {})
+        self.assertEqual(a_rejouer({}), [])
+        # Le numéro change au premier commit de la branche, et la fusion
+        # publie ce qu'elle porte à la fin.
+        trois = self.fusionner("0.3.0", "0.3.0")
+        self.assertEqual(versions_publiees(self.racine), {(0, 3, 0): trois})
+        self.assertEqual(a_rejouer(versions_publiees(self.racine)), [trois])
+        # Une fusion sans numéro nouveau ne publie rien.
+        self.fusionner("0.3.0")
+        quatre = self.fusionner("0.4.0")
+        dix = self.fusionner("0.10.0")
+        publiees = versions_publiees(self.racine)
+        self.assertEqual(publiees, {(0, 3, 0): trois, (0, 4, 0): quatre, (0, 10, 0): dix})
+        self.assertEqual(a_rejouer(publiees), [trois, dix])
 
 
 if __name__ == "__main__":

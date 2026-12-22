@@ -190,12 +190,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 — J-2026-11-18-T (B-0193).
 
-## C-0019 — Pas de rétro-compatibilité avec une version antérieure du socle
-
-> statut : en vigueur · source : J-2026-10-19-A · date : 2026-10-19
-
-> […] Et d'une manière général ne te mets pas des éléments de backlog de rétro-compatibilité avec une version antérieure / Le projet est EN DEV / C'est en privé et personne ne l'utilise pour le moment / Ne te mets pas ces contraintes la sinon on s'en sort pas, considere que pour le moment personne ne l'a encore utilisé
-
 ## C-0020 — Le but et le tri : `docs/fabrication/but-et-tri.md` ; un récap à Théo avant tout abandon
 
 > statut : en vigueur · source : D-0167 · date : 2026-11-24
@@ -292,15 +286,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > Si on se rend compte a terme que c'est infini on prendra des mesures a ce moment là 
 
 — D-0238 : sa réponse au point 1 de la revue de cap 11, qui proposait de clore JA-0006 au retour de la mise à jour de chess.
-
-## C-0030 — Sans rétro-compatibilité tant que le socle est en chantier ; stable, ses mises à jour devront rester faciles
-
-> statut : en vigueur · source : J-2026-11-27-AU · date : 2026-11-27
-
-> « Je ne veux pas de rétro compatibilité »
-> Ceci est vrai car aujourd'hui je considère encore le socle comme en développement actif et que très peu de projets en sont équipés (justcook et chess), et que ces derniers servent aussi en partie de tests
->
-> Cette affirmation deviendra fausse une fois le socle plus prêt et stable et que j'équiperai des projets, à ce moment là faire des mises à jour facilement devra pouvoir être possible
 
 ## C-0031 — Pause du socle dans un état satisfaisant ; une gêne se juge à ce qu'elle coûte, pas à ce qu'elle bloque
 
@@ -488,3 +473,16 @@ plus d'objet.
 — J-2026-12-22-U, sur la suggestion 1 de la revue de cap 24. « Manuel » dit
 en mode automatique veut d'abord dire : ne pas laisser partir la session
 programmée. C-0042@50b4127c reste en vigueur.
+
+## C-0047 — Depuis la 0.3.0, « mets à jour le socle » suffit d'où qu'on parte ; aucune rétro-compatibilité avant elle
+
+> statut : en vigueur · source : D-0350, J-2026-12-22-AD · date : 2026-12-22
+
+> En tout cas je valide la proposition
+
+— D-0350 : sa réponse à la proposition, « Des mises à jour garanties. À
+partir de la 0.3.0, « mets à jour le socle » suffit toujours, même avec
+plusieurs versions de retard. Cela met fin à la règle « pas de
+rétro-compatibilité » pour ces versions, comme Théo l'avait prévu le
+27 novembre. » Lève C-0019@d9242bea et C-0030@4d07d603, dont elle garde
+ceci : rien ne se fait pour un projet équipé d'un moteur d'avant la 0.3.0.

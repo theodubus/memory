@@ -97,8 +97,17 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   la fusion. Son verdict se lit à l'annonce du lot suivant, sur le commit
   de fusion ; encore en cours, il se relit avant la fusion suivante. Un
   échec devient un correctif, que le lot annoncé prend.
+- Publier une version se décide à la clôture du lot (ADR-0164) : tout de
+  suite pour un défaut qui arrête un projet, sinon quand ce qui attend sous
+  « À venir » sert à un projet. Dans la pull request : le numéro de
+  `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
+  remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
+  dernier chiffre monte pour des corrections qui ne demandent rien ; le
+  deuxième dès qu'une note demande un geste, ou que la mise à jour vaut la
+  peine : chaque projet en retard le dira à Théo.
 - Après la fusion, vérifier que la distribution a tourné
-  (`.github/workflows/distribution.yml`).
+  (`.github/workflows/distribution.yml`) ; sans numéro nouveau, elle dit
+  n'avoir rien publié.
 - Un pilote se met à jour par « mets à jour le socle », que Théo écrit
   dans une de ses sessions : le skill `socle-update` qu'il a reçu mène
   tout, sans prompt de l'atelier (D-0337). Le compte rendu que Théo
