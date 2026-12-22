@@ -14,14 +14,9 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from socle import config, installer as installeur, memory as memoire, verification
+from socle import config, installer as installeur, memory as memoire
+from tests import depots_modeles
 from tests.test_installeur import MOTEUR, depot
-
-# `TestALaMiseAJour`, l'une des plus longues classes de la suite (55 s de calcul
-# mesurées le 22 décembre) : elle se met de côté pendant les étapes rapides
-# (T-0348, D-0348), et la CI, qui la lance sans `SOCLE_RAPIDE`, la joue à
-# chaque push.
-ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
 PAQUET = MOTEUR / "socle"
 
@@ -242,7 +237,6 @@ class TestCeQueLeTexteImprime(unittest.TestCase):
         self.assertNotIn("a detail", texte)
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop longue pour une étape rapide : la CI la joue à chaque push")
 class TestALaMiseAJour(unittest.TestCase):
     """L'installeur, de bout en bout : ce qu'il imprime, et le message de
     commit qu'il propose."""
@@ -274,7 +268,7 @@ class TestALaMiseAJour(unittest.TestCase):
         self.assertIn("lui dire de lire ses notes de version", apres)
 
     def test_une_copie_qui_en_a_une_partie_ne_recoit_que_les_autres(self):
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         sortie = installer(self.racine, MOTEUR)
         nouvelles = self.tous[:-3]
         self.assertIn(f"{len(nouvelles)} entrée(s) que la copie du moteur remplacée n'avait pas", sortie)
@@ -299,7 +293,7 @@ class TestALaMiseAJour(unittest.TestCase):
         """B-0225 : relancé avant le commit de la mise à jour, l'installeur
         trouvait déjà la copie nouvelle dans l'arbre, et ne nommait plus
         rien ; il lit les notes de la copie du dernier commit."""
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         self.commit()
         premiere = installer(self.racine, MOTEUR)
         relance = installer(self.racine, MOTEUR)
@@ -320,9 +314,9 @@ class TestALaMiseAJour(unittest.TestCase):
         """Le dernier commit a une copie du moteur sans notes, d'avant
         ADR-0078 : relancée, la mise à jour les donne encore toutes, et ne
         se replie pas sur l'arbre, qui a déjà la copie nouvelle."""
-        installer(self.racine, self.source(), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False)
         self.commit()
-        installer(self.racine, MOTEUR)
+        depots_modeles.installer(self.racine, source=MOTEUR)
         relance = installer(self.racine, MOTEUR)
         self.assertIn(f"voici toutes leurs entrées ({len(self.tous)})", relance)
 
@@ -334,7 +328,7 @@ class TestALaMiseAJour(unittest.TestCase):
         # Le jour d'une note qui demande quelque chose, et une plus ancienne qui demande aussi.
         jour, du_jour = next((i[:10], t) for i, t in demandent if any(j[:10] < i[:10] for j, _ in demandent))
         ancienne = next(t for i, t in demandent if i[:10] < jour)
-        installer(self.racine, self.source(), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False)
         env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "SOCLE_HOOKS_OFF": "1",
                "GIT_COMMITTER_DATE": f"{jour}T12:00:00+0000"}
         subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True, env=env)
@@ -382,11 +376,11 @@ class TestALaMiseAJour(unittest.TestCase):
         self.assertIsNone(installeur.date_de_la_copie(clone, "x"))
 
     def test_notes_deja_lues_dans_le_dernier_commit_sinon_dans_l_arbre(self):
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         # Sans commit, l'arbre.
         self.assertEqual(installeur.notes_deja_lues(self.racine, ".socle/engine"), set(self.tous[-3:]))
         self.commit()
-        installer(self.racine, MOTEUR)
+        depots_modeles.installer(self.racine, source=MOTEUR)
         self.assertEqual(installeur.notes_deja_lues(self.racine, ".socle/engine"), set(self.tous[-3:]))
         # Un dernier commit sans copie du moteur à cet endroit : l'arbre.
         self.assertEqual(installeur.notes_deja_lues(self.racine, "ailleurs"), set())
@@ -394,7 +388,7 @@ class TestALaMiseAJour(unittest.TestCase):
     def test_rien_quand_le_moteur_n_est_pas_recopie(self):
         """Lancé depuis le projet, l'installeur garde le moteur (ADR-0077) :
         la copie en place est celle que les notes décriraient."""
-        installer(self.racine, self.source(), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False)
         sortie = installer(self.racine, self.racine / ".socle/engine")
         self.assertIn("moteur déjà en place", sortie)
         self.assertNotIn("Notes de version", sortie)
@@ -402,7 +396,7 @@ class TestALaMiseAJour(unittest.TestCase):
     def test_rien_en_mode_amont(self):
         """En amont, le moteur est la source : rien n'est recopié."""
         shutil.copytree(self.source(), self.racine / "engine")
-        installer(self.racine, self.racine / "engine", adoption=False, mode=config.MODE_AMONT)
+        depots_modeles.installer(self.racine, source=self.racine / "engine", adoption=False, mode=config.MODE_AMONT)
         sortie = installer(self.racine, self.racine / "engine", mode=config.MODE_AMONT)
         self.assertIn("mise à jour : moteur amont", sortie)
         self.assertNotIn("Notes de version", sortie)
@@ -417,7 +411,7 @@ class TestALaMiseAJour(unittest.TestCase):
         bouge pas d'une distribution à l'autre tant que le socle est en
         chantier."""
         v = installeur.VERSION
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         sortie = installer(self.racine, MOTEUR)
         self.assertIn(f"mise à jour : moteur {v} (dernière note {self.tous[-3]}) → {v} (dernière note "
                       f"{self.tous[0]})", sortie)
@@ -439,7 +433,7 @@ class TestALaMiseAJour(unittest.TestCase):
 
     def test_une_copie_d_avant_sans_notes_le_dit_sans_en_inventer(self):
         v = installeur.VERSION
-        installer(self.racine, self.source(), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False)
         sortie = installer(self.racine, MOTEUR)
         self.assertIn(f"mise à jour : moteur {v} (sans notes de version) → {v} (dernière note {self.tous[0]})",
                       sortie)
@@ -450,17 +444,17 @@ class TestALaMiseAJour(unittest.TestCase):
         en place que de l'agent qui le suit."""
         from socle import state as etat
 
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         projet = config.Projet.charger(self.racine)
         ligne = f"moteur   : {installeur.VERSION}, dernière note {self.tous[-3]}"
         self.assertEqual(etat.moteur_en_place(projet), [ligne])
         self.assertIn(ligne, etat.calculer(projet, contenus=False))
-        installer(self.racine, MOTEUR)
+        depots_modeles.installer(self.racine, source=MOTEUR)
         self.assertIn(f"dernière note {self.tous[0]}", etat.calculer(config.Projet.charger(self.racine),
                                                                        contenus=False))
 
     def test_un_projet_en_anglais_les_recoit_en_anglais(self):
-        installer(self.racine, self.source(), adoption=False, langue_memoire="en")
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False, langue_memoire="en")
         sortie = installer(self.racine, MOTEUR)
         self.assertIn("Release notes: the replaced engine copy had none", sortie)
         self.assertIn("`.socle/engine/socle/CHANGES.en.md`", sortie)
@@ -486,7 +480,7 @@ class TestALaMiseAJour(unittest.TestCase):
                 self.assertLess(sortie.index(texte), fin_des_entieres, ident)
 
     def test_a_la_mise_a_jour_une_note_qui_ne_demande_rien_n_a_que_son_titre(self):
-        installer(self.racine, self.source(garder=3), adoption=False)
+        depots_modeles.installer(self.racine, source=self.source(garder=3), adoption=False)
         sortie = installer(self.racine, MOTEUR)
         self.verifier_ce_qui_s_imprime(
             sortie, installeur.notes_nouvelles(set(), PAQUET)[:-3], ".socle/engine/socle/CHANGES.md",
@@ -494,7 +488,7 @@ class TestALaMiseAJour(unittest.TestCase):
             "`{fichier}`, à lire au besoin :")
 
     def test_en_anglais_une_note_qui_ne_demande_rien_n_a_que_son_titre(self):
-        installer(self.racine, self.source(), adoption=False, langue_memoire="en")
+        depots_modeles.installer(self.racine, source=self.source(), adoption=False, langue_memoire="en")
         sortie = installer(self.racine, MOTEUR)
         self.verifier_ce_qui_s_imprime(
             sortie, installeur.notes_nouvelles(set(), PAQUET, "en"), ".socle/engine/socle/CHANGES.en.md",
@@ -502,7 +496,7 @@ class TestALaMiseAJour(unittest.TestCase):
             "to read when needed:")
 
     def test_sans_notes_le_message_de_commit_ne_change_pas(self):
-        installer(self.racine, MOTEUR, adoption=False)
+        depots_modeles.installer(self.racine, source=MOTEUR, adoption=False)
         commit = next(e for e in installeur.et_maintenant(self.racine, True, []) if "git commit" in e)
         self.assertIn(f'git commit -m "Mettre à jour le socle {installeur.VERSION}" && git push', commit)
         etapes = installeur.et_maintenant(self.racine, True, [], ["2026-11-14-c"])

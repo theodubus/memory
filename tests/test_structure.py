@@ -17,6 +17,7 @@ from socle import (checks_memory as controles_memoire, cli, config, context as c
                    installer as installeur, memory as memoire, messages, migration, readings as lectures,
                    selftest as autotest)
 from socle.report import Rapport
+from tests import depots_modeles
 from tests.test_bascule import MOTEUR, git
 
 JOURNAL = "J-2026-11-16-A"
@@ -264,8 +265,7 @@ class Projet(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         journal = next((self.racine / "memory/journal").glob("*.md"))
         self.journal = journal.read_text().split("## ", 2)[1].split(" ", 1)[0]
 

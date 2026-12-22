@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 
 from socle import config, hooks, installer as installeur
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
 class TestLeHookRefuseUneAttenteAuPremierPlan(unittest.TestCase):
@@ -23,8 +23,7 @@ class TestLeHookRefuseUneAttenteAuPremierPlan(unittest.TestCase):
     def setUpClass(cls):
         cls.racine = Path(tempfile.mkdtemp(prefix="socle-attente-"))
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cls.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.racine)
         cls.projet = config.Projet.charger(cls.racine)
 
     @classmethod

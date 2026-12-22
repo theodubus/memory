@@ -4,8 +4,6 @@ test d'un fichier de tests se posait sur le commit parent. Le langage est
 simulé en Python, pour ne pas dépendre de cargo : le code et ses tests dans
 le même fichier, les tests dans une classe qui tient lieu de module."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -13,17 +11,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur, \
-    verification
+from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur
 from socle.report import Rapport
+from tests import depots_modeles
 
-# L'un des plus longs modules de la suite (56 s de calcul
-# mesurées le 22 décembre) : il se met de côté pendant les étapes rapides
-# (T-0348, D-0348), et la CI, qui le lance sans `SOCLE_RAPIDE`, le joue à
-# chaque push.
-ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
-
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 CALC = """def double(x):
     return 2 * x
 
@@ -66,15 +57,13 @@ def git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestTestDuModule(unittest.TestCase):
     def setUp(self):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-regression-"))
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text(CALC)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
@@ -242,7 +231,6 @@ sys.exit(0 if "if pat(" in t else "assertion failed")
 """
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestAttributDeTestSurUnChamp(unittest.TestCase):
     """B-0490 : le `#[cfg(test)]` d'un champ faisait passer l'`impl` suivant
     pour du test ; greffé sur le parent, son appel ajouté n'y trouvait pas
@@ -255,8 +243,7 @@ class TestAttributDeTestSurUnChamp(unittest.TestCase):
         (self.racine / "src").mkdir()
         (self.racine / "src/lib.rs").write_text(RECHERCHE)
         (self.racine / "cargo.py").write_text(CARGO)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "rust", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine, "rust")
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
@@ -290,7 +277,6 @@ class TestAttributDeTestSurUnChamp(unittest.TestCase):
         self.assertIn("passe déjà sur le parent", erreurs[0])
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
     """D-0088 : un correctif qui ne touche aucun fichier qu'un adaptateur
     juge (du Dart, sous un adaptateur Python) ne se prouve par aucun test ;
@@ -304,8 +290,7 @@ class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
         (self.racine / "calc.py").write_text(CALC)
         (self.racine / "app").mkdir()
         (self.racine / "app/main.dart").write_text("int doubler(int x) => 2 * x;\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
@@ -504,7 +489,6 @@ class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
                       message)
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestChargement(unittest.TestCase):
     """Relevé de la passe de recul, D : un test de régression qui échoue sur
     le parent parce qu'il ne s'y charge pas (un import manquant) ne prouve

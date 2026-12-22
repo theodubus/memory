@@ -16,6 +16,7 @@ from socle import (cli, config, context as contexte, checks_memory as controles_
                    requests as demandes, human as humain, installer as installeur, language as langue,
                    memory as memoire, messages, utils as outils)
 from socle.report import Rapport
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 DEMANDE = """<!-- socle: layer=requests zone=public -->
@@ -151,8 +152,7 @@ class ProjetAnglais(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR, langue_memoire="en")
+        depots_modeles.installer(self.racine, langue_memoire="en")
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()

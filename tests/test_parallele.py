@@ -181,14 +181,10 @@ class TestOrdreEtBilan(unittest.TestCase):
 
 
 # Les modules les plus longs de la suite, que chacun met de côté lui-même
-# pendant les étapes rapides (T-0218, D-0237 ; T-0348, D-0348) : la CI, qui
-# lance la suite sans `SOCLE_RAPIDE`, les joue toujours. Une seule classe,
-# nommée après son module, quand elle porte à elle seule sa durée : les
-# autres restent dans la vérification rapide.
+# pendant les étapes rapides (T-0218, D-0237) : la CI, qui lance la suite
+# sans `SOCLE_RAPIDE`, les joue toujours.
 LENTS = ["tests.test_hooks", "tests.test_installeur", "tests.test_adaptateurs_multiples",
-         "tests.test_adoption", "tests.test_attendus", "tests.test_cloture", "tests.test_reponse_avant_le_lot",
-         "tests.test_regression", "tests.test_etapes_rapides", "tests.test_demarrage.Demarrage",
-         "tests.test_notes_de_version.TestALaMiseAJour"]
+         "tests.test_adoption", "tests.test_attendus"]
 
 # Charge chaque module nommé et imprime, par module : ses tests, ceux que leur
 # classe met de côté et, quand `SOCLE_RAPIDE` est posée, ceux que unittest

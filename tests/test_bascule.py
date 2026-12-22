@@ -12,8 +12,9 @@ import unittest
 from pathlib import Path
 
 from socle import (cli, config, context as contexte, checks_memory as controles_memoire, state as etat,
-                   installer as installeur, memory as memoire, private as prive)
+                   memory as memoire, private as prive)
 from socle.report import Rapport
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 # Un identifiant privé ne s'écrit pas en clair dans un fichier public.
@@ -62,8 +63,7 @@ class Projet(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         pol = self.racine / ".socle/policy.toml"
         pol.write_text(pol.read_text() + "\n[private]\n" + self.prive_)
         journal = next((self.racine / "memory/journal").glob("*.md"))

@@ -17,7 +17,7 @@ from pathlib import Path
 from socle import checks_ratchet, cli, config, context as contexte, hooks, installer as installeur
 from socle.report import Rapport
 from tests import depots_modeles
-from tests.test_approbation import MOTEUR, git
+from tests.test_approbation import git
 
 WORKFLOW = ".github/workflows/socle.yml"
 SESSION = "session-d-essai"
@@ -32,8 +32,7 @@ class ProjetPousse(unittest.TestCase):
         cls.modele = Path(tempfile.mkdtemp(prefix="socle-par-l-humain-modele-"))
         depots_modeles.initialiser(cls.modele)
         (cls.modele / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.modele, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.modele)
         hooks.installer_hooks_git(cls.modele)
         pol = cls.modele / ".socle/policy.toml"
         pol.write_text(pol.read_text().replace("[human]\n", '[human]\nrepo_url = "https://github.com/x/y"\n', 1))

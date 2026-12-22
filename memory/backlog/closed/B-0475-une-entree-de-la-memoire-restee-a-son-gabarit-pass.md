@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0475 — Une entrée de la mémoire restée à son gabarit passe le commit et la CI : une parole de l'humain s'y perd
 
-> statut : ouvert · origine : J-2026-12-20-L · ref : D-0321, D-0284, C-0038@f34b7bc2 · lu : backlog@21450dd1 · réserve : retenu par Théo (D-0321), les relevés attendus sont faits ; à mener avec B-0498, au lot qui suit L-0107 · trié : L-0107
+> statut : fait · origine : J-2026-12-20-L · ref : D-0321, D-0284, C-0038@f34b7bc2, ce commit · lu : backlog@21450dd1 · réserve : retenu par Théo (D-0321), les relevés attendus sont faits ; à mener avec B-0498, au lot qui suit L-0107 · trié : L-0107
 
 La suggestion 2 de la revue de cap 21 (J-2026-12-20-L), que Théo
 retient (D-0321). Deux entrées du journal sont parties avec le seul
@@ -27,4 +27,4 @@ gabarit compte ; une phrase qui le cite, comme plus haut, passe.
 
 ## Satisfait quand
 
-- [ ] Une entrée de la mémoire dont le corps est encore le gabarit de `socle new` est refusée au commit, pendant que la parole de l'humain est encore dans le contexte de la session
+- [x] Une entrée de la mémoire dont le corps est encore le gabarit de `socle new` est refusée au commit, pendant que la parole de l'humain est encore dans le contexte de la session

@@ -4,8 +4,6 @@ code de production faisait affirmer un test ; un groupe entier de tests se
 désactivait sans raison ; un nom se cherchait comme sous-chaîne, et un
 commentaire suffisait à « tester » une fonction."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -16,8 +14,8 @@ from pathlib import Path
 from socle import (config, context as contexte, checks_tests as controles_tests, installer as installeur,
                    tests_reader as tests_lecture)
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 CALC = "def double(x):\n    return 2 * x\n"
 TEST = "import unittest\n\nfrom calc import double\n\n\nclass T(unittest.TestCase):\n{corps}"
 AGENT = "\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nSocle-Agent: claude-code"
@@ -39,8 +37,7 @@ class Projet(unittest.TestCase):
         (self.racine / "tests").mkdir()
         (self.racine / "tests/test_calc.py").write_text(
             TEST.format(corps="    def test_double(self):\n        self.assertEqual(double(2), 4)\n"))
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()

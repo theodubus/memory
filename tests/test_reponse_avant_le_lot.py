@@ -9,23 +9,17 @@ chose qu'une validation nomme, et la règle qui ne s'applique pas."""
 
 import contextlib
 import io
-import os
 import shutil
 import tempfile
 import types
 import unittest
 from pathlib import Path
 
-from socle import (checks_ratchet, cli, config, context as contexte, installer as installeur, requests as demandes,
-                   utils as outils, verification)
+from socle import (checks_ratchet, cli, config, context as contexte, requests as demandes,
+                   utils as outils)
 from socle.report import AVERTISSEMENT
-from tests.test_attendus import MOTEUR, TEST, git
-
-# L'un des plus longs modules de la suite (44 s de calcul
-# mesurées le 22 décembre) : il se met de côté pendant les étapes rapides
-# (T-0348, D-0348), et la CI, qui le lance sans `SOCLE_RAPIDE`, le joue à
-# chaque push.
-ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
+from tests import depots_modeles
+from tests.test_attendus import TEST, git
 
 DEMANDE = """<!-- socle: couche=demandes zone=publique -->
 # D-0001 — Le facteur passe à 3 ?
@@ -53,7 +47,6 @@ CONTROLES = ["tests.attendus", "cliquet.garde-fous", "protege.fichiers"]
 TEST_DOUBLE = "Valider que `test_double` attende 6."
 
 
-@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestReponseAvantLeLot(unittest.TestCase):
     """Un projet installé, poussé sur une origine locale, et une branche de
     travail ; une branche fusionnée l'est dans `main`, poussée."""
@@ -69,8 +62,7 @@ class TestReponseAvantLeLot(unittest.TestCase):
         (self.racine / "tests/test_calc.py").write_text(TEST.format(attendu=4))
         (self.racine / "docs").mkdir()
         (self.racine / "docs/double.cas.json").write_text('[\n  {"entree": 2, "attendu": 4}\n]\n')
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         gf = self.racine / ".socle/guardrails.toml"
         gf.write_text(gf.read_text().replace("spec_paths =", 'case_paths = ["docs/*.cas.json"]\nspec_paths =', 1))
         pol = self.racine / ".socle/policy.toml"

@@ -1,17 +1,15 @@
 """B-0008 : un chemin qu'une rustine suivie du dépôt écrit existe une fois
 la rustine appliquée ; le citer n'est pas un lien mort."""
 
-import contextlib
-import io
 import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, installer as installeur
+from socle import config, context as contexte
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 RUSTINE = "--- /dev/null\n+++ b/attic/sondes/lecteur.py\n@@ -0,0 +1 @@\n+X = 1\n"
 
 
@@ -20,8 +18,7 @@ def projet(fichiers: dict[str, str]) -> Path:
     env = {**os.environ, "HOME": str(racine), "GIT_CONFIG_NOSYSTEM": "1"}
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=racine, check=True, env=env)
     (racine / "calc.py").write_text("X = 1\n", encoding="utf-8")
-    with contextlib.redirect_stdout(io.StringIO()):
-        installeur.installer(racine, "python", "@essai", source=MOTEUR)
+    depots_modeles.installer(racine)
     for chemin, texte in fichiers.items():
         p = racine / chemin
         p.parent.mkdir(parents=True, exist_ok=True)

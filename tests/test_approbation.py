@@ -15,11 +15,11 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from socle import (cli, config, context as contexte, checks_memory as controles_memoire, installer as installeur,
+from socle import (cli, config, context as contexte, checks_memory as controles_memoire,
                    memory as memoire)
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
 def git(cwd, *args):
@@ -39,8 +39,7 @@ class TestApprobation(unittest.TestCase):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-approbation-"))
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         (self.racine / "memory/backlog/B-0001-accepter-le-workflow.md").write_text(
             "<!-- socle: couche=backlog zone=publique -->\n# B-0001 — Accepter le workflow\n\n"
             "> statut : ouvert · origine : fichier:calc.py · pour : humain\n")
@@ -394,8 +393,7 @@ class TestInstallationEnCours(unittest.TestCase):
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "départ", "--no-verify")
         git(self.racine, "checkout", "-q", "-b", "installation")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "installation", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()

@@ -2,8 +2,6 @@
 la plage et toute la table de correspondance. Elle ne vaut plus que pour le
 code du commit qui la porte."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -11,11 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_docs as controles_docs, installer as installeur
+from socle import config, context as contexte, checks_docs as controles_docs
 from socle import language as langue, utils as outils
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 DISPENSE = "\n\nDispense-doc: un renommage interne, rien de visible à documenter"
 SIGNATURE = "Co-Authored-By: Un Agent <agent@exemple.org>"
 
@@ -35,8 +33,7 @@ class TestDispenseDoc(unittest.TestCase):
         for rel in ("src/a.py", "src/b.py", "docs/a.md", "docs/b.md"):
             (self.racine / rel).parent.mkdir(exist_ok=True)
             (self.racine / rel).write_text("x = 1\n" if rel.endswith(".py") else "# Doc\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         gf = self.racine / ".socle/guardrails.toml"
         gf.write_text(gf.read_text() + '\n[[docmap]]\ncode = ["src/a.py"]\ndocs = ["docs/a.md"]\n\n'
                       '[[docmap]]\ncode = ["src/b.py"]\ndocs = ["docs/b.md"]\n')

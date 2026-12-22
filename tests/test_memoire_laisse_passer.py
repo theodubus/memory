@@ -3,8 +3,6 @@ réécrivait dans ses lignes en citation ; le journal acceptait un ajout au
 milieu d'une phrase ; un titre mal formé faisait disparaître l'entrée de
 toute lecture."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -12,10 +10,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_memory as controles_memoire, installer as installeur
+from socle import config, context as contexte, checks_memory as controles_memoire
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 ADR = ("<!-- socle: couche=decisions zone=publique -->\n# ADR-0001 — Une seule constante\n\n"
        "> statut : acceptée · date : 2026-10-10\n\n## Décision\n\n> Le facteur vit dans `FACTEUR`.\n\nRien d'autre.\n")
 JOURNAL = ("<!-- socle: couche=journal zone=publique -->\n# Journal — 2026-10\n\n"
@@ -34,8 +32,7 @@ class TestMemoire(unittest.TestCase):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-memoire-"))
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         self.ecrire("memory/decisions/ADR-0001-une-seule-constante.md", ADR)
         self.ecrire("memory/journal/2026-10.md", JOURNAL)
         git(self.racine, "add", "-A")

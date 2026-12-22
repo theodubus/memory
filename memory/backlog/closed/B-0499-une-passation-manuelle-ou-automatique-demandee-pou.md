@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0499 — Une passation manuelle ou automatique demandée pour cette fois se prend pour un changement de mode, ou se paie comme lui
 
-> statut : ouvert · origine : J-2026-12-22-U · ref : D-0349@b61244fe, C-0046@ead713fa, J-2026-12-20-AI · lu : backlog@d8d2f062
+> statut : fait · origine : J-2026-12-22-U · ref : D-0349@b61244fe, C-0046@ead713fa, J-2026-12-20-AI, ce commit · lu : backlog@d8d2f062
 
 Le mode par défaut convient à l'humain ; il demande parfois l'autre, pour
 cette fois. En mode automatique, « manuel » veut dire : ne pas laisser partir
@@ -24,5 +24,5 @@ La conception, que Théo valide (D-0349) :
 
 ## Satisfait quand
 
-- [ ] une demande pour cette fois ne change jamais le mode par défaut, dans les deux sens
-- [ ] annuler une session programmée ne demande ni décision, ni passation récrite, ni commit
+- [x] une demande pour cette fois ne change jamais le mode par défaut, dans les deux sens
+- [x] annuler une session programmée ne demande ni décision, ni passation récrite, ni commit

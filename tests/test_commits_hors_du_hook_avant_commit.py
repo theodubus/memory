@@ -13,14 +13,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from socle import config, hooks, installer as installeur, verification
+from socle import config, hooks, verification
 from tests import depots_modeles
 
 # Chaque cas fait tirer de vrais hooks git, qui lancent les contrôles
 # rapides : trop long pour une étape rapide, la CI le joue à chaque push.
 ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 LANCEUR = ".socle/" + "socle"  # en morceaux : ce fichier ne lance rien
 
@@ -38,8 +37,7 @@ class TestCommitsQueLeHookAvantCommitNAPasVus(unittest.TestCase):
     def setUpClass(cls):
         cls.modele = Path(tempfile.mkdtemp(prefix="socle-hors-pre-commit-"))
         depots_modeles.initialiser(cls.modele)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.modele, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.modele)
         hooks.installer_hooks_git(cls.modele)
         cls._git(cls.modele, "add", "-A")
         cls._git(cls.modele, "commit", "-q", "-m", "Projet d'essai", hooks_git=False)
