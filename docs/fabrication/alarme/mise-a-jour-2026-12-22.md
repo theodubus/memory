@@ -36,4 +36,15 @@ Ce qui a gêné
 
 ## Le tri
 
-À faire par la session suivante (J-2026-12-22-AK).
+Revu de façon critique (C-0029@4ec7bc8f), par
+`docs/fabrication/but-et-tri.md`, contre le code de l'atelier
+(J-2026-12-22-AL).
+
+- **La CI lancée deux fois, l'auto-test rejoué à chaque push** : fondé. Entre
+  dans JA-0006 (B-0508).
+- **Le journal ouvert dans un second fichier** : le comportement voulu, le
+  premier étant plein ; `socle new journal` imprime le chemin. Écarté.
+- **Le départ en double** : le travail n'a été fait qu'une fois. Écarté ; il
+  revient s'il coûte un travail refait.
+- **L'attente au premier plan refusée** : le refus est fondé, et dit sa voie.
+  Écarté.

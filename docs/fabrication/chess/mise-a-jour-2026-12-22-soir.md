@@ -43,4 +43,17 @@ Ce qui a gêné
 
 ## Le tri
 
-À faire par la session suivante (J-2026-12-22-AK).
+Revu de façon critique (C-0029@4ec7bc8f), par
+`docs/fabrication/but-et-tri.md`, contre le code de l'atelier
+(J-2026-12-22-AL).
+
+- **Le script qui ne faisait que lire les notes, refusé** : fondé, au prix d'un
+  appel. Le skill de mise à jour dit maintenant par quoi les lire (B-0507) ; le
+  hook reste en réserve (B-0505).
+- **La ligne « !! coupé » que le skill refuse** : fondé, la consigne du skill
+  était fausse pour un projet dont l'état se coupe d'ordinaire. Entre dans
+  JA-0006 (B-0507).
+- **Les tests rejoués au push** : le moteur ne les rejoue pas sur un contenu
+  déjà vérifié, hors de la mémoire (B-0086). Un autre fichier avait donc changé
+  entre les deux, ou la vérification n'était pas complète ; le compte rendu ne
+  le dit pas. Écarté ; il revient avec la sortie du push.

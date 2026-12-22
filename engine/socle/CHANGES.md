@@ -23,6 +23,17 @@ avant elles.
 
 # 0.3.1 — 2026-12-22
 
+## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc
+
+Le skill `socle-update` disait ce que porte le compte rendu, pas quand le
+donner : il arrivait par morceaux, au fil des tours, et l'humain devait le
+réclamer. Une dernière étape le demande, entier, en un seul bloc à copier. Le
+skill ne tient plus pour une faute une ligne « !! coupé » que l'état imprimait
+déjà avant la mise à jour, et dit de lire les notes par l'outil de lecture ou
+`sed`, un script en ligne étant refusé par le hook.
+
+À faire : rien.
+
 ## 2026-12-22-k — La fusion que la politique permet à l'agent est autorisée d'avance dans les réglages de Claude Code
 
 Sous une politique qui permet à l'agent de fusionner sa pull request, le mode

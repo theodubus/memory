@@ -21,6 +21,17 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # 0.3.1 — 2026-12-22
 
+## 2026-12-22-l — The update of the socle ends with its whole report, in a single block
+
+The `socle-update` skill said what the report contains, not when to give it: it
+came in pieces, turn after turn, and the human had to ask for it. A last step
+asks for it, whole, in a single block to copy. The skill no longer takes for a
+fault a "!! cut" line that the state already printed before the update, and says
+to read the notes with the reading tool or `sed`, an inline script being refused
+by the hook.
+
+To do: nothing.
+
 ## 2026-12-22-k — The merge the policy permits the agent is allowed in advance in Claude Code's settings
 
 Under a policy that lets the agent merge its pull request, Claude Code's auto
