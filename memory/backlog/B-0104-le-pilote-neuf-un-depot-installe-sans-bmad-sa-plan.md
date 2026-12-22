@@ -25,7 +25,8 @@ chess (D-0198) : il ne se clôt pas avec elle.
 Le 22 décembre, Théo veut le mettre à jour (J-2026-12-22-H) : le prompt et
 son essai sur un projet jetable sont dans
 `docs/fabrication/justcook/prompt-mise-a-jour.md`. Son compte rendu, rapporté
-ici, se garde à côté et se trie.
+ici, se garde à côté ; JustCook est à jour, et le tri a donné B-0495 à B-0497
+(J-2026-12-22-P).
 
 Le 28 novembre, sur D-0242 : le test qui gardait les skills du produit
 sous 8 000 octets est retiré. JustCook, installé le 31 octobre, garde ce
