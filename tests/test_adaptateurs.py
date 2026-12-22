@@ -157,6 +157,42 @@ class TestKotlin(unittest.TestCase):
                                ("attendAvecSaRaison", True, True, True, True),
                                ("aide", False, False, False, False)])
 
+    def lus(self, texte: str) -> dict[str, tuple[bool, int]]:
+        """Pour chaque test du texte : affirme-t-il quelque chose, et sa
+        dernière ligne."""
+        assertion = re.compile(self.cfg["assertion"])
+        return {f.nom: (tests_lecture.affirme(f, assertion, set()), f.fin)
+                for f in tests_lecture.extraire(texte, "CalcTest.kt", self.cfg) if f.est_test}
+
+    def test_une_expression_qui_ouvre_un_bloc_se_lit_jusqu_a_sa_fermante(self):
+        """B-0509, vu chez JustCook : `= runTest { … }`, la forme d'un test de
+        coroutine, s'arrêtait à sa première ligne vide ; `tests.creux`
+        refusait un test qui affirme après elle."""
+        for tete, fin in (("fun un() = runTest {", "}"), ("fun un() = runTest(timeout = 5.seconds) {", "}"),
+                          ("fun un() = runTest(\n    timeout = 5.seconds,\n) {", "}"),
+                          ("fun un() =\n    runTest {", "    }"),
+                          ("fun un() = runTest { // {", "}"), ("fun un() = runTest { val s = \"{\"", "}")):
+            with self.subTest(tete):
+                avant = f"@Test\n{tete}\n        val x = doubler(2)\n\n"
+                suivant = "\n@Test\nfun deux() {\n    assertEquals(4, doubler(2))\n}\n"
+                texte = f"{avant}        assertEquals(4, x)\n{fin}\n"
+                n = len(texte.splitlines())
+                self.assertEqual(self.lus(texte + suivant), {"un": (True, n), "deux": (True, n + 5)})
+                # Sans assertion, il reste creux : celle du test suivant n'est
+                # pas la sienne.
+                creux = f"{avant}        println(x)\n{fin}\n"
+                self.assertEqual(self.lus(creux + suivant), {"un": (False, n), "deux": (True, n + 5)})
+
+    def test_une_expression_sans_bloc_se_lit_comme_avant(self):
+        """Plus indentées, les lignes suivantes en sont, jusqu'à la première
+        vide ; une accolade jamais fermée, qu'une chaîne de plusieurs lignes
+        peut faire croire, ne prend pas les fonctions suivantes."""
+        suivant = "@Test\nfun deux() {\n    assertEquals(4, doubler(2))\n}\n"
+        self.assertEqual(self.lus("@Test\nfun un() =\n    doubler(2)\n        .also(::println)\n\n" + suivant),
+                         {"un": (False, 4), "deux": (True, 9)})
+        self.assertEqual(self.lus("@Test\nfun un() = lire(2) {\n    \"\"\"\n    {\n    \"\"\"\n\n}\n" + suivant),
+                         {"un": (False, 5), "deux": (True, 11)})
+
     def test_tout_est_public_sauf_private_et_internal(self):
         prive = re.compile(self.ad["code"]["private"])
         texte = (DONNEES / "kotlin.Calc.kt.txt").read_text()

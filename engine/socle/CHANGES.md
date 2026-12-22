@@ -42,6 +42,15 @@ vingt-septième entrée d'une journée, il donnait `Z` pour la dernière, avant
 
 À faire : rien.
 
+## 2026-12-22-o — Un test Kotlin écrit `= runTest { … }` se lit en entier
+
+Le corps d'une fonction écrite en expression s'arrêtait à sa première ligne
+vide : un test de coroutine dont l'assertion venait après passait pour creux, et
+`tests.creux` le refusait. Il se lit maintenant jusqu'à l'accolade, ou la
+parenthèse, qui ferme ce qu'il ouvre.
+
+À faire : rien.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc

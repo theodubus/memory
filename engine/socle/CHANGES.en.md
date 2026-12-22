@@ -40,6 +40,15 @@ as they are written.
 
 To do: nothing.
 
+## 2026-12-22-o — A Kotlin test written `= runTest { … }` is read in full
+
+The body of a function written as an expression stopped at its first blank
+line: a coroutine test whose assertion came after it passed for hollow, and
+`tests.creux` refused it. It is now read up to the brace, or the parenthesis,
+that closes what it opens.
+
+To do: nothing.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — The update of the socle ends with its whole report, in a single block

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0360 — Le corps d'un test Kotlin « = bloc { … } » se lit jusqu'à l'accolade qui le ferme
 
-> statut : ouvert · origine : J-2026-12-22-AO · besoin : B-0509 · lu : backlog@5d77ef5d
+> statut : fait · origine : J-2026-12-22-AO · besoin : B-0509 · lu : backlog@5d77ef5d · ref : ce commit
 
 La lecture des corps écrits en expression (`expression_body`,
 `engine/socle/tests_reader.py`) : quand l'expression ouvre une accolade, le
@@ -10,5 +10,5 @@ sans accolade se lit comme avant.
 
 ## Fait quand
 
-- [ ] Un test : `fun un() = runTest { … }`, une ligne vide avant son assertion, est lu en entier et passe
-- [ ] Un test : le même sans assertion est toujours refusé, et la fonction qui le suit n'est pas prise dans son corps
+- [x] Un test : `fun un() = runTest { … }`, une ligne vide avant son assertion, est lu en entier et passe
+- [x] Un test : le même sans assertion est toujours refusé, et la fonction qui le suit n'est pas prise dans son corps
