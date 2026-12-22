@@ -190,12 +190,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 
 — J-2026-11-18-T (B-0193).
 
-## C-0019 — Pas de rétro-compatibilité avec une version antérieure du socle
-
-> statut : levée · levée-par : D-0350 · source : J-2026-10-19-A · date : 2026-10-19
-
-> […] Et d'une manière général ne te mets pas des éléments de backlog de rétro-compatibilité avec une version antérieure / Le projet est EN DEV / C'est en privé et personne ne l'utilise pour le moment / Ne te mets pas ces contraintes la sinon on s'en sort pas, considere que pour le moment personne ne l'a encore utilisé
-
 ## C-0020 — Le but et le tri : `docs/fabrication/but-et-tri.md` ; un récap à Théo avant tout abandon
 
 > statut : en vigueur · source : D-0167 · date : 2026-11-24
@@ -292,15 +286,6 @@ Les consignes durables de Théo, chacune avec son texte exact relu à sa source 
 > Si on se rend compte a terme que c'est infini on prendra des mesures a ce moment là 
 
 — D-0238 : sa réponse au point 1 de la revue de cap 11, qui proposait de clore JA-0006 au retour de la mise à jour de chess.
-
-## C-0030 — Sans rétro-compatibilité tant que le socle est en chantier ; stable, ses mises à jour devront rester faciles
-
-> statut : levée · levée-par : D-0350 · source : J-2026-11-27-AU · date : 2026-11-27
-
-> « Je ne veux pas de rétro compatibilité »
-> Ceci est vrai car aujourd'hui je considère encore le socle comme en développement actif et que très peu de projets en sont équipés (justcook et chess), et que ces derniers servent aussi en partie de tests
->
-> Cette affirmation deviendra fausse une fois le socle plus prêt et stable et que j'équiperai des projets, à ce moment là faire des mises à jour facilement devra pouvoir être possible
 
 ## C-0031 — Pause du socle dans un état satisfaisant ; une gêne se juge à ce qu'elle coûte, pas à ce qu'elle bloque
 

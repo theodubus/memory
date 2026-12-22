@@ -36,9 +36,14 @@ jour comprise (C-0047).
 5. **La garantie** : la CI rejoue la mise à jour depuis la première version
    numérotée, 0.3.0, et depuis la dernière publiée.
 
+Livré par L-0109 (T-0351 à T-0353). Le troisième critère se juge en
+vrai, à la première version qui suit la 0.3.0 : une session cloud d'un
+projet doit lire les étiquettes du dépôt public, ce qu'aucun essai de
+l'atelier ne montre.
+
 ## Satisfait quand
 
-- [ ] Deux projets équipés de moteurs différents ont des numéros différents, que l'humain lit sans ouvrir une session de chacun
-- [ ] Le numéro d'une version dit, sans lire ses notes, si la mise à jour vaut la peine
+- [x] Deux projets équipés de moteurs différents ont des numéros différents, que l'humain lit sans ouvrir une session de chacun
+- [x] Le numéro d'une version dit, sans lire ses notes, si la mise à jour vaut la peine
 - [ ] Un projet en retard sur une version qui vaut la peine le fait dire à l'humain par son agent
-- [ ] Une version numérotée se met à jour par la seule phrase « mets à jour le socle », ce que la CI rejoue
+- [x] Une version numérotée se met à jour par la seule phrase « mets à jour le socle », ce que la CI rejoue
