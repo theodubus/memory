@@ -328,7 +328,10 @@ dépôt de l'origine, en toutes lettres, et son commit de tête, qu'il a
 poussé ; GitHub ne fusionne alors que la pull request dont c'est la
 tête. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
 `gh api`, le push forcé et le push sur la branche par défaut restent
-refusés. La ligne fige la
+refusés, sauf la correction du titre et de la description d'une pull
+request du dépôt, permise sous toute politique : `gh api -X PATCH
+repos/<propriétaire>/<dépôt>/pulls/<n>`, avec les seuls champs `title` et
+`body`. La ligne fige la
 liste : un outil que le moteur ajoutera à la sienne n'est pas refusé au
 projet tant que vous ne l'avez pas recopié dans la ligne, ce que dira la
 note de version qui l'ajoute. Retirer la ligne rend la fusion à

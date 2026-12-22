@@ -316,7 +316,10 @@ repos/<owner>/<repo>/pulls/<n>/merge -f sha=<its head>`: the origin's
 repository, written out, and its head commit, which it has pushed;
 GitHub then merges only the pull request whose head it is.
 `gh pr merge`, any other `PUT`, `PATCH` or `DELETE` through `gh api`,
-force push and push to the default branch stay refused. The line freezes the list: a tool the
+force push and push to the default branch stay refused, except correcting
+the title and description of one of the repository's pull requests,
+allowed under any policy: `gh api -X PATCH repos/<owner>/<repo>/pulls/<n>`,
+with only the `title` and `body` fields. The line freezes the list: a tool the
 engine later adds to its own is not refused in the project until you have
 copied it into the line, which the release note that adds it will say.
 Removing the line gives the merge back to the human.

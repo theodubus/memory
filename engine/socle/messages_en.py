@@ -158,6 +158,16 @@ MESSAGES: dict[str, str] = {
     "origin`)":
         "the owner and repository of the path, written out, are those of the clone's origin (`git remote get-url "
         "origin`)",
+    "`gh api -X PATCH` sur une pull request refusé (politique, point 4) : {condition}. L'agent en corrige le titre et la "
+    "description, par `gh api -X PATCH repos/<propriétaire>/<dépôt>/pulls/<n> -f title=<titre> -F body=@<fichier>` ; la "
+    "fermer, la rouvrir ou changer sa base revient à l'humain.":
+        "`gh api -X PATCH` on a pull request refused (policy, rule 4): {condition}. The agent corrects its title and "
+        "description, with `gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -f title=<title> -F body=@<file>`; closing "
+        "it, reopening it or changing its base is up to the human.",
+    "les seuls champs `title` et `body`, chacun par `-f` ou `-F` (`-F body=@<fichier>` pour un texte long), sans corps lu "
+    "d'un fichier (`--input`)":
+        "only the `title` and `body` fields, each with `-f` or `-F` (`-F body=@<file>` for a long text), with no body "
+        "read from a file (`--input`)",
     "un seul champ `sha`, en toutes lettres (`-f sha=<tête>`), sans corps lu d'un fichier (`--input`)":
         "a single `sha` field, written out (`-f sha=<head>`), with no body read from a file (`--input`)",
     "le champ `sha` est le commit de tête du projet (`git rev-parse HEAD`), en entier : GitHub ne fusionne alors que "

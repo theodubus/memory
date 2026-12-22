@@ -1866,6 +1866,52 @@ class TestLaFusionParLApi(unittest.TestCase):
                 raison = self.raison(cmd, self.permise)
                 self.assertIn("commande irréversible ou externe", raison)
 
+    def test_correction_par_l_api_ne_juge_que_le_patch_d_une_pull_request(self):
+        """`""` : elle passe ; une raison : elle est refusée ; `None` : ce
+        n'est pas elle, le refus des actions externes s'applique."""
+        def juge(cmd: str):
+            c, = commandes.analyser(cmd)
+            return hooks.correction_par_l_api(self.defaut, c)
+
+        self.assertEqual(juge("gh api -X PATCH repos/Proprio/Depot/pulls/7 -f body=x"), "")
+        self.assertIn("ceux de l'origine du clone", juge("gh api -X PATCH repos/Autre/Depot/pulls/7 -f body=x"))
+        for cmd in ("gh api -X PATCH repos/Proprio/Depot/issues/7 -f body=x", "gh api repos/Proprio/Depot/pulls/7",
+                    "gh api -X DELETE repos/Proprio/Depot/pulls/7 -f body=x", "gh pr edit 7 --body x"):
+            with self.subTest(cmd):
+                self.assertIsNone(juge(cmd))
+
+    def test_l_agent_corrige_le_titre_et_la_description_d_une_pull_request(self):
+        """B-0495 : chez JustCook, la description disait encore d'attendre une
+        réponse donnée, et le hook refusait à l'agent de la corriger. Permis
+        sous toute politique, comme l'ouverture."""
+        for cmd in ("gh api -X PATCH repos/Proprio/Depot/pulls/7 -f body='La réponse est donnée.'",
+                    "gh api --method PATCH /repos/proprio/depot/pulls/7 -f title=Neuf -F body=@corps.md",
+                    "gh api --method=PATCH repos/Proprio/Depot/pulls/7 --raw-field=title=Neuf -q .html_url",
+                    "gh api repos/Proprio/Depot/pulls/7 -XPATCH -ftitle=Neuf"):
+            for projet in (self.defaut, self.permise):
+                with self.subTest(cmd, permise=projet is self.permise):
+                    self.assertEqual(self.raison(cmd, projet), "")
+
+    def test_corriger_une_pull_request_ne_la_ferme_pas_ni_ne_change_sa_base(self):
+        pr = "gh api -X PATCH repos/Proprio/Depot/pulls/7"
+        champs = "les seuls champs `title` et `body`"
+        for cmd, condition in ((pr, champs), (f"{pr} -f state=closed", champs), (f"{pr} -f body=x -f base=dev", champs),
+                               (f"{pr} -f body=x -F maintainer_can_modify=true", champs), (f"{pr} -f body", champs),
+                               (f"{pr} -f body=x --input corps.json", champs),
+                               ("gh api -X PATCH repos/autre/Depot/pulls/7 -f body=x", "ceux de l'origine du clone"),
+                               ("gh api -X PATCH repos/{owner}/{repo}/pulls/7 -f body=x",
+                                "ceux de l'origine du clone")):
+            with self.subTest(cmd):
+                raison = self.raison(cmd, self.defaut)
+                self.assertIn("sur une pull request refusé", raison)
+                self.assertIn(condition, raison)
+        for cmd in ("gh api -X PATCH repos/Proprio/Depot/git/refs/heads/main -f sha=abc",
+                    "gh api -X PATCH repos/Proprio/Depot -f default_branch=dev",
+                    "gh api -X PATCH 'repos/Proprio/Depot/pulls/7?state=closed' -f body=x",
+                    "gh api -X PUT repos/Proprio/Depot/pulls/7 -f body=x"):
+            with self.subTest(cmd):
+                self.assertIn("commande irréversible ou externe", self.raison(cmd, self.defaut))
+
     def test_une_tete_que_ce_clone_n_a_pas_poussee_est_refusee(self):
         (self.racine / "calc.py").write_text("x = 2\n")
         self.git("commit", "-qam", "pas encore poussé", "--no-verify")

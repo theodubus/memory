@@ -14,6 +14,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-22-d — The agent corrects the title and description of its pull request itself
+
+The hook refused any `PATCH` through `gh api`, the only GitHub tool of a
+cloud session: the agent opened its pull request, then could no longer
+correct its description, which still asked the human for an answer already
+given. `gh api -X PATCH repos/<owner>/<repo>/pulls/<n>` now passes, on the
+origin's repository and with only the `title` and `body` fields; closing
+it, reopening it or changing its base stays refused.
+
+To do: nothing.
+
 ## 2026-12-22-c — A cloud session opened without a handoff also archives the finished sessions of the project
 
 The archiving of finished sessions lived only in the steps of taking over

@@ -15,6 +15,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-22-d — L'agent corrige lui-même le titre et la description de sa pull request
+
+Le hook refusait tout `PATCH` par `gh api`, le seul outil GitHub d'une
+session cloud : l'agent ouvrait sa pull request, puis ne pouvait plus en
+corriger la description, qui demandait encore à l'humain une réponse déjà
+donnée. `gh api -X PATCH repos/<propriétaire>/<dépôt>/pulls/<n>` passe
+maintenant, sur le dépôt de l'origine et avec les seuls champs `title` et
+`body` ; la fermer, la rouvrir ou changer sa base reste refusé.
+
+À faire : rien.
+
 ## 2026-12-22-c — Une session cloud ouverte sans passation archive aussi les sessions terminées du projet
 
 L'archivage des sessions finies ne vivait que dans les étapes de la reprise
