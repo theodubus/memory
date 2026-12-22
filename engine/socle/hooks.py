@@ -3582,9 +3582,9 @@ def juger_avant_commit(projet: config.Projet, etage: str) -> int:
     base = base_du_commit(projet.racine)
     # On juge ce qui sera commité : l'index, figé en arbre par `write-tree`,
     # et non les fichiers sur disque, qui peuvent cacher un défaut indexé ou
-    # en montrer un qui ne sera pas commité.
+    # en montrer un qui ne sera pas commité ; ses garde-fous avec (ADR-0161).
     index = outils.arbre_de_l_index(projet.racine)
-    ctx = contexte.Contexte(projet, etage="git", base=base, tete=index, rapide=True)
+    ctx = contexte.Contexte(projet.juge_a(index), etage="git", base=base, tete=index, rapide=True)
     rapport = contexte.executer(ctx)
     if not rapport.reussi and mise_a_jour_en_cours(projet):
         # Une mise à jour pas encore commitée : le moteur neuf de l'arbre
@@ -3592,8 +3592,8 @@ def juger_avant_commit(projet: config.Projet, etage: str) -> int:
         # à la CI (ADR-0115).
         depart = outils.git(projet.racine, "rev-parse", "--verify", "-q", "HEAD", check=False).strip()
         if depart:
-            reference = contexte.executer(contexte.Contexte(projet, etage="git", base=base, tete=depart,
-                                                            rapide=True))
+            reference = contexte.executer(contexte.Contexte(projet.juge_a(depart), etage="git", base=base,
+                                                            tete=depart, rapide=True))
             _dire_mise_a_jour(ecarter_deja_commites(rapport, reference))
     if not rapport.reussi:
         tracer_refus(projet.racine, etage, ",".join(rapport.controles_en_echec()))
@@ -3980,7 +3980,7 @@ def code_sans_test(projet: config.Projet, message: str) -> str | None:
 
     base = outils.base_de_travail(projet.racine)
     index = outils.arbre_de_l_index(projet.racine)
-    ctx = contexte.Contexte(projet, etage="git", base=base, tete=index, rapide=True, message=message)
+    ctx = contexte.Contexte(projet.juge_a(index), etage="git", base=base, tete=index, rapide=True, message=message)
     r = Rapport()
     try:
         controles_tests.code_teste(ctx, r)
@@ -4092,8 +4092,8 @@ def plage_poussee(projet: config.Projet, lignes: list[str], arbre: bool = False)
     contexte.charger_controles()
     ids = [c.id for c in contexte.selectionner("ci", rapide=True) if c.base]
     for _, base, local, _ in _plages_qui_partent(projet, lignes):
-        ctx = contexte.Contexte(projet, etage="ci", base=base, tete=None if arbre else local, rapide=True,
-                                avant_push=True)
+        ctx = contexte.Contexte(projet if arbre else projet.juge_a(local), etage="ci", base=base,
+                                tete=None if arbre else local, rapide=True, avant_push=True)
         rapport.fusionner(contexte.executer(ctx, ids))
     return rapport
 
@@ -4208,19 +4208,20 @@ def git_pre_push(projet: config.Projet) -> int:
     # On juge ce qui part : le dernier commit, et non l'arbre, dont un
     # changement non commité ne part pas. Une mise à jour en session cloud y
     # laisse ses fichiers protégés en attendant la validation de l'humain,
-    # que la demande poussée ici lui permet de lire (B-0115).
+    # que la demande poussée ici lui permet de lire (B-0115). Les garde-fous
+    # qui jugent sont ceux de ce commit, pas ceux de l'arbre (ADR-0161).
     tete = outils.git(projet.racine, "rev-parse", "HEAD", check=False).strip() or None
     # Ce qui part se juge pour les branches qui le reçoivent : une branche
     # jetable extraite qu'on pousse ailleurs ne relâche rien (D-0087).
-    ctx = contexte.Contexte(projet, etage="git", base=base, tete=tete, rapide=True,
+    ctx = contexte.Contexte(projet.juge_a(tete), etage="git", base=base, tete=tete, rapide=True,
                             branches=branches_envoyees(lignes))
     rapport = contexte.executer(ctx)
     if not rapport.reussi and base and tete and mise_a_jour_en_cours(projet):
         # Une mise à jour pas encore commitée : le moteur neuf de l'arbre
         # juge aussi la base, et ce qu'il y trouve déjà est laissé à la CI
         # (ADR-0115).
-        reference = contexte.executer(contexte.Contexte(projet, etage="git", base=base, tete=base, rapide=True,
-                                                        branches=branches_envoyees(lignes)))
+        reference = contexte.executer(contexte.Contexte(projet.juge_a(base), etage="git", base=base, tete=base,
+                                                        rapide=True, branches=branches_envoyees(lignes)))
         _dire_mise_a_jour(ecarter_deja_commites(rapport, reference))
     for constat in plage_poussee(projet, lignes).constats:
         if constat not in rapport.constats:

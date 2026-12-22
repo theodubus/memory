@@ -1374,6 +1374,100 @@ class TestHooksGitPendantUneMiseAJour(unittest.TestCase):
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestLesGardeFousDeCeQuiPart(unittest.TestCase):
+    """B-0496 : chez JustCook, le 22 décembre, des garde-fous modifiés dans
+    l'arbre et pas encore commités ont fait refuser le push de la demande
+    seule. Un hook git juge ce qui part avec les garde-fous qui partent
+    (ADR-0161)."""
+
+    def setUp(self):
+        self.enterContext(unittest.mock.patch.dict(os.environ))
+        os.environ.pop("CLAUDECODE", None)
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-garde-fous-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        self.git("init", "-q", "-b", "main")
+        (self.racine / "calc.py").write_text("x = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        self.git("add", "-A")
+        self.git("commit", "-qm", "base", "--no-verify")
+        self.git("checkout", "-q", "-b", "travail")
+        self.distant = self.git("rev-parse", "HEAD").strip()
+        self.garde_fous = self.racine / ".socle/guardrails.toml"
+        self.sains = self.garde_fous.read_text(encoding="utf-8")
+        actif = '"memory/active.md" = { max_bytes = 1600 }'
+        self.assertIn(actif, self.sains)
+        self.assouplis = self.sains.replace(actif, actif.replace("1600", "60000"))
+
+    def git(self, *args) -> str:
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.racine,
+                              check=True, capture_output=True, text=True).stdout
+
+    def avancer(self):
+        actif = self.racine / "memory/active.md"
+        actif.write_text(actif.read_text(encoding="utf-8") + "\nUne étape de plus.\n", encoding="utf-8")
+        self.git("add", "memory/active.md")
+
+    def avant_commit(self) -> tuple[int, str]:
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(sortie):
+            code = hooks.git_pre_commit(config.Projet.charger(self.racine))
+        return code, sortie.getvalue()
+
+    def avant_push(self) -> tuple[int, str]:
+        tete, sortie = self.git("rev-parse", "HEAD").strip(), io.StringIO()
+        with unittest.mock.patch("sys.stdin", io.StringIO(
+                f"refs/heads/travail {tete} refs/heads/travail {self.distant}\n")), \
+                unittest.mock.patch.object(verification, "etapes_rapides", lambda *a, **k: None), \
+                contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(sortie):
+            code = hooks.git_pre_push(config.Projet.charger(self.racine))
+        return code, sortie.getvalue()
+
+    def test_des_garde_fous_assouplis_dans_l_arbre_ne_font_pas_refuser_un_commit_sain(self):
+        self.avancer()
+        self.garde_fous.write_text(self.assouplis, encoding="utf-8")
+        code, sortie = self.avant_commit()
+        self.assertEqual(code, 0, sortie)
+        self.git("commit", "-qm", "La mémoire seule", "--no-verify")
+        code, sortie = self.avant_push()
+        self.assertEqual(code, 0, sortie)
+
+    def test_des_garde_fous_illisibles_dans_l_arbre_ne_jugent_pas_ce_qui_part(self):
+        self.avancer()
+        self.garde_fous.write_text("[budgets\n", encoding="utf-8")
+        code, sortie = self.avant_commit()
+        self.assertEqual(code, 0, sortie)
+        self.git("commit", "-qm", "La mémoire seule", "--no-verify")
+        code, sortie = self.avant_push()
+        self.assertEqual(code, 0, sortie)
+
+    def test_un_assouplissement_commite_est_refuse_meme_si_l_arbre_l_a_defait(self):
+        for texte, controle in ((self.assouplis, "cliquet.garde-fous"), ("[budgets\n", "TOML illisible")):
+            with self.subTest(controle):
+                self.garde_fous.write_text(texte, encoding="utf-8")
+                self.git("add", ".socle/guardrails.toml")
+                self.garde_fous.write_text(self.sains, encoding="utf-8")
+                code, sortie = self.avant_commit()
+                self.assertEqual(code, 1, sortie)
+                self.assertIn(controle, sortie)
+                self.git("commit", "-qm", "Les garde-fous", "--no-verify")
+                code, sortie = self.avant_push()
+                self.assertEqual(code, 1, sortie)
+                self.assertIn(controle, sortie)
+                self.git("reset", "-q", "--hard", self.distant)
+
+    def test_juge_a_lit_les_garde_fous_de_la_revision(self):
+        self.garde_fous.write_text(self.assouplis, encoding="utf-8")
+        projet = config.Projet.charger(self.racine)
+        budget = lambda p: p.garde_fous["budgets"]["memory/active.md"]["max_bytes"]
+        self.assertEqual((budget(projet), budget(projet.juge_a("HEAD"))), (60000, 1600))
+        # Sans révision, ou si elle n'a pas de garde-fous : ceux de l'arbre.
+        self.assertIs(projet.juge_a(None), projet)
+        self.git("rm", "-q", "--cached", ".socle/guardrails.toml")
+        self.assertIs(projet.juge_a(self.git("write-tree").strip()), projet)
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestAvantPushSurLaMemoireSeule(unittest.TestCase):
     """B-0433 : chez chess, le 8 décembre, trois des quatre push de la mise
     à jour ne changeaient que la mémoire, et le hook avant push lançait

@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-22-e — The git hooks judge with the guardrails of what leaves, not those of the working tree
+
+The pre-commit and pre-push hooks judged the index or the last commit, but
+with the guardrails present in the working tree: during an update, a
+threshold raised and not yet committed got the push of the request alone
+refused, although it did not carry it; the other way round, a loosening
+committed then undone in the tree passed the hooks, and only the CI refused
+it. They now read `.socle/guardrails.toml` in the index or in the commit
+they judge. The end of turn and `verify` still judge the working tree, with
+its guardrails.
+
+To do: nothing.
+
 ## 2026-12-22-d — The agent corrects the title and description of its pull request itself
 
 The hook refused any `PATCH` through `gh api`, the only GitHub tool of a

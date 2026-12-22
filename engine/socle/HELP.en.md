@@ -610,8 +610,9 @@ refused, the commit leaves its changes in the index, and `git commit`
 resumes it. A merge commit is judged against the base it will have once
 made. During a `git rebase`, prepare-commit-msg judges nothing, and `git
 am` runs none of these hooks: their commits are judged at push, by the pre-push hook, which judges the
-range being sent, then in CI. The human's commits go only through the
-hooks git runs.
+range being sent, then in CI. Each judges with the guardrails of what it
+judges, the index or the commit being sent, not with those the working tree
+keeps uncommitted. The human's commits go only through the hooks git runs.
 
 **Measuring what a session cost.** When a Claude Code session used up
 its usage limits faster than expected, or before changing the way a

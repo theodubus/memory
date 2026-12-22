@@ -3806,6 +3806,10 @@ MESSAGES: dict[str, str] = {
     "l'humain, qui le lit dans la pull request":
         "{quoi}, awaiting {attente}: it is committed and pushed, the CI refuses it until the human's answer, who "
         "reads it in the pull request",
+    "budget de mémoire relevé dans l'index, l'arbre remis comme avant":
+        "memory budget raised in the index, the working tree put back as before",
+    "des garde-fous assouplis dans l'arbre, non commités : un commit sain se commite et se pousse":
+        "guardrails loosened in the working tree, not committed: a sound commit is committed and pushed",
     "valeur attendue commitée sous une demande en attente, la CI du socle exigée":
         "expected value committed under a pending request, the socle's CI required",
     "valeur attendue commitée sans demande, la CI du socle exigée":

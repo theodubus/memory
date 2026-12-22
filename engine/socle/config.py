@@ -199,6 +199,23 @@ class Projet:
             p.autres_adaptateurs.append(Adaptateur(Path(chemin).stem, chemin, donnees))
         return p
 
+    def juge_a(self, rev: str | None) -> "Projet":
+        """Le projet avec les garde-fous de la révision `rev`, un commit ou
+        l'arbre de l'index : un hook git juge ce qui part avec les garde-fous
+        qui partent, et non ceux que l'arbre de travail garde sans les
+        commiter (ADR-0161). Le projet tel quel sans révision, ou si elle
+        n'a pas de garde-fous."""
+        chemin = self.chemins.garde_fous
+        texte = outils.lire_a(self.racine, rev, chemin) if rev else None
+        if texte is None:
+            return self
+        garde_fous, erreurs = {}, [e for e in self.erreurs_config if e[0] != chemin]
+        try:
+            garde_fous = lire_toml(texte)
+        except tomllib.TOMLDecodeError as e:
+            erreurs.append((chemin, trad("TOML illisible : {erreur}", erreur=e)))
+        return dataclasses.replace(self, garde_fous=garde_fous, erreurs_config=erreurs)
+
     # --- adaptateurs ----------------------------------------------------
 
     @property

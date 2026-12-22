@@ -472,6 +472,13 @@ def protege_en_attente(a: Atelier, c: Path) -> None:
     (c / ".github/CODEOWNERS").write_text(nouveau)
 
 
+def _relever_un_budget(c: Path, defaire: bool = False) -> None:
+    """Le budget du chantier actif relevé dans les garde-fous de l'arbre, ou
+    remis comme avant."""
+    avant, apres = (f'"memory/active.md" = {{ max_bytes = {n} }}' for n in (1600, 60000))
+    remplacer(c, ".socle/guardrails.toml", *((apres, avant) if defaire else (avant, apres)))
+
+
 def _valeur_en_attente(a: Atelier, c: Path) -> None:
     """La valeur attendue de `test_double` changée dans l'arbre, sous la
     demande poussée qui nomme le test (D-0147)."""
@@ -1535,6 +1542,16 @@ def _cas() -> list[Cas]:
     def _(a, c):
         remplacer(c, ".socle/guardrails.toml", '"memory/active.md" = { max_bytes = 1600 }', '"memory/active.md" = { max_bytes = 60000 }')
         return etage_ci(a, c)
+
+    @defaut("budget-releve-puis-defait-dans-l-arbre", "budget de mémoire relevé dans l'index, l'arbre remis comme avant",
+            "git", "cliquet.garde-fous")
+    def _(a, c):
+        # Les garde-fous qui jugent sont ceux qui partent (ADR-0161).
+        _relever_un_budget(c)
+        a.git(c, "add", ".socle/guardrails.toml")
+        _relever_un_budget(c, defaire=True)
+        r = a.run(c, "git", "commit", "-q", "-m", "essai")
+        return "" if r.returncode == 0 else r.stdout + r.stderr
 
     @defaut("seuil-rapide-releve", "seuil de durée des étapes rapides relevé", "ci", "cliquet.garde-fous")
     def _(a, c):
@@ -4771,6 +4788,14 @@ def _temoins() -> list[tuple[str, Callable]]:
         env = ci_exigee(a, c)
         return (etage_push(a, c, hooks=False, env=env) or etage_git(a, c, env=env)
                 or etage_push(a, c, env=env))
+
+    @temoin("des garde-fous assouplis dans l'arbre, non commités : un commit sain se commite et se pousse")
+    def _(a, c):
+        maj_memoire(c)
+        a.git(c, "add", "memory/active.md")
+        _relever_un_budget(c)
+        r = a.run(c, "git", "commit", "-q", "-m", "essai")
+        return (r.stdout + r.stderr if r.returncode else "") or etage_push(a, c)
 
     @temoin("un push relu par l'humain, son accord relayé avec son texte exact, passe le hook de l'agent")
     def _(a, c):

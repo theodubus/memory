@@ -15,6 +15,20 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-22-e — Les hooks git jugent avec les garde-fous de ce qui part, et non ceux du dossier de travail
+
+Les hooks avant commit et avant push jugeaient l'index ou le dernier
+commit, mais avec les garde-fous présents dans le dossier de travail :
+pendant une mise à jour, un seuil relevé et pas encore commité faisait
+refuser le push de la demande seule, qui ne le portait pas ; dans l'autre
+sens, un assouplissement commité puis défait dans le dossier passait les
+hooks, et seule la CI le refusait. Ils lisent maintenant
+`.socle/guardrails.toml` dans l'index ou dans le commit qu'ils jugent. La
+fin de tour et `verify` jugent toujours le dossier de travail, avec ses
+garde-fous.
+
+À faire : rien.
+
 ## 2026-12-22-d — L'agent corrige lui-même le titre et la description de sa pull request
 
 Le hook refusait tout `PATCH` par `gh api`, le seul outil GitHub d'une
