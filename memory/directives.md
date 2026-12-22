@@ -464,3 +464,27 @@ réponse ne pouvait venir que dans cette session.
 — J-2026-12-21-BA. Un coût mesuré en points d'une fenêtre sous cette offre
 compte double pour estimer un lot d'après ; passé le 4 janvier, elle n'a
 plus d'objet.
+
+## C-0046 — Une passation manuelle ou automatique demandée ponctuellement vaut pour cette fois : le mode par défaut ne change pas
+
+> statut : en vigueur · source : J-2026-12-22-U · date : 2026-12-22
+
+> En soit je le dis pas vraiment pour "changer" quoi ce soit 
+>
+> En general deux choses me font vouloir une passation manuelle : 
+> - changer de compte (questions de quota ou autre)
+> - j'ai une raison qui me pousse a vouloir attendre avant la suite 
+>
+> À l'inverse, dans les projets a passation manuelle par defaut, j'ai parfois des demande de lancer en mode automatique ponctuellement 
+> Par exemple lorsque je sais que les prochains travaux ne nécessitent pas ma présence et que je veux que ça avance alors que je serais pas dispo prochainement 
+>
+>
+> Souvent quand je dis manuel en mode auto c'est aussi surtout pour ne pas que la session déjà programmée se lance 
+>
+> Ça change ta compréhension et ça modifie la recommandation ? 
+>
+> Le mode par defaut le convient, mais parfois ponctuellement je veux utiliser l'autre mode
+
+— J-2026-12-22-U, sur la suggestion 1 de la revue de cap 24. « Manuel » dit
+en mode automatique veut d'abord dire : ne pas laisser partir la session
+programmée. C-0042@50b4127c reste en vigueur.
