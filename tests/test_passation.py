@@ -1177,6 +1177,23 @@ class TestLesEtapes(Depots):
                 with self.subTest(langue=langue, morceau=morceau):
                     self.assertIn(morceau, texte)
 
+    def test_la_reprise_archive_les_sessions_que_l_etape_de_la_chaine_a_laissees(self):
+        """T-0343 (B-0492) : chez chess, le 22 décembre, la session d'avant,
+        `blocked`, et sa créatrice, `review_ready`, restaient dans la liste de
+        l'humain : l'étape de la chaîne ne prend que `completed`, et celle
+        qui balaie le projet se lisait comme réservée à une chaîne cassée."""
+        for langue, morceaux in (
+                ("fr", ("et celles que l'étape de la chaîne a laissées parce que leur `status_bucket` n'est pas "
+                        "`completed`, `blocked` et `review_ready` compris",
+                        "même si une question y attend l'humain : sa demande est dans la mémoire")),
+                ("en", ("and those the step of the chain left because their `status_bucket` is not `completed`, "
+                        "`blocked` and `review_ready` included",
+                        "even if a question to the human waits there: its request is in the memory"))):
+            texte = passation.textes_des_etapes(langue)["renommer"]
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_une_session_gardee_pour_du_travail_non_pousse_se_juge_sur_son_dernier_message(self):
         """T-0330 (B-0480) : chez l'atelier, le 21 décembre, une session
         gardée pour du travail non poussé avait remis ce travail à une autre

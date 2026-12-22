@@ -38,7 +38,13 @@ Elle **se supprime** quand, en plus :
 - cette tête est contenue dans la branche par défaut de l'origine, ou dans
   la branche de travail courante telle que l'origine l'a ;
 - ce n'est ni la branche par défaut, ni la branche courante, ni une
-  branche que `[human] keep_branches` garde.
+  branche que `[human] keep_branches` garde ;
+- si seule la branche de travail la contient, aucune pull request de
+  l'origine n'a cette tête (`git ls-remote origin 'refs/pull/*/head'`) :
+  hors de la branche par défaut, elle n'est pas fusionnée, et se fermerait
+  avec la branche ; sauf si le contenu de la branche y est déjà,
+  identique, comme après une fusion par squash (B-0491, ADR-0157, le 22
+  décembre).
 
 ## La commande
 
@@ -104,14 +110,17 @@ Ce que la commande arrête :
   commit, elle reste son geste ;
 - **la branche par défaut, la branche courante, une branche gardée** :
   jamais ;
+- **une pull request pas encore fusionnée** : la branche d'où elle part
+  reste jusqu'à ce que la branche par défaut la contienne (ADR-0157) ;
 - **une suppression hors de la commande** : le hook de l'agent refuse
   toujours `git push --delete`.
 
 Ce qu'elle laisse passer :
 
-- **une pull request ouverte depuis la branche**, qui se ferme avec elle :
-  son contenu reste dans la branche qui la contient, et la commande donne
-  de quoi recréer la branche ; une pull request fusionnée ne craint rien ;
+- **une pull request ouverte sur une origine qui ne montre pas
+  `refs/pull/`** (hors de GitHub), qui se ferme avec la branche : son
+  contenu reste dans la branche qui la contient, et la commande donne de
+  quoi recréer la branche ;
 - **une marque d'agent posée par l'humain** sur son propre commit : la
   branche est alors traitée comme celle de l'agent ;
 - **un commit que seule la branche porte et que la mémoire cite** : il ne

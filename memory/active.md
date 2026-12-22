@@ -5,14 +5,14 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-La pull request de L-0102, clos (les consignes au démarrage) : à fusionner
-sur sa CI verte, la distribution vérifiée.
+La pull request 194 (L-0104 et L-0105, clos) : la session qui l'a ouverte
+la fusionne sur sa CI verte. Puis L-0106 (T-0344, B-0493) : une session
+ouverte sans passation archive les sessions terminées du projet.
 
 ## Prochaines étapes
 
-1. Théo met à jour chess, dont deux pull requests sont arrêtées, puis
-   turtle_survival (B-0486) : « mets à jour le socle » dans une session de
-   chacun.
-2. Leurs comptes rendus se gardent sous `docs/fabrication/` et se trient
-   dans JA-0006 ; `MOTEUR_DE_CHESS` avance au moteur que chess a reçu.
-3. JA-0006 clos : la revue de cap, puis le découpage des besoins restants.
+1. L-0106 livré, Théo met à jour chess, puis turtle_survival, « mets à
+   jour le socle » dans une session de chacun ; la reprise programmée
+   suivante de chess juge B-0492.
+2. JA-0006 clos : la question du socle stable (C-0035@3e1f2526), la revue
+   de cap, puis le découpage des besoins restants.

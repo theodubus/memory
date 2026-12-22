@@ -25,15 +25,14 @@ from socle.selftest import DEMANDE_BONNE
 RACINE = Path(__file__).resolve().parent.parent
 
 # Le commit de ce dépôt dont le moteur est celui qu'a chess : le dernier
-# qui change `engine/` avant la fusion de la PR #166, que la distribution a
-# publiée avant la mise à jour de chess du 16 décembre (notes jusqu'à
-# 2026-12-15-e, J-2026-12-16-B), et de turtle_survival le même jour. La
-# mise à jour suivante de chess l'avance au commit dont elle aura reçu le
-# moteur, dans le premier lot qui change ensuite `engine/` (B-0368). Chess,
-# mis à jour le 21 décembre, a reçu celui de c0218cc4 ; turtle_survival
-# tourne encore sur celui-ci, et sa mise à jour vient ensuite : la
-# constante l'attend, pour rejouer la mise à jour qu'il fera.
-MOTEUR_DE_CHESS = "cbb170e0eb00136c7b1eb4dfdc31ffa856b6a28f"
+# qui change `engine/` avant la fusion de la PR #192, que la distribution a
+# publiée avant la mise à jour de chess du 22 décembre (notes jusqu'à
+# 2026-12-21-n, J-2026-12-22-A). La mise à jour suivante de chess l'avance
+# au commit dont elle aura reçu le moteur, dans le premier lot qui change
+# ensuite `engine/` (B-0368). turtle_survival, mis à jour le même jour, a
+# reçu le moteur suivant, celui de la PR #193 (note 2026-12-21-o) : le plus
+# ancien des deux se rejoue.
+MOTEUR_DE_CHESS = "c4f88285e09dcf14755322564135026df692963e"
 
 ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
