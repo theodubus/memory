@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0349-mettre-dans-le-socle-pour-tous-les-projets-les-dem.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Oui, mets les demandes ponctuelles dans le socle\n\nEt justement, manuel cette fois (je vais continuer sur un autre compte pour reprendre avant 18h)"
+empreinte = "sha256:c83232b79e17de268b0c36be3c737f1bc38b903d52a6d2dd0ee5f02d9ffd586e"
