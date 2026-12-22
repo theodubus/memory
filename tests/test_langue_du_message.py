@@ -12,9 +12,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, hooks, human as humain, installer as installeur, messages
+from socle import config, hooks, human as humain, messages
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 RECAP_EN = ("I fixed the end-of-turn hook so that it now refuses a message whose prose is mostly in another "
             "language. The tests cover both directions, and the self-test has its injected defect and its healthy "
@@ -63,8 +63,7 @@ class FinDeTour(unittest.TestCase):
     def setUpClass(cls):
         cls.racine = Path(tempfile.mkdtemp(prefix="socle-langue-"))
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cls.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()), messages.dans(cls.LANGUE):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR, langue_memoire=cls.LANGUE)
+        depots_modeles.installer(cls.racine, langue_memoire=cls.LANGUE)
         cls.projet = config.Projet.charger(cls.racine)
 
     @classmethod

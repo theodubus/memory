@@ -15,10 +15,11 @@ import types
 import unittest
 from pathlib import Path
 
-from socle import (checks_ratchet, cli, config, context as contexte, installer as installeur, requests as demandes,
+from socle import (checks_ratchet, cli, config, context as contexte, requests as demandes,
                    utils as outils)
 from socle.report import AVERTISSEMENT
-from tests.test_attendus import MOTEUR, TEST, git
+from tests import depots_modeles
+from tests.test_attendus import TEST, git
 
 DEMANDE = """<!-- socle: couche=demandes zone=publique -->
 # D-0001 — Le facteur passe à 3 ?
@@ -61,8 +62,7 @@ class TestReponseAvantLeLot(unittest.TestCase):
         (self.racine / "tests/test_calc.py").write_text(TEST.format(attendu=4))
         (self.racine / "docs").mkdir()
         (self.racine / "docs/double.cas.json").write_text('[\n  {"entree": 2, "attendu": 4}\n]\n')
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         gf = self.racine / ".socle/guardrails.toml"
         gf.write_text(gf.read_text().replace("spec_paths =", 'case_paths = ["docs/*.cas.json"]\nspec_paths =', 1))
         pol = self.racine / ".socle/policy.toml"

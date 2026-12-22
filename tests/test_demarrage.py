@@ -23,6 +23,7 @@ from unittest import mock
 
 from socle import config, hooks, installer as installeur, state as etat, utils as outils, verification
 from socle.checks_ratchet import assouplissements
+from tests import depots_modeles
 from tests.test_bascule import MOTEUR, git
 
 ACTIF = """<!-- socle: couche=actif zone=publique -->
@@ -96,8 +97,7 @@ class Demarrage(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         decisions = self.racine / "memory/decisions"
         decisions.mkdir(exist_ok=True)
         for n in range(1, 41):
@@ -112,11 +112,15 @@ class Demarrage(unittest.TestCase):
                 n, "en cours" if n == 21 else "ouvert", "haute" if n == 3 else "basse" if n > 8 else ""))
         self.demande(1)
         git(self.racine, "add", "-A")
-        git(self.racine, "commit", "-qm", "base", "--no-verify")
+        # Sans les hooks du socle, dont `--no-verify` laisse
+        # `prepare-commit-msg` : huit commits, un quart de seconde chacun.
+        sans_hooks = ("-c", "core.hooksPath=/dev/null")
+        git(self.racine, *sans_hooks, "commit", "-qm", "base", "--no-verify")
         git(self.racine, "checkout", "-qb", "travail")
         for n in range(1, 8):
-            git(self.racine, "commit", "-qm", f"Le travail numéro {n}, au sujet assez long pour que l'état dérivé le "
-                                              "raccourcisse", "--allow-empty", "--no-verify")
+            git(self.racine, *sans_hooks, "commit", "-qm", f"Le travail numéro {n}, au sujet assez long pour que "
+                                                           "l'état dérivé le raccourcisse",
+                "--allow-empty", "--no-verify")
 
     def faits(self, n: int):
         canonique = self.racine / "memory/canonical.md"

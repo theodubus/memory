@@ -16,6 +16,7 @@ from pathlib import Path
 from socle import config, direction, installer as installeur, memory as memoire, state as etat
 from socle.checks_ratchet import assouplissements
 from socle.checks_skills import DU_SOCLE
+from tests import depots_modeles
 from tests.test_ordre import memoire_de, sujet
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
@@ -138,8 +139,7 @@ class ProjetInstalle(unittest.TestCase):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-cap-"))
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         self.backlog = self.racine / "memory/backlog"
         self.backlog.mkdir(parents=True, exist_ok=True)
 

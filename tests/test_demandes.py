@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, hooks, installer as installeur, requests as demandes
+from socle import config, hooks, requests as demandes
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 MODELE = (Path(__file__).resolve().parent.parent / "engine/socle/templates/request.md").read_text(encoding="utf-8")
 
@@ -324,8 +324,7 @@ class TestLignesDEmpreinte(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "calc.py").write_text("X = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         self.projet = config.Projet.charger(self.racine)
         self.chemin = "memory/requests/D-0004-plafond.md"
 
@@ -582,8 +581,7 @@ class TestSeance(unittest.TestCase):
         self.spec = "docs/spec-triple.md"
         (self.racine / "docs").mkdir()
         (self.racine / self.spec).write_text("# Ajouter triple\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True)
         self.projet = config.Projet.charger(self.racine)
 
@@ -784,8 +782,7 @@ class TestRenvoyeeRemplacee(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "calc.py").write_text("X = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         self.projet = config.Projet.charger(self.racine)
 
     def poser(self, num: int, cites: str = "", renvoyee: bool = False):

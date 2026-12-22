@@ -13,7 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, consumption as consommation, hooks, installer as installeur, messages
+from socle import config, consumption as consommation, hooks, messages
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 RECAP = "J'ai fini la tâche.\n\nPour toi : rien.\nEnsuite : la tâche suivante."
@@ -71,8 +72,7 @@ class TestLaFinDeTour(unittest.TestCase):
     def setUpClass(cls):
         cls.racine = Path(tempfile.mkdtemp(prefix="socle-contexte-"))
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cls.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.racine)
         cls.projet = config.Projet.charger(cls.racine)
 
     @classmethod

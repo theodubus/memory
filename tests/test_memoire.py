@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from socle import config, memory as memoire, requests as demandes, utils as outils
+from tests import depots_modeles
 
 CANONIQUE = """<!-- socle: couche=canonique zone=publique -->
 # Mémoire canonique
@@ -250,9 +251,7 @@ class TestMargeDuJournal(unittest.TestCase):
         cls.racine.mkdir()
         git(cls.racine, "init", "-q", "-b", "main")
         (cls.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai",
-                                 source=Path(__file__).resolve().parent.parent / "engine")
+        depots_modeles.installer(cls.racine)
 
     def poser(self, reste: int) -> str:
         """Remplit le fichier du mois jusqu'à `reste` octets de son budget,

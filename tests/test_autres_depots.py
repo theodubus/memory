@@ -3,19 +3,17 @@ dépôt, laissait passer n'importe quelle chaîne `x:chemin` sans rien
 vérifier. Un dépôt cité se déclare dans `[references] repos` des garde-fous,
 et l'humain seul en ajoute ; un dépôt non déclaré est signalé."""
 
-import contextlib
-import io
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_memory as controles_memoire, installer as installeur
+from socle import config, context as contexte, checks_memory as controles_memoire
 from socle.checks_ratchet import assouplissements
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
 class TestAutresDepots(unittest.TestCase):
@@ -23,8 +21,7 @@ class TestAutresDepots(unittest.TestCase):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-depots-"))
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
 
     def avertissements(self, texte: str, repos=None) -> list[str]:
         (self.racine / "docs").mkdir(exist_ok=True)

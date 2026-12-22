@@ -14,6 +14,7 @@ from pathlib import Path
 
 from socle import config, initialization as initialisation, installer as installeur, memory as memoire, messages
 from socle.templates import gabarit
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
@@ -189,7 +190,7 @@ class TestInstallationVerte(Base):
 class TestMiseAJour(Base):
     def setUp(self):
         self.racine = depot({"calc.py": "x = 1\n"})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
 
     def test_le_verrou_note_le_format(self):
         self.assertIn(f"format = {config.FORMAT}", (self.racine / config.FORMAT_ACTUEL.lock).read_text())
@@ -213,8 +214,8 @@ class TestMiseAJour(Base):
         self.assertEqual(config.Projet.charger(self.racine).pol("private", "mode"), "compagnon")
 
     def test_une_memoire_privee_deja_choisie_n_est_pas_reecrite(self):
-        installer(self.racine, prive="chiffre")
-        installer(self.racine, prive="compagnon")
+        depots_modeles.installer(self.racine, prive="chiffre")
+        depots_modeles.installer(self.racine, prive="compagnon")
         self.assertEqual(config.Projet.charger(self.racine).pol("private", "mode"), "chiffre")
 
     def test_une_mise_a_jour_propose_d_abord_l_approbation(self):
@@ -317,7 +318,7 @@ class TestEntrees(Base):
 
     def test_rien(self):
         self.racine = depot({})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         with redirect_stdout(io.StringIO()) as flux:
             self.assertEqual(initialisation.initialiser(self.charger()), 0)
         questions = initialisation.questions_de_depart(self.charger(), None, False)
@@ -334,7 +335,7 @@ class TestEntrees(Base):
         """D-0058 : par défaut une branche de développement et une seule pull
         request ouverte ; une par sujet, seulement au choix de l'humain."""
         self.racine = depot({})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         questions = initialisation.questions_de_depart(self.charger(), None, False)
         livraison = [q for q in questions if "pull request" in q.texte]
         self.assertEqual(len(livraison), 1)
@@ -343,7 +344,7 @@ class TestEntrees(Base):
 
     def test_cadrage_archive_tel_quel(self):
         self.racine = depot({})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         doc = self.racine.parent / f"{self.racine.name}-cadrage.md"
         doc.write_text("# Cadrage\n\n## Objectif\n\nUn but.\n")
         try:
@@ -363,7 +364,7 @@ class TestEntrees(Base):
         """B-0044, L3 : le cadrage, d'où viennent les termes privés, était
         archivé en public même avec une mémoire privée."""
         self.racine = depot({})
-        installer(self.racine, prive="chiffre")
+        depots_modeles.installer(self.racine, prive="chiffre")
         dossier = Path(tempfile.mkdtemp(prefix="socle-cadrages-"))
         self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
         doc = dossier / "cadrage.md"
@@ -380,7 +381,7 @@ class TestEntrees(Base):
         """B-0044, L1 : l'archive « telle quelle » était écrasée par un second
         document du même nom, et un nom avec une espace cassait sa référence."""
         self.racine = depot({})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         dossier = Path(tempfile.mkdtemp(prefix="socle-cadrages-"))
         self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
         doc = dossier / "mon cadrage.md"
@@ -398,7 +399,7 @@ class TestEntrees(Base):
         """Quand l'installeur garde CLAUDE.md, lu par le projet, le lien vers
         AGENTS.md était mort."""
         self.racine = depot({"CLAUDE.md": "# Projet\n", "tests/test_doc.py": "open('CLAUDE.md').read()\n"})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         projet = self.charger()
         texte = initialisation.demande_de_depart(projet, "D-0009", initialisation.questions_de_depart(projet, None, False),
                                                  None, "rien du tout")
@@ -408,7 +409,7 @@ class TestEntrees(Base):
         self.racine = depot({"pyproject.toml": "[project]\n", "README.md": "# Projet\n",
                              ".github/workflows/ci.yml": "name: CI\n",
                              "tests/test_calc.py": "def test_un():\n    assert 1 == 1 + 0\n"})
-        installer(self.racine, "python-pytest")
+        depots_modeles.installer(self.racine, "python-pytest")
         faits = initialisation.auditer_depot(self.charger())
         self.assertEqual([f.preuve for f in faits],
                          ["pyproject.toml", "tests/test_calc.py", ".github/workflows/ci.yml", "README.md"])
@@ -428,7 +429,7 @@ class TestEntrees(Base):
                              ".github/workflows/mesure.yml": "on: workflow_dispatch\njobs: {}\n",
                              ".github/workflows/nuit.yml": "'on':\n  schedule:\n    - cron: '0 3 * * *'\n",
                              ".github/workflows/bizarre.yml": "name: sans déclencheur\n"})
-        installer(self.racine)
+        depots_modeles.installer(self.racine)
         faits = initialisation.auditer_depot(self.charger())
         workflows = [f for f in faits if f.preuve.startswith(".github/")]
         self.assertEqual(len(workflows), 1)

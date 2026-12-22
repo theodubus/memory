@@ -10,8 +10,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import cli, config, hooks, installer as installeur
-from tests.test_attendus import MOTEUR, TEST, git
+from socle import cli, config, hooks
+from tests import depots_modeles
+from tests.test_attendus import TEST, git
 
 
 class TestVerifyJugeLaPlageQuiPartira(unittest.TestCase):
@@ -27,8 +28,7 @@ class TestVerifyJugeLaPlageQuiPartira(unittest.TestCase):
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
         (self.racine / "tests").mkdir()
         (self.racine / "tests/test_calc.py").write_text(TEST.format(attendu=4))
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         self.commit("base")
         git(self.racine.parent, "init", "-q", "--bare", str(origine))
         git(self.racine, "remote", "add", "origin", str(origine))

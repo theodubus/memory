@@ -13,8 +13,9 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from socle import config, hooks, installer as installeur, memory as memoire, state as etat
+from socle import config, hooks, memory as memoire, state as etat
 from socle.checks_ratchet import assouplissements
+from tests import depots_modeles
 from tests.test_ordre import memoire_de, sujet
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
@@ -99,8 +100,7 @@ class TestEtatEtRappel(unittest.TestCase):
     def setUpClass(cls):
         cls.racine = Path(tempfile.mkdtemp(prefix="socle-lots-"))
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cls.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.racine)
         backlog = cls.racine / "memory/backlog"
         backlog.mkdir(parents=True, exist_ok=True)
         ids = [f"T-{n:04d}" for n in range(1, 4)]

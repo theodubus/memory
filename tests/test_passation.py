@@ -2018,6 +2018,24 @@ class TestLaPassationProgrammee(Depots):
         titre = sessions.nom_de_la_session(self.projet(self.partante), "scheduled", depart=demandee)
         self.assertIn(f"titre : {titre}", sortie)
 
+    def test_une_heure_a_venir_n_empeche_pas_la_reprise_a_la_main(self):
+        """T-0349 (B-0499) : « manuel cette fois » annule la session
+        programmée sans récrire la passation ; elle garde son heure à venir,
+        et la garde l'accepte d'une session neuve, sur une autre branche."""
+        maintenant = datetime.now(timezone.utc)
+        usage = (f"68@{int((maintenant + timedelta(hours=3)).timestamp())},"
+                 f"40@{int((maintenant + timedelta(days=2)).timestamp())}")
+        code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--cost", "25,5")
+        self.assertEqual((code, erreur), (0, ""))
+        depart = memoire.lire_passation(self.texte())[0].depart
+        self.assertGreater(depart, datetime.now(timezone.utc) + timedelta(hours=2))
+        commiter(self.partante, "la passation", {})
+        git(self.partante, "push", "-q", "origin", "travail")
+        neuve = self.clone("neuve")
+        code, sortie, _ = self.lancer(neuve, "check")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn("passation acceptée", sortie)
+
     def test_check_ne_donne_jamais_une_heure_passee(self):
         self.passer()
         texte = self.texte().replace("· chaîne : 0\n", "· chaîne : 0\n> départ : 2026-11-24T10:06:00Z · "

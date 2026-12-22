@@ -15,6 +15,7 @@ from pathlib import Path
 
 from socle import config, installer as installeur, utils as outils, verification
 from socle.report import Rapport
+from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
@@ -25,8 +26,7 @@ class TestEtapesRapides(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True)
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base", "--no-verify"],
                        cwd=self.racine, check=True)
@@ -114,8 +114,7 @@ class TestDureeDesEtapes(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True)
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base", "--no-verify"],
                        cwd=self.racine, check=True)
@@ -234,8 +233,7 @@ class TestDureeDiteParLesHooks(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True)
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base", "--no-verify"],
                        cwd=self.racine, check=True)
@@ -521,8 +519,7 @@ class TestSansCode(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
         (self.racine / "README.md").write_text("# neuf\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python-pytest", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine, "python-pytest")
         self.projet = config.Projet.charger(self.racine)
         self.tests = self.projet.adaptateur["capabilities"]["tests"]
 

@@ -17,10 +17,10 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from socle import commands as commandes, config, hooks, installer as installeur
+from socle import commands as commandes, config, hooks
 from socle.templates import DOSSIER as GABARITS
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 # En morceaux : ce fichier ne lance rien, il ne fait que citer.
 L = ".socle/" + "socle"
 G = "gi" + "t"
@@ -133,8 +133,7 @@ class TestGarde(unittest.TestCase):
         env = {**os.environ, "HOME": str(cls.racine), "GIT_CONFIG_NOSYSTEM": "1"}
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=cls.racine, check=True, env=env)
         (cls.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.racine)
         env = {**env, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
                "GIT_COMMITTER_EMAIL": "t@t"}
         env.pop("CLAUDECODE", None)
@@ -1773,8 +1772,7 @@ class TestLaFusionParLApi(unittest.TestCase):
         cls.env = env
         subprocess.run([G, "init", "-q", "-b", "main"], cwd=cls.racine, check=True, env=env)
         (cls.racine / "calc.py").write_text("x = 1\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(cls.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(cls.racine)
         subprocess.run([G, "add", "-A"], cwd=cls.racine, check=True, env=env)
         subprocess.run([G, "commit", "-qm", "installation", "--no-verify"], cwd=cls.racine, check=True, env=env)
         subprocess.run([G, "checkout", "-q", "-b", "travail"], cwd=cls.racine, check=True, env=env)

@@ -4,8 +4,6 @@ test d'un fichier de tests se posait sur le commit parent. Le langage est
 simulé en Python, pour ne pas dépendre de cargo : le code et ses tests dans
 le même fichier, les tests dans une classe qui tient lieu de module."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -15,8 +13,8 @@ from pathlib import Path
 
 from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 CALC = """def double(x):
     return 2 * x
 
@@ -65,8 +63,7 @@ class TestTestDuModule(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text(CALC)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
@@ -246,8 +243,7 @@ class TestAttributDeTestSurUnChamp(unittest.TestCase):
         (self.racine / "src").mkdir()
         (self.racine / "src/lib.rs").write_text(RECHERCHE)
         (self.racine / "cargo.py").write_text(CARGO)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "rust", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine, "rust")
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
@@ -294,8 +290,7 @@ class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
         (self.racine / "calc.py").write_text(CALC)
         (self.racine / "app").mkdir()
         (self.racine / "app/main.dart").write_text("int doubler(int x) => 2 * x;\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()

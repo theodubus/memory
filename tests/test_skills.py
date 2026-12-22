@@ -1148,6 +1148,34 @@ class TestLaPassation(unittest.TestCase):
                    "cancelled session."],
         })
 
+    def test_l_autre_mode_pour_cette_fois_ne_change_pas_le_mode(self):
+        """T-0349 (B-0499, D-0349) : « manuel » dit en mode automatique, ou
+        « auto » en mode manuel, vaut pour cette fois. Six demandes en deux
+        jours avaient chacune coûté une décision, une passation récrite et
+        un commit."""
+        self.lire({
+            "fr": ["**Pour cette fois.** « Manuel » ou « auto », dit sans parler du défaut (« désormais », « par "
+                   "défaut »), demande l'autre mode pour cette fois : le mode ne change pas, aucune consigne ne se "
+                   "lève ni ne s'écrit, et rien ne se commite pour cela.",
+                   "« Manuel » annule ce qui est programmé, comme ci-dessus, ou n'y programme rien ; la passation "
+                   "déjà écrite se reprend telle quelle.",
+                   "« Auto » programme la session suivante, et une session que sa tâche programmée a réveillée fait "
+                   "de même, sous les bornes, jusqu'au message suivant de l'humain.",
+                   "ensuite, en disant « manuel » dans une session du projet"],
+            "en": ["**For this once.** \"Manual\" or \"auto\", said without speaking of the default (\"from now "
+                   "on\", \"by default\"), asks for the other mode this once: the mode does not change, no "
+                   "directive is lifted or written, and nothing is committed for it.",
+                   "\"Manual\" cancels what is scheduled, as above, or schedules nothing; the handoff already "
+                   "written is resumed as is.",
+                   "\"Auto\" schedules the next session, and a session that its scheduled task woke does the same, "
+                   "within the bounds, until the human's next message.",
+                   "afterwards, by saying \"manual\" in a session of the project"],
+        })
+        for guide, phrase in (("HELP.md", "Pour demander l'autre mode une seule fois, dites « manuel » ou « auto »"),
+                              ("HELP.en.md", "To ask for the other mode just once, say “manual” or “auto”")):
+            texte = " ".join((MOTEUR / "socle" / guide).read_text(encoding="utf-8").split())
+            self.assertIn(phrase, texte, guide)
+
     def test_le_moment_ses_seuils_et_les_bornes(self):
         self.lire({
             "fr": ["| Lot livré | tout de suite : la minute qui suit |",
@@ -1343,38 +1371,26 @@ class TestLaPassation(unittest.TestCase):
     def test_la_pull_request_portee_par_la_branche_d_une_autre_session(self):
         """T-0266 (B-0400), puis T-0316 (B-0468, D-0315) : sur la branche
         d'une autre session, où elle ne pousse pas, la session neuve part sa
-        branche d'elle et y retire la passation. Si la politique permet la
-        fusion à l'agent, elle ouvre sa propre pull request, qui porte les
-        commits de l'autre, et la fusionne : GitHub tient l'autre pour
-        fusionnée, dont le hook lui refuse la tête ; sinon, elle n'ouvre la
-        sienne qu'après la fusion par l'humain. Le skill le dit, dans les
-        deux langues ; la section d'`AGENTS.md`, sans marge pour une phrase
-        de plus, laisse la voie au skill et à la garde."""
+        branche d'elle. Si la politique permet la fusion à l'agent, elle
+        ouvre sa propre pull request, qui porte les commits de l'autre ;
+        sinon, l'humain fusionne d'abord l'autre. Le skill donne la voie, et
+        laisse le détail aux étapes que la garde imprime (T-0349), jugées
+        dans `test_passation`."""
         self.lire({
             "fr": ["Portée par la branche d'une autre session, où la session neuve ne pousse pas (une session "
                    "cloud ne pousse que sur la sienne), la pull request devient la sienne de même, sans qu'elle y "
                    "pousse.",
-                   "La session se place sur cette branche, part la sienne d'elle, et y retire la passation au "
-                   "premier commit, poussé aussitôt.",
-                   "La fusion par `gh api` reste refusée sur une tête que ce clone n'a pas poussée, celle de "
-                   "l'autre.",
-                   "Si la politique permet à l'agent de fusionner, la session ouvre donc sa propre pull request, "
-                   "qui porte les commits de l'autre, et la fusionne aux conditions de `socle-batch` : CI verte sur "
-                   "sa tête, qu'elle donne, revue du dernier lot faite, aucune demande en attente sur son contenu ; "
+                   "Les étapes de la garde disent comment : si la politique permet à l'agent de fusionner, la "
+                   "session ouvre sa propre pull request, qui porte les commits de l'autre, et la fusionne ; "
                    "GitHub tient alors l'autre pour fusionnée",
-                   "Sinon, elle n'ouvre aucune pull request, et ne lance `prune-branches`, qu'après la fusion de "
-                   "l'autre"],
+                   "Sinon, l'humain fusionne d'abord l'autre."],
             "en": ["Carried by another session's branch, where the new session does not push (a cloud session "
                    "pushes only to its own), the pull request becomes its own all the same, without its pushing "
                    "there.",
-                   "The session places itself on that branch, starts its own from it, and removes the handoff "
-                   "there in its first commit, pushed at once.",
-                   "Merging through `gh api` remains refused on a head this clone did not push, the other's.",
-                   "If the policy allows the agent to merge, the session therefore opens its own pull request, "
-                   "which carries the other's commits, and merges it under the conditions of `socle-batch`: CI "
-                   "green on its head, which it gives, the last batch's review done, no request pending on its "
-                   "content; GitHub then counts the other as merged",
-                   "Otherwise, it opens no pull request, and runs no `prune-branches`, until the other is merged"],
+                   "The guard's steps say how: if the policy allows the agent to merge, the session opens its own "
+                   "pull request, which carries the other's commits, and merges it; GitHub then counts the other as "
+                   "merged",
+                   "Otherwise, the human merges the other first."],
         })
 
     def test_la_reprise_suit_la_garde_sans_charger_le_skill(self):

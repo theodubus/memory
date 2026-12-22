@@ -4,8 +4,6 @@ du socle ne les juge pas aux envois ; hors de la CI, les liens morts d'un
 fichier qu'elles ajoutent ne sont qu'un avertissement ; une pull request qui
 en part les juge en entier."""
 
-import contextlib
-import io
 import os
 import shutil
 import subprocess
@@ -16,8 +14,8 @@ from pathlib import Path
 from socle import checks_memory as controles_memoire, checks_ratchet as cliquet, config, context as contexte
 from socle import hooks, installer as installeur, memory as memoire, utils as outils
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
 def git(cwd, *args):
@@ -87,8 +85,7 @@ class TestSurUnProjet(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         git(self.racine, "init", "-q", "-b", "main")
         (self.racine / "calc.py").write_text("def double(x):\n    return 2 * x\n")
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", "base", "--no-verify")
         self.base = git(self.racine, "rev-parse", "HEAD").strip()

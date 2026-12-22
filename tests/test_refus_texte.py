@@ -2,19 +2,17 @@
 lien encodé (`%20`) ou une référence suivie de sa ponctuation (B-0020)
 déclarés morts ; la virgule décimale qui confondait 3,5 et 35."""
 
-import contextlib
-import io
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_memory as controles_memoire, installer as installeur
+from socle import config, context as contexte, checks_memory as controles_memoire
 from socle.checks_docs import _motif_libre, normaliser_valeur
 from socle.report import Rapport
+from tests import depots_modeles
 
-MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
 class TestReferencesEcrites(unittest.TestCase):
@@ -22,8 +20,7 @@ class TestReferencesEcrites(unittest.TestCase):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-texte-"))
         self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.racine, check=True)
-        with contextlib.redirect_stdout(io.StringIO()):
-            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        depots_modeles.installer(self.racine)
         (self.racine / "docs").mkdir()
         (self.racine / "docs/mon fichier.md").write_text("# Été\n\nUn titre accentué.\n")
 
