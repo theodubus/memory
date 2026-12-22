@@ -1,6 +1,9 @@
-# Publie le produit, et lui seul, dans le dépôt public de distribution
-# (D-0056, D-0057) : le moteur sous `socle/`, et `engine/README.md` pour
-# README. La licence de ce dépôt public y reste telle que l'humain l'a posée.
+# Publie chaque version du produit, et lui seul, dans le dépôt public de
+# distribution (D-0056, D-0057) : le moteur sous `socle/`, et
+# `engine/README.md` pour README, sous l'étiquette `v<numéro>` (ADR-0164).
+# Une fusion qui garde le numéro ne publie rien : ses changements attendent
+# la version suivante. La licence de ce dépôt public y reste telle que
+# l'humain l'a posée.
 # Le jeton, à accès fin, n'écrit que dans ce dépôt public.
 name: Distribution
 
@@ -22,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Publier le moteur dans theodubus/socle
+      - name: Publier la version dans theodubus/socle
         env:
           JETON: ${{ secrets.SOCLE_DISTRIBUTION_TOKEN }}
         run: |
@@ -31,19 +34,23 @@ jobs:
             echo "::error::secret SOCLE_DISTRIBUTION_TOKEN absent : rien n'est publié"
             exit 1
           fi
+          version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' engine/socle/__init__.py)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version illisible : « $version »"; exit 1; }
           git clone --depth 1 "https://x-access-token:${JETON}@github.com/theodubus/socle" public
+          publiee=$(git -C public ls-remote --tags origin "refs/tags/v${version}")
+          if [ -n "$publiee" ]; then
+            echo "la version ${version} est déjà publiée : rien à publier, ces changements attendent la suivante"
+            exit 0
+          fi
           rm -rf public/socle
           cp -r engine/socle public/socle
           find public/socle -name __pycache__ -prune -exec rm -rf {} +
           cp engine/README.md public/README.md
-          version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' engine/socle/__init__.py)
           cd public
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
-            echo "rien de nouveau à publier"
-            exit 0
-          fi
-          git commit -q -m "Socle ${version}, publié depuis ${GITHUB_SHA::7}"
-          git push origin HEAD
+          git diff --cached --quiet || git commit -q -m "Socle ${version}, publié depuis ${GITHUB_SHA::7}"
+          git tag -a "v${version}" -m "Socle ${version}"
+          git push --atomic origin HEAD "v${version}"
+          echo "version ${version} publiée"
