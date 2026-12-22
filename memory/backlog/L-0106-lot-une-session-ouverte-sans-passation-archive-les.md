@@ -6,3 +6,9 @@
 Une tâche seule, la dernière gêne de Théo ouverte dans JA-0006 qui ne
 l'attend pas. La mise à jour de chess et de turtle_survival vient après
 elle, pour qu'ils reçoivent en une fois les notes du 22 décembre.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : f73756cb..8ed04d4e
