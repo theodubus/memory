@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-22-p — L'état donne la vraie dernière entrée du journal, au-delà de vingt-six dans la journée
+
+L'état triait les identifiants du journal comme du texte : dès la
+vingt-septième entrée d'une journée, il donnait `Z` pour la dernière, avant
+`AA`. Elles se rangent maintenant dans l'ordre où elles sont écrites.
+
+À faire : rien.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc

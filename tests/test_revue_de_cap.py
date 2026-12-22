@@ -212,6 +212,13 @@ class TestProjetInstalle(ProjetInstalle):
                               check=True).stdout.strip()
         self.assertEqual(direction.commit_de_l_entree(self.racine, revue.entree), tete)
 
+    def test_a_lot_egal_la_derniere_revue_est_la_plus_recente_du_jour(self):
+        """B-0510 : `AA` vient après `Z`, ce que le tri du texte inversait."""
+        mem = memoire_avec(lots(3), ("J-2026-12-01-Z", "revue-de-cap : L-0002"),
+                           ("J-2026-12-01-AA", "revue-de-cap : L-0002"))
+        self.assertEqual(direction.derniere_revue(config.Projet.charger(self.racine), mem).entree.id,
+                         "J-2026-12-01-AA")
+
     def test_sources_du_but_ce_qui_existe(self):
         projet = config.Projet.charger(self.racine)
         (self.racine / "memory/archives").mkdir(parents=True, exist_ok=True)

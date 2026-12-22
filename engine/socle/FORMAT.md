@@ -73,7 +73,7 @@ Les métadonnées sont des paires `clé : valeur` séparées par un point média
 | Décisions | `ADR-` et quatre chiffres | `ADR-0003` |
 | Demandes | `D-` et quatre chiffres | `D-0004` |
 | Consignes | `C-` et quatre chiffres | `C-0003` |
-| Journal | `J-` date et lettre | `J-2026-10-10-A` |
+| Journal | `J-` date et lettre, `Z` puis `AA` | `J-2026-10-10-A` |
 
 Dans la zone privée, l'identifiant prend un `P` devant (`PF-0001`,
 `PC-0001`, `PJ-2026-10-10-A`) : un fichier public qui en cite un est une fuite, et le

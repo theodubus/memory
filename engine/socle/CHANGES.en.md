@@ -19,6 +19,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-22-p — The state gives the real last journal entry, beyond twenty-six in a day
+
+The state sorted the journal's identifiers as text: from the twenty-seventh
+entry of a day, it gave `Z` as the last one, before `AA`. They are now ordered
+as they are written.
+
+To do: nothing.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — The update of the socle ends with its whole report, in a single block
