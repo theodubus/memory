@@ -8,3 +8,9 @@ gabarit du workflow de la CI, dont la première change l'en-tête. Une seule
 relecture les juge. La 0.3.2 se publie à sa clôture, avec les corrections de
 L-0112. La copie protégée du workflow de ce dépôt suit son gabarit par une
 demande à Théo, qui ne retient pas la publication.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : bdc46bb2..120eea89
