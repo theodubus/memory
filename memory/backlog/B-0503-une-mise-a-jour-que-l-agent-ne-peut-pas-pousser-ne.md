@@ -15,6 +15,14 @@ le même refus le même jour. La contradiction des deux contrôles est corrigée
 D-0098 garde les fichiers qu'une demande en attente cite, parce que l'humain
 doit pouvoir les y lire. D'une demande jamais poussée, il n'a rien pu lire.
 
+JustCook, le même soir, a buté sur le cas voisin
+(`docs/fabrication/justcook/mise-a-jour-2026-12-22-soir.md`, refus 2 et 3) : la
+demande était poussée, le commit des fichiers protégés ne l'était pas. Défaire
+ce commit local pour corriger d'abord la demande est refusé, et la demande
+corrigée ne couvre plus les fichiers tant qu'elle n'est pas poussée. T-0356 ne le
+couvre pas ; à trancher dans le lot, sans rouvrir ce qu'une demande poussée
+protège.
+
 ## Modèle de menace
 
 La remise ne lève que le refus dû à une demande que l'origine n'a pas, à

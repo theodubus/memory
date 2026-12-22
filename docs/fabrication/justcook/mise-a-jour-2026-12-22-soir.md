@@ -63,13 +63,29 @@ Ce qui a gêné
 
 ## Le tri
 
-À faire par la session suivante. Vu en recevant ce compte rendu :
+Revu de façon critique (C-0029@4ec7bc8f), par
+`docs/fabrication/but-et-tri.md`, contre le code de l'atelier
+(J-2026-12-22-AO). Le dépôt de JustCook n'a pas été lu (C-0011@2c259378).
 
-- **La dernière entrée du journal** : le défaut se voit aussi dans l'atelier,
-  dont l'état du 22 décembre au soir donnait `J-2026-12-22-Z` pour dernière,
-  alors que `J-2026-12-22-AH` existait.
-- **La demande qui ne se corrige plus** rejoint B-0503 : le même refus de
-  défaire, sur un commit pas encore poussé.
-- **`prune-branches` contre une consigne** : la politique a un réglage pour le
-  refuser (`[irreversible] prune_branches`) ; vérifier si les étapes de la
-  reprise en tiennent compte.
+1. **`prune-branches` contre une consigne** : fondé. La politique a un réglage
+   qui coupe cette suppression (`[irreversible] prune_branches`), la commande
+   lui obéit, mais les étapes de la reprise ne le lisent pas. Entre dans JA-0006
+   (B-0511). Une consigne en toutes lettres, le socle ne la comprend pas : Théo
+   pose le réglage chez JustCook.
+2. **Une demande qui ne se corrige plus** : rejoint B-0503. Le refus de défaire
+   est le même, mais sur une demande déjà poussée, que T-0356 ne couvre pas : à
+   regarder dans le lot.
+3. **Le réseau** : l'environnement de JustCook, réglé. Écarté.
+4. **La fausse alerte Kotlin** : l'installeur ne reconnaît que les commandes
+   d'une copie de l'adaptateur, pas une tâche que la racine de Gradle définit
+   elle-même. Il avertit sans bloquer, et l'agent a vu seul que c'était à tort.
+   Écarté ; revient s'il coûte davantage.
+5. **Les réglages « absents »** : la ligne dit de les déclarer « s'ils servent
+   au projet ». Chess l'avait relevée aussi, même réponse. Écarté.
+6. **La dernière entrée du journal** : fondé, vu ici le même soir. Entre dans
+   JA-0006 (B-0510).
+7. **Les tests creux** : fondé, rejoué ici. Un test Kotlin valide est refusé
+   pour ses lignes vides. Entre dans JA-0006 (B-0509).
+
+Les trois refus du hook : le premier était fondé ; les deux autres sont ceux du
+point 2.
