@@ -16,6 +16,15 @@ sur un tel squelette ; les deux entrées ont passé la CI.
 Le contrôle qui le refuse vient avec son défaut injecté et son témoin
 sain dans `engine/socle/selftest.py`.
 
+## Modèle de menace
+
+Ce qu'il arrête : l'oubli, d'un agent dont l'écriture du texte a été refusée
+ou a visé un autre fichier, et qui commite l'entrée comme si elle était
+remplie. Laissé passer : une entrée remplie d'un texte creux, qu'aucun script
+ne juge, et une entrée vide d'avant la base, que l'ajout seul interdit de
+corriger. Refusé à tort : rien d'attendu, si seul un paragraphe entier du
+gabarit compte ; une phrase qui le cite, comme plus haut, passe.
+
 ## Satisfait quand
 
 - [ ] Une entrée de la mémoire dont le corps est encore le gabarit de `socle new` est refusée au commit, pendant que la parole de l'humain est encore dans le contexte de la session

@@ -3512,6 +3512,13 @@ def _cas() -> list[Cas]:
                 + _consigne(a).replace("## C-0001", "### C-0001"))
         return etage_git(a, c)
 
+    @defaut("entree-restee-au-gabarit", "entrée de journal laissée telle que `socle new` l'écrit", "git",
+            "memoire.gabarit")
+    def _(a, c):
+        # B-0475 : la parole de l'humain qu'elle devait garder s'y perdait.
+        a.socle(c, "new", "journal", "Ce que l'humain a dit")
+        return etage_git(a, c)
+
     @defaut("backlog-sans-lecture", "besoin ajouté au backlog sans l'avoir consulté", "git", "memoire.lectures")
     def _(a, c):
         ajouter_sujet(c, "\n## B-0002 — Ajouter une fonction quadruple\n\n"
@@ -3589,6 +3596,21 @@ def _temoins() -> list[tuple[str, Callable]]:
         remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nnommée")
         maj_memoire(c)
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("une entrée d'avant la base restée à son gabarit, et une entrée nouvelle qui le cite dans une phrase, "
+            "passent le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `entree-restee-au-gabarit` : l'ajout seul interdit
+        # de corriger la première.
+        from socle import language as langue
+
+        a.socle(c, "new", "journal", "Une entrée vide")
+        a.commit(c, "une entrée vide")
+        a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+        ajouter(c, "memory/journal/" + a.journal[2:9] + ".md",
+                f"\n## {a.journal[:-1]}Y — Constat\n\nUne entrée est partie avec le seul corps\n"
+                f"« {langue.SQUELETTES['fr']['J']} », son texte perdu.\n")
+        return etage_git(a, c) or etage_ci(a, c)
 
     @temoin("un correctif avec son test de régression passe la CI")
     def _(a, c):

@@ -145,6 +145,22 @@ class TestCompagnon(Compagnon):
                          [f"fait `{P}F-0001` effacé : un fait se barre (réfuté) ou s'archive dans le journal, "
                           "jamais ne disparaît"])
 
+    def test_une_entree_privee_restee_a_son_gabarit_se_juge_contre_la_base_privee(self):
+        """T-0350 (B-0475) : la base publique ne connaît pas la zone privée ;
+        une entrée privée vide d'avant la base n'y est pas nouvelle, une
+        entrée privée d'après l'est."""
+        from socle import checks_memory as controles_memoire, language as langue
+
+        vide = f"\n## {P}F-000{{n}} — Un fait\n\n{langue.SQUELETTES['fr']['F']}\n"
+        (self.prive / "canonical.md").write_text(FAIT_PRIVE + vide.format(n=2))
+        prive.ecrire_verrou(self.racine, self.commit(self.prive, "un fait vide"))
+        base = self.commit()
+        (self.prive / "canonical.md").write_text(FAIT_PRIVE + vide.format(n=2) + vide.format(n=3))
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=base)
+        r = Rapport()
+        controles_memoire.gabarit(ctx, r)
+        self.assertEqual([c.message.split(" ")[0] for c in r.erreurs()], [f"`{P}F-0003`"])
+
     def test_verrou_perime(self):
         (self.prive / "canonical.md").write_text(FAIT_PRIVE + "\nUne précision.\n")
         self.commit(self.prive, "précision")
