@@ -6,3 +6,9 @@
 Une tâche seule, la seule que les comptes rendus du 22 décembre laissent
 prête dans JA-0006 : B-0492 attend les faits de chess. Elle touche
 `engine/socle/branches.py` et `engine/socle/human.py`.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : b5fadb5e..35ad1366
