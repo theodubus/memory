@@ -13,3 +13,5 @@ jour après lui, pour les recevoir en une fois.
 ### Passe 1 — 2026-12-22
 
 Commits : 35fae25e..1dcf8508
+- Bloquant : un langage ajouté dans l'arbre fait refuser la demande seule, l'adaptateur de l'arbre jugeant avec les garde-fous du commit
+- Ouvre : rien

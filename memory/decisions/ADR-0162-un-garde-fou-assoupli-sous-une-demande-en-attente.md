@@ -20,7 +20,7 @@ répondu sans les voir.
 la clé, celle que le refus nomme. À la fin du tour, l'assouplissement
 n'est plus qu'un avertissement. Au commit et au push de même, si la branche
 par défaut exige la CI du socle avant toute fusion ; sinon il attend dans
-l'arbre. La CI le refuse toujours jusqu'à la réponse, et une demande qui ne
+l'arbre. La CI de la pull request le refuse jusqu'à la réponse, et une demande qui ne
 cite pas la clé ne couvre rien.
 
 L'agent décide seul : le principe est celui que Théo a choisi deux fois, et

@@ -175,7 +175,7 @@ vérifiées.
   hook.
 - **Le hook avant commit juge l'index**, figé en arbre par `git write-tree` :
   ce qui sera commité, pas ce qui est sur disque. Chaque hook git lit aussi
-  les garde-fous à la révision qu'il juge, et non dans l'arbre
+  les garde-fous et les adaptateurs à la révision qu'il juge, et non dans l'arbre
   (`Projet.juge_a`, ADR-0161). **Le hook avant push juge
   aussi la plage qui part** (B-0043), du commit distant au commit local :
   c'est celle que la CI du push jugera, plus étroite que la divergence avec

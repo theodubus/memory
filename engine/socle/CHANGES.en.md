@@ -35,8 +35,8 @@ with the guardrails present in the working tree: during an update, a
 threshold raised and not yet committed got the push of the request alone
 refused, although it did not carry it; the other way round, a loosening
 committed then undone in the tree passed the hooks, and only the CI refused
-it. They now read `.socle/guardrails.toml` in the index or in the commit
-they judge. The end of turn and `verify` still judge the working tree, with
+it. They now read `.socle/guardrails.toml` and the adapters in the index or
+in the commit they judge. The end of turn and `verify` still judge the working tree, with
 its guardrails.
 
 To do: nothing.

@@ -38,9 +38,9 @@ pendant une mise à jour, un seuil relevé et pas encore commité faisait
 refuser le push de la demande seule, qui ne le portait pas ; dans l'autre
 sens, un assouplissement commité puis défait dans le dossier passait les
 hooks, et seule la CI le refusait. Ils lisent maintenant
-`.socle/guardrails.toml` dans l'index ou dans le commit qu'ils jugent. La
-fin de tour et `verify` jugent toujours le dossier de travail, avec ses
-garde-fous.
+`.socle/guardrails.toml` et les adaptateurs dans l'index ou dans le commit
+qu'ils jugent. La fin de tour et `verify` jugent toujours le dossier de
+travail, avec ses garde-fous.
 
 À faire : rien.
 

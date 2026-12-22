@@ -627,8 +627,8 @@ message ; refusé, le commit laisse ses changements dans l'index, et `git
 commit` le reprend. Un commit de fusion se juge contre la base qu'il aura
 une fois fait. Pendant un `git rebase`, prepare-commit-msg ne juge rien,
 et `git am` ne lance aucun de ces hooks : leurs commits se jugent au push, par le hook avant envoi, qui
-juge la plage qui part, puis en CI. Chacun juge avec les garde-fous de ce
-qu'il juge, l'index ou le commit qui part, et non avec ceux que le dossier
+juge la plage qui part, puis en CI. Chacun juge avec les garde-fous et les
+adaptateurs de ce qu'il juge, l'index ou le commit qui part, et non avec ceux que le dossier
 de travail garde sans les commiter. Les commits de l'humain ne passent
 que par les hooks que git lance.
 

@@ -19,12 +19,15 @@ aussi ; celui-ci n'y était pas, la base n'ayant pas la clé relevée.
 ## Décision
 
 Chaque contexte qu'un hook git juge à une révision (l'index, le dernier
-commit, chaque commit de la plage qui part, la base d'ADR-0115) lit ses
-garde-fous à cette même révision, par `Projet.juge_a`. Une révision sans
+commit, le commit de tête de chaque référence qui part, la base d'ADR-0115)
+lit ses garde-fous et ses adaptateurs à cette même révision, par
+`Projet.juge_a`. Les deux ensemble : l'installeur qui ajoute un langage pose
+son adaptateur, et ses modules « à mesurer » dans les garde-fous ; lus à deux
+endroits, ils se contredisaient, ce que la revue du lot a montré. Une révision sans
 garde-fous garde ceux de l'arbre. Des garde-fous illisibles dans ce qui part
 le font refuser ; illisibles dans l'arbre seul, ils ne comptent plus.
 
-La politique, l'adaptateur et le verrou viennent toujours de l'arbre : ils
+La politique et le verrou viennent toujours de l'arbre : ils
 sont protégés, une mise à jour les y laisse en attendant la réponse de
 l'humain, et le moteur qui juge est celui de l'arbre. La fin de tour et
 `verify` jugent l'arbre, avec ses garde-fous, comme avant.

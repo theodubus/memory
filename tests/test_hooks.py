@@ -1456,6 +1456,30 @@ class TestLesGardeFousDeCeQuiPart(unittest.TestCase):
                 self.assertIn(controle, sortie)
                 self.git("reset", "-q", "--hard", self.distant)
 
+    def test_un_langage_ajoute_dans_l_arbre_ne_fait_pas_refuser_un_commit_sain(self):
+        """La revue de L-0107 : l'installeur pose ensemble l'adaptateur d'un
+        langage et ses modules « à mesurer » dans les garde-fous ; l'un lu
+        dans l'arbre et les autres dans le commit, `mutation.couverture`
+        refusait la demande seule."""
+        (self.racine / "web").mkdir()
+        (self.racine / "web/app.go").write_text("package web\n\nfunc Triple(x int) int {\n\treturn 3 * x\n}\n")
+        self.git("add", "web")
+        self.git("commit", "-qm", "Du Go", "--no-verify")
+        self.git("branch", "-qf", "main", "HEAD")
+        self.distant = self.git("rev-parse", "HEAD").strip()
+        adaptateur = self.racine / ".socle/adapters/go.toml"
+        adaptateur.parent.mkdir(exist_ok=True)
+        shutil.copy(installeur.ADAPTATEURS / "go.toml", adaptateur)
+        projet = config.Projet.charger(self.racine)
+        self.assertEqual([a.nom for a in projet.autres_adaptateurs], ["go"])
+        self.assertEqual(projet.juge_a("HEAD").autres_adaptateurs, [])
+        self.avancer()
+        code, sortie = self.avant_commit()
+        self.assertEqual(code, 0, sortie)
+        self.git("commit", "-qm", "La mémoire seule", "--no-verify")
+        code, sortie = self.avant_push()
+        self.assertEqual(code, 0, sortie)
+
     def test_juge_a_lit_les_garde_fous_de_la_revision(self):
         self.garde_fous.write_text(self.assouplis, encoding="utf-8")
         projet = config.Projet.charger(self.racine)
