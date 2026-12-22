@@ -5,9 +5,10 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0106 (T-0344, B-0493), pas commencé : une session ouverte sans passation
-archive les sessions terminées du projet. Son ADR d'abord, sur les deux
-manques que Théo a fait corriger (J-2026-12-22-H).
+L-0106 (T-0344, B-0493) : une session cloud ouverte sans passation archive
+les sessions terminées du projet (ADR-0159). Écrit et testé ; reste sa
+revue, puis sa livraison. B-0493 se juge à la prochaine session que Théo
+ouvre sans « reprends ».
 
 ## Prochaines étapes
 

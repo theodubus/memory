@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0344 — Au premier tour d'une session cloud ouverte sans passation, les sessions terminées du projet s'archivent
 
-> statut : ouvert · origine : J-2026-12-22-F · besoin : B-0493 · lu : backlog@61a84312
+> statut : fait · origine : J-2026-12-22-F · besoin : B-0493 · lu : backlog@61a84312 · ref : ce commit
 
 La règle de B-0493 : en session cloud, au premier tour qui agit, quand
 aucune passation n'est reprise, l'agent archive les sessions du projet que
@@ -25,5 +25,5 @@ note de version, français et anglais.
 
 ## Fait quand
 
-- [ ] Un test : au premier tour d'une session sans passation, la règle s'imprime, en français et en anglais, avec le dépôt et son adresse
-- [ ] Un test : une session qui reprend une passation ne la reçoit pas en plus des étapes de la garde
+- [x] Un test : au premier tour d'une session sans passation, la règle s'imprime, en français et en anglais, avec le dépôt et son adresse
+- [x] Un test : une session qui reprend une passation ne la reçoit pas en plus des étapes de la garde

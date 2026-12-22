@@ -9,6 +9,7 @@ vrais dépôts git dont l'origine est nue, comme sur GitHub."""
 
 import contextlib
 import io
+import json
 import os
 import re
 import shutil
@@ -21,8 +22,8 @@ import unittest.mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from socle import checks_memory as controles_memoire, cli, config, handoff as passation, hooks, memory as memoire
-from socle import installer as installeur, messages, sessions, state as etat, templates
+from socle import checks_memory as controles_memoire, cli, config, consumption as consommation, handoff as passation
+from socle import hooks, installer as installeur, memory as memoire, messages, sessions, state as etat, templates
 from socle.report import Rapport
 from tests import depots_modeles
 from tests.test_structure import entree, memoire_de
@@ -865,6 +866,96 @@ class TestLaCommande(Depots):
         self.assertIn("Resumption steps:\n" + "\n".join(texte_des_etapes(
             [etape("sa-pull-request", branche="travail"), etape("premier-commit", chemin="memory/handoff.md"),
              etape("prune"), etape("chaine", suite=1)], "en")) + "\n", sortie)
+
+
+class TestLaSessionSansPassation(Depots):
+    """T-0344 (B-0493, ADR-0159) : au premier tour d'une session cloud
+    ouverte sans passation, `socle session-title running` dit d'archiver les
+    sessions terminées du projet, sur sa sortie d'erreur et une seule fois ;
+    une session qui reprend une passation ne le reçoit pas en plus des étapes
+    de la garde."""
+
+    ADRESSE = "https://github.com/o/projet"
+
+    def ouvrir(self) -> Path:
+        """Une session neuve sur un projet dont l'adresse se déduit."""
+        racine = self.clone("neuve")
+        ecrire(racine, ".socle/policy.toml", f'[human]\nrepo_url = "{self.ADRESSE}"\n')
+        return racine
+
+    def nommer(self, racine: Path, statut: str = "running", session: str = "s1", depart: datetime = HEURE,
+               cloud: str = "true") -> tuple[str, str]:
+        """`socle session-title` dans la session `session`, partie à
+        `depart` : sa sortie et sa sortie d'erreur."""
+        configuration = self.dossier / "claude"
+        dossier = consommation.dossier_de_claude_code(racine, configuration)
+        dossier.mkdir(parents=True, exist_ok=True)
+        (dossier / f"{session}.jsonl").write_text(json.dumps({"timestamp": depart.isoformat()}) + "\n",
+                                                  encoding="utf-8")
+        sortie, erreur = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": cloud, "CLAUDE_CODE_SESSION_ID": session,
+                                                   "CLAUDE_CONFIG_DIR": str(configuration)}), \
+                contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(erreur):
+            self.assertEqual(cli.main(["--root", str(racine), "session-title", statut, "essai", "--tz", "UTC"]), 0)
+        return sortie.getvalue(), erreur.getvalue()
+
+    def test_sans_passation_la_regle_s_imprime_une_fois_avec_le_depot_et_son_adresse(self):
+        neuve = self.ouvrir()
+        sortie, erreur = self.nommer(neuve)
+        self.assertEqual(sortie, "▶️ 24/11 10h05 · projet · L-0001 · essai\n")
+        for morceau in ("cette session n'a repris aucune passation",
+                        "les sessions terminées du projet projet (`archive_session`)",
+                        "seulement celles dont `status_bucket` est `completed`, sans travail non poussé "
+                        "(`unpushed_work`), qu'aucune tâche programmée ne vise (`list_triggers`)",
+                        f"chacune une fois {self.ADRESSE} lue dans ses sources",
+                        "Une session `blocked` ou `review_ready` reste",
+                        "Le récap nomme celles qu'elle a archivées."):
+            with self.subTest(morceau=morceau):
+                self.assertIn(morceau, erreur)
+        # Une fois par session : le nom posé à la fin d'un tour ne la redit pas.
+        self.assertEqual(self.nommer(neuve), (sortie, ""))
+        self.assertIn("aucune passation", self.nommer(neuve, session="s2")[1])
+
+    def test_la_regle_en_anglais(self):
+        """`archivage_sans_passation`, dans la langue des messages ; sans
+        identifiant de session, rien ne dit qu'elle l'a déjà reçue."""
+        projet = self.projet(self.ouvrir())
+        for _ in range(2):
+            with messages.dans("en"):
+                texte = passation.archivage_sans_passation(projet, {"CLAUDE_CODE_REMOTE": "true"})
+            for morceau in ("this session took over no handoff", "the finished sessions of the project projet",
+                            "only those whose `status_bucket` is `completed`, without unpushed work",
+                            f"each once {self.ADRESSE} is read in its sources",
+                            "A `blocked` or `review_ready` session stays", "The recap names those it archived."):
+                with self.subTest(morceau=morceau):
+                    self.assertIn(morceau, texte)
+
+    def test_hors_du_cloud_sous_un_autre_statut_ou_sans_adresse_elle_se_tait(self):
+        neuve = self.ouvrir()
+        self.assertEqual(self.nommer(neuve, cloud="")[1], "")
+        for statut in ("scheduled", "yours", "done"):
+            with self.subTest(statut=statut):
+                self.assertEqual(self.nommer(neuve, statut)[1], "")
+        self.assertEqual(self.nommer(self.partante)[1], "")
+        # Aucun de ces silences ne compte pour la fois où elle se dit.
+        self.assertIn("aucune passation", self.nommer(neuve)[1])
+
+    def test_la_session_qui_reprend_une_passation_ne_la_recoit_pas(self):
+        """Avant le premier commit, la passation attend ; après, la session
+        vient de la retirer. Une session ouverte plus tard la reçoit."""
+        self.passer()
+        neuve = self.ouvrir()
+        self.assertEqual(self.nommer(neuve, depart=PASSEE)[1], "")
+        self.reprendre("suite", date=APRES)
+        git(neuve, "fetch", "-q", "--prune", "origin")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE)[1], "")
+        self.assertIn("aucune passation", self.nommer(neuve, session="s2", depart=APRES + timedelta(hours=1))[1])
+
+    def test_une_passation_caduque_que_la_garde_refuse_n_attend_pas(self):
+        self.passer()
+        commiter(self.partante, "après elle", {"app.py": "print('encore')\n"}, date=APRES)
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.assertIn("aucune passation", self.nommer(self.ouvrir(), depart=PASSEE)[1])
 
 
 class TestLaPassationCaduque(Depots):
