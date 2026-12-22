@@ -14,3 +14,5 @@ demande à Théo, qui ne retient pas la publication.
 ### Passe 1 — 2026-12-22
 
 Commits : bdc46bb2..120eea89
+- Bloquant : deux tests du lot échouaient dans la CI de l'atelier, qui pose `SOCLE_AUTOTEST_ENSUITE` autour de la suite ; corrigé, leur environnement la retire
+- Ouvre : rien

@@ -10,5 +10,5 @@ exécution en attente quand `cancel-in-progress` est faux.
 
 ## Fait quand
 
-- [ ] Un test : les deux gabarits et `python-versions.yml` groupent par workflow et par référence, et donnent son propre groupe à chaque commit de la branche par défaut
+- [x] Un test : les deux gabarits et `python-versions.yml` groupent par workflow et par référence, et donnent son propre groupe à chaque commit de la branche par défaut
 - [ ] Vu ici, sur une pull request : un second push annule les exécutions du premier, et l'agent fusionne sur la CI du dernier

@@ -50,8 +50,9 @@ class TestAutotestEnCI(unittest.TestCase):
         self.racine = dossier / "projet"
         shutil.copytree(self.modele, self.racine, symlinks=True)
         self.base = git(self.racine, "rev-parse", "main").strip()
-        # La CI de ce dépôt pose les siennes : elles désigneraient sa branche.
-        sans = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
+        # La CI de ce dépôt pose les siennes : elles désigneraient sa branche,
+        # et diraient que l'auto-test suit la suite de tests.
+        sans = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_") and k != autotest.ENSUITE}
         env = mock.patch.dict(os.environ, sans, clear=True)
         env.start()
         self.addCleanup(env.stop)
