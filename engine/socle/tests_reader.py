@@ -113,8 +113,9 @@ def _bloc_expression(lignes: list[str], i: int, debut: str, litteraux: str = LIT
     ce qui suit le `=` sur sa ligne, puis les lignes suivantes plus indentées
     qu'elle. Tant qu'une accolade ou une parenthèse qu'elle a ouverte reste
     ouverte (`= runTest { … }`), chaque ligne en est, vide ou non, jusqu'à
-    celle qui la ferme (B-0509) ; ouverte jusqu'à la fin du fichier, elle ne
-    compte pas, et ne prend pas les fonctions suivantes. L'adaptateur le dit
+    celle qui la ferme (B-0509) ; jamais fermée jusqu'à la fin du fichier,
+    elle ne compte pas. Dans une classe, l'accolade de la classe peut la
+    fermer, comme pour une fonction à bloc. L'adaptateur le dit
     par `expression_body`, dont le premier groupe est ce début du corps."""
     marge = len(lignes[i]) - len(lignes[i].lstrip())
 

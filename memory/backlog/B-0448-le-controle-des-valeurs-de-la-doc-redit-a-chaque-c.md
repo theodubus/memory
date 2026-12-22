@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0448 — Le contrôle des valeurs de la doc redit à chaque commit et à chaque fin de tour les mêmes 38 avertissements sur d'anciens documents de l'atelier
 
-> statut : ouvert · origine : J-2026-12-15-E · lu : backlog@93ab1a96 · réserve : constat de l'atelier seul, les projets n'ayant pas ces documents ; jusqu'aux relevés d'après la mise à jour des pilotes (D-0284), que Théo relance le 21 décembre (D-0337) · trié : L-0096
+> statut : ouvert · origine : J-2026-12-15-E · lu : backlog@93ab1a96 · réserve : constat de l'atelier seul, les projets n'ayant pas ces documents ; revient si ces lignes relues coûtent une gêne mesurée · trié : L-0112
 
 Vu pendant L-0080 : chaque commit et chaque fin de tour de l'atelier
 imprime les mêmes 38 avertissements de `docs.valeurs`, des « 0.2.0 »

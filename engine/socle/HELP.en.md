@@ -535,7 +535,8 @@ protected file, and a file that is cited, itself or its folder, by an
 approved request whose approved change is not committed yet, or by a
 pending one already pushed, on any branch: never pushed, you could not
 read it, and the agent may undo what it cites, such as an update that
-cannot leave. To correct a request whose files are already committed but
+cannot leave, except in a repository with no known remote branch or for a
+private request. To correct a request whose files are already committed but
 not pushed, it undoes that commit (`git reset --soft HEAD~1`, then `git
 restore --staged .`, which only touches the index), corrects and pushes
 the request, then commits the files again. A folder that is only one word of a text copied between backticks, an

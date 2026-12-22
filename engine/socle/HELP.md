@@ -547,7 +547,8 @@ shell, des chemins lus dans un fichier, une variable ou un préfixe devant
 cite, lui ou son dossier, une demande validée dont ce qu'elle approuve
 n'est pas commité, ou en attente et déjà poussée, sur n'importe quelle
 branche : jamais poussée, vous n'avez pas pu la lire, et l'agent peut
-défaire ce qu'elle cite, comme une mise à jour qui ne part pas. Pour
+défaire ce qu'elle cite, comme une mise à jour qui ne part pas, sauf dans
+un dépôt sans branche distante connue ou pour une demande privée. Pour
 corriger une demande dont les fichiers sont déjà commités sans être
 poussés, il défait ce commit (`git reset --soft HEAD~1`, puis `git restore
 --staged .`, qui ne touche que l'index), corrige et pousse la demande,
