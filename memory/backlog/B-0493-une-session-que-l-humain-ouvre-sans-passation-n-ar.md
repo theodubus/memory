@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0493 — Une session que l'humain ouvre sans passation n'archive pas les sessions finies du projet : celle d'avant reste dans sa liste
 
-> statut : ouvert · origine : J-2026-12-22-F · ref : B-0441, B-0480, C-0036@1dd1e2aa · lu : backlog@d2e98810
+> statut : ouvert · pour : humain · origine : J-2026-12-22-F · ref : B-0441, B-0480, C-0036@1dd1e2aa · lu : backlog@d2e98810
 
 Relevé par Théo le 22 décembre dans l'atelier (J-2026-12-22-F), une gêne
 qu'il nomme lui-même (C-0036@1dd1e2aa) : « Pourquoi ne pas avoir archivé
@@ -9,9 +9,17 @@ la session précédente de memory sur ce compte ».
 
 L'archivage des sessions finies (B-0441, B-0469, B-0480) ne vit que dans
 les étapes que la garde imprime quand une session reprend une passation.
-Une session finie qui n'en laisse pas, parce qu'elle n'attend plus qu'un
-message de l'humain, reste dans sa liste : la session qu'il ouvre ensuite
-ne lance pas la garde, et n'archive rien.
+La session du 21 décembre était finie et renvoyait Théo vers une session
+neuve (« La suivante triera tes comptes rendus »), sans passation
+(J-2026-12-22-H, qui corrige J-2026-12-22-F). Deux manques :
+
+1. la session qui finit : `socle-request` (« Attendre la réponse ») et
+   `socle-batch` (« Changer de session ») ne demandent une passation que
+   pour la réponse à une demande ou à une question, pas quand une session
+   finie renvoie l'humain vers une session neuve ;
+2. la session qui s'ouvre : elle ne lance la garde que sur un premier
+   message qui demande de reprendre. Théo a collé ses comptes rendus : même
+   avec une passation, rien n'aurait été lu, ni archivé.
 
 La règle proposée : au premier tour qui agit d'une session cloud ouverte
 sans passation, les sessions finies du projet s'archivent aux conditions
@@ -20,6 +28,10 @@ Sans passation, rien ne garantit que la session neuve porte la question
 qu'une autre, `blocked`, a posée à l'humain : celle-là reste. Où le dire à
 l'agent se décide dans le lot : `socle-resume` est à deux octets de sa
 marge, et la sortie du démarrage à sa borne.
+
+La correction est livrée (T-0344, ADR-0159). Le geste de Théo : la
+prochaine fois qu'il ouvre une session sans « reprends », ici ou dans un
+projet mis à jour, dire si la session finie d'avant a quitté sa liste.
 
 ## Satisfait quand
 

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0104 — Le pilote neuf : un dépôt installé sans BMAD, sa planification faite à la main
 
-> statut : en cours · origine : D-0051 · ref : D-0198 · lu : backlog@7d1ef046 · après : B-0323 · réserve : le pilote neuf, repris après JA-0006 dans l'ordre du chantier actif (D-0198) · trié : L-0089
+> statut : en cours · origine : D-0051 · ref : D-0198 · lu : backlog@7d1ef046 · après : B-0323 · réserve : sa mise à jour se fait chez JustCook (J-2026-12-22-I), la suite après JA-0006 (D-0198) · trié : L-0106
 
 Le pilote repart d'un dépôt neuf, installé depuis `main` sans BMAD, avec
 le cadrage de Théo (D-0051) ; sa planification se fait d'abord à la main,
@@ -21,6 +21,11 @@ cloud clone le dépôt public `theodubus/socle` sans l'ajouter.
 
 Le 25 novembre, Théo le garde pour plus tard, après la mise à jour de
 chess (D-0198) : il ne se clôt pas avec elle.
+
+Le 22 décembre, Théo veut le mettre à jour (J-2026-12-22-H) : le prompt et
+son essai sur un projet jetable sont dans
+`docs/fabrication/justcook/prompt-mise-a-jour.md`. Son compte rendu, rapporté
+ici, se garde à côté et se trie.
 
 Le 28 novembre, sur D-0242 : le test qui gardait les skills du produit
 sous 8 000 octets est retiré. JustCook, installé le 31 octobre, garde ce
