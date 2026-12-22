@@ -27,6 +27,16 @@ par un script vide :
 Ce que l'essai ne montre pas : l'état réel de JustCook, ses copies
 d'adaptateurs, sa politique, ses étapes Gradle.
 
+## Ce que la session de JustCook a trouvé
+
+Le 22 décembre, elle s'est arrêtée avant l'installeur (J-2026-12-22-I) : le
+`main` de JustCook a encore le socle 0.1.0, et le moteur du 10 novembre n'est
+que sur sa pull request 11, ouverte par une autre session et bloquée par sa
+propre CI. La marche conseillée : partir de la tête de la 11 sur une branche
+neuve, mettre à jour, et ouvrir une pull request qui la remplace. Rejouée de
+même sur un projet jetable, elle passe contre `main` avec une seule demande
+nouvelle.
+
 ## Le prompt
 
 À coller dans une session neuve, ouverte sur JustCook seul.

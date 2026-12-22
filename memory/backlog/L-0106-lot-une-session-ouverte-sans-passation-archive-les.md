@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0106 — Lot — une session ouverte sans passation archive les sessions terminées du projet
 
-> statut : ouvert · origine : J-2026-12-22-G · après : T-0344 · lu : backlog@61a84312
+> statut : en cours · origine : J-2026-12-22-G · après : T-0344 · lu : backlog@61a84312 · utilisation-début : 23 % @ 2026-12-22T11:40:00Z, 39 % @ 2026-12-28T02:00:00Z
 
 Une tâche seule, la dernière gêne de Théo ouverte dans JA-0006 qui ne
 l'attend pas. La mise à jour de chess et de turtle_survival vient après
