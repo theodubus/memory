@@ -5,14 +5,16 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Rien. L-0108 est clos (J-2026-12-22-AA), sa pull request fusionnée par la
-session qui l'a finie.
+Rien : deux réponses de Théo sont attendues.
 
 ## Prochaines étapes
 
-1. L-0108 distribué, Théo met à jour chess, puis turtle_survival, « mets à
-   jour le socle » dans une session de chacun ; la reprise programmée suivante
-   de chess juge B-0492, et la prochaine session qu'il ouvre sans
-   « reprends », B-0493.
-2. JA-0006 clos : la question du socle stable (C-0035@3e1f2526), la revue
-   de cap, puis le découpage des besoins restants.
+1. Les comptes rendus de chess et de turtle_survival, que Théo met à jour, à
+   trier ; la reprise programmée suivante de chess juge B-0492, la prochaine
+   session qu'il ouvre sans passation en attente, B-0493.
+2. B-0500, les numéros de version : sa réponse à la question d'intention
+   (J-2026-12-22-AC), puis la spécification et le code dans le même lot.
+   Alarme et JustCook se mettent à jour après.
+3. JA-0006 clos : la question du socle stable (C-0035@3e1f2526), la revue
+   de cap, puis le découpage des besoins restants ; B-0101 compte
+   davantage avec les projets que Théo veut équiper.
