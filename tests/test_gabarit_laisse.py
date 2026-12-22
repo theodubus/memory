@@ -171,6 +171,28 @@ class TestResteDeGabaritRempli(Depots):
                                    encoding="utf-8")
                 self.assertEqual(len(self.ajout_seul(racine)), 1, (lg, type_))
 
+    def test_un_trou_n_ouvre_pas_la_suite_d_un_texte_deja_ecrit(self):
+        """Une consigne dont seule la source manquait gardait la parole de
+        l'humain : ni le trou laissé, ni le trou rempli ne permettent de la
+        prolonger. De même la fin d'une décision, et un fait."""
+        for type_, trou, fin in (("C", "<J-… ou D-… où la parole de l'humain est consignée>",
+                                  "<le texte exact de l'humain, mot pour mot>"),
+                                 ("ADR", "<ce qui oblige à décider>", "<ce que ça change, et comment le défaire>"),
+                                 ("F", "<d'où vient ce fait>", "<le fait, et ce qui le prouverait>")):
+            racine = self.depot("fr")
+            fichier = self.fichier_de(racine, self.creer(racine, type_))
+            for autre in demandes.TROU.findall(langue.SQUELETTES["fr"][type_]):
+                if autre != trou:
+                    self.changer(fichier, autre, "Le texte écrit.")
+            self.commiter(racine)
+            bon = fichier.read_text(encoding="utf-8")
+            for rempli in (trou, "fichier:app.py"):
+                for ajout in ("\n> « Sauf si la CI est verte. »\n", "\nFinalement, non.\n", "\n\nFinalement, non.\n"):
+                    fichier.write_text(bon.replace(trou, rempli).rstrip() + ajout, encoding="utf-8")
+                    self.assertEqual(len(self.ajout_seul(racine)), 1, (type_, rempli, ajout))
+            fichier.write_text(bon.replace(trou, "fichier:app.py"), encoding="utf-8")
+            self.assertEqual(self.ajout_seul(racine), [], type_)
+
     def test_une_section_ecrite_a_cote_d_un_trou_ne_se_reecrit_pas(self):
         racine = self.depot("fr")
         fichier = self.fichier_de(racine, self.creer(racine, "ADR"))

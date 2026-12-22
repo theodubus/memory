@@ -17,7 +17,8 @@ L'ajout seul protège ce que quelqu'un a écrit ; un trou n'est la parole de
 personne. Dans une entrée que la base a encore avec un paragraphe ou un champ
 du gabarit de son type, ce reste peut se remplacer ou se retirer. Tout autre
 paragraphe, le titre compris, doit s'y retrouver tel quel, à sa place, et
-rien ne s'insère entre deux paragraphes écrits.
+rien ne s'insère entre deux paragraphes écrits, ni à leur suite, sauf au
+journal, qui le permettait déjà.
 
 Ce que cela laisse passer : du texte neuf là où était le trou, dans une
 entrée ancienne. Ce que cela n'ouvre pas : réécrire, effacer ou déplacer un

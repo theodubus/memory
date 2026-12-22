@@ -13,3 +13,5 @@ mise à jour, la 0.3.0.
 ### Passe 1 — 2026-12-22
 
 Commits : c1e14218..61a62eea
+- Bloquant : le trou laissé ou rempli ouvrait la suite d'une décision, d'une consigne ou d'un fait déjà écrits
+- Ouvre : rien

@@ -1524,8 +1524,8 @@ def _seulement_rempli(a: memoire.Entree, b: memoire.Entree) -> bool:
     `b` n'a fait que le remplacer, ou le retirer : un trou n'est la parole de
     personne, et l'ajout seul interdisait de corriger ce que
     `memoire.gabarit` refuse sur une branche déjà poussée (ADR-0165). Tout ce
-    qui était écrit d'autre y est encore, à sa place ; à la suite, un ajout
-    reste permis."""
+    qui était écrit d'autre y est encore, à sa place. Rien ne s'y ajoute, hors
+    du trou, sauf à la suite d'une entrée du journal, comme sans trou."""
     paragraphes, trous = _gabarits().get(a.type, (frozenset(), frozenset()))
     motif, reste = "", False
     for i, bloc in enumerate(re.split(r"\n\s*\n", _norm(a.texte))):
@@ -1537,7 +1537,8 @@ def _seulement_rempli(a: memoire.Entree, b: memoire.Entree) -> bool:
             if trou in bloc:
                 ecrit, reste = ecrit.replace(re.escape(trou), r"[^\n]+"), True
         motif += (r"\n\n" if i else "") + ecrit
-    return reste and re.fullmatch(motif + r"(?:\n.*)?", re.sub(r"\n\s*\n", "\n\n", _norm(b.texte)), re.S) is not None
+    suite = r"(?:\n.*)?" if a.type == "J" else ""
+    return reste and re.fullmatch(motif + suite, re.sub(r"\n\s*\n", "\n\n", _norm(b.texte)), re.S) is not None
 
 
 def _seulement_ajouts(avant: str, apres: str) -> bool:
