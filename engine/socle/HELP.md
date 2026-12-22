@@ -544,8 +544,14 @@ chemin protégé que git ne suit pas. Le reste lui est refusé : un autre
 commit, avec ou sans `--`, un dossier entier, un motif ou une variable du
 shell, des chemins lus dans un fichier, une variable ou un préfixe devant
 `git`, une redirection vers un autre fichier protégé, et un fichier que
-cite, lui ou son dossier, une demande en attente ou validée dont ce
-qu'elle approuve n'est pas commité ; un dossier qui n'est qu'un mot d'un
+cite, lui ou son dossier, une demande validée dont ce qu'elle approuve
+n'est pas commité, ou en attente et déjà poussée, sur n'importe quelle
+branche : jamais poussée, vous n'avez pas pu la lire, et l'agent peut
+défaire ce qu'elle cite, comme une mise à jour qui ne part pas. Pour
+corriger une demande dont les fichiers sont déjà commités sans être
+poussés, il défait ce commit (`git reset --soft HEAD~1`, puis `git restore
+--staged .`, qui ne touche que l'index), corrige et pousse la demande,
+puis recommite les fichiers. Un dossier qui n'est qu'un mot d'un
 texte recopié entre accents graves, une valeur attendue ou une sortie,
 n'y est pas cité. Le risque accepté : effacer une
 modification de l'humain dans l'arbre de travail qu'il n'a ni commitée ni

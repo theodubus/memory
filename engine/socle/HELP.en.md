@@ -531,9 +531,14 @@ or `rm <path>` for a file that appeared under a protected path and that
 git does not track. Anything else is refused to it: another commit, with
 or without `--`, a whole folder, a shell pattern or variable, paths read
 from a file, a variable or a prefix before `git`, a redirection to another
-protected file, and a file that is cited, itself or its folder, by a
-request pending or approved whose approved change is not committed yet; a
-folder that is only one word of a text copied between backticks, an
+protected file, and a file that is cited, itself or its folder, by an
+approved request whose approved change is not committed yet, or by a
+pending one already pushed, on any branch: never pushed, you could not
+read it, and the agent may undo what it cites, such as an update that
+cannot leave. To correct a request whose files are already committed but
+not pushed, it undoes that commit (`git reset --soft HEAD~1`, then `git
+restore --staged .`, which only touches the index), corrects and pushes
+the request, then commits the files again. A folder that is only one word of a text copied between backticks, an
 expected value or an output, is not cited there. The accepted risk: erasing a change of the human in the working tree that
 they neither committed nor submitted in a request. A path the shell
 writes, the hook expands, as best it can, as the shell would (variables,

@@ -515,6 +515,16 @@ def statut_valide_ajoute(rel: str, avant: str | None, apres: str, projet) -> str
 ECRIVAINS = {"rm", "mv", "truncate", "chmod", "chown", "touch", "unlink", "shred", "tee"}
 
 
+def _restaure_l_index_seul(sous: str, reste: list[str]) -> bool:
+    """`git restore --staged <chemins>` : il ne remet que l'index au dernier
+    commit, comme `git reset -- <chemins>`, et n'écrit aucun fichier. Refusé
+    comme une écriture, il empêchait de défaire un commit local pour en
+    corriger la demande (B-0503). Toute autre option se juge comme avant."""
+    options = commandes.options_et_arguments(reste)[0]
+    return sous == "restore" and bool({"--staged", "-S"} & set(options)) and \
+        set(options) <= {"--staged", "-S", "--source=HEAD", "-q", "--quiet"}
+
+
 def ecrits(c: commandes.Commande) -> list[str]:
     """Les chemins qu'une commande simple écrit, rapportés au dossier de
     départ : ses redirections, les arguments de `rm`, `mv`, `touch`…, la
@@ -550,7 +560,7 @@ def ecrits_bruts(c: commandes.Commande) -> list[str]:
         res += [a[3:] for a in c.argv[1:] if a.startswith("of=")]
     elif nom == "git":
         sous, reste = commandes.git_sous_commande(c.argv)
-        if sous in ("rm", "mv", "restore", "clean"):
+        if sous in ("rm", "mv", "restore", "clean") and not _restaure_l_index_seul(sous, reste):
             res += commandes.options_et_arguments(reste)[1]
         elif sous == "checkout" and "--" in reste:
             res += reste[reste.index("--") + 1:]
@@ -1796,11 +1806,28 @@ def _cite_chemin(texte: str, rel: str) -> bool:
     return False
 
 
+def _jamais_poussee(racine: Path, chemin: str) -> bool:
+    """La demande `chemin` n'est dans aucun commit de l'origine, à l'état de
+    sa dernière lecture : l'humain n'a pas pu y lire ce qu'elle cite. Faux
+    dans le doute : un dépôt sans branche distante connue, où l'humain lit
+    l'arbre de travail, et une demande privée, que l'origine publique ne
+    porte jamais."""
+    if memoire.est_prive(chemin):
+        return False
+    try:
+        return bool(outils.git(racine, "for-each-ref", "--count=1", "--format=%(refname)", "refs/remotes").strip()) \
+            and not outils.git(racine, "log", "-1", "--format=%H", "--remotes", "--", chemin).strip()
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return False
+
+
 def _demande_qui_epargne(projet: config.Projet, rel: str):
     """La demande qui cite `rel`, ou un dossier qui le contient, et dont ce
     qu'elle approuve n'est pas encore commité : en attente, ou validée quand
     sa réponse n'est pas dans `HEAD` ou que l'empreinte du fichier présent
-    est celle qu'elle cite."""
+    est celle qu'elle cite. Une demande en attente que l'origine n'a jamais
+    eue n'épargne rien : l'humain n'a pas pu la lire, et une mise à jour que
+    l'agent ne peut pas pousser doit pouvoir se défaire (B-0503)."""
     from socle import fingerprint as empreinte
 
     racine = projet.racine
@@ -1810,6 +1837,8 @@ def _demande_qui_epargne(projet: config.Projet, rel: str):
         if not d.id or d.entree is None or "retiree" in d.entree.meta or not _cite_chemin(d.texte, rel):
             continue
         if d.reponse is None:
+            if _jamais_poussee(racine, d.chemin):
+                continue
             return d
         if d.validee and ((actuelle and actuelle in d.texte) or not d.chemin_reponse or outils.git(
                 racine, "cat-file", "-t", f"HEAD:{d.chemin_reponse}", check=False).strip() != "blob"):
@@ -1844,7 +1873,7 @@ def remise_en_etat(projet: config.Projet, c: commandes.Commande, texte: str = ""
 
     if c.programme == "git":
         sous, reste = commandes.git_sous_commande(c.argv)
-        if sous not in ("restore", "checkout"):
+        if sous not in ("restore", "checkout") or _restaure_l_index_seul(sous, reste):
             return None
         if any(o.startswith(("--pathspec-from-file", "--pathspec-file-nul")) for o in reste):
             return refus([], trad("chemins lus dans un fichier"))

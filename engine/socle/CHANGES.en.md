@@ -59,6 +59,18 @@ nor the failing checks change. The commit, the push and the CI still refuse.
 
 To do: nothing.
 
+## 2026-12-22-m — An update the agent cannot push can be undone
+
+The hook kept from any restoring the files that a pending request cites, even
+one never pushed: an update whose push was refused could neither move forward
+nor be undone. A request the origin has never had no longer keeps them; pushed,
+or answered, it does. Claude Code's settings remain the human's: an update that
+changed them is not wholly undone without them. And `git restore --staged`,
+which only restores the index, is no longer taken for a write: a local commit is
+undone that way to correct its request.
+
+To do: nothing.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — The update of the socle ends with its whole report, in a single block

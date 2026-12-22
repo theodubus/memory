@@ -62,6 +62,18 @@ refusent toujours.
 
 À faire : rien.
 
+## 2026-12-22-m — Une mise à jour que l'agent ne peut pas pousser se défait
+
+Le hook gardait de toute remise en état les fichiers que cite une demande en
+attente, même jamais poussée : une mise à jour dont le push était refusé ne
+pouvait plus ni avancer ni se défaire. Une demande que l'origine n'a jamais eue
+ne les garde plus ; poussée, ou répondue, si. Les réglages de Claude Code restent
+à l'humain : une mise à jour qui les a changés ne se défait pas en entier sans
+lui. Et `git restore --staged`, qui ne remet que l'index, n'est plus pris pour
+une écriture : un commit local se défait ainsi pour en corriger la demande.
+
+À faire : rien.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc
