@@ -5,10 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Rien. L-0110 et L-0111 sont clos, publiés en 0.3.1 à la fusion de leur pull
-request : la seule commande de fusion que la politique permet à l'agent,
-autorisée d'avance par l'installeur (ADR-0166) ; le skill de mise à jour, qui
-finit par son compte rendu d'un bloc.
+Rien. La 0.3.1 est publiée (L-0110, L-0111). La suite est la 0.3.2, que Théo
+veut enchaîner ; ses projets se mettront à jour à ce moment-là.
 
 ## Prochaines étapes
 
