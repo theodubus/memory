@@ -14,6 +14,19 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-22-b — A scheduled resumption also archives the previous session when it was waiting for the human's answer
+
+At a scheduled resumption, the step of the chain archives only the
+sessions the platform calls `completed`. A session that scheduled the next
+one while leaving a question to the human is `blocked`, another sometimes
+`review_ready`: they stayed in their list at every resumption. The next
+step, which archives the finished sessions of the project, already took
+them, but its text read as reserved for a broken chain. It now names them.
+A session that is working, that a scheduled task targets or that has
+unpushed work stays.
+
+To do: nothing; the next resumption applies the step.
+
 ## 2026-12-22-a — `socle prune-branches` leaves the branch of a pull request not merged yet
 
 When a session takes over another's work, its pushed branch contains the

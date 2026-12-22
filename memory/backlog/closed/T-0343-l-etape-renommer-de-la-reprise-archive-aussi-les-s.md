@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0343 — L'étape `renommer` de la reprise archive aussi les sessions finies que l'étape de la chaîne a laissées, `blocked` ou `review_ready`
 
-> statut : ouvert · origine : J-2026-12-22-D · besoin : B-0492 · ref : ADR-0158 · lu : backlog@5abda950
+> statut : fait · origine : J-2026-12-22-D · besoin : B-0492 · ref : ADR-0158, ce commit · lu : backlog@5abda950
 
 Le texte de l'étape `renommer`, dans `engine/socle/templates/handoff-steps.md`
 et sa traduction : le balayage qui archive nomme aussi les sessions que
@@ -12,4 +12,4 @@ changée. Le guide et la note de version, français et anglais.
 
 ## Fait quand
 
-- [ ] Un test lit dans l'étape `renommer`, en français et en anglais, les sessions `blocked` et `review_ready` que la chaîne a laissées ; il échoue sur le gabarit d'avant
+- [x] Un test lit dans l'étape `renommer`, en français et en anglais, les sessions `blocked` et `review_ready` que la chaîne a laissées ; il échoue sur le gabarit d'avant

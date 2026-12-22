@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0492 — Chez chess, la session d'avant reste non archivée à chaque reprise programmée
 
-> statut : ouvert · origine : J-2026-12-22-A · ref : J-2026-12-22-D, B-0441, B-0469, B-0480, C-0036@1dd1e2aa · lu : backlog@6a3dfe0a
+> statut : ouvert · pour : humain · origine : J-2026-12-22-A · ref : J-2026-12-22-D, B-0441, B-0469, B-0480, C-0036@1dd1e2aa · lu : backlog@6a3dfe0a
 
 Le retour de chess du 22 décembre
 (`docs/fabrication/chess/mise-a-jour-2026-12-22.md`) : « la session d'avant
@@ -24,6 +24,11 @@ encore, qui a du travail non poussé ou qu'une tâche programmée vise ; un
 appel d'archivage peut aussi échouer. Laquelle de ces raisons joue chez
 chess, son compte rendu ne le dit pas, et ses sessions ne se voient pas
 depuis l'atelier.
+
+La correction est livrée (T-0343, ADR-0158). Le geste de Théo, une fois
+sa pull request fusionnée : écrire « mets à jour le socle » dans une
+session de chess, puis rapporter ici si, à la reprise programmée qui suit,
+la session d'avant a quitté sa liste.
 
 ## Satisfait quand
 

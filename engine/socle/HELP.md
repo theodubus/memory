@@ -408,7 +408,10 @@ Une session réveillée par sa passation programmée archive les sessions
 terminées qui l'ont précédée dans la chaîne : votre liste garde la
 session finie juste avant une session programmée. Quand vous demandez
 vous-même la reprise (« reprends »), la session neuve archive la chaîne
-qui a écrit la passation, celle qui attendait votre geste comprise.
+qui a écrit la passation, celle qui attendait votre geste comprise. Dans
+les deux cas, elle archive ensuite les autres sessions finies du projet,
+même si une question vous y attendait : la session qui reprend vous la
+redonne.
 
 Un prototype qu'on ne compte pas fusionner se fait sur une branche
 jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
