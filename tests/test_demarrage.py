@@ -21,7 +21,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from socle import config, hooks, installer as installeur, state as etat, utils as outils, verification
+from socle import config, hooks, installer as installeur, memory as memoire, state as etat, utils as outils
+from socle import verification
 from socle.checks_ratchet import assouplissements
 from tests import depots_modeles
 from tests.test_bascule import MOTEUR, git
@@ -179,6 +180,26 @@ class Demarrage(unittest.TestCase):
         self.assertNotIn("ADR-", premiers)
         self.assertLess(sortie.index("--- memory/active.md ---"), sortie.index("--- memory/canonical.md"))
         self.assertLess(sortie.index("--- memory/canonical.md"), sortie.index("dernières décisions sur 40"))
+
+    def test_la_derniere_entree_du_journal_au_dela_de_la_vingt_sixieme_du_jour(self):
+        """B-0510, vu chez JustCook et à l'atelier : les identifiants triés
+        comme du texte, l'état donnait `Z` pour dernière après `AD`."""
+        journal = self.racine / "memory/journal"
+        journal.mkdir(exist_ok=True)
+
+        def derniere(jour: str, lettres: list[str]) -> str:
+            (journal / f"{jour[:7]}.md").write_text(
+                f"<!-- socle: couche=journal zone=publique -->\n# Journal — {jour[:7]}\n" + "".join(
+                    f"\n## J-{jour}-{l} — Une étape\n\n> ref : fichier:calc.py\n\nFait.\n" for l in lettres))
+            return re.search(r"journal : .*dernière (\S+)", self.sortie())[1]
+
+        # Après l'entrée que l'installeur date du jour où le test tourne.
+        self.assertEqual(derniere("2099-10-15", ["Z", "AA", "AD"]), "J-2099-10-15-AD")
+        self.assertEqual(derniere("2099-11-16", ["A"]), "J-2099-11-16-A")
+        # Une entrée privée se range à sa date, parmi les publiques.
+        privee = "P" + "J-2026-10-16-A"
+        self.assertEqual(sorted([privee, "J-2026-10-15-AD", "J-2026-10-15-Z"], key=memoire.rang_au_journal),
+                         ["J-2026-10-15-Z", "J-2026-10-15-AD", privee])
 
     def test_une_demande_en_attente_ne_compte_pas_deux_fois(self):
         sortie = self.sortie()

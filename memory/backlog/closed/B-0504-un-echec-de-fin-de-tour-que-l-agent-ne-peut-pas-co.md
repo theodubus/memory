@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0504 — Un échec de fin de tour que l'agent ne peut pas corriger, déjà dit à l'humain, bloque encore la fin des tours suivants
 
-> statut : ouvert · origine : J-2026-12-22-AJ · lu : backlog@b716951d
+> statut : fait · origine : J-2026-12-22-AJ · lu : backlog@b716951d · ref : ce commit
 
 Vu chez turtle_survival le 22 décembre
 (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-22-faite.md`, gêne 3) :
@@ -26,4 +26,4 @@ bloque comme avant : l'agent garde sa chance de corriger.
 
 ## Satisfait quand
 
-- [ ] Une session qui attend l'humain sur un échec qu'elle ne peut pas corriger ne lui répète plus son message à chaque tour
+- [x] Une session qui attend l'humain sur un échec qu'elle ne peut pas corriger ne lui répète plus son message à chaque tour

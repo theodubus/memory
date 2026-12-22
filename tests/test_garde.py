@@ -1452,6 +1452,75 @@ class TestGarde(unittest.TestCase):
         self.assertIn("est cité par la demande D-0001, en attente", self.raison(remise))
         self.assertEqual(self.decide(*B(f"{G} checkout HEAD -- .github/CODEOWNERS")), "passe")
 
+    def git_du_projet(self, *args: str) -> str:
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@t"}
+        return subprocess.run(["git", *args], cwd=self.racine, check=True, env=env, capture_output=True,
+                              text=True).stdout.strip()
+
+    def test_remise_en_etat_sous_une_demande_que_l_origine_n_a_jamais_eue(self):
+        """B-0503, vu chez turtle_survival : la mise à jour posée, le push de
+        sa demande refusé, plus rien ne pouvait avancer ni se défaire. Une
+        demande en attente jamais poussée, que l'humain n'a pas pu lire,
+        n'épargne plus ses fichiers ; poussée, sur n'importe quelle branche,
+        ou répondue, si."""
+        remise = f"{G} checkout HEAD -- .socle/policy.toml"
+        apparu = self.racine / ".socle/git-hooks/post-merge"
+        apparu.write_text("#!/bin/sh\n")
+        self.addCleanup(apparu.unlink, missing_ok=True)
+        d = self.demande("D-0001-politique", "`.socle/policy.toml` et `.socle/git-hooks/post-merge`")
+        rel = str(d.relative_to(self.racine))
+        # Sans branche distante connue, l'humain lit l'arbre : rien ne change.
+        self.assertFalse(hooks._jamais_poussee(self.racine, rel))
+        self.assertIn("D-0001", self.raison(remise))
+        self.git_du_projet("update-ref", "refs/remotes/origin/travail", "HEAD")
+        self.addCleanup(self.git_du_projet, "update-ref", "-d", "refs/remotes/origin/travail")
+        self.assertTrue(hooks._jamais_poussee(self.racine, rel))
+        for commande in (remise, f"{G} restore --source=HEAD --staged --worktree -- .socle/policy.toml",
+                         "rm .socle/git-hooks/post-merge"):
+            with self.subTest(commande):
+                self.assertEqual(self.decide(*B(commande)), "passe")
+        # Les réglages de Claude Code restent à l'humain (D-0099).
+        self.assertIn("les réglages de Claude Code commandent ses hooks",
+                      self.raison(f"{G} checkout HEAD -- .claude/settings.json"))
+        # Une demande privée n'est jamais sur l'origine publique.
+        self.assertFalse(hooks._jamais_poussee(self.racine, "memory/private/requests/PD-0001-x.md"))
+        # Répondue sans être poussée : l'humain l'a lue dans la conversation.
+        reponse = self.racine / "memory/requests/D-0001-politique.answer.toml"
+        reponse.write_text('reponse = "valider"\npar = "Théo"\n')
+        self.addCleanup(reponse.unlink, missing_ok=True)
+        self.assertIn("D-0001", self.raison(remise))
+        reponse.unlink()
+        # Poussée sur une autre branche que la courante.
+        self.git_du_projet("add", "--", rel)
+        commit = self.git_du_projet("commit-tree", self.git_du_projet("write-tree"), "-p", "HEAD", "-m", "D-0001")
+        self.git_du_projet("rm", "-q", "--cached", "--", rel)
+        self.git_du_projet("update-ref", "refs/remotes/origin/autre", commit)
+        self.addCleanup(self.git_du_projet, "update-ref", "-d", "refs/remotes/origin/autre")
+        self.assertFalse(hooks._jamais_poussee(self.racine, rel))
+        self.assertIn("est cité par la demande D-0001, en attente", self.raison(remise))
+        self.assertEqual(self.decide(*B("rm .socle/git-hooks/post-merge")), "refus")
+
+    def test_l_index_seul_se_remet_au_dernier_commit(self):
+        """B-0503, vu chez JustCook : défaire un commit local des fichiers
+        protégés, pour en corriger la demande, passait par `git restore
+        --staged`, refusé comme une écriture. Il ne touche que l'index, comme
+        `git reset -- <chemins>`, qui passait ; ce qui écrit l'arbre se juge
+        comme avant."""
+        self.demande("D-0001-politique", "`.socle/policy.toml`")
+        for commande in (f"{G} reset -q --soft HEAD~1 && {G} restore --staged . && {G} status --short | wc -l",
+                         f"{G} restore --staged -- .socle/policy.toml", f"{G} restore -S .socle",
+                         f"{G} restore -q --source=HEAD --staged .", f"{G} restore --staged .claude/settings.json"):
+            with self.subTest(commande):
+                self.assertEqual(self.decide(*B(commande)), "passe")
+        for commande in (f"{G} restore -S -W -- .socle/policy.toml", f"{G} restore -SW .socle/policy.toml",
+                         f"{G} restore --staged --worktree .", f"{G} restore --staged --work .", f"{G} restore .",
+                         f"{G} restore --staged --source=HEAD~1 .", f"{G} restore --staged . > .socle/policy.toml",
+                         f"{G} restore -S -W .claude/settings.json",
+                         f"{G} restore --staged --pathspec-from-file=/tmp/chemins.txt"):
+            with self.subTest(commande):
+                self.assertEqual(self.decide(*B(commande)), "refus")
+
     def test_remise_en_etat_d_un_fichier_dont_une_demande_cite_le_dossier(self):
         """La revue de B-0165 : une demande qui cite le dossier épargne ses
         fichiers ; un autre chemin qui commence comme lui, non."""

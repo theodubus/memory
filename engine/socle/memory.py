@@ -664,6 +664,16 @@ def prochain_libre(type_: str, pris: set[str], prive: bool = False, date: str | 
     return f"{prefixe}{n:04d}"
 
 
+def rang_au_journal(ident: str) -> tuple[str, int, str]:
+    """Où se range une entrée du journal, publique ou privée : par sa date,
+    puis par sa lettre dans l'ordre où `_lettres` les donne, `Z` avant `AA`.
+    Triés comme du texte, les identifiants mettaient `Z` après `AD` : dès la
+    vingt-septième entrée d'une journée, l'état donnait celle du matin pour
+    la dernière (B-0510)."""
+    date, _, lettre = ident.lstrip("P")[2:].rpartition("-")
+    return date, len(lettre), lettre
+
+
 def _lettres():
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     yield from alphabet

@@ -16,6 +16,12 @@ La documentation de Claude Code range cette fusion parmi les blocages par
 défaut de ce mode, et dit qu'une règle d'autorisation étroite y reste en
 vigueur (J-2026-12-22-O@f7430f8d) : lu, jamais vu marcher.
 
+La règle est livrée (ADR-0166). Première fusion avec elle, en session cloud et en
+mode automatique, celle de la 0.3.1 : Claude Code n'a rien demandé à Théo
+(J-2026-12-22-AO). Le blocage n'était pas systématique avant elle : la fusion
+suivante de l'atelier, ou d'un projet qui l'a reçue, clôt le besoin si elle ne
+demande rien non plus.
+
 ## Modèle de menace
 
 La règle ne lève que la demande de Claude Code, pour la seule commande de

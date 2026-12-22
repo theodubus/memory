@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0503 — Une mise à jour que l'agent ne peut pas pousser ne se défait pas non plus : la demande qui cite ses fichiers les épargne, même jamais poussée
 
-> statut : ouvert · origine : J-2026-12-22-AJ · lu : backlog@b716951d
+> statut : fait · origine : J-2026-12-22-AJ · lu : backlog@b716951d · ref : ce commit
 
 Vu chez turtle_survival le 22 décembre
 (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-22-faite.md`, gêne 2) :
@@ -15,6 +15,14 @@ le même refus le même jour. La contradiction des deux contrôles est corrigée
 D-0098 garde les fichiers qu'une demande en attente cite, parce que l'humain
 doit pouvoir les y lire. D'une demande jamais poussée, il n'a rien pu lire.
 
+JustCook, le même soir, a buté sur le cas voisin
+(`docs/fabrication/justcook/mise-a-jour-2026-12-22-soir.md`, refus 2 et 3) : la
+demande était poussée, le commit des fichiers protégés ne l'était pas. Défaire
+ce commit local pour corriger d'abord la demande est refusé, et la demande
+corrigée ne couvre plus les fichiers tant qu'elle n'est pas poussée. T-0356 ne le
+couvre pas ; à trancher dans le lot, sans rouvrir ce qu'une demande poussée
+protège.
+
 ## Modèle de menace
 
 La remise ne lève que le refus dû à une demande que l'origine n'a pas, à
@@ -27,4 +35,9 @@ défait donc pas en entier. À trancher dans la tâche.
 
 ## Satisfait quand
 
-- [ ] Une mise à jour dont la demande n'est jamais partie se défait par l'agent, sans geste de l'humain
+- [x] Une mise à jour dont la demande n'est jamais partie se défait par l'agent, sans geste de l'humain
+
+Ce qui est tenu (ADR-0167) : elle se défait par les formes de remise que
+l'agent a déjà, fichier par fichier. Ce qui ne l'est pas, tranché par Théo
+(D-0099) : les réglages de Claude Code, qu'une mise à jour change rarement ;
+celle-là demande encore son geste pour ce seul fichier.

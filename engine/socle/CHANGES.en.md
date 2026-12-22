@@ -19,6 +19,58 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-22-q — Resuming no longer asks to delete branches when the policy turns that off
+
+The steps the guard prints on resuming asked for `socle prune-branches` even
+under `prune_branches = false`, in the policy's `[irreversible]` section: the
+command then refused. The step is no longer printed under that setting. A
+directive written in plain words ("delete no branch") is something the socle
+cannot read: this setting is what tells it.
+
+To do: nothing; this setting is the human's, who writes it in the policy if they
+do not want the agent to delete its branches.
+
+## 2026-12-22-p — The state gives the real last journal entry, beyond twenty-six in a day
+
+The state sorted the journal's identifiers as text: from the twenty-seventh
+entry of a day, it gave `Z` as the last one, before `AA`. They are now ordered
+as they are written.
+
+To do: nothing.
+
+## 2026-12-22-o — A Kotlin test written `= runTest { … }` is read in full
+
+The body of a function written as an expression stopped at its first blank
+line: a coroutine test whose assertion came after it passed for hollow, and
+`tests.creux` refused it. It is now read up to the brace, or the parenthesis,
+that closes what it opens.
+
+To do: nothing.
+
+## 2026-12-22-n — A failure the human has already been told no longer blocks the end of later turns
+
+When the end-of-turn checks failed on something the agent cannot fix, the hook
+blocked again on every turn, and the agent repeated its message to the human who
+had asked it to wait. Once the failure has been told, later turns of the same
+session go through, with the report as a message, as long as neither the files
+nor the failing checks change. The commit, the push and the CI still refuse.
+
+To do: nothing.
+
+## 2026-12-22-m — An update the agent cannot push can be undone
+
+The hook kept from any restoring the files that a pending request cites, even
+one never pushed: an update whose push was refused could neither move forward
+nor be undone. A request the origin has never had no longer keeps them; pushed,
+or answered, it does. Claude Code's settings remain the human's: an update that
+changed them is not wholly undone without them. And `git restore --staged`,
+which only restores the index, is no longer taken for a write: a local commit is
+undone that way to correct its request.
+
+To do: nothing.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — The update of the socle ends with its whole report, in a single block

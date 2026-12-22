@@ -21,6 +21,59 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-22-q — La reprise ne demande plus de supprimer les branches quand la politique le coupe
+
+Les étapes que la garde imprime à la reprise demandaient `socle prune-branches`
+même sous `prune_branches = false`, dans la section `[irreversible]` de la
+politique : la commande refusait ensuite. L'étape ne s'imprime plus sous ce
+réglage. Une consigne écrite en toutes lettres (« ne supprime aucune branche »),
+le socle ne sait pas la lire : c'est ce réglage qui la lui dit.
+
+À faire : rien ; ce réglage est à l'humain, qui l'écrit dans la politique s'il
+ne veut pas que l'agent supprime ses branches.
+
+## 2026-12-22-p — L'état donne la vraie dernière entrée du journal, au-delà de vingt-six dans la journée
+
+L'état triait les identifiants du journal comme du texte : dès la
+vingt-septième entrée d'une journée, il donnait `Z` pour la dernière, avant
+`AA`. Elles se rangent maintenant dans l'ordre où elles sont écrites.
+
+À faire : rien.
+
+## 2026-12-22-o — Un test Kotlin écrit `= runTest { … }` se lit en entier
+
+Le corps d'une fonction écrite en expression s'arrêtait à sa première ligne
+vide : un test de coroutine dont l'assertion venait après passait pour creux, et
+`tests.creux` le refusait. Il se lit maintenant jusqu'à l'accolade, ou la
+parenthèse, qui ferme ce qu'il ouvre.
+
+À faire : rien.
+
+## 2026-12-22-n — Un échec déjà dit à l'humain ne bloque plus la fin des tours suivants
+
+Quand les contrôles de fin de tour échouent sur ce que l'agent ne peut pas
+corriger, le hook bloquait de nouveau à chaque tour, et l'agent répétait son
+message à l'humain qui l'avait fait attendre. Une fois l'échec dit, les tours
+suivants de la même session passent, avec le rapport en message, tant que ni les
+fichiers ni les contrôles en échec ne changent. Le commit, le push et la CI
+refusent toujours.
+
+À faire : rien.
+
+## 2026-12-22-m — Une mise à jour que l'agent ne peut pas pousser se défait
+
+Le hook gardait de toute remise en état les fichiers que cite une demande en
+attente, même jamais poussée : une mise à jour dont le push était refusé ne
+pouvait plus ni avancer ni se défaire. Une demande que l'origine n'a jamais eue
+ne les garde plus ; poussée, ou répondue, si. Les réglages de Claude Code restent
+à l'humain : une mise à jour qui les a changés ne se défait pas en entier sans
+lui. Et `git restore --staged`, qui ne remet que l'index, n'est plus pris pour
+une écriture : un commit local se défait ainsi pour en corriger la demande.
+
+À faire : rien.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc

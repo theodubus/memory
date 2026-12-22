@@ -29,14 +29,11 @@ from socle.selftest import DEMANDE_BONNE
 RACINE = Path(__file__).resolve().parent.parent
 
 # Le commit de ce dépôt dont le moteur est celui qu'a chess : le dernier
-# qui change `engine/` avant la fusion de la PR #192, que la distribution a
-# publiée avant la mise à jour de chess du 22 décembre (notes jusqu'à
-# 2026-12-21-n, J-2026-12-22-A). La mise à jour suivante de chess l'avance
-# au commit dont elle aura reçu le moteur, dans le premier lot qui change
-# ensuite `engine/` (B-0368). turtle_survival, mis à jour le même jour, a
-# reçu le moteur suivant, celui de la PR #193 (note 2026-12-21-o) : le plus
-# ancien des deux se rejoue.
-MOTEUR_DE_CHESS = "c4f88285e09dcf14755322564135026df692963e"
+# qui change `engine/` avant la fusion de la PR #200, la 0.3.0, que chess a
+# reçue le 22 décembre au soir, comme les trois autres projets. La mise à
+# jour suivante de chess l'avance au commit dont elle aura reçu le moteur,
+# dans le premier lot qui change ensuite `engine/` (B-0368).
+MOTEUR_DE_CHESS = "126aca8ccef7d3f6f11a3e37eab0b170dc6be32e"
 
 # La première version dont la mise à jour est garantie (C-0047).
 PREMIERE_VERSION = (0, 3, 0)
