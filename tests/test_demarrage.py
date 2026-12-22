@@ -25,6 +25,12 @@ from socle import config, hooks, installer as installeur, state as etat, utils a
 from socle.checks_ratchet import assouplissements
 from tests.test_bascule import MOTEUR, git
 
+# La classe `Demarrage`, l'une des plus longues de la suite (62 s de calcul
+# mesurées le 22 décembre) : elle se met de côté pendant les étapes rapides
+# (T-0348, D-0348), et la CI, qui la lance sans `SOCLE_RAPIDE`, la joue à
+# chaque push.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
+
 ACTIF = """<!-- socle: couche=actif zone=publique -->
 # Chantier actif
 
@@ -85,6 +91,7 @@ def entre(lignes: list[str], debut: str, fin: str) -> list[str]:
     return lignes[i:j - 1 if lignes[j - 1] == "" else j]
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop longue pour une étape rapide : la CI la joue à chaque push")
 class Demarrage(unittest.TestCase):
     """Un projet installé, public, sur une branche de travail : quarante
     décisions, vingt faits, un chantier actif de quarante lignes, une

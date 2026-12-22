@@ -5,12 +5,19 @@ l'historique de son fichier retrouve."""
 
 import contextlib
 import io
+import os
 import unittest
 from argparse import Namespace
 
-from socle import archive as archivage, cli, config, context as contexte, memory as memoire
+from socle import archive as archivage, cli, config, context as contexte, memory as memoire, verification
 from socle import selftest as autotest
 from tests.test_format_3 import Format3, git
+
+# L'un des plus longs modules de la suite (52 s de calcul
+# mesurées le 22 décembre) : il se met de côté pendant les étapes rapides
+# (T-0348, D-0348), et la CI, qui le lance sans `SOCLE_RAPIDE`, le joue à
+# chaque push.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
 TACHE = """
 ## T-0001 — Écrire triple et son test
@@ -25,6 +32,7 @@ Pour l'essai.
 """
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class Cloture(Format3):
     """Le projet du format 3 : B-0001 ouvert, B-0002 clos et rangé ; plus
     T-0001, la tâche de B-0001, commitée."""
@@ -47,6 +55,7 @@ class Cloture(Format3):
         return [c.message for c in contexte.executer(ctx, archivage.CONTROLES_DE_CLOTURE).erreurs()]
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestUneTacheCochee(Cloture):
     def test_se_clot_reference_et_rangee_en_une_commande(self):
         code, sortie = self.socle("close", "T-0001")
@@ -111,6 +120,7 @@ class TestUneTacheCochee(Cloture):
         self.assertEqual(self.constats_de_cloture(), [])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestUneRefDejaPortee(Cloture):
     champs = " · ref : fichier:calc.py"
 
@@ -123,6 +133,7 @@ class TestUneRefDejaPortee(Cloture):
         self.assertIn("· besoin : B-0001 · ref : fichier:calc.py\n", self.close.read_text())
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestUneCaseVide(Cloture):
     criteres = "- [x] triple existe\n- [ ] le guide le dit"
 
@@ -138,6 +149,7 @@ class TestUneCaseVide(Cloture):
         self.assertEqual(git(self.racine, "status", "--porcelain"), "")
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestUnFichierDejaALaPlace(Cloture):
     criteres = "- [x] triple existe\n- [ ] le guide le dit"
 
@@ -156,6 +168,7 @@ class TestUnFichierDejaALaPlace(Cloture):
         self.assertEqual(self.ouverte.read_text(), avant)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestLeSkillDuLot(unittest.TestCase):
     def test_la_cloture_du_lot_range_encore_les_consignes_levees(self):
         """La revue de L-0053 : `socle close` ne range pas les consignes
@@ -168,6 +181,7 @@ class TestLeSkillDuLot(unittest.TestCase):
             self.assertIn(attendu, " ".join(texte.split()), lg)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestLesRefus(Cloture):
     def test_un_besoin_dont_une_tache_reste_ouverte(self):
         code, sortie = self.socle("close", "B-0001")
@@ -184,6 +198,7 @@ class TestLesRefus(Cloture):
             self.assertIn(attendu, sortie)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestUnBesoinSansTache(Format3):
     """ADR-0119 (T-0227) : un besoin qui n'a jamais eu de tâche, une attente
     levée ou un besoin pour l'humain, se clôt « fait » en un geste sur sa
@@ -240,6 +255,7 @@ Pour l'essai.
 """
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestLUtilisationDUnLot(Cloture):
     """ADR-0120 (T-0232, B-0389) : `socle start` passe une entrée du backlog
     en cours, `socle close` la clôt ; l'un et l'autre inscrivent sur sa ligne
@@ -356,6 +372,7 @@ class TestLUtilisationDUnLot(Cloture):
             archivage.clore(projet, "L-0001")
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestCeCommit(unittest.TestCase):
     def entree(self, ref: str) -> memoire.Entree:
         texte = f"<!-- socle: couche=backlog zone=publique -->\n# T-0001 — Essai\n\n> statut : fait · ref : {ref}\n"

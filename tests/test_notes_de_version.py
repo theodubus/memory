@@ -14,8 +14,14 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from socle import config, installer as installeur, memory as memoire
+from socle import config, installer as installeur, memory as memoire, verification
 from tests.test_installeur import MOTEUR, depot
+
+# `TestALaMiseAJour`, l'une des plus longues classes de la suite (55 s de calcul
+# mesurées le 22 décembre) : elle se met de côté pendant les étapes rapides
+# (T-0348, D-0348), et la CI, qui la lance sans `SOCLE_RAPIDE`, la joue à
+# chaque push.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
 PAQUET = MOTEUR / "socle"
 
@@ -236,6 +242,7 @@ class TestCeQueLeTexteImprime(unittest.TestCase):
         self.assertNotIn("a detail", texte)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop longue pour une étape rapide : la CI la joue à chaque push")
 class TestALaMiseAJour(unittest.TestCase):
     """L'installeur, de bout en bout : ce qu'il imprime, et le message de
     commit qu'il propose."""

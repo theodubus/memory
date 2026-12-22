@@ -13,8 +13,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur
+from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur, \
+    verification
 from socle.report import Rapport
+
+# L'un des plus longs modules de la suite (56 s de calcul
+# mesurées le 22 décembre) : il se met de côté pendant les étapes rapides
+# (T-0348, D-0348), et la CI, qui le lance sans `SOCLE_RAPIDE`, le joue à
+# chaque push.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 CALC = """def double(x):
@@ -59,6 +66,7 @@ def git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestTestDuModule(unittest.TestCase):
     def setUp(self):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-regression-"))
@@ -234,6 +242,7 @@ sys.exit(0 if "if pat(" in t else "assertion failed")
 """
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestAttributDeTestSurUnChamp(unittest.TestCase):
     """B-0490 : le `#[cfg(test)]` d'un champ faisait passer l'`impl` suivant
     pour du test ; greffé sur le parent, son appel ajouté n'y trouvait pas
@@ -281,6 +290,7 @@ class TestAttributDeTestSurUnChamp(unittest.TestCase):
         self.assertIn("passe déjà sur le parent", erreurs[0])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
     """D-0088 : un correctif qui ne touche aucun fichier qu'un adaptateur
     juge (du Dart, sous un adaptateur Python) ne se prouve par aucun test ;
@@ -494,6 +504,7 @@ class TestCorrectifHorsDeToutAdaptateur(unittest.TestCase):
                       message)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestChargement(unittest.TestCase):
     """Relevé de la passe de recul, D : un test de régression qui échoue sur
     le parent parce qu'il ne s'y charge pas (un import manquant) ne prouve

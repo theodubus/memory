@@ -5,6 +5,7 @@ d'un projet réel, une fin de tour et un push recompilaient le même arbre."""
 
 import contextlib
 import io
+import os
 import shutil
 import subprocess
 import tempfile
@@ -16,9 +17,16 @@ from pathlib import Path
 from socle import config, installer as installeur, utils as outils, verification
 from socle.report import Rapport
 
+# L'un des plus longs modules de la suite (53 s de calcul
+# mesurées le 22 décembre) : il se met de côté pendant les étapes rapides
+# (T-0348, D-0348), et la CI, qui le lance sans `SOCLE_RAPIDE`, le joue à
+# chaque push.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
+
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestEtapesRapides(unittest.TestCase):
     def setUp(self):
         self.racine = Path(tempfile.mkdtemp(prefix="socle-etapes-"))
@@ -103,6 +111,7 @@ class TestEtapesRapides(unittest.TestCase):
         self.assertEqual(self.fois(), 2)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestDureeDesEtapes(unittest.TestCase):
     """B-0258, T-0045 : `verify --fast` n'imprimait aucune durée, et rien ne
     signalait qu'elle avait passé de 143 s à près de douze minutes. Chaque
@@ -219,6 +228,7 @@ class TestDureeDesEtapes(unittest.TestCase):
             self.assertEqual(verification.secondes(163.64), "163.6 s")
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestDureeDiteParLesHooks(unittest.TestCase):
     """Revue du lot L-0012, passe 2 : le passage complet que lancent la fin
     de tour et le hook avant envoi gardait sa trace, mais son avertissement
@@ -355,6 +365,7 @@ class TestDureeDiteParLesHooks(unittest.TestCase):
         self.assertIn("verify.duree", sortie["systemMessage"])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestSeuilDesEtapesRapides(unittest.TestCase):
     """B-0258 : le seuil, `[verify] fast_max_seconds` des garde-fous ; le
     relever exige une demande validée, le baisser est libre."""
@@ -410,6 +421,7 @@ class TestSeuilDesEtapesRapides(unittest.TestCase):
         self.assertEqual(assouplissements({}, {"verify": {"fast_max_seconds": float("-inf")}}), [])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestAutotestUneFois(unittest.TestCase):
     """L6 : `socle ci` lançait l'auto-test deux fois, dans la suite de tests
     de ce dépôt puis lui-même."""
@@ -457,6 +469,7 @@ class TestAutotestUneFois(unittest.TestCase):
         self.assertEqual(appels, [("rapides", False), ("rapides", True), ("toutes", None)])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestSansAucunTest(unittest.TestCase):
     """B-0026 : un projet qui commence n'a pas encore de test, et unittest
     le dit par un échec ; l'adaptateur le reconnaît, et `verify` avertit au
@@ -510,6 +523,7 @@ class TestSansAucunTest(unittest.TestCase):
             self.assertEqual("aucun test trouvé" in rapport.texte(), avertit, compte)
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestSansCode(unittest.TestCase):
     """B-0089 : un projet neuf s'installe avant son premier fichier, et la
     commande de test de presque tout adaptateur y échoue (pas de manifeste,
@@ -587,6 +601,7 @@ class TestSansCode(unittest.TestCase):
 
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestEssentielDesEchecs(unittest.TestCase):
     """B-0290 : la fin de tour en échec recopiait le rapport entier, sortie
     des tests comprise, environ 10 000 jetons que chaque étape suivante de
