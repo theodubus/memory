@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0350-donner-au-socle-de-vrais-numeros-de-version-qui-di.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "\"Le numéro dit s'il faut mettre à jour.\"\nOui je valide, est ce que ça serait bien (et peu cher) d'ajouter ponctuellement une vérification automatique de version, et en cas de besoin, de suggérer à l'utilisateur une mise à jour ?\n\nC'est l'équivalent de ton 3e point je crois \n\nEn tout cas je valide la proposition"
+empreinte = "sha256:a60a9c632b8ee4bd0e217f3a1b465a2b655a179c08558e23b044186946f31a97"
