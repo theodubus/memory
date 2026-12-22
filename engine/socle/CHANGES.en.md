@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-22-a — `socle prune-branches` leaves the branch of a pull request not merged yet
+
+When a session takes over another's work, its pushed branch contains the
+other's: the state asked at once to delete that one, the agent or, if the
+origin had refused, the human, while its pull request, still open, would
+have closed with it. The command now reads on the origin the head of each
+pull request (`refs/pull/<n>/head`): a branch the default branch does not
+contain yet, and from which a pull request starts, stays, the command
+naming the pull request; the state no longer gives it to anyone. Once its
+content is in the default branch, it is deleted as before. A pull request
+closed without merging keeps its branch until then too.
+
+To do: nothing.
+
 ## 2026-12-21-o — At startup, none of the human's directives is missing while a fact or decision title is shown
 
 When the startup output went over its bound, the directives kept their

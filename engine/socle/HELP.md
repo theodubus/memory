@@ -93,7 +93,8 @@ Juste après l'installation :
    alors seule. Les branches de l'agent que la branche par défaut ou sa
    branche de travail poussée contiennent déjà, l'agent les supprime
    lui-même (`socle prune-branches`), après avoir vérifié sur l'origine,
-   au moment même, qu'elles n'ont pas bougé ; une ligne de la politique
+   au moment même, qu'elles n'ont pas bougé et qu'aucune pull request pas
+   encore fusionnée n'en part ; une ligne de la politique
    le lui retire (`prune_branches = false`, section `[irreversible]`).
    L'état vous signale les autres : les vôtres que ces branches contiennent
    déjà, et celles que l'origine a refusé à l'agent de supprimer, à

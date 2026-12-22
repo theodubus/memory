@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0342 — `socle prune-branches` et l'état laissent la branche d'une pull request que l'origine montre et qui n'est pas fusionnée
 
-> statut : ouvert · origine : J-2026-12-22-A · besoin : B-0491 · ref : ADR-0157 · lu : backlog@6a3dfe0a
+> statut : fait · origine : J-2026-12-22-A · besoin : B-0491 · ref : ADR-0157, ce commit · lu : backlog@6a3dfe0a
 
 Le choix : ADR-0157. L'origine montre la tête de chaque pull request
 (`refs/pull/<n>/head`), sans dire si elle est ouverte ; mais une tête qui
@@ -17,6 +17,6 @@ guide et la note de version, français et anglais. Le lot change
 
 ## Fait quand
 
-- [ ] Un test : la branche contenue dans la branche de travail, dont la tête est celle d'une pull request de l'origine, reste, la commande nomme la pull request, et l'état ne la donne à personne
-- [ ] Un test : la même branche, une fois dans la branche par défaut, par une fusion ou par squash, se supprime
-- [ ] `tests/test_mise_a_jour_rejouee.py` passe avec `MOTEUR_DE_CHESS` au moteur de chess du 22 décembre
+- [x] Un test : la branche contenue dans la branche de travail, dont la tête est celle d'une pull request de l'origine, reste, la commande nomme la pull request, et l'état ne la donne à personne
+- [x] Un test : la même branche, une fois dans la branche par défaut, par une fusion ou par squash, se supprime
+- [x] `tests/test_mise_a_jour_rejouee.py` passe avec `MOTEUR_DE_CHESS` au moteur de chess du 22 décembre

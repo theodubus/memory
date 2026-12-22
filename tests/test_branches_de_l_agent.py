@@ -285,6 +285,80 @@ class TestBranchesDeLAgent(unittest.TestCase):
         # doubler d'un besoin `pour : humain`.
         self.assertIn("aucun besoin `pour : humain` à écrire", "\n".join(branches.lignes(bilan)))
 
+    def session_reprise(self, agent: bool = True) -> str:
+        """La branche `session-1`, contenue dans la branche de travail
+        `session-2`, poussée, et d'où part la pull request 12 ; sa tête."""
+        marque = MARQUE if agent else ""
+        git(self.clone, "switch", "-q", "-c", "session-1", "main")
+        self.commit("passation" + marque, fichier="s")
+        git(self.clone, "push", "-q", "origin", "session-1", "session-1:refs/pull/12/head")
+        git(self.clone, "switch", "-q", "-c", "session-2")
+        self.commit("reprise" + marque, fichier="s")
+        git(self.clone, "push", "-q", "origin", "session-2")
+        return git(self.clone, "rev-parse", "session-1").strip()
+
+    def test_la_branche_d_une_pull_request_pas_fusionnee_reste_jusqu_a_la_fusion(self):
+        """B-0491, vu chez turtle_survival : la session qui reprend contient la
+        branche de l'autre, dont la pull request, ouverte, se fermerait."""
+        self.session_reprise()
+        agent: list[str] = []
+        quoi = [e.quoi for e in humain.a_faire(self.projet(), agent)]
+        self.assertEqual(agent, [])
+        self.assertFalse([q for q in quoi if "session-1" in q], quoi)
+        bilan = branches.elaguer(self.projet())
+        self.assertEqual((bilan.supprimees, bilan.refusees), ([], []))
+        self.assertEqual([n for n, _ in bilan.laissees], ["session-1"])
+        self.assertIn("la pull request #12, qui en part, n'est pas fusionnée", bilan.laissees[0][1])
+        self.assertIn("`origin/main`", bilan.laissees[0][1])
+        self.assertIn("session-1", self.sur_l_origine())
+        # Fusionnée avec la branche de travail, elle se supprime comme avant.
+        git(self.clone, "push", "-q", "origin", "session-2:main")
+        git(self.clone, "fetch", "-q", "origin")
+        humain.a_faire(self.projet(), agent)
+        self.assertEqual(agent, ["session-1"])
+        self.assertEqual([n for n, _ in branches.elaguer(self.projet()).supprimees], ["session-1"])
+
+    def test_une_pull_request_fusionnee_par_squash_ne_garde_pas_sa_branche(self):
+        """Son contenu est dans la branche par défaut, par un autre commit :
+        GitHub tient la pull request pour fusionnée."""
+        self.session_reprise()
+        git(self.clone, "switch", "-q", "main")
+        git(self.clone, "merge", "-q", "--squash", "session-1")
+        git(self.clone, "commit", "-qm", "Fusion par squash (#12)")
+        git(self.clone, "push", "-q", "origin", "main")
+        git(self.clone, "switch", "-q", "session-2")
+        agent: list[str] = []
+        humain.a_faire(self.projet(), agent)
+        self.assertEqual(agent, ["session-1"])
+        self.assertEqual([n for n, _ in branches.elaguer(self.projet()).supprimees], ["session-1"])
+
+    def test_l_humain_ne_recoit_pas_non_plus_la_branche_d_une_pull_request_pas_fusionnee(self):
+        """Sa branche à lui, ou celle que l'origine a refusé à l'agent de
+        supprimer ; ni à supprimer, ni inactive."""
+        self.session_reprise(agent=False)
+        with unittest.mock.patch.object(humain, "branches_inactives", return_value=[("session-1", 1, 9)]):
+            quoi = [e.quoi for e in humain.a_faire(self.projet())]
+        self.assertFalse([q for q in quoi if "session-1" in q], quoi)
+
+    def test_sans_reponse_de_l_origine_sur_ses_pull_requests_la_branche_reste(self):
+        self.session_reprise()
+        with unittest.mock.patch.object(branches, "pull_requests_de_l_origine", return_value=None):
+            bilan = branches.elaguer(self.projet())
+        self.assertEqual(bilan.supprimees, [])
+        self.assertIn("ne dit pas ses pull requests", bilan.laissees[0][1])
+        self.assertIn("session-1", self.sur_l_origine())
+
+    def test_les_pull_requests_de_l_origine_se_lisent_par_leur_tete(self):
+        self.assertEqual(humain.pull_requests_de_l_origine(self.projet(), 60), {})
+        tete = self.session_reprise()
+        git(self.clone, "push", "-q", "origin", "session-2:refs/pull/12/merge")
+        self.assertEqual(humain.pull_requests_de_l_origine(self.projet(), 60), {tete: 12})
+        self.assertEqual(branches.pull_requests_de_l_origine(self.projet()), {tete: 12})
+        self.assertEqual(humain.pull_request_pas_fusionnee(self.projet(), "session-1", {tete: 12}), 12)
+        self.assertIsNone(humain.pull_request_pas_fusionnee(self.projet(), "session-2", {tete: 12}))
+        git(self.clone, "remote", "set-url", "origin", str(self.dossier / "absente.git"))
+        self.assertIsNone(humain.pull_requests_de_l_origine(self.projet(), 60))
+
     def test_l_etat_donne_a_l_agent_ses_branches_et_la_commande(self):
         self.branche("agent/fait", agent=True)
         self.branche("humain/fait", agent=False)

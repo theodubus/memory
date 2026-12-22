@@ -88,7 +88,8 @@ Right after the installation:
    merged branch then deletes itself. The agent's branches that the
    default branch or its pushed working branch already contains, the agent
    deletes itself (`socle prune-branches`), after checking on the origin,
-   at that very moment, that they have not moved; a line of the policy
+   at that very moment, that they have not moved and that no pull request
+   not merged yet starts from them; a line of the policy
    takes this from it (`prune_branches = false`, section
    `[irreversible]`). The state reports the others to you: yours those
    branches already contain, and those the origin refused to let the agent
