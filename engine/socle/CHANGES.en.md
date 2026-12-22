@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.3.2 — 2026-12-22
 
 ## 2026-12-22-s — A more recent push cancels the CI runs of the previous one
 
