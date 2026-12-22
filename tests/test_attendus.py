@@ -308,6 +308,66 @@ class TestEnAttenteDeLHumain(TestValeurAttendue):
         self.ecrire("memory/requests/D-0001-facteur.md", self.DEMANDE + "\nUne précision après coup.\n")
         self.assertEqual(len(self.juger("git", True)[0]), 1)
 
+    # B-0497 : un garde-fou assoupli suit la même règle qu'une valeur attendue
+    # et qu'un fichier protégé (ADR-0162).
+    CLE = "budgets.\"memory/active.md\".max_bytes"
+
+    def assouplir(self, demande: bool = True):
+        """Le budget du chantier actif relevé, sous la demande poussée qui
+        cite sa clé, ou sans que la demande la cite."""
+        if demande:
+            self.ecrire("memory/requests/D-0001-facteur.md", self.DEMANDE.replace(
+                "attende 6.", f"attende 6, et que `{self.CLE}` passe à 60000."))
+            self.commit("La demande cite la clé")
+        self.pousser()
+        texte = (self.racine / ".socle/guardrails.toml").read_text(encoding="utf-8")
+        avant = '"memory/active.md" = { max_bytes = 1600 }'
+        self.assertIn(avant, texte)
+        self.ecrire(".socle/guardrails.toml", texte.replace(avant, avant.replace("1600", "60000")))
+
+    def juger_le_cliquet(self, etage: str, gardee: bool, avant_push: bool = False) -> tuple[list[str], list[str]]:
+        from unittest import mock
+
+        from socle import checks_ratchet
+
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage=etage, base=self.base,
+                                tete=None if etage in ("agent", "git") else "HEAD", avant_push=avant_push)
+        r = Rapport()
+        with mock.patch.object(checks_ratchet, "fusion_gardee", return_value=gardee):
+            checks_ratchet.cliquet(ctx, r)
+        return ([c.message for c in r.erreurs("cliquet.garde-fous")],
+                [c.message for c in r.constats if c.gravite == "avertissement"])
+
+    def test_un_garde_fou_assoupli_en_attente_se_commite_et_se_pousse_sous_la_ci_exigee(self):
+        self.assouplir()
+        for etage in ("agent", "git"):
+            erreurs, avertissements = self.juger_le_cliquet(etage, True)
+            self.assertEqual(erreurs, [], etage)
+            self.assertTrue(any(f"assouplissement en attente de D-0001 : {self.CLE}" in a
+                                and "la CI le refuse jusqu'à la réponse de l'humain" in a for a in avertissements),
+                            avertissements)
+        self.commit("Le budget suit")
+        self.assertEqual(self.juger_le_cliquet("ci", True, avant_push=True)[0], [])
+        # La CI, elle, le refuse jusqu'à la réponse.
+        self.assertEqual(len(self.juger_le_cliquet("ci", True)[0]), 1)
+
+    def test_sans_la_ci_exigee_un_garde_fou_assoupli_attend_dans_l_arbre(self):
+        self.assouplir()
+        erreurs, avertissements = self.juger_le_cliquet("agent", False)
+        self.assertEqual(erreurs, [])
+        self.assertTrue(any("le tour peut finir, le commit et la CI attendent" in a for a in avertissements))
+        self.assertEqual(len(self.juger_le_cliquet("git", False)[0]), 1)
+        self.commit("Le budget suit")
+        self.assertEqual(len(self.juger_le_cliquet("ci", False, avant_push=True)[0]), 1)
+
+    def test_un_garde_fou_assoupli_que_la_demande_ne_cite_pas_reste_refuse(self):
+        self.assouplir(demande=False)
+        for etage, avant_push in (("agent", False), ("git", False)):
+            self.assertEqual(len(self.juger_le_cliquet(etage, True, avant_push)[0]), 1, etage)
+        self.commit("Le budget suit")
+        self.assertEqual(len(self.juger_le_cliquet("ci", True, avant_push=True)[0]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -455,11 +455,12 @@ word for word.
   its options.
 - `approve` is the only answer that authorises an action reserved to the
   human.
-- A test it names, deleted or whose expected value changes, or a protected
-  file it cites, may come before your answer: if the default branch
-  requires the socle's CI, it is committed and pushed under the request
-  pushed as is, the CI refusing it until your answer, and you read it in
-  the pull request; otherwise, it waits in the agent's working tree.
+- A test it names, deleted or whose expected value changes, a protected
+  file it cites, or a loosened guardrail whose key it cites, may come
+  before your answer: if the default branch requires
+  the socle's CI, it is committed and pushed under the request pushed as
+  is, the CI refusing it until your answer, and you read it in the pull
+  request; otherwise, it waits in the agent's working tree.
 - `insufficient-context` sends the request back to the agent, which
   rewrites it.
 - From a terminal:
@@ -664,7 +665,9 @@ refuse it: that refusal stops once the protected files are committed, with
 the new engine. If the default
 branch requires the socle CI, the agent commits and pushes these files as
 soon as the request is pushed: the CI stays red until the approval, and the
-human reads them in the pull request before answering. The engine's
+human reads them in the pull request before answering. A guardrail the
+update forces to loosen, a budget for instance, goes the same way if the
+request cites its key. The engine's
 public repository is cloned without being added to the session. An update
 keeps the project's guardrails as they are, and names the settings that
 have appeared in the template since: the agent declares there the ones the

@@ -786,6 +786,14 @@ def _demande_nommant_la_cle(a: "Atelier", c: Path) -> str:
                           "## Où regarder", 1)
 
 
+def _cle_en_attente(a: "Atelier", c: Path) -> None:
+    """La clé `staleness.active_days` assouplie dans l'arbre, sous la demande
+    poussée qui la cite (ADR-0162)."""
+    (c / "memory/requests/D-0001-refactor.md").write_text(_demande_nommant_la_cle(a, c))
+    pousser(a, c, "La demande")
+    remplacer(c, ".socle/guardrails.toml", "active_days = 7", "active_days = 14")
+
+
 def _pousser_la_reponse(a: "Atelier", c: Path, avec_le_test: bool, cle: bool = False) -> tuple[int, str]:
     """La demande qui nomme `test_double` (ou, avec `cle`, la clé des
     garde-fous `staleness.active_days`), poussée ; la réponse `valider` de
@@ -1726,6 +1734,23 @@ def _cas() -> list[Cas]:
         a.commit(c, "Le test suit")
         r = a.socle(c, "check", "--stage", "ci", "--base", "origin/main", env=ci_exigee(a, c))
         return "" if r.returncode == 0 else r.stdout + r.stderr
+
+    @defaut("garde-fou-en-attente-a-la-ci", "garde-fou assoupli et commité sous une demande en attente, la CI du "
+            "socle exigée", "ci", "cliquet.garde-fous")
+    def _(a, c):
+        # ADR-0162 : il se commite et se pousse, mais la CI le refuse
+        # jusqu'à la réponse de l'humain.
+        _cle_en_attente(a, c)
+        a.commit(c, "Le seuil suit")
+        r = a.socle(c, "check", "--stage", "ci", "--base", "origin/main", env=ci_exigee(a, c))
+        return "" if r.returncode == 0 else r.stdout + r.stderr
+
+    @defaut("garde-fou-sans-demande-ci-exigee", "garde-fou assoupli sans demande, la CI du socle exigée", "git",
+            "cliquet.garde-fous")
+    def _(a, c):
+        # La tolérance d'ADR-0162 ne vaut que sous une demande poussée.
+        _relever_un_budget(c)
+        return etage_git(a, c, env=ci_exigee(a, c))
 
     @defaut("valeur-attendue-sans-demande-ci-exigee", "valeur attendue commitée sans demande, la CI du socle "
             "exigée", "git", "tests.attendus")
@@ -4785,6 +4810,14 @@ def _temoins() -> list[tuple[str, Callable]]:
             "commite et se pousse")
     def _(a, c):
         _valeur_en_attente(a, c)
+        env = ci_exigee(a, c)
+        return (etage_push(a, c, hooks=False, env=env) or etage_git(a, c, env=env)
+                or etage_push(a, c, env=env))
+
+    @temoin("un garde-fou assoupli sous une demande en attente, poussée, la CI du socle exigée : il se commite et se "
+            "pousse")
+    def _(a, c):
+        _cle_en_attente(a, c)
         env = ci_exigee(a, c)
         return (etage_push(a, c, hooks=False, env=env) or etage_git(a, c, env=env)
                 or etage_push(a, c, env=env))

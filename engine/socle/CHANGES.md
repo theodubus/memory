@@ -15,6 +15,21 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+## 2026-12-22-f — Un garde-fou assoupli se pousse sous sa demande en attente, la CI le refusant jusqu'à la réponse
+
+Un fichier protégé et une valeur attendue qui attendent la réponse de
+l'humain se commitent et se poussent déjà sous leur demande ; un garde-fou
+assoupli, non : pendant une mise à jour qui obligeait à relever un budget,
+la clé et les fichiers qui en dépendaient restaient dans le conteneur de
+l'agent, et l'humain répondait sans les lire. Il suit maintenant la même
+règle : une demande poussée telle quelle qui cite sa clé
+(`budgets."AGENTS.md".max_bytes`, par exemple) le laisse partir, si la
+branche par défaut exige la CI du socle ; la CI reste rouge jusqu'à la
+réponse. Sans cette CI, il attend dans le dossier de travail, et le tour
+peut finir.
+
+À faire : rien.
+
 ## 2026-12-22-e — Les hooks git jugent avec les garde-fous de ce qui part, et non ceux du dossier de travail
 
 Les hooks avant commit et avant push jugeaient l'index ou le dernier

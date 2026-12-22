@@ -468,12 +468,12 @@ conversation ; l'agent consigne la réponse mot pour mot.
   recommandation), `refuser`, `contexte-insuffisant` ; une demande de choix
   y ajoute ses options.
 - `valider` est la seule réponse qui autorise un geste réservé à l'humain.
-- Un test qu'elle nomme, supprimé ou dont la valeur attendue change, ou un
-  fichier protégé qu'elle cite, peut précéder votre réponse : si la
-  branche par défaut exige la CI du socle, il se commite et se pousse sous
-  la demande poussée telle quelle, la CI le refusant jusqu'à votre
-  réponse, et vous le lisez dans la pull request ; sinon, il l'attend dans
-  l'arbre de l'agent.
+- Un test qu'elle nomme, supprimé ou dont la valeur attendue change, un
+  fichier protégé qu'elle cite, ou un garde-fou assoupli dont elle cite la
+  clé, peut précéder votre réponse : si la branche par défaut
+  exige la CI du socle, il se commite et se pousse sous la demande poussée
+  telle quelle, la CI le refusant jusqu'à votre réponse, et vous le lisez
+  dans la pull request ; sinon, il l'attend dans l'arbre de l'agent.
 - `contexte-insuffisant` renvoie la demande à l'agent, qui la réécrit.
 - Depuis un terminal :
   `python3 .socle/socle answer D-NNNN <réponse> --text "<texte>"`.
@@ -683,7 +683,9 @@ et la refuser : ce refus cesse une fois les fichiers protégés commités,
 avec le moteur nouveau. Si la branche par
 défaut exige la CI du socle, l'agent commite et pousse ces fichiers dès la
 demande poussée : la CI reste rouge jusqu'à la validation, et l'humain les
-lit dans la pull request avant de répondre. Le dépôt public du
+lit dans la pull request avant de répondre. Un garde-fou que la mise à jour
+oblige à assouplir, un budget par exemple, part de même si la demande cite
+sa clé. Le dépôt public du
 moteur se clone sans être ajouté à la session. Une mise à jour garde les
 garde-fous du projet tels quels, et nomme les réglages apparus depuis dans
 le gabarit : l'agent y déclare ceux qui servent au projet, comme ses

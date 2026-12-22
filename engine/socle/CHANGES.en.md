@@ -14,6 +14,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+## 2026-12-22-f — A loosened guardrail is pushed under its pending request, the CI refusing it until the answer
+
+A protected file and an expected value that wait for the human's answer are
+already committed and pushed under their request; a loosened guardrail was
+not: during an update that required raising a budget, the key and the files
+that depended on it stayed in the agent's container, and the human answered
+without reading them. It now follows the same rule: a request pushed as is
+that cites its key (`budgets."AGENTS.md".max_bytes`, for instance) lets it
+go, if the default branch requires the socle's CI; the CI stays red until
+the answer. Without that CI, it waits in the working tree, and the turn may
+end.
+
+To do: nothing.
+
 ## 2026-12-22-e — The git hooks judge with the guardrails of what leaves, not those of the working tree
 
 The pre-commit and pre-push hooks judged the index or the last commit, but
