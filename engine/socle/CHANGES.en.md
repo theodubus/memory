@@ -19,6 +19,23 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# 0.3.1 — 2026-12-22
+
+## 2026-12-22-k — The merge the policy permits the agent is allowed in advance in Claude Code's settings
+
+Under a policy that lets the agent merge its pull request, Claude Code's auto
+mode sometimes blocked that merge and asked the human to allow it; a scheduled
+session would have waited for them. On installation and update, the installer
+adds a narrow permission to the project's Claude Code settings: the guide's
+merge command, in the origin's repository. The hook still judges the pull
+request and its head. Under a policy that does not permit the merge, nothing is
+added, and the permission laid down earlier is removed; the project's own do
+not change. Seen on a local session: in a cloud session, a request that comes
+back is worth reporting.
+
+To do: nothing; Claude Code's settings are a protected file, which the update's
+request already cites.
+
 # 0.3.0 — 2026-12-22
 
 ## 2026-12-22-j — The socle has numbered versions, and the state says when the next one is worth it

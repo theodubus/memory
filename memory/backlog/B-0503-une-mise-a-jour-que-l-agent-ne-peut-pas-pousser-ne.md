@@ -1,0 +1,27 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0503 — Une mise à jour que l'agent ne peut pas pousser ne se défait pas non plus : la demande qui cite ses fichiers les épargne, même jamais poussée
+
+> statut : ouvert · origine : J-2026-12-22-AJ · lu : backlog@b716951d
+
+Vu chez turtle_survival le 22 décembre
+(`docs/fabrication/turtle_survival/mise-a-jour-2026-12-22-faite.md`, gêne 2) :
+la mise à jour posée, un contrôle nouveau a refusé le push de la demande qui
+cite ses fichiers. L'agent a voulu remettre ces fichiers au dernier commit, et
+le hook l'a refusé, parce que cette demande les cite. Rien ne pouvait avancer
+ni reculer, et tout n'existait que dans le conteneur. JustCook avait buté sur
+le même refus le même jour. La contradiction des deux contrôles est corrigée
+(B-0501) ; un autre contrôle nouveau recréerait l'impasse.
+
+D-0098 garde les fichiers qu'une demande en attente cite, parce que l'humain
+doit pouvoir les y lire. D'une demande jamais poussée, il n'a rien pu lire.
+
+## Modèle de menace
+
+La remise ne lève que le refus dû à une demande que l'origine n'a pas, à
+l'état de sa dernière lecture. Elle ne remet un fichier qu'à son dernier
+commit, par les seules formes qui passent déjà ; une demande poussée, ou à
+laquelle l'humain a répondu, épargne ses fichiers comme avant.
+
+## Satisfait quand
+
+- [ ] Une mise à jour dont la demande n'est jamais partie se défait par l'agent, sans geste de l'humain

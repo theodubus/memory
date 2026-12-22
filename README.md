@@ -19,7 +19,7 @@ mémoire est l'historique de la fabrication.
 
 ## État
 
-L'atelier fabrique la version <!-- valeur:version -->0.3.0<!-- /valeur -->,
+L'atelier fabrique la version <!-- valeur:version -->0.3.1<!-- /valeur -->,
 en développement. Où en est le travail se calcule :
 `python3 .socle/socle state`.
 

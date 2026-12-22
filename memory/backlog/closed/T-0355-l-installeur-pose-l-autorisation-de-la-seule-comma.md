@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0355 — L'installeur pose l'autorisation de la seule commande de fusion, dans un projet dont la politique permet la fusion par l'agent
 
-> statut : ouvert · origine : J-2026-12-22-AH · besoin : B-0502 · lu : backlog@ee0ed66b
+> statut : fait · origine : J-2026-12-22-AH · besoin : B-0502 · lu : backlog@ee0ed66b · ref : ce commit
 
 D'abord un essai réel, une session en mode automatique avec la règle, sur une
 fusion : la forme de la règle, et si elle suffit. Puis l'installeur la pose
@@ -12,5 +12,5 @@ geste.
 
 ## Fait quand
 
-- [ ] L'essai réel est au journal : la fusion passe sans rien demander avec la règle
-- [ ] Un test : la règle est posée sous une politique qui permet la fusion, absente sinon, et les autorisations du projet restent telles quelles
+- [x] L'essai réel est au journal : la fusion passe sans rien demander avec la règle
+- [x] Un test : la règle est posée sous une politique qui permet la fusion, absente sinon, et les autorisations du projet restent telles quelles

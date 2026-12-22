@@ -21,6 +21,23 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# 0.3.1 — 2026-12-22
+
+## 2026-12-22-k — La fusion que la politique permet à l'agent est autorisée d'avance dans les réglages de Claude Code
+
+Sous une politique qui permet à l'agent de fusionner sa pull request, le mode
+automatique de Claude Code bloquait parfois cette fusion et demandait à
+l'humain de l'autoriser ; une session programmée l'aurait attendu. À
+l'installation et à la mise à jour, l'installeur ajoute aux réglages de Claude
+Code du projet une autorisation étroite : la commande de fusion du guide, dans
+le dépôt de l'origine. Le hook juge toujours la pull request et sa tête. Sous
+une politique qui ne permet pas la fusion, rien n'est ajouté, et l'autorisation
+posée auparavant est retirée ; celles du projet ne changent pas. Vu sur une
+session locale : en session cloud, une demande qui reviendrait est à signaler.
+
+À faire : rien ; les réglages de Claude Code sont un fichier protégé, que la
+demande de la mise à jour cite déjà.
+
 # 0.3.0 — 2026-12-22
 
 ## 2026-12-22-j — Le socle a des versions numérotées, et l'état dit quand la suivante vaut la peine
