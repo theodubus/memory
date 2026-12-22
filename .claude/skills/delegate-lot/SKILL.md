@@ -53,6 +53,11 @@ vont dans le texte des réveils.
 
 ## La revue
 
+Avant elle, un contrôle ou un refus nouveau s'essaie, par un test, sur un
+projet dont la branche porte déjà ce qu'il refuse, poussé, pas encore
+fusionné : l'agent doit pouvoir en repartir, ce que la CI ne voit pas (D-0356,
+B-0501).
+
 Une revue adversariale quand le lot la justifie (`socle-review`,
 « Quand ») ; sinon, l'orchestrateur relit lui-même son diff, et le récap
 le dit. Le dossier du lot se produit sur la branche d'intégration, jamais dans le
@@ -100,9 +105,7 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
 - Publier une version se décide à la clôture du lot (ADR-0164) : tout de
   suite pour un défaut qui arrête un projet. Sinon, après la 0.3.2, une fois
   traités les retours connus des projets, et quand deux projets au moins ont
-  mené un lot sur la version d'avant (D-0353) ; le retour attendu ensuite est
-  celui d'une séance ordinaire, plus celui d'une mise à jour. Dans la pull
-  request : le numéro de
+  mené un lot sur la version d'avant (D-0353). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
   remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
   dernier chiffre monte pour des corrections qui ne demandent rien ; le
