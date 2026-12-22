@@ -62,6 +62,22 @@ class TestAtelierPartage(unittest.TestCase):
                                           capture_output=True, text=True).stdout.strip()
         self.assertEqual([lire("gc.auto"), lire("maintenance.auto"), lire("receive.autogc")], ["0", "false", "false"])
 
+    def test_l_atelier_ne_lit_pas_le_vrai_depot_public(self):
+        """L'état d'un projet en ligne interroge le dépôt public du socle
+        (ADR-0164) : l'auto-test, que la CI de chaque projet joue, ne dépend
+        ni du réseau ni de la version publiée."""
+        import subprocess
+        from pathlib import Path
+
+        import socle
+        from socle import versions
+
+        a = autotest.Atelier(Path(socle.__file__).resolve().parent.parent, False)
+        self.addCleanup(a.nettoyer)
+        p = subprocess.run(["git", "ls-remote", versions.DEPOT], cwd=a.dossier, env=a.env, capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("socle-public-absent", p.stderr)
+
     def test_un_clone_de_l_origine_passe_par_le_protocole(self):
         """B-0341 : la CI de chess, « hardlink different from source » ; un
         clone local lit le dossier des objets de l'origine, où la quarantaine

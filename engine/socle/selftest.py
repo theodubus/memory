@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+from socle import versions
 from socle.messages import trad
 from socle.report import Rapport, en_echec_dans
 
@@ -230,10 +231,14 @@ class Atelier:
             # un commit ou une réception, n'a rien à faire dans des dépôts
             # jetables. Ce qui faisait échouer les clones parallèles de
             # l'origine était la quarantaine d'un push : voir `clone`.
-            "GIT_CONFIG_COUNT": "3",
+            "GIT_CONFIG_COUNT": "4",
             "GIT_CONFIG_KEY_0": "gc.auto", "GIT_CONFIG_VALUE_0": "0",
             "GIT_CONFIG_KEY_1": "maintenance.auto", "GIT_CONFIG_VALUE_1": "false",
             "GIT_CONFIG_KEY_2": "receive.autogc", "GIT_CONFIG_VALUE_2": "false",
+            # Le dépôt public du socle, que l'état d'un projet en ligne
+            # interroge (ADR-0164), mène à un dossier absent.
+            "GIT_CONFIG_KEY_3": f"url.{self.dossier / 'socle-public-absent'}.insteadOf",
+            "GIT_CONFIG_VALUE_3": versions.DEPOT,
         })
         self.n = 0
         # Les cas tournent sur plusieurs fils (L6) : le compteur des clones
