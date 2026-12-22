@@ -2928,6 +2928,11 @@ def signature_d_echec(racine: Path, echecs: list[str]) -> str:
     return outils.sha256(_empreinte_arbre(racine) + "\n" + "\n".join(echecs))[:16]
 
 
+# Dans le compteur des échecs de fin de tour, la marque d'un échec dont
+# l'humain a reçu le rapport (B-0504).
+DIT = "dit"
+
+
 def essentiel_des_echecs(rapport) -> str:
     """Le rapport de la fin de tour en échec, tel que l'agent et l'humain le
     lisent (B-0290) : chaque contrôle en échec ou qui avertit, avec la
@@ -2993,20 +2998,30 @@ def stop(projet: config.Projet, entree: dict) -> int:
     # B-0143 (ADR-0061) : une relance que le hook a lui-même provoquée, sur le
     # même échec et le même arbre, ne peut rien apporter ; elle ne bloque
     # plus. L'humain lit le rapport dans le message du hook ; le commit et la
-    # CI refusent toujours. Le compteur ne bouge pas : la relance n'était pas
-    # une tentative, et le premier arrêt du tour suivant bloque de nouveau.
-    if entree.get("stop_hook_active") and sien and precedent[2:] == [signature]:
+    # CI refusent toujours. La relance n'est pas une tentative. L'échec dit à
+    # l'humain (`DIT`), un tour suivant de la session ne bloque plus non plus
+    # tant que ni l'arbre ni les contrôles en échec ne changent (B-0504,
+    # D-0352) : l'agent qui attend l'humain lui répétait son message.
+    relance = bool(entree.get("stop_hook_active"))
+    if sien and precedent[2:3] == [signature] and (relance or precedent[3:] == [DIT]):
+        compteur.write_text(f"{precedent[0]} {cle} {signature} {DIT}")
         tracer(racine, "Stop-inchange", session, ",".join(rapport.controles_en_echec()))
-        print(json.dumps({"systemMessage": trad(
+        message = trad(
             "Les contrôles échouent encore, sans changement depuis la tentative précédente : le hook ne relance "
             "plus ce tour, que l'agent n'a pas pu corriger. À l'humain de regarder ; le commit et la CI refusent "
-            "toujours.\n\n{rapport}", rapport=texte)}, ensure_ascii=False))
+            "toujours.\n\n{rapport}", rapport=texte)
+        # Les avertissements du tour, que le premier arrêt d'un tour bloqué dit
+        # déjà avant sa relance.
+        if duree and not relance:
+            message = f"{duree}\n\n{message}"
+        print(json.dumps({"systemMessage": message}, ensure_ascii=False))
         return 0
     essais = int(precedent[0]) + 1 if sien else 1
     compteur.parent.mkdir(parents=True, exist_ok=True)
     compteur.write_text(f"{essais} {cle} {signature}")
     if essais >= projet.maximum_tentatives():
-        compteur.unlink(missing_ok=True)
+        # Le compte repart de zéro, et l'humain a lu l'échec.
+        compteur.write_text(f"0 {cle} {signature} {DIT}")
         print(json.dumps({"systemMessage": trad(
             "Les contrôles échouent encore après {essais} tentatives : ARRÊT ET ESCALADE (politique, point 7). "
             "Écrire une demande `D-NNNN` qui résume l'échec, ce qui a été tenté et ce qui est supposé, "

@@ -49,6 +49,16 @@ that closes what it opens.
 
 To do: nothing.
 
+## 2026-12-22-n — A failure the human has already been told no longer blocks the end of later turns
+
+When the end-of-turn checks failed on something the agent cannot fix, the hook
+blocked again on every turn, and the agent repeated its message to the human who
+had asked it to wait. Once the failure has been told, later turns of the same
+session go through, with the report as a message, as long as neither the files
+nor the failing checks change. The commit, the push and the CI still refuse.
+
+To do: nothing.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — The update of the socle ends with its whole report, in a single block

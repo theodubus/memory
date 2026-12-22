@@ -51,6 +51,17 @@ parenthèse, qui ferme ce qu'il ouvre.
 
 À faire : rien.
 
+## 2026-12-22-n — Un échec déjà dit à l'humain ne bloque plus la fin des tours suivants
+
+Quand les contrôles de fin de tour échouent sur ce que l'agent ne peut pas
+corriger, le hook bloquait de nouveau à chaque tour, et l'agent répétait son
+message à l'humain qui l'avait fait attendre. Une fois l'échec dit, les tours
+suivants de la même session passent, avec le rapport en message, tant que ni les
+fichiers ni les contrôles en échec ne changent. Le commit, le push et la CI
+refusent toujours.
+
+À faire : rien.
+
 # 0.3.1 — 2026-12-22
 
 ## 2026-12-22-l — La mise à jour du socle finit par son compte rendu entier, en un seul bloc

@@ -827,9 +827,80 @@ class TestTraceDesRefusDeFinDeTourEtDeGit(unittest.TestCase):
         self.assertNotIn("decision", relance)
         self.assertIn("sans changement depuis la tentative précédente", relance["systemMessage"])
         self.assertIn("memoire.preuves", relance["systemMessage"])
-        # Le premier arrêt du tour suivant bloque de nouveau, sans compter la
-        # relance comme une tentative.
-        self.assertIn("tentative 2/", self.appeler(hooks.stop, self.projet, {"session_id": "i"}))
+        # Le premier arrêt du tour suivant, sur le même échec, déjà dit à
+        # l'humain, passe et lui redonne le rapport (B-0504, D-0352).
+        self.assertIn("sans changement depuis la tentative précédente",
+                      self.appeler(hooks.stop, self.projet, {"session_id": "i"}))
+
+    def fin(self, session: str, relance: bool = False) -> dict:
+        """Une fin de tour de la session, ou la relance que son blocage a
+        provoquée : ce que le hook rend."""
+        import json
+
+        return json.loads(self.appeler(hooks.stop, self.projet, {"session_id": session, "stop_hook_active": relance}))
+
+    def compteur_neuf(self):
+        from socle import config
+
+        compteur = self.racine / config.COMPTEUR_STOP
+        self.addCleanup(compteur.unlink, missing_ok=True)
+        compteur.unlink(missing_ok=True)
+
+    def test_un_echec_deja_dit_a_l_humain_ne_bloque_plus_les_tours_suivants(self):
+        """B-0504, vu chez turtle_survival : une session qui attend l'humain
+        sur un échec qu'elle ne peut pas corriger lui répétait son message à
+        chaque tour. Tant que ni l'arbre ni les contrôles en échec ne
+        changent, elle ne bloque plus, et l'humain garde le rapport."""
+        self.compteur_neuf()
+        self.canonique.write_text(self.sain + self.FAUX)
+        self.assertEqual(self.fin("k")["decision"], "block")
+        self.assertNotIn("decision", self.fin("k", relance=True))
+        for tour in range(2, 6):
+            with self.subTest(tour=tour):
+                suivant = self.fin("k")
+                self.assertNotIn("decision", suivant)
+                self.assertIn("memoire.preuves", suivant["systemMessage"])
+        # Une autre session a sa propre chance de corriger.
+        self.assertEqual(self.fin("l")["decision"], "block")
+
+    def test_un_echec_deja_dit_bloque_de_nouveau_quand_l_arbre_ou_l_echec_change(self):
+        self.compteur_neuf()
+        self.canonique.write_text(self.sain + self.FAUX)
+        self.fin("m")
+        self.fin("m", relance=True)
+        self.canonique.write_text(self.sain + self.FAUX + "\nUne ligne de plus.\n")
+        self.assertIn("tentative 2/", self.fin("m")["reason"])
+        # Bloqué sans relance (un tour interrompu), il n'est pas encore dit.
+        self.compteur_neuf()
+        self.fin("n")
+        self.assertIn("tentative 2/", self.fin("n")["reason"])
+        # Le même arbre, un autre contrôle en échec.
+        self.compteur_neuf()
+        self.fin("o")
+        self.fin("o", relance=True)
+        with unittest.mock.patch.object(hooks, "signature_d_echec", lambda racine, echecs: "autre"):
+            self.assertIn("tentative 2/", self.fin("o")["reason"])
+        # Réparé, puis cassé de nouveau à l'identique : l'échec est neuf.
+        self.compteur_neuf()
+        self.fin("p")
+        self.fin("p", relance=True)
+        self.canonique.write_text(self.sain)
+        self.appeler(hooks.stop, self.projet, {"session_id": "p"})
+        self.canonique.write_text(self.sain + self.FAUX + "\nUne ligne de plus.\n")
+        self.assertIn("tentative 1/", self.fin("p")["reason"])
+
+    def test_l_escalade_dit_l_echec_a_l_humain(self):
+        """L'escalade lui donne déjà le rapport : les tours suivants, sans
+        changement, ne bloquent plus ; un changement reprend le compte de
+        zéro."""
+        self.compteur_neuf()
+        self.canonique.write_text(self.sain + self.FAUX)
+        for _ in range(self.projet.maximum_tentatives() - 1):
+            self.assertEqual(self.fin("q")["decision"], "block")
+        self.assertIn("ARRÊT ET ESCALADE", self.fin("q")["systemMessage"])
+        self.assertIn("sans changement depuis la tentative précédente", self.fin("q")["systemMessage"])
+        self.canonique.write_text(self.sain + self.FAUX + "\nUne ligne de plus.\n")
+        self.assertIn("tentative 1/", self.fin("q")["reason"])
 
     def test_une_relance_sur_un_test_rouge_ne_bloque_plus(self):
         """Revue du lot : la signature contenait la sortie de l'outil, dont la
