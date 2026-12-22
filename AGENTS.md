@@ -7,7 +7,7 @@ son architecture : `docs/fabrication/architecture.md`), en **mode amont** :
 **Le produit**, `engine/socle/`, est ce qu'un projet reçoit ; il ne renvoie
 jamais à **l'atelier** (ADR-0033) : `tests/`, `bench/`, `docs/fabrication/`
 et la mémoire. `.github/workflows/distribution.yml` publie chaque version
-nouvelle, fusionnée sur `main`, dans `theodubus/socle`.
+dans `theodubus/socle`.
 Tout vérifier : `python3 .socle/socle ci`.
 
 ## Règles propres à ce dépôt
@@ -20,8 +20,7 @@ Tout vérifier : `python3 .socle/socle ci`.
 - **Code, messages et documentation en français ; commandes, options et
   noms de fichiers en anglais** (ADR-0027).
 - **Un changement que reçoit un projet installé** a sa note de version,
-  française et anglaise (ADR-0078), sous « À venir » ; publier une version,
-  à la clôture d'un lot, c'est changer son numéro (skill `delegate-lot`).
+  française et anglaise (ADR-0078, `delegate-lot`).
 - **L'agent fusionne lui-même sa pull request** (D-0092), jamais celle
   d'un autre : CI verte, revue faite, aucune demande en attente.
 
