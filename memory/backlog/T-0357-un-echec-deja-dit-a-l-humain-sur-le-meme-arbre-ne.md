@@ -1,12 +1,15 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0357 — Un échec déjà dit à l'humain, sur le même arbre, ne bloque plus la fin d'un tour suivant de la même session
 
-> statut : ouvert · origine : J-2026-12-22-AJ · besoin : B-0504 · lu : backlog@b716951d
+> statut : ouvert · origine : J-2026-12-22-AJ · besoin : B-0504 · ref : D-0352 · lu : backlog@b716951d
 
 Rejouer d'abord les trois refus, pour savoir lesquels viennent du socle. La
 décision nouvelle nomme ce qu'elle change d'ADR-0061@514e0797 ; un test qui
 affirme le contraire (le premier arrêt du tour suivant bloque) se demande à
 Théo avant le lot.
+
+Théo l'a validé (D-0352) : la dernière valeur attendue de
+`test_une_relance_sur_un_echec_inchange_ne_bloque_plus` change, et elle seule.
 
 ## Fait quand
 
