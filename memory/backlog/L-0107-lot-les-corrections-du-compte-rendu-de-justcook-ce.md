@@ -7,3 +7,9 @@ Trois refus à tort vus chez JustCook le même jour, dans le hook de l'agent,
 le hook avant push et le contrôle des garde-fous (`engine/socle/hooks.py`,
 `engine/socle/checks_ratchet.py`). chess et turtle_survival se mettent à
 jour après lui, pour les recevoir en une fois.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : 35fae25e..1dcf8508
