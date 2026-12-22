@@ -7,6 +7,7 @@ français. Toute commande de contrôle rend un code de sortie : 0 si tout passe.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -118,6 +119,36 @@ def cmd_verify(args) -> int:
     return 0 if rapport.reussi else 1
 
 
+def _branche_par_defaut_en_ci(racine: Path) -> str | None:
+    """Le nom de la branche par défaut : celui que donne l'événement de
+    GitHub, qu'un clone de la CI n'a pas toujours, sinon celui que lit git."""
+    try:
+        evenement = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        return evenement["repository"]["default_branch"]
+    except (KeyError, OSError, TypeError, ValueError):
+        return (outils.branche_par_defaut(racine) or "").removeprefix("origin/") or None
+
+
+def autotest_a_jouer(projet: config.Projet, base: str | None) -> bool:
+    """Vrai quand `socle ci` joue l'auto-test (B-0508). Son verdict ne dépend
+    que du moteur, de Python et de git, jamais du projet : un projet le
+    rejoue quand le moteur, son verrou ou le workflow du socle a changé
+    depuis la base, et sur la branche par défaut ou une étiquette, où se voit
+    une image de CI qui a changé. Le mode amont, qui fabrique le moteur, le
+    joue toujours ; de même sans base, ou sans branche connue."""
+    from socle import installer as installeur
+
+    if projet.mode == config.MODE_AMONT or base is None:
+        return True
+    courante = outils.branche_courante(projet.racine)
+    ref = os.environ.get("GITHUB_REF") or (f"refs/heads/{courante}" if courante else None)
+    defaut = _branche_par_defaut_en_ci(projet.racine)
+    if ref is None or defaut is None or ref.startswith("refs/tags/") or ref == f"refs/heads/{defaut}":
+        return True
+    motifs = [f"{projet.dossier_moteur}/**", projet.chemins.lock, installeur.CI_DU_SOCLE]
+    return bool(outils.filtrer(outils.fichiers_changes(projet.racine, base), motifs))
+
+
 def cmd_ci(args) -> int:
     from socle import selftest as autotest, context as contexte, verification
     from socle.report import Rapport
@@ -125,17 +156,21 @@ def cmd_ci(args) -> int:
     projet = _projet(args)
     base = _base(projet, args.base)
     rapport = Rapport()
+    jouer = not args.no_selftest and autotest_a_jouer(projet, base)
     # L'auto-test tourne une fois, ici, pas aussi dans la suite de tests du
     # projet qui le contient : il y coûterait une seconde fois.
-    if not args.no_selftest:
+    if jouer:
         os.environ[autotest.ENSUITE] = "1"
     try:
         verification.executer_etapes(projet, False, rapport, flux=sys.stderr)
     finally:
         os.environ.pop(autotest.ENSUITE, None)
     rapport.fusionner(contexte.executer(contexte.Contexte(projet, etage="ci", base=base)))
-    if not args.no_selftest:
+    if jouer:
         rapport.fusionner(autotest.executer(projet, bavard=False))
+    elif not args.no_selftest:
+        print(trad("auto-test du socle non joué : ni le moteur, ni son verrou, ni le workflow du socle n'ont changé "
+                   "depuis la base ; il se joue sur la branche par défaut, et par `socle selftest`"), flush=True)
     rapport.afficher(f"socle {VERSION} — CI" + (f", base {base[:10]}" if base else trad(", sans base")))
     return 0 if rapport.reussi else 1
 
@@ -1387,7 +1422,8 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.add_argument("--base")
     s.set_defaults(f=cmd_verify)
 
-    s = sp.add_parser("ci", help=trad("tout : capacités, contrôles, auto-test"))
+    s = sp.add_parser("ci", help=trad("tout : capacités, contrôles, et l'auto-test si le moteur a changé, ou "
+                                        "sur la branche par défaut"))
     s.add_argument("--base")
     s.add_argument("--no-selftest", action="store_true")
     s.set_defaults(f=cmd_ci)

@@ -831,6 +831,14 @@ imprime les durées, sans seuil : elle tourne sur une autre machine.
 Baisser le seuil est libre ; le relever, ou y écrire `nan`, qu'aucun
 ordre ne compare, exige une demande validée.
 
+**L'auto-test en CI.** L'auto-test du socle injecte des défauts connus dans
+un projet d'essai, et vérifie que les contrôles les attrapent : son verdict
+ne dépend pas du projet. La CI le joue donc quand le moteur, son verrou ou
+le workflow du socle a changé, et sur la branche par défaut ; sinon, elle
+dit en une ligne qu'elle ne le joue pas. Le travail garde son nom, que la
+protection de la branche exige. Un push plus récent annule les exécutions du
+précédent, jamais sur la branche par défaut.
+
 **Un projet adopté** (installé avec `--adoption`). Les contrôles qui
 échouaient sur l'existant sont nommés dans `[adoption] warn_only`, et les
 constats présents à l'installation dans `[adoption.tolerated]`, par

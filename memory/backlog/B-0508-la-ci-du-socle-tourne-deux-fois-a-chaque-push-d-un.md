@@ -41,7 +41,10 @@ diffère de son verrou.
 L'auto-test arrête un moteur dont un contrôle n'attrape plus son défaut. Un
 moteur changé le rejoue avant sa fusion, puis une fois fusionné. Ce qui passe :
 une image de CI qui change de git ou de Python ne se voit qu'à la fusion
-suivante, ce que Théo accepte (D-0354). Il ne protège pas contre qui
+suivante, ce que Théo accepte (D-0354). La base d'un push est le push d'avant,
+même quand son exécution a été annulée : ce que celui-là a changé, moteur
+compris, n'est alors jugé que par la pull request, dont la base est la sienne,
+et par la branche par défaut après la fusion. Il ne protège pas contre qui
 réécrirait le workflow, un fichier protégé.
 
 ## Satisfait quand

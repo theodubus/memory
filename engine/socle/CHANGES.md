@@ -23,6 +23,28 @@ avant elles.
 
 # À venir
 
+## 2026-12-22-s — Un push plus récent annule les exécutions de la CI du précédent
+
+Des push rapprochés empilaient leurs exécutions du workflow du socle, et la
+fusion attendait la fin de toutes. Un push plus récent annule maintenant celles
+du précédent, sur la même branche ou la même pull request. Une exécution annulée
+n'est pas un échec : seule compte celle du dernier commit. Sur la branche par
+défaut, aucune n'est annulée.
+
+À faire : rien ; le workflow est un fichier protégé, que la demande de la mise à
+jour cite déjà.
+
+## 2026-12-22-r — La CI d'un projet ne joue plus l'auto-test du socle à chaque push
+
+La CI rejouait l'auto-test du socle à chaque push, pour la branche et pour la
+pull request, quatre minutes à chaque fois, alors que son verdict ne dépend pas
+du projet. `socle ci` ne le joue plus que si le moteur, son verrou ou le
+workflow du socle a changé depuis la base, et sur la branche par défaut ; sinon,
+il le dit en une ligne. Une mise à jour du socle le rejoue donc avant sa fusion.
+Le travail garde son nom, que la protection de la branche exige.
+
+À faire : rien.
+
 ## 2026-12-22-q — La reprise ne demande plus de supprimer les branches quand la politique le coupe
 
 Les étapes que la garde imprime à la reprise demandaient `socle prune-branches`

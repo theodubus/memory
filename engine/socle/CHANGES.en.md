@@ -21,6 +21,28 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-22-s — A more recent push cancels the CI runs of the previous one
+
+Pushes close together piled up their runs of the socle's workflow, and the merge
+waited for all of them to end. A more recent push now cancels those of the
+previous one, on the same branch or the same pull request. A cancelled run is
+not a failure: only that of the last commit counts. On the default branch, none
+is cancelled.
+
+To do: nothing; the workflow is a protected file, which the request of the
+update already cites.
+
+## 2026-12-22-r — A project's CI no longer runs the socle's self-test on every push
+
+The CI ran the socle's self-test again on every push, for the branch and for the
+pull request, four minutes each time, although its verdict does not depend on
+the project. `socle ci` now runs it only if the engine, its lock or the socle's
+workflow changed since the base, and on the default branch; otherwise, it says
+so in one line. An update of the socle therefore runs it before its merge. The
+job keeps its name, which the branch protection requires.
+
+To do: nothing.
+
 ## 2026-12-22-q — Resuming no longer asks to delete branches when the policy turns that off
 
 The steps the guard prints on resuming asked for `socle prune-branches` even

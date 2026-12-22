@@ -2239,8 +2239,12 @@ MESSAGES: dict[str, str] = {
         "the verify contract: the adapter's capabilities then the checks",
     "relancer les étapes rapides même si elles ont déjà passé sur cet arbre exact":
         "run the fast steps again even if they already passed on this exact tree",
-    "tout : capacités, contrôles, auto-test":
-        "everything: capabilities, checks, self-test",
+    "tout : capacités, contrôles, et l'auto-test si le moteur a changé, ou sur la branche par défaut":
+        "everything: capabilities, checks, and the self-test if the engine changed, or on the default branch",
+    "auto-test du socle non joué : ni le moteur, ni son verrou, ni le workflow du socle n'ont changé depuis la base ; "
+    "il se joue sur la branche par défaut, et par `socle selftest`":
+        "socle self-test not run: neither the engine, nor its lock, nor the socle's workflow changed since the base; "
+        "it runs on the default branch, and with `socle selftest`",
     "point d'entrée des hooks de l'agent et de git":
         "entry point of the agent's and git's hooks",
     "prochain identifiant libre":

@@ -811,6 +811,14 @@ threshold: it runs on another machine. Lowering the threshold is free;
 raising it, or writing `nan` in it, which no order compares, requires an
 approved request.
 
+**The self-test in CI.** The socle's self-test injects known defects into a
+test project, and verifies that the checks catch them: its verdict does not
+depend on the project. The CI therefore runs it when the engine, its lock or
+the socle's workflow changed, and on the default branch; otherwise, it says
+in one line that it does not run it. The job keeps its name, which the
+branch protection requires. A more recent push cancels the runs of the
+previous one, never on the default branch.
+
 **An adopted project** (installed with `--adoption`). The checks that
 failed on the existing code are named in `[adoption] warn_only`, and the
 findings present at installation in `[adoption.tolerated]`, per check,

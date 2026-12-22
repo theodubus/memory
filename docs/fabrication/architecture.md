@@ -15,7 +15,7 @@ sans entrer dans le code, sa page d'accueil (`engine/README.md`) et le guide d'u
 | Fichiers du projet | memory/, .socle/policy.toml, .socle/adapter.toml, .socle/guardrails.toml | le projet, selon la politique |
 | Étages d'application | `.claude/settings.json`, `.socle/git-hooks/`, `.github/workflows/socle.yml` (et le balayage de mutation hebdomadaire, quand l'adaptateur en déclare un), `.github/CODEOWNERS` | l'installeur ; fichiers protégés |
 | Distribution (ce dépôt seul) | le dépôt public `theodubus/socle`, sous MIT : le moteur sous `socle/`, et `engine/README.md` pour README ; publié par `.github/workflows/distribution.yml` à chaque fusion sur `main` qui change le numéro de version, sous l'étiquette `v<numéro>` ; une fusion qui ne le change pas ne publie rien, ses changements attendant la version suivante (D-0056, D-0057, ADR-0164) | le workflow, avec un jeton qui n'écrit que là |
-| Versions de Python (ce dépôt seul) | `.github/workflows/python-versions.yml` : la CI du socle aussi sous Python 3.11, le plancher qu'ADR-0001 promet, et 3.14, le Python de la machine de Théo, en parallèle de `socle.yml` sous 3.12 ; aux mêmes déclencheurs, que `tests/test_versions_de_python.py` vérifie (ADR-0123) ; la fusion par l'agent n'attend pas le travail sous 3.14, dont le verdict se lit au lot suivant (ADR-0124) | l'atelier ; le gabarit ne change pas, aucun projet ne le reçoit |
+| Versions de Python (ce dépôt seul) | `.github/workflows/python-versions.yml` : la CI du socle aussi sous Python 3.11, le plancher qu'ADR-0001 promet, et 3.14, le Python de la machine de Théo, en parallèle de `socle.yml` sous 3.12 ; aux mêmes déclencheurs, que `tests/test_versions_de_python.py` vérifie (ADR-0123), et au même groupement ; la fusion par l'agent n'attend pas le travail sous 3.14, dont le verdict se lit au lot suivant (ADR-0124) | l'atelier ; le gabarit ne change pas, aucun projet ne le reçoit |
 
 Les trois étages appellent le même moteur : `python3 .socle/socle hook …`
 pour l'agent et pour git, `python3 .socle/socle ci` pour la CI.
@@ -143,7 +143,7 @@ vérifiées.
 | Installation en une commande, adaptateur déduit du dépôt, mémoire privée et langue de la mémoire choisies à l'installation ; les workflows de CI dans cette langue, noms des étapes des adaptateurs compris, et le nom du travail déjà en place gardé à la mise à jour, puisqu'une protection de branche l'exige (B-0059) | `socle install --adapter auto [--private …] [--language en]`, gabarits `*.en.yml` | — |
 | Mise à jour : moteur remplacé, diff de politique montré pour validation humaine | `socle install` relancé | — |
 | Initialisation depuis un cadrage, rien, un dépôt existant, ou les deux : rien d'inventé, questions plafonnées avec leurs défauts | `socle init`, demande de départ au contrat, `memoire.preuves` | agent, git, CI |
-| Auto-tests par injection de défauts | `socle selftest`, dans `socle ci` | CI |
+| Auto-tests par injection de défauts | `socle selftest`, dans `socle ci` si le moteur, son verrou ou le workflow du socle a changé, ou sur la branche par défaut (B-0508) | CI |
 
 ## Les choix qui ne sont pas dans le cadrage
 
@@ -228,6 +228,14 @@ vérifiées.
 - **L'auto-test tourne sur plusieurs fils**, un clone par cas, par le
   protocole de git (de 76 à 33 secondes sur quatre cœurs), et une seule fois en CI : `socle ci` le lance
   lui-même, et le test de ce dépôt qui le joue lui cède alors la place.
+- **La CI d'un projet ne rejoue pas ce que son push ne change pas** (B-0508,
+  D-0354) : l'auto-test ne lit rien du projet, et `cli.autotest_a_jouer` ne
+  le demande que si le moteur, son verrou ou le workflow du socle a changé
+  depuis la base, sur la branche par défaut, une étiquette, ou sans base
+  connue ; ce dépôt, qui fabrique le moteur, le joue toujours. Le workflow
+  groupe ses exécutions par référence, et un push plus récent annule celles
+  du précédent ; sur la branche par défaut, chaque commit a son groupe, une
+  exécution en attente y étant sinon annulée par la suivante.
 - **Ce qui est trop long pour une fin de tour attend la CI** (D-0019) : le
   moteur pose `SOCLE_RAPIDE` pendant les étapes rapides, et un test peut
   s'y mettre de côté, avec sa raison écrite ; la CI, qui lance toutes les
