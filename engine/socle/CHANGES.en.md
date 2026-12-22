@@ -21,6 +21,17 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-22-q — Resuming no longer asks to delete branches when the policy turns that off
+
+The steps the guard prints on resuming asked for `socle prune-branches` even
+under `prune_branches = false`, in the policy's `[irreversible]` section: the
+command then refused. The step is no longer printed under that setting. A
+directive written in plain words ("delete no branch") is something the socle
+cannot read: this setting is what tells it.
+
+To do: nothing; this setting is the human's, who writes it in the policy if they
+do not want the agent to delete its branches.
+
 ## 2026-12-22-p — The state gives the real last journal entry, beyond twenty-six in a day
 
 The state sorted the journal's identifiers as text: from the twenty-seventh

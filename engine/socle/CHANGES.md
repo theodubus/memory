@@ -23,6 +23,17 @@ avant elles.
 
 # À venir
 
+## 2026-12-22-q — La reprise ne demande plus de supprimer les branches quand la politique le coupe
+
+Les étapes que la garde imprime à la reprise demandaient `socle prune-branches`
+même sous `prune_branches = false`, dans la section `[irreversible]` de la
+politique : la commande refusait ensuite. L'étape ne s'imprime plus sous ce
+réglage. Une consigne écrite en toutes lettres (« ne supprime aucune branche »),
+le socle ne sait pas la lire : c'est ce réglage qui la lui dit.
+
+À faire : rien ; ce réglage est à l'humain, qui l'écrit dans la politique s'il
+ne veut pas que l'agent supprime ses branches.
+
 ## 2026-12-22-p — L'état donne la vraie dernière entrée du journal, au-delà de vingt-six dans la journée
 
 L'état triait les identifiants du journal comme du texte : dès la

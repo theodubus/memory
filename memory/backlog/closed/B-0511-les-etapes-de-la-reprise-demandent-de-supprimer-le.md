@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0511 — Les étapes de la reprise demandent de supprimer les branches même quand la politique du projet coupe cette suppression
 
-> statut : ouvert · origine : J-2026-12-22-AO · lu : backlog@5d77ef5d
+> statut : fait · origine : J-2026-12-22-AO · lu : backlog@5d77ef5d · ref : ce commit
 
 Vu chez JustCook (`docs/fabrication/justcook/mise-a-jour-2026-12-22-soir.md`) : une
 consigne de Théo y interdit de supprimer des branches, et les étapes que la
@@ -16,4 +16,4 @@ rendu de la 0.3.2 le lui dira.
 
 ## Satisfait quand
 
-- [ ] Sous une politique qui coupe la suppression des branches, la reprise ne la demande plus
+- [x] Sous une politique qui coupe la suppression des branches, la reprise ne la demande plus

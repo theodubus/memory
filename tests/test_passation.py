@@ -1079,6 +1079,23 @@ class TestLesEtapes(Depots):
                                   etape("premier-commit", chemin="memory/handoff.md"),
                                   etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
+    def test_une_politique_qui_coupe_la_suppression_des_branches_ne_la_fait_pas_demander(self):
+        """T-0362 (B-0511), vu chez JustCook : la reprise demandait
+        `prune-branches` sous `prune_branches = false`."""
+        self.passer()
+        neuve = self.clone("neuve")
+        ecrire(neuve, ".socle/policy.toml", "[irreversible]\nprune_branches = false\n")
+        self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("chaine", suite=1)])
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), etape("chaine", suite=1)])
+        # Le réglage écrit à sa valeur par défaut ne change rien.
+        ecrire(neuve, ".socle/policy.toml", "[irreversible]\nprune_branches = true\n")
+        self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"),
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
+
     def test_sous_la_fusion_par_l_agent_la_session_fusionne_sa_pull_request_qui_porte_celle_de_l_autre(self):
         """T-0316 (B-0468, D-0315) : sur la branche d'une autre session, sous
         une politique qui permet la fusion à l'agent, le texte des étapes
