@@ -37,7 +37,7 @@ jour comprise (C-0047).
    numérotée, 0.3.0, et depuis la dernière publiée.
 
 Livré par L-0109 (T-0351 à T-0353). Le troisième critère se juge en
-vrai, à la première version qui suit la 0.3.0 : une session cloud d'un
+vrai, à la première version après la 0.3.0 qui vaut la peine : une session cloud d'un
 projet doit lire les étiquettes du dépôt public, ce qu'aucun essai de
 l'atelier ne montre.
 

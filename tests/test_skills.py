@@ -1975,6 +1975,26 @@ class TestLaMiseAJour(unittest.TestCase):
             self.assertNotIn("--owner", commande, lg)
             self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []}, lg)
 
+    def test_il_finit_par_le_compte_rendu_entier_en_un_bloc(self):
+        """T-0358 (B-0506) : aucune étape ne disait quand donner le compte
+        rendu, et Théo devait le réclamer. T-0359 (B-0507) : chess tenait pour
+        une faute la ligne « !! coupé » que son état imprimait déjà, et lisait
+        les notes par un script que le hook refuse."""
+        attendus = {
+            "fr": (["8. Finir par le compte rendu, dans le message qui clôt la mise à jour, sans que l'humain ait à le "
+                    "demander : entier, en un seul bloc à copier"],
+                   ["« !! coupé » nouvelle", "jamais par un script en ligne"], "## Le compte rendu Un seul bloc de code"),
+            "en": (["8. End with the report, in the message that closes the update, without the human having to ask for "
+                    "it: whole, in a single block to copy"],
+                   ['a new "!! cut" line', "never with an inline script"], "## The report A single code block"),
+        }
+        for lg, (derniere, lecture, section) in attendus.items():
+            plat = " ".join(self.lire(lg).split())
+            for phrase in (*derniere, *lecture, section):
+                with self.subTest(langue=lg, phrase=phrase):
+                    self.assertIn(phrase, plat)
+            self.assertNotIn(" 9. ", plat, lg)  # c'est bien la dernière étape
+
     def test_la_pull_request_d_une_autre_session_pose_d_emblee_la_question(self):
         """T-0300 (B-0451) : la pull request ouverte d'une autre session,
         où l'agent cloud ne peut pas pousser, fait poser d'emblée la

@@ -558,6 +558,108 @@ class TestFenetresDeCompactage(unittest.TestCase):
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestAutorisationDeLaFusion(unittest.TestCase):
+    """T-0355 (B-0502) : le mode automatique de Claude Code redemandait à
+    l'humain des fusions que la politique permet à l'agent. L'installeur
+    autorise la seule commande de fusion, dans le dépôt de l'origine, sous une
+    politique qui la permet, et retire cette autorisation sous une autre, sans
+    toucher à celles du projet."""
+
+    REGLE = "Bash(gh api -X PUT repos/Essai/Caisse/pulls/*/merge -f sha=*)"
+    DU_PROJET = ["Bash(make:*)", "Bash(gh api -X PUT repos/Essai/Caisse/pulls/*/update-branch)"]
+    PERMISE = "tools = ['mcp__github__(delete_file|create_release)']\n"
+
+    def lire(self, racine: Path) -> dict:
+        import json
+
+        return json.loads((racine / ".claude/settings.json").read_text(encoding="utf-8"))
+
+    def passer(self, racine: Path) -> str:
+        sortie = io.StringIO()
+        with redirect_stdout(sortie):
+            installeur.installer(racine, "python", "@essai", source=MOTEUR)
+        return sortie.getvalue()
+
+    def test_posee_sous_une_politique_qui_permet_la_fusion_absente_sinon(self):
+        import json
+
+        racine = depot({"calc.py": "X = 1\n", ".claude/settings.json": json.dumps(
+            {"permissions": {"allow": self.DU_PROJET, "deny": ["Bash(rm *)"]}})})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        subprocess.run(["git", "remote", "add", "origin", "https://github.com/Essai/Caisse.git"], cwd=racine, check=True)
+        self.passer(racine)
+        du_projet = {"allow": self.DU_PROJET, "deny": ["Bash(rm *)"]}
+        self.assertEqual(self.lire(racine)["permissions"], du_projet, "la politique du gabarit ne permet pas la fusion")
+        politique = racine / ".socle/policy.toml"
+        refusee = politique.read_text(encoding="utf-8")
+        permise = refusee.replace("[irreversible]\n", "[irreversible]\n" + self.PERMISE, 1)
+        self.assertNotEqual(permise, refusee)
+        politique.write_text(permise, encoding="utf-8")
+        self.assertIn(f"est autorisée d'avance dans .claude/settings.json, pour que le mode automatique de Claude Code "
+                      f"ne la redemande pas à l'humain (`{self.REGLE}`)", self.passer(racine))
+        self.assertEqual(self.lire(racine)["permissions"], {**du_projet, "allow": [*self.DU_PROJET, self.REGLE]})
+        # Relancé, l'installeur n'y ajoute rien, et n'en dit rien.
+        avant = (racine / ".claude/settings.json").read_bytes()
+        self.assertNotIn("autorisée d'avance", self.passer(racine))
+        self.assertEqual((racine / ".claude/settings.json").read_bytes(), avant)
+        politique.write_text(refusee, encoding="utf-8")
+        self.assertIn("la politique ne permet pas la fusion par l'agent : son autorisation est retirée",
+                      self.passer(racine))
+        self.assertEqual(self.lire(racine)["permissions"], du_projet)
+
+    def test_autoriser_la_fusion_ne_change_que_la_sienne(self):
+        conf = {}
+        self.assertIn(self.REGLE, installeur.autoriser_la_fusion(conf, True, "Essai/Caisse"))
+        self.assertEqual(conf, {"permissions": {"allow": [self.REGLE]}})
+        # Le dépôt a changé de nom : la règle le suit.
+        installeur.autoriser_la_fusion(conf, True, "Essai/Boutique")
+        self.assertEqual(conf, {"permissions": {"allow": [self.REGLE.replace("Caisse", "Boutique")]}})
+        # Rien ne reste de la liste que l'installeur avait ouverte.
+        self.assertIn("retirée", installeur.autoriser_la_fusion(conf, False, "Essai/Boutique"))
+        self.assertEqual(conf, {})
+        for intact, permise, nom in (
+                ({}, False, "Essai/Caisse"), ({}, True, None),
+                ({"permissions": {"allow": [self.REGLE]}}, True, None),  # l'origine ne dit plus le dépôt
+                ({"permissions": {"allow": []}}, False, "Essai/Caisse"),
+                ({"permissions": {"allow": "tout"}}, True, "Essai/Caisse"), ({"permissions": []}, True, "Essai/Caisse")):
+            avant = repr(intact)
+            self.assertIsNone(installeur.autoriser_la_fusion(intact, permise, nom), avant)
+            self.assertEqual(repr(intact), avant)
+
+    def test_elle_couvre_la_commande_du_guide_et_elle_seule(self):
+        """Une étoile de Claude Code vaut tout texte, espaces compris ; la
+        casse compte."""
+        regle = re.compile(re.escape(self.REGLE[5:-1]).replace(r"\*", ".*"))
+        conf = {}
+        installeur.autoriser_la_fusion(conf, True, "Essai/Caisse")
+        self.assertEqual(conf["permissions"]["allow"], [self.REGLE])
+        guide = " ".join((MOTEUR / "socle/HELP.md").read_text(encoding="utf-8").split())
+        forme = "gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>"
+        self.assertIn(forme, guide)
+        commande = forme.replace("<propriétaire>/<dépôt>", "Essai/Caisse").replace("<n>", "12").replace(
+            "<sa tête>", "0123456789abcdef0123456789abcdef01234567")
+        self.assertTrue(regle.fullmatch(commande))
+        self.assertTrue(regle.fullmatch(commande + " -f merge_method=merge"))
+        for autre in (commande.replace("Caisse", "Boutique"), commande.replace("PUT", "DELETE"),
+                      commande.split(" -f sha")[0],
+                      "gh api -X PUT repos/Essai/Caisse/branches/main/protection -f sha=0", "gh pr merge 12"):
+            self.assertIsNone(regle.fullmatch(autre), autre)
+
+    def test_l_origine_dit_le_depot_dans_sa_casse(self):
+        racine = depot({})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        self.assertEqual(installeur._fusion_et_origine(racine), (False, None))
+        subprocess.run(["git", "remote", "add", "origin", "x"], cwd=racine, check=True)
+        for url, voulu in (("https://github.com/Essai/Caisse.git", "Essai/Caisse"),
+                           ("git@github.com:Essai/Caisse.git", "Essai/Caisse"),
+                           ("ssh://git@github.com/Essai/Caisse", "Essai/Caisse"),
+                           ("http://relais@127.0.0.1:4000/git/Essai/Caisse", "Essai/Caisse"),
+                           ("/srv/depots/caisse.git", None), ("../caisse.git", None)):
+            subprocess.run(["git", "remote", "set-url", "origin", url], cwd=racine, check=True)
+            self.assertEqual(installeur._fusion_et_origine(racine)[1], voulu, url)
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestEcartDePolitique(unittest.TestCase):
     """B-0195 : chaque mise à jour réaffichait en entier l'écart de la
     politique au gabarit, même fait des lignes que l'humain a écrites
