@@ -72,4 +72,12 @@ CE QUI A GÊNÉ
   du 2 et du 10 novembre lisaient « Fait quand ». Ces critères n'étaient
   donc pas lus avant la mise à jour non plus ; elle ne les a pas perdus.
 
-Le tri du reste, « CE QUI A GÊNÉ », est à faire (B-0104).
+## Le tri
+
+Fait le 22 décembre (J-2026-12-22-P), avec le défaut que Théo a ajouté
+(J-2026-12-22-M). Trois besoins entrent : la description d'une pull request
+que l'agent ne peut pas corriger (B-0495), les garde-fous que le hook avant
+push lit dans l'arbre (B-0496), et l'assouplissement qui ne se pousse pas
+sous une demande en attente (B-0497). Le reste tient à la conversion d'une
+très vieille version, ou est déjà réglé chez JustCook ; le journal dit
+chaque raison.

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0475 — Une entrée de la mémoire restée à son gabarit passe le commit et la CI : une parole de l'humain s'y perd
 
-> statut : ouvert · origine : J-2026-12-20-L · ref : D-0321, D-0284, C-0038@f34b7bc2 · lu : backlog@21450dd1 · réserve : D-0321 et D-0284 : un constat de la revue de cap, en réserve jusqu'aux relevés d'après la mise à jour de chess et de turtle_survival · trié : L-0089
+> statut : ouvert · origine : J-2026-12-20-L · ref : D-0321, D-0284, C-0038@f34b7bc2 · lu : backlog@21450dd1 · réserve : retenu par Théo (D-0321), les relevés attendus sont faits ; à mener avec B-0498, au lot qui suit L-0107 · trié : L-0107
 
 La suggestion 2 de la revue de cap 21 (J-2026-12-20-L), que Théo
 retient (D-0321). Deux entrées du journal sont parties avec le seul

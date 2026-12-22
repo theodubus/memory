@@ -495,6 +495,19 @@ class TestTermes(Compagnon):
         self.assertEqual(hooks.textes_publies(self.racine, analyse, "docs"), ["Avance sur Mistral.\n"])
         self.assertEqual(hooks.textes_publies(self.racine, analyse), ["Avance.\n"])
 
+    def test_la_correction_d_une_pull_request_se_lit_comme_son_ouverture(self):
+        """B-0495 : le titre et la description que l'agent corrige par `gh
+        api` en `PATCH` sont publiés comme ceux de l'ouverture."""
+        git(self.racine, "remote", "add", "origin", "https://github.com/Proprio/Depot.git")
+        projet = config.Projet.charger(self.racine)
+        corps = self.dossier / "corps.md"
+        corps.write_text("Avance sur Mistral.\n")
+        pr = "gh api -X PATCH repos/Proprio/Depot/pulls/7"
+        for champs in ("-f title='Avance sur Mistral'", "-f body='Avance sur Mistral'", f"-F body=@{corps}"):
+            with self.subTest(champs):
+                self.assertIn("fuite de la mémoire privée", hooks.refus_bash(projet, f"{pr} {champs}") or "")
+        self.assertIsNone(hooks.refus_bash(projet, f"{pr} -f title='Avance' -f body='La réponse est donnée.'"))
+
     def test_le_hook_avant_push_lit_le_nom_de_la_branche(self):
         projet = config.Projet.charger(self.racine)
         tete = git(self.racine, "rev-parse", "HEAD").strip()
