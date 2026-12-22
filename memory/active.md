@@ -5,15 +5,14 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0113, la CI du socle plus courte, livré avec la 0.3.2 : sa pull request attend
-la CI de son dernier commit, puis l'agent la fusionne.
+Rien. L-0113 est livré, et la 0.3.2 publiée à sa fusion.
 
 ## Prochaines étapes
 
-1. La mémoire privée en mode compagnon, que Théo a choisie pour Alarme (D-0355) :
-   rejouer puis découper `docs/fabrication/alarme/memoire-privee-2026-12-22.md`,
-   les cinq bloquants et le point 9 d'abord, le trou des validations en tête.
-   Publiée dès que prête, un projet étant bloqué (D-0353).
+1. L-0114, la mémoire privée d'Alarme (D-0355) : le trou des validations d'abord
+   (T-0366). Puis B-0514, sa conversion d'un geste, à spécifier. Publiés dès que
+   prêts, un projet étant bloqué (D-0353). La règle du push du dépôt privé (B-0513)
+   attend la réponse de Théo.
 2. T-0365, la copie du workflow d'ici, dès que Théo répond à D-0357.
 3. Les comptes rendus de la 0.3.2 jugent B-0506 et B-0507 ; la prochaine session
    que Théo ouvre sans « reprends », B-0493.

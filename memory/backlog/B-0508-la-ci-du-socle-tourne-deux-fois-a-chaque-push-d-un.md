@@ -49,5 +49,5 @@ réécrirait le workflow, un fichier protégé.
 
 ## Satisfait quand
 
-- [ ] Dans un projet, un push qui ne touche pas au moteur ne joue pas l'auto-test, et le dit
-- [ ] Un push plus récent n'attend pas les exécutions du précédent
+- [x] Dans un projet, un push qui ne touche pas au moteur ne joue pas l'auto-test, et le dit
+- [x] Un push plus récent n'attend pas les exécutions du précédent
