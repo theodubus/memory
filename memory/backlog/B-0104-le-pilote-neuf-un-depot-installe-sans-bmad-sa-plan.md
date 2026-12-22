@@ -22,6 +22,11 @@ cloud clone le dépôt public `theodubus/socle` sans l'ajouter.
 Le 25 novembre, Théo le garde pour plus tard, après la mise à jour de
 chess (D-0198) : il ne se clôt pas avec elle.
 
+Le 22 décembre, Théo veut le mettre à jour (J-2026-12-22-H) : le prompt et
+son essai sur un projet jetable sont dans
+`docs/fabrication/justcook/prompt-mise-a-jour.md`. Son compte rendu, rapporté
+ici, se garde à côté et se trie.
+
 Le 28 novembre, sur D-0242 : le test qui gardait les skills du produit
 sous 8 000 octets est retiré. JustCook, installé le 31 octobre, garde ce
 plafond, que sa mise à jour ne touche pas : son prompt de mise à jour lui

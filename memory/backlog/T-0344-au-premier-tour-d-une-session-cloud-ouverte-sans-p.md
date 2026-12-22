@@ -10,7 +10,12 @@ programmée ne vise ; une session `blocked` ou `review_ready` reste, et le
 récap nomme ce qu'il a archivé. Le texte de l'étape `renommer`
 (`engine/socle/templates/handoff-steps.md`) dit déjà comment les trouver.
 
-Où le dire se décide par une ADR, avant le code. `socle-resume` est à deux
+L'ADR décide d'abord si cette règle du premier tour suffit, ou s'il faut
+aussi combler les deux manques de B-0493 : une session finie qui renvoie
+l'humain vers une session neuve laisse une passation, et une session neuve
+cherche la passation en attente quel que soit son premier message.
+
+Où le dire se décide par la même ADR, avant le code. `socle-resume` est à deux
 octets de sa marge, et la sortie du démarrage à sa borne. Une voie sans
 octet de skill : `socle session-title running`, que tout premier tour
 lance déjà pour nommer la session, l'imprime sur sa sortie d'erreur ; à
