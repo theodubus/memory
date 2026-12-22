@@ -8,3 +8,9 @@ touche l'installeur, les réglages de Claude Code qu'il écrit et leurs tests.
 Aucune autre tâche prête n'y touche. L'essai réel passe avant le code : il dit
 la forme de la règle, et si elle suffit. À publier en 0.3.1 si aucune note ne
 demande de geste.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : 74d94cf7..3f72a954
