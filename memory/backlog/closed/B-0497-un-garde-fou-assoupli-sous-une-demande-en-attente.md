@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0497 — Un garde-fou assoupli sous une demande en attente ne se pousse pas, alors qu'un fichier protégé le peut : l'humain répond sans le lire dans la pull request
 
-> statut : ouvert · origine : J-2026-12-22-P · ref : D-0071@9b06b40c, J-2026-12-22-M@f7e5ae45 · lu : backlog@54260f02
+> statut : fait · origine : J-2026-12-22-P · ref : D-0071@9b06b40c, J-2026-12-22-M@f7e5ae45, ce commit · lu : backlog@54260f02
 
 Vu chez JustCook le 22 décembre : quatre skills de la mise à jour
 dépassaient le plafond du projet. Sans la clé relevée, `memoire.budgets` les
@@ -21,5 +21,5 @@ poussée, visible dans la pull request, le temps de la réponse.
 
 ## Satisfait quand
 
-- [ ] l'humain lit dans la pull request le garde-fou assoupli que sa réponse approuve, avant de répondre
-- [ ] rien d'assoupli ne fusionne sans sa réponse
+- [x] l'humain lit dans la pull request le garde-fou assoupli que sa réponse approuve, avant de répondre
+- [x] rien d'assoupli ne fusionne sans sa réponse

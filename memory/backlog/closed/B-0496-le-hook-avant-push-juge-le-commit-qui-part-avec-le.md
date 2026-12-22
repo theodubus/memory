@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0496 — Le hook avant push juge le commit qui part avec les garde-fous non commités de l'arbre : une demande seule est refusée à tort
 
-> statut : ouvert · origine : J-2026-12-22-P · ref : J-2026-12-22-M@f7e5ae45 · lu : backlog@54260f02
+> statut : fait · origine : J-2026-12-22-P · ref : J-2026-12-22-M@f7e5ae45, ce commit · lu : backlog@54260f02
 
 Vu chez JustCook le 22 décembre : pendant sa mise à jour, le push de la
 demande seule a été refusé par `cliquet.garde-fous` et `memoire.budgets`,
@@ -15,4 +15,4 @@ seule la CI le refuse.
 
 ## Satisfait quand
 
-- [ ] un push se juge avec les garde-fous du commit qui part, quoi que l'arbre contienne
+- [x] un push se juge avec les garde-fous du commit qui part, quoi que l'arbre contienne

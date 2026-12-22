@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0495 — L'agent ouvre sa pull request, mais le hook lui refuse d'en corriger ensuite le titre et la description
 
-> statut : ouvert · origine : J-2026-12-22-P · ref : ADR-0098@3081a5ed, ADR-0126@5547db05, J-2026-12-22-M@f7e5ae45 · lu : backlog@54260f02
+> statut : fait · origine : J-2026-12-22-P · ref : ADR-0098@3081a5ed, ADR-0126@5547db05, J-2026-12-22-M@f7e5ae45, ce commit · lu : backlog@54260f02
 
 Vu chez JustCook le 22 décembre, et rapporté par Théo (J-2026-12-22-M@f7e5ae45),
 la preuve qu'ADR-0098@3081a5ed demande : la description de sa pull request 12
@@ -24,5 +24,5 @@ perd.
 
 ## Satisfait quand
 
-- [ ] un agent en session cloud corrige lui-même le titre et la description de la pull request qu'il a ouverte
-- [ ] fermer une pull request ou changer sa base par la même commande revient toujours à l'humain
+- [x] un agent en session cloud corrige lui-même le titre et la description de la pull request qu'il a ouverte
+- [x] fermer une pull request ou changer sa base par la même commande revient toujours à l'humain
