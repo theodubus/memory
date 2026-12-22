@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from socle import checks_memory as controles_memoire, cli, config, context as contexte, language as langue, \
-    memory as memoire
+    memory as memoire, requests as demandes
 from socle.report import Rapport
 
 # Le type d'entrée et la commande qui le crée.
@@ -27,7 +27,8 @@ def git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout
 
 
-class TestGabaritLaisse(unittest.TestCase):
+class Depots(unittest.TestCase):
+    """Un dépôt par test, et les entrées que `socle new` y crée."""
 
     def depot(self, lg: str) -> Path:
         """Un dépôt dont la mémoire est en `lg`, un besoin rempli dans sa
@@ -58,6 +59,9 @@ class TestGabaritLaisse(unittest.TestCase):
         r = Rapport()
         controles_memoire.gabarit(ctx, r)
         return [c.message for c in r.erreurs("memoire.gabarit")]
+
+
+class TestGabaritLaisse(Depots):
 
     def test_chaque_type_laisse_tel_quel_est_refuse_dans_les_deux_langues(self):
         self.assertEqual(set(CREER), set(langue.SQUELETTES["fr"]))
@@ -96,8 +100,8 @@ class TestGabaritLaisse(unittest.TestCase):
         self.assertEqual(self.refus(racine), [])
 
     def test_une_entree_d_avant_la_base_passe_meme_renumerotee(self):
-        """L'ajout seul interdit de corriger une entrée vide du journal déjà
-        commitée : la refuser bloquerait le dépôt pour toujours."""
+        """Une entrée vide d'avant la base se remplit encore, mais rien ne
+        l'exige : la refuser rendrait rouge un dépôt qui n'y touche pas."""
         racine = self.depot("fr")
         self.creer(racine, "J")
         ident = self.creer(racine, "B")
@@ -111,6 +115,71 @@ class TestGabaritLaisse(unittest.TestCase):
             encoding="utf-8")
         self.assertEqual(memoire.Memoire.charger(racine).entree("B-0009").anciens, [ident])
         self.assertEqual(self.refus(racine), [])
+
+
+class TestResteDeGabaritRempli(Depots):
+    """ADR-0165 : un projet avait poussé sur sa branche, avant de recevoir
+    `memoire.gabarit`, une entrée du journal où le trou précédait le vrai
+    texte. Le contrôle nouveau refusait l'entrée, l'ajout seul interdisait
+    d'en retirer le trou, et rien ne pouvait plus partir."""
+
+    def ajout_seul(self, racine: Path) -> list[str]:
+        ctx = contexte.Contexte(config.Projet.charger(racine), etage="git", base="HEAD", tete=None)
+        r = Rapport()
+        controles_memoire.ajout_seul(ctx, r)
+        return [c.message for c in r.erreurs("memoire.ajout-seul")]
+
+    def fichier_de(self, racine: Path, ident: str) -> Path:
+        return next(f for f in (racine / "memory").rglob("*.md") if f"# {ident} — " in f.read_text(encoding="utf-8"))
+
+    def changer(self, fichier: Path, avant: str, apres: str):
+        texte = fichier.read_text(encoding="utf-8")
+        self.assertEqual(texte.count(avant), 1, avant)
+        fichier.write_text(texte.replace(avant, apres), encoding="utf-8")
+
+    def test_le_trou_qui_precede_le_vrai_texte_se_retire(self):
+        for lg in ("fr", "en"):
+            racine = self.depot(lg)
+            fichier, trou = self.fichier_de(racine, self.creer(racine, "J")), langue.SQUELETTES[lg]["J"]
+            fichier.write_text(fichier.read_text(encoding="utf-8") + "\n> ref : B-0001\n\nLe vrai texte.\n\nSa suite.\n",
+                               encoding="utf-8")
+            self.commiter(racine)
+            self.changer(fichier, trou + "\n\n", "")
+            self.assertEqual(self.ajout_seul(racine), [])
+            # Le vrai texte, lui, reste en ajout seul, trou retiré ou non.
+            for avant, apres in (("Le vrai texte.", "Un autre texte."), ("Le vrai texte.\n\n", ""),
+                                 ("\n\nSa suite.", "\n\nUne phrase glissée.\n\nSa suite."), ("Un événement", "Un autre")):
+                bon = fichier.read_text(encoding="utf-8")
+                self.changer(fichier, avant, apres)
+                self.assertEqual(len(self.ajout_seul(racine)), 1, apres)
+                fichier.write_text(bon, encoding="utf-8")
+
+    def test_chaque_type_en_ajout_seul_se_remplit_apres_la_base(self):
+        """Ce que `socle new` laisse à remplir, dans chaque type que l'ajout
+        seul garde : le journal, une décision, une consigne, un fait."""
+        for lg in ("fr", "en"):
+            for type_ in ("J", "ADR", "C", "F"):
+                racine = self.depot(lg)
+                fichier = self.fichier_de(racine, self.creer(racine, type_))
+                self.commiter(racine)
+                for trou in demandes.TROU.findall(langue.SQUELETTES[lg][type_]):
+                    self.changer(fichier, trou, "fichier:app.py")
+                self.assertEqual(self.ajout_seul(racine), [], (lg, type_))
+                # Remplie et commitée, elle ne se réécrit plus.
+                self.commiter(racine)
+                fichier.write_text(fichier.read_text(encoding="utf-8").replace("fichier:app.py", "autre chose"),
+                                   encoding="utf-8")
+                self.assertEqual(len(self.ajout_seul(racine)), 1, (lg, type_))
+
+    def test_une_section_ecrite_a_cote_d_un_trou_ne_se_reecrit_pas(self):
+        racine = self.depot("fr")
+        fichier = self.fichier_de(racine, self.creer(racine, "ADR"))
+        self.changer(fichier, "<ce qui est décidé>", "Le module répond.")
+        self.commiter(racine)
+        self.changer(fichier, "<ce qui oblige à décider>", "Une panne.")
+        self.assertEqual(self.ajout_seul(racine), [])
+        self.changer(fichier, "Le module répond.", "Le module se tait.")
+        self.assertEqual(len(self.ajout_seul(racine)), 1)
 
 
 if __name__ == "__main__":

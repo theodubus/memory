@@ -4097,6 +4097,9 @@ MESSAGES: dict[str, str] = {
         'writing may have been refused, or have aimed at another file',
     "entrée de journal laissée telle que `socle new` l'écrit":
         'journal entry left as `socle new` writes it',
+    "une entrée du journal poussée avec son trou devant le vrai texte, le trou retiré ensuite, passe le commit et la CI":
+        "a journal entry pushed with its placeholder before the real text, the placeholder removed later, passes the "
+        "commit and CI",
     "une entrée d'avant la base restée à son gabarit, et une entrée nouvelle qui le cite dans une phrase, passent le "
     "commit et la CI":
         'an entry from before the base left at its template, and a new entry that quotes it in a sentence, pass the '

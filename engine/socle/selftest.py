@@ -3608,8 +3608,8 @@ def _temoins() -> list[tuple[str, Callable]]:
     @temoin("une entrée d'avant la base restée à son gabarit, et une entrée nouvelle qui le cite dans une phrase, "
             "passent le commit et la CI")
     def _(a, c):
-        # Le pendant sain de `entree-restee-au-gabarit` : l'ajout seul interdit
-        # de corriger la première.
+        # Le pendant sain de `entree-restee-au-gabarit` : rien n'exige de
+        # remplir la première.
         from socle import language as langue
 
         a.socle(c, "new", "journal", "Une entrée vide")
@@ -3618,6 +3618,21 @@ def _temoins() -> list[tuple[str, Callable]]:
         ajouter(c, "memory/journal/" + a.journal[2:9] + ".md",
                 f"\n## {a.journal[:-1]}Y — Constat\n\nUne entrée est partie avec le seul corps\n"
                 f"« {langue.SQUELETTES['fr']['J']} », son texte perdu.\n")
+        return etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("une entrée du journal poussée avec son trou devant le vrai texte, le trou retiré ensuite, passe le commit "
+            "et la CI")
+    def _(a, c):
+        # ADR-0165 : `memoire.gabarit` la refusait contre la branche par
+        # défaut, et l'ajout seul interdisait d'y toucher.
+        from socle import language as langue
+
+        trou = langue.SQUELETTES["fr"]["J"]
+        a.socle(c, "new", "journal", "Une entrée au trou oublié")
+        ajouter(c, "memory/journal/" + a.journal[2:9] + ".md", "\nLe vrai texte, écrit à la suite.\n")
+        a.commit(c, "une entrée au trou oublié")
+        a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+        remplacer(c, "memory/journal/" + a.journal[2:9] + ".md", trou + "\n\n", "")
         return etage_git(a, c) or etage_ci(a, c)
 
     @temoin("un correctif avec son test de régression passe la CI")
