@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0351-autoriser-d-avance-l-agent-a-fusionner-ses-pull-re.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Ok pour l'installeur"
+empreinte = "sha256:db72221330f21c4e0683ba47c3ab16470d73a1a57e49783de5383cd0241a6998"

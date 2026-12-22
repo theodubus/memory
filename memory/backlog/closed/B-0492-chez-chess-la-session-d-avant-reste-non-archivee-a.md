@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0492 — Chez chess, la session d'avant reste non archivée à chaque reprise programmée
 
-> statut : ouvert · pour : humain · origine : J-2026-12-22-A · ref : J-2026-12-22-D, B-0441, B-0469, B-0480, C-0036@1dd1e2aa · lu : backlog@6a3dfe0a
+> statut : fait · pour : humain · origine : J-2026-12-22-A · ref : J-2026-12-22-D, B-0441, B-0469, B-0480, C-0036@1dd1e2aa, J-2026-12-22-AM · lu : backlog@6a3dfe0a
 
 Le retour de chess du 22 décembre
 (`docs/fabrication/chess/mise-a-jour-2026-12-22.md`) : « la session d'avant
@@ -33,4 +33,4 @@ la session d'avant a quitté sa liste.
 ## Satisfait quand
 
 - [x] La raison qui garde la session d'avant chez chess est établie sur ses propres faits
-- [ ] Après une reprise programmée de chess, la session d'avant est archivée, ou le récap dit la raison, vraie, de la garder
+- [x] Après une reprise programmée de chess, la session d'avant est archivée, ou le récap dit la raison, vraie, de la garder
