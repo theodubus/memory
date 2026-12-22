@@ -557,6 +557,7 @@ class TestFenetresDeCompactage(unittest.TestCase):
         self.assertEqual(installeur.fenetres_de_compactage({}, {}), [])
 
 
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestAutorisationDeLaFusion(unittest.TestCase):
     """T-0355 (B-0502) : le mode automatique de Claude Code redemandait à
     l'humain des fusions que la politique permet à l'agent. L'installeur
@@ -579,7 +580,6 @@ class TestAutorisationDeLaFusion(unittest.TestCase):
             installeur.installer(racine, "python", "@essai", source=MOTEUR)
         return sortie.getvalue()
 
-    @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
     def test_posee_sous_une_politique_qui_permet_la_fusion_absente_sinon(self):
         import json
 

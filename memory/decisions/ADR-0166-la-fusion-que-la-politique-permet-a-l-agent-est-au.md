@@ -14,7 +14,9 @@ attendrait alors sans lui.
 
 L'essai (J-2026-12-22-AI) le mesure : sans règle, chaque fusion attend le
 verdict du classifieur ; avec une règle d'autorisation étroite, il n'est pas
-consulté.
+consulté. Le `gh` de l'essai était factice, la règle n'y a pas été jouée avec le
+hook, et le blocage ne s'y est pas reproduit : sept fusions sur sept passaient
+sans elle.
 
 ## Décision
 

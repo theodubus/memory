@@ -53,7 +53,8 @@ Revu de façon critique (C-0029@4ec7bc8f), par
    dans JA-0006 (B-0504).
 4. **La CI rouge sur un commit** : sans conséquence, l'agent le dit lui-même,
    et propre à cette mise à jour, qui apportait la correction. Écarté.
-5. **Le script refusé pour une lecture** : revu depuis le 8 décembre, au prix
-   d'un appel à chaque fois. En réserve (B-0505).
+5. **Le script refusé pour une lecture** : le refus du 8 décembre portait sur
+   une écriture, un autre cas. Un appel perdu à chaque fois. En réserve
+   (B-0505).
 
 Les refus du hook sont ceux des gênes 1, 2 et 5.

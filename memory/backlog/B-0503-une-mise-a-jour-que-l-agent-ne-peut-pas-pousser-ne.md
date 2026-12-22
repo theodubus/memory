@@ -20,7 +20,10 @@ doit pouvoir les y lire. D'une demande jamais poussée, il n'a rien pu lire.
 La remise ne lève que le refus dû à une demande que l'origine n'a pas, à
 l'état de sa dernière lecture. Elle ne remet un fichier qu'à son dernier
 commit, par les seules formes qui passent déjà ; une demande poussée, ou à
-laquelle l'humain a répondu, épargne ses fichiers comme avant.
+laquelle l'humain a répondu, épargne ses fichiers comme avant. Les réglages de
+Claude Code restent à l'humain, remise comprise (D-0099) : une mise à jour qui
+les change, comme la 0.3.1 sous une politique qui permet la fusion, ne se
+défait donc pas en entier. À trancher dans la tâche.
 
 ## Satisfait quand
 

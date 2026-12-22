@@ -1,5 +1,5 @@
 <!-- socle: couche=backlog zone=publique -->
-# B-0504 — Un échec de fin de tour que l'agent ne peut pas corriger, déjà dit à l'humain, bloque encore la première fin de chaque tour suivant
+# B-0504 — Un échec de fin de tour que l'agent ne peut pas corriger, déjà dit à l'humain, bloque encore la fin des tours suivants
 
 > statut : ouvert · origine : J-2026-12-22-AJ · lu : backlog@b716951d
 
@@ -13,8 +13,9 @@ mais le premier arrêt du tour suivant bloque de nouveau, sur le même arbre et
 le même échec, que l'humain a déjà lus. L'agent n'a alors rien de plus à dire
 qu'au tour d'avant.
 
-Supposé, à vérifier dans la tâche : que les trois refus viennent bien de trois
-tours. L'environnement cloud de Claude Code a aussi son propre contrôle de fin
+Rejoué par la revue de L-0110, même arbre et même échec : les tours 1 et 2
+bloquent, le 3 passe par l'escalade, les tours 4 et 5 bloquent, le 6 passe. Le
+socle seul ne fait donc pas trois refus de suite. L'environnement cloud de Claude Code a aussi son propre contrôle de fin
 de tour, sur ce qui n'est ni commité ni poussé, que le socle ne règle pas.
 
 ## Modèle de menace

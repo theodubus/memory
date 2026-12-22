@@ -30,8 +30,9 @@ adds a narrow permission to the project's Claude Code settings: the guide's
 merge command, in the origin's repository. The hook still judges the pull
 request and its head. Under a policy that does not permit the merge, nothing is
 added, and the permission laid down earlier is removed; the project's own do
-not change. Seen on a local session: in a cloud session, a request that comes
-back is worth reporting.
+not change. Tried on a local session, with a fake `gh`. Claude Code ignores it in
+a folder it has not been told to trust: in a cloud session, a request that
+comes back is worth reporting.
 
 To do: nothing; Claude Code's settings are a protected file, which the update's
 request already cites.

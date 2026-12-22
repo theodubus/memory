@@ -32,8 +32,10 @@ l'installation et à la mise à jour, l'installeur ajoute aux réglages de Claud
 Code du projet une autorisation étroite : la commande de fusion du guide, dans
 le dépôt de l'origine. Le hook juge toujours la pull request et sa tête. Sous
 une politique qui ne permet pas la fusion, rien n'est ajouté, et l'autorisation
-posée auparavant est retirée ; celles du projet ne changent pas. Vu sur une
-session locale : en session cloud, une demande qui reviendrait est à signaler.
+posée auparavant est retirée ; celles du projet ne changent pas. Essayée sur
+une session locale, avec un faux `gh`. Claude Code l'ignore dans un dossier
+auquel il n'a pas accordé sa confiance : en session cloud, une demande qui
+reviendrait est à signaler.
 
 À faire : rien ; les réglages de Claude Code sont un fichier protégé, que la
 demande de la mise à jour cite déjà.
