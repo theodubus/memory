@@ -30,8 +30,7 @@ la donne ni à l'agent ni à l'humain. Sauf si le contenu de la branche est
 déjà, identique, dans la branche par défaut : une fusion par squash, dont
 la pull request est fusionnée sans que ses commits y soient. La question
 ne se pose à l'origine que s'il y a une telle branche à juger. Sans réponse de l'origine, la
-commande laisse la branche ; l'état la donne comme avant, avec sa note sur
-la liste non confirmée.
+commande laisse la branche ; l'état la donne comme avant.
 
 Une branche que la branche par défaut contient se supprime comme avant :
 sa pull request est fusionnée. Le reste d'ADR-0114 tient.

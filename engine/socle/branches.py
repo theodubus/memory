@@ -262,6 +262,19 @@ def elaguer(projet: config.Projet, essai: bool = False) -> Bilan:
         if not tete or tetes[nom] != tete:
             bilan.laissees.append((nom, trad("l'origine ne l'a plus à la tête que le fetch connaît")))
             continue
+        if garde != defaut:
+            # La branche par défaut ne la contient pas : une pull request qui
+            # en part n'est pas fusionnée, et se fermerait avec elle. Dit
+            # avant tout ce qui rend la branche à l'humain, qui n'a pas non
+            # plus à la supprimer (la revue de L-0104).
+            if not demandees:
+                demandees, portees = True, pull_requests_de_l_origine(projet)
+            numero = humain.pull_request_pas_fusionnee(projet, nom, portees or {})
+            if numero is not None:
+                bilan.laissees.append((nom, trad("la pull request #{numero}, qui en part, n'est pas fusionnée et se "
+                                                 "fermerait avec elle : à supprimer une fois son contenu dans "
+                                                 "`{defaut}`", numero=numero, defaut=defaut)))
+                continue
         if not de_l_agent(projet, tete):
             bilan.laissees.append((nom, trad("son dernier commit ne porte pas la marque d'un agent : elle revient "
                                              "à l'humain")))
@@ -276,22 +289,11 @@ def elaguer(projet: config.Projet, essai: bool = False) -> Bilan:
         if not _contenue(projet, tete, tetes.get(nom_garde)):
             bilan.laissees.append((nom, trad("`{garde}` ne la contient plus sur l'origine", garde=garde)))
             continue
-        if garde != defaut:
-            # La branche par défaut ne la contient pas : une pull request qui
-            # en part n'est pas fusionnée, et se fermerait avec elle.
-            if not demandees:
-                demandees, portees = True, pull_requests_de_l_origine(projet)
-            if portees is None:
-                bilan.laissees.append((nom, trad("l'origine ne dit pas ses pull requests (`git ls-remote origin "
-                                                 "'refs/pull/*/head'`) : une pull request ouverte qui en part se "
-                                                 "fermerait avec elle")))
-                continue
-            numero = humain.pull_request_pas_fusionnee(projet, nom, portees)
-            if numero is not None:
-                bilan.laissees.append((nom, trad("la pull request #{numero}, qui en part, n'est pas fusionnée et se "
-                                                 "fermerait avec elle : à supprimer une fois son contenu dans "
-                                                 "`{defaut}`", numero=numero, defaut=defaut)))
-                continue
+        if garde != defaut and portees is None:
+            bilan.laissees.append((nom, trad("l'origine ne dit pas ses pull requests (`git ls-remote origin "
+                                             "'refs/pull/*/head'`) : une pull request ouverte qui en part se "
+                                             "fermerait avec elle")))
+            continue
         if essai:
             bilan.a_supprimer.append((nom, tete))
             continue

@@ -42,7 +42,9 @@ Elle **se supprime** quand, en plus :
 - si seule la branche de travail la contient, aucune pull request de
   l'origine n'a cette tête (`git ls-remote origin 'refs/pull/*/head'`) :
   hors de la branche par défaut, elle n'est pas fusionnée, et se fermerait
-  avec la branche (B-0491, ADR-0157, le 22 décembre).
+  avec la branche ; sauf si le contenu de la branche y est déjà,
+  identique, comme après une fusion par squash (B-0491, ADR-0157, le 22
+  décembre).
 
 ## La commande
 

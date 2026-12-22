@@ -340,6 +340,20 @@ class TestBranchesDeLAgent(unittest.TestCase):
             quoi = [e.quoi for e in humain.a_faire(self.projet())]
         self.assertFalse([q for q in quoi if "session-1" in q], quoi)
 
+    def test_la_commande_nomme_la_pull_request_avant_de_rendre_la_branche_a_l_humain(self):
+        """La revue de L-0104 : une branche de l'humain, ou que l'origine a
+        refusé de supprimer, était dite « à l'humain », qui aurait fermé la
+        pull request en la supprimant."""
+        tete = self.session_reprise(agent=False)
+        bilan = branches.elaguer(self.projet())
+        self.assertEqual([n for n, _ in bilan.laissees], ["session-1"])
+        self.assertIn("la pull request #12, qui en part, n'est pas fusionnée", bilan.laissees[0][1])
+        with unittest.mock.patch.object(branches, "de_l_agent", return_value=True), \
+                unittest.mock.patch.object(branches, "refus", return_value={"session-1": {"sha": tete, "raison": "non"}}):
+            bilan = branches.elaguer(self.projet())
+        self.assertIn("la pull request #12, qui en part, n'est pas fusionnée", bilan.laissees[0][1])
+        self.assertNotIn("revient à l'humain", "\n".join(branches.lignes(bilan)))
+
     def test_sans_reponse_de_l_origine_sur_ses_pull_requests_la_branche_reste(self):
         self.session_reprise()
         with unittest.mock.patch.object(branches, "pull_requests_de_l_origine", return_value=None):

@@ -37,7 +37,8 @@ Revu de façon critique (C-0029@4ec7bc8f), par
   B-0469, B-0480). Dans l'atelier, chaque reprise programmée depuis le 21
   décembre a archivé la session d'avant : la cause est propre à ce que
   chess y trouve, et le compte rendu ne la dit pas. Entre dans JA-0006,
-  sa cause à établir sur les faits de chess : B-0492.
+  sa cause à établir sur les faits de chess : B-0492. Établie depuis, sur
+  sa réponse, plus bas.
 - **La mémoire canonique à 19 988 octets sur 20 000** : l'état l'a dit
   avant le refus, ce que B-0405 devait apporter. Rien à faire.
 - **Le constat 30** : corrigé (B-0490), et chess l'a reçu.
@@ -48,3 +49,41 @@ Revu de façon critique (C-0029@4ec7bc8f), par
 - **La note `2026-12-21-o`**, publiée après cette mise à jour : chess ne
   l'a pas (les consignes passent avant les titres des faits au
   démarrage). Il la recevra à sa prochaine mise à jour.
+
+## La réponse de chess sur la session non archivée
+
+Demandée par l'atelier dans B-0492, collée par Théo le même jour
+(J-2026-12-22-D), telle quelle.
+
+````text
+1. get_session(session_01Mr1cCfNvKFQf55Vs4ZFNaD), lu le 22/12/2026 après 07:28 UTC
+   session_status     : SESSION_STATUS_IDLE
+   status_bucket      : SESSION_STATUS_BUCKET_BLOCKED
+   unpushed_work      : false
+   parent_session_id  : session_01Mr1cCfCjP2boaH9pYKMafa
+   titre              : ✅ 22/12 00h44 · chess · socle à jour, #423 attend D-0098 → 03h25
+   (autres champs utiles : connection_status disconnected ; post_turn_summary.status_category need_input ; open_ask présent, posé à 2026-12-22T00:12:00.736Z : « Approuves-tu les 21 fichiers protégés de la mise à jour du socle (D-0098) ? »)
+
+2. list_triggers (limit 100, activés ou non) : aucune tâche ne vise session_01Mr1cCfNvKFQf55Vs4ZFNaD.
+   Le compte en a trois, toutes désactivées, et toutes visent session_01Mr1cCgY9iLk13oGwBWf9fe.
+
+3. archive_session : non appelé, ni sur elle ni sur une autre session.
+   Étape appliquée : l'étape 4 de la garde, puisque la session avait été réveillée par la tâche programmée (chaîne 2). Son texte : « Réveillée par elle, archiver (`archive_session`) les sessions terminées de sa chaîne : de créatrice en créatrice (`parent_session_id` de `get_session`), jusqu'à la première archivée ou sans créatrice, chacune dont `status_bucket` est `completed`, sans travail non poussé (`unpushed_work`), qu'archiver perdrait avec son conteneur, et qu'aucune tâche programmée ne vise (`list_triggers`) »
+   Condition qui a bloqué : `status_bucket` est `completed`.
+   Valeurs lues vers 02:26 UTC :
+     - session_01Mr1cCfNvKFQf55Vs4ZFNaD : status_bucket SESSION_STATUS_BUCKET_BLOCKED, session_status SESSION_STATUS_IDLE, unpushed_work false, aucune tâche programmée.
+     - sa créatrice session_01Mr1cCfCjP2boaH9pYKMafa : status_bucket SESSION_STATUS_BUCKET_REVIEW_READY, unpushed_work false, donc non archivée non plus.
+     - la créatrice suivante, session_01Mr1cCe7gkkLANpcRsScfdM : déjà SESSION_STATUS_ARCHIVED, fin de la remontée.
+   L'étape 5 admet aussi `blocked`, mais seulement pour une reprise demandée par l'humain.
+   Je n'ai pas non plus appliqué l'étape 6, pour deux raisons :
+     - elle ne renomme que les titres en ✋ ou ▶️, et celui-ci est déjà en ✅ ;
+     - je l'ai lue comme réservée aux sessions « que la chaîne n'atteint pas, quand une session de la remontée est introuvable ou sans créatrice ». Or la chaîne atteignait ces deux sessions.
+
+Si tu veux une lecture large, ma lecture de l'étape 6 est à discuter : « aux mêmes conditions » y inclut blocked, et rien n'y exclut explicitement les sessions que la chaîne atteint. Avec cette lecture, les deux sessions auraient été archivées.
+````
+
+Le texte est donc en cause, pas la plateforme. L'étape de la chaîne ne
+prend que `completed` ; celle qui balaie le projet prenait ces deux
+sessions, mais son texte se lisait comme réservé à une chaîne cassée. Il
+nomme maintenant les sessions que l'étape de la chaîne a laissées (T-0343,
+ADR-0158).

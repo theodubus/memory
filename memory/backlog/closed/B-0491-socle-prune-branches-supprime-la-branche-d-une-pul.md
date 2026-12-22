@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0491 — `socle prune-branches` supprime la branche d'une pull request pas encore fusionnée, qui se ferme avec elle ; l'état le demande à l'agent sans l'en prévenir
 
-> statut : ouvert · origine : J-2026-12-22-A · ref : ADR-0114@679f6e04, ADR-0149@8999e433 · lu : backlog@6a3dfe0a
+> statut : fait · origine : J-2026-12-22-A · ref : ADR-0114@679f6e04, ADR-0149@8999e433, ce commit · lu : backlog@6a3dfe0a
 
 Le retour de turtle_survival du 22 décembre
 (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-22.md`), vu en
@@ -24,5 +24,5 @@ pull request.
 
 ## Satisfait quand
 
-- [ ] Tant que la pull request d'une branche n'est pas fusionnée, ni l'agent ni l'humain ne reçoivent de l'état la demande de supprimer cette branche, et la commande la laisse en disant pourquoi
-- [ ] Une fois son contenu entré dans la branche par défaut, elle se supprime comme avant
+- [x] Tant que la pull request d'une branche n'est pas fusionnée, ni l'agent ni l'humain ne reçoivent de l'état la demande de supprimer cette branche, et la commande la laisse en disant pourquoi
+- [x] Une fois son contenu entré dans la branche par défaut, elle se supprime comme avant
