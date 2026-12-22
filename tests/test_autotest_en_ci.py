@@ -1,6 +1,7 @@
 """B-0508 (D-0354) : dans un projet, `socle ci` ne joue l'auto-test que si le
 moteur, son verrou ou le workflow du socle a changé depuis la base, ou sur la
-branche par défaut."""
+branche par défaut ; et le workflow annule les exécutions qu'un push plus
+récent rend inutiles, jamais sur la branche par défaut."""
 
 import argparse
 import contextlib
@@ -16,7 +17,9 @@ from unittest import mock
 
 from socle import cli, config, context as contexte, installer as installeur, selftest as autotest, verification
 from socle.report import Rapport
+from socle.templates import gabarit
 from tests import depots_modeles
+from tests.test_versions_de_python import VERSIONS, bloc
 
 NON_JOUE = "auto-test du socle non joué"
 
@@ -172,6 +175,31 @@ class TestAutotestEnCI(unittest.TestCase):
         projet = config.Projet.charger(self.racine)
         projet.lock = {**projet.lock, "mode": config.MODE_AMONT}
         self.assertTrue(cli.autotest_a_jouer(projet, self.base))
+
+
+class TestExecutionsDepassees(unittest.TestCase):
+    """Un push plus récent annule les exécutions du précédent."""
+
+    def test_un_groupe_par_workflow_et_par_reference_et_par_commit_sur_la_branche_par_defaut(self):
+        textes = {"socle.yml": gabarit("socle.yml", "fr"), "socle.en.yml": gabarit("socle.en.yml", "en"),
+                  "python-versions.yml": VERSIONS.read_text(encoding="utf-8")}
+        for nom, texte in textes.items():
+            with self.subTest(workflow=nom):
+                # Deux workflows partageraient un groupe sans le nom du leur.
+                # Sur la branche par défaut, une exécution en attente serait
+                # annulée par la suivante, même sans annuler celle qui tourne.
+                self.assertEqual(bloc(texte, "concurrency"), [
+                    "  group: ${{ github.workflow }}-${{ github.ref == format('refs/heads/{0}', "
+                    "github.event.repository.default_branch) && github.sha || github.ref }}",
+                    "  cancel-in-progress: true"])
+
+    def test_la_ci_posee_dans_un_projet_le_porte(self):
+        with tempfile.TemporaryDirectory(prefix="socle-autotest-ci-") as dossier:
+            racine = Path(dossier)
+            depots_modeles.initialiser(racine)
+            depots_modeles.installer(racine)
+            posee = (racine / installeur.CI_DU_SOCLE).read_text(encoding="utf-8")
+        self.assertEqual(bloc(posee, "concurrency"), bloc(VERSIONS.read_text(encoding="utf-8"), "concurrency"))
 
 
 if __name__ == "__main__":
