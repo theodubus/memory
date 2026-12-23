@@ -4,14 +4,18 @@ test d'un fichier de tests se posait sur le commit parent. Le langage est
 simulé en Python, pour ne pas dépendre de cargo : le code et ses tests dans
 le même fichier, les tests dans une classe qui tient lieu de module."""
 
+import contextlib
+import io
 import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
-from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur
+from socle import config, context as contexte, checks_tests as controles_tests, hooks, installer as installeur
 from socle.report import Rapport
 from tests import depots_modeles
 
@@ -525,6 +529,256 @@ class TestChargement(unittest.TestCase):
         self.corriger("import unittest\n\nfrom calc import double\n\n\nclass T(unittest.TestCase):\n"
                       "    def test_chaine(self):\n        self.assertEqual(double(\"3\"), 6)\n")
         self.assertEqual(self.erreurs(), [])
+
+
+IMPORT = "import unittest\n\nfrom calc import {noms}\n\n\nclass T(unittest.TestCase):\n"
+# Le test d'un correctif de `double`, selon ce qu'il vaut sur le parent.
+PROUVE = IMPORT.format(noms="double") + "    def test_chaine(self):\n        self.assertEqual(double('3'), 6)\n"
+NE_SE_CHARGE_PAS = PROUVE.replace("import double", "import double, triple")
+PASSE_DEJA = PROUVE.replace("double('3')", "double(3)")
+ECHOUE_TOUJOURS = PROUVE.replace("'3'), 6", "'3'), 7")
+NE_FINIT_JAMAIS = PROUVE.replace("        self.assertEqual", "        while True: pass\n        self.assertEqual")
+# Le test d'une boucle sans fin : il ne finit que sur le correctif.
+NE_FINIT_PAS_SUR_LE_PARENT = PROUVE.replace("        self.assertEqual",
+                                            "        while double('3') != 6: pass\n        self.assertEqual")
+
+
+class TestIssueDUnCorrectif(unittest.TestCase):
+    """B-0521 : un correctif refusé une fois poussé n'avait plus d'issue. Un
+    push forcé est refusé, un commit de plus ne répare rien, et une demande
+    validée ne l'admettait que pour deux fautes. JustCook y a perdu une pull
+    request de quarante-cinq commits."""
+
+    def setUp(self):
+        import tomllib
+
+        TestTestDuModule.setUp(self)
+        (self.racine / "tests").mkdir(exist_ok=True)
+        # L'adaptateur maintenu, sa commande de tests sans pytest.
+        self.maintenu = tomllib.loads((installeur.ADAPTATEURS / "python.toml").read_text(encoding="utf-8"))
+        self.maintenu["capabilities"]["regression"]["timeout"] = 3
+
+    def corriger(self, test: str | None, message: str = "fix: double accepte une chaîne") -> str:
+        """Un correctif de `double`, qui ajoute aussi `triple`, et son test."""
+        (self.racine / "calc.py").write_text(
+            CALC.replace("2 * x", "2 * int(x)") + "\n\ndef triple(x):\n    return 3 * x\n")
+        if test is not None:
+            (self.racine / "tests").mkdir(exist_ok=True)
+            (self.racine / "tests/test_calc.py").write_text(test)
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", message, "--no-verify", "--allow-empty")
+        return git(self.racine, "rev-parse", "HEAD").strip()
+
+    def pousser(self):
+        """La branche poussée : la référence distante que ce clone connaît."""
+        git(self.racine, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def valider(self, sha: str):
+        from socle import requests as demandes
+
+        chemin = self.racine / "memory/requests/D-0001-admettre.md"
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(f"<!-- socle: couche=demandes zone=publique -->\n# D-0001 — Admettre le correctif {sha[:10]}\n\n"
+                          "> date : 2026-12-23\n\nLa correction est prouvée ailleurs.\n\n## Réponses possibles\n\n"
+                          "- `valider` — l'admettre.\n- `contexte-insuffisant` — réécrire la demande.\n")
+        d = next(x for x in demandes.toutes(self.racine) if x.id == "D-0001")
+        demandes.ecrire_reponse(self.racine, d, "valider", "", "Théo", "2026-12-23", canal="conversation",
+                                citation="valider")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "D-0001 validée", "--no-verify")
+
+    def juger(self) -> Rapport:
+        projet = config.Projet.charger(self.racine)
+        projet.adaptateur["capabilities"]["regression"] = self.maintenu["capabilities"]["regression"]
+        r = Rapport()
+        controles_tests.regression(contexte.Contexte(projet, etage="ci", base=self.base, tete="HEAD"), r)
+        return r
+
+    FAUTES = ((NE_SE_CHARGE_PAS, "ne se charge pas sur le parent"), (PASSE_DEJA, "passe déjà sur le parent"),
+              (None, "sans test de régression"), (ECHOUE_TOUJOURS, "échoue sur le correctif lui-même"),
+              (NE_FINIT_JAMAIS, "ne finit pas sur le correctif, dans le délai de l'adaptateur (3 s)"))
+
+    def test_pas_encore_pousse_le_refus_dit_de_le_refaire(self):
+        for test, faute in self.FAUTES:
+            with self.subTest(faute=faute):
+                git(self.racine, "reset", "-q", "--hard", self.base)
+                sha = self.corriger(test)
+                self.assertFalse(controles_tests.est_pousse(self.racine, sha))
+                (erreur,) = self.juger().erreurs()
+                self.assertIn(faute, erreur.message)
+                self.assertIn("pas encore poussé : le refaire avant l'envoi", erreur.message)
+                self.assertIn(f"git reset --soft {sha[:10]}~1", erreur.message)
+                self.assertNotIn("push forcé", erreur.message)
+
+    def test_deja_pousse_le_refus_dit_la_demande(self):
+        for test, faute in self.FAUTES:
+            with self.subTest(faute=faute):
+                git(self.racine, "reset", "-q", "--hard", self.base)
+                sha = self.corriger(test)
+                self.pousser()
+                self.assertTrue(controles_tests.est_pousse(self.racine, sha))
+                (erreur,) = self.juger().erreurs()
+                self.assertIn(faute, erreur.message)
+                self.assertIn(f"déjà poussé : un commit de plus n'y change rien", erreur.message)
+                self.assertIn(f"une demande que l'humain valide, qui nomme le commit {sha[:10]}", erreur.message)
+                self.assertNotIn("--amend", erreur.message)
+
+    def test_une_demande_validee_l_admet_quelle_que_soit_la_faute(self):
+        for test, faute in self.FAUTES:
+            with self.subTest(faute=faute):
+                git(self.racine, "reset", "-q", "--hard", self.base)
+                sha = self.corriger(test)
+                self.pousser()
+                self.valider(sha)
+                r = self.juger()
+                self.assertEqual(r.erreurs(), [])
+                (dit,) = r.constats
+                self.assertIn(faute, dit.message)
+                self.assertIn("admis par D-0001, une demande validée qui nomme ce commit", dit.message)
+
+    def test_un_test_qui_ne_finit_que_sur_le_correctif_le_prouve(self):
+        """Celui d'une boucle sans fin : le délai faisait planter le contrôle,
+        et aucune demande n'y pouvait rien."""
+        self.corriger(NE_FINIT_PAS_SUR_LE_PARENT)
+        self.assertEqual(self.juger().constats, [])
+
+    def test_un_parent_impossible_a_preparer_s_admet_aussi(self):
+        sha = self.corriger(PROUVE)
+        with unittest.mock.patch.object(controles_tests, "_executer_superpose", return_value=None):
+            self.assertIn("impossible de préparer le commit parent", self.juger().erreurs()[0].message)
+            self.valider(sha)
+            self.assertEqual(self.juger().erreurs(), [])
+
+    def test_une_demande_qui_nomme_un_autre_commit_ne_l_admet_pas(self):
+        self.corriger(NE_SE_CHARGE_PAS)
+        self.valider(self.base)
+        self.assertEqual(len(self.juger().erreurs()), 1)
+
+
+class TestCorrectifsQuiPartent(TestIssueDUnCorrectif):
+    """Le hook avant push juge chaque correctif avant qu'il ne parte, une
+    fois : la faute se dit quand le commit se refait encore."""
+
+    FAUTES = ()  # Les refus eux-mêmes sont éprouvés au-dessus.
+
+    def setUp(self):
+        import tomllib
+
+        super().setUp()
+        p = self.racine / ".socle/adapter.toml"
+        p.write_text((installeur.ADAPTATEURS / "python.toml").read_text(encoding="utf-8"))
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "adaptateur", "--no-verify", "--allow-empty")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+        self.pousser()
+
+    def partir(self, *branches: str) -> Rapport:
+        """Ce que le hook avant push dit des correctifs qui partent."""
+        projet, sortie = config.Projet.charger(self.racine), io.StringIO()
+        lignes = [f"refs/heads/main {'1' * 40} refs/heads/{b} {'0' * 40}" for b in branches]
+        with contextlib.redirect_stderr(sortie):
+            r = hooks.correctifs_qui_partent(projet, lignes, self.base, git(self.racine, "rev-parse", "HEAD").strip())
+        self.dit = sortie.getvalue()
+        return r
+
+    def test_un_test_qui_ne_se_charge_pas_est_refuse_avant_l_envoi_une_fois(self):
+        self.corriger(NE_SE_CHARGE_PAS)
+        r = self.partir()
+        self.assertEqual(r.controles_en_echec(), ["tests.regression"])
+        self.assertIn("ne se charge pas sur le parent", r.erreurs()[0].message)
+        self.assertIn("pas encore poussé", r.erreurs()[0].message)
+        self.assertIn("socle check --only tests.regression", r.erreurs()[1].message)
+        self.assertIn("1 correctif(s) partent", self.dit)
+        # Repoussé tel quel, il part sans se rejouer : la CI tranche.
+        self.assertEqual((self.partir().constats, self.dit), ([], ""))
+        # Refait, c'est un autre commit, qui se juge.
+        git(self.racine, "reset", "-q", "--soft", "HEAD~1")
+        self.corriger(PASSE_DEJA)
+        self.assertIn("passe déjà sur le parent", self.partir().erreurs()[0].message)
+
+    def test_un_correctif_juste_part_et_ne_se_rejuge_pas(self):
+        self.corriger(PROUVE)
+        self.assertEqual(self.partir().constats, [])
+        self.assertIn("1 correctif(s) partent", self.dit)
+        self.assertEqual((self.partir().constats, self.dit), ([], ""))
+
+    def test_seul_ce_qui_part_se_juge(self):
+        self.corriger(NE_SE_CHARGE_PAS)
+        self.pousser()
+        self.corriger(None, "Un commit ordinaire")
+        self.assertEqual((self.partir().constats, self.dit), ([], ""))
+
+    def test_les_correctifs_d_une_plage_sans_les_fusions(self):
+        projet = config.Projet.charger(self.racine)
+        commits = [{"sha": s, "parents": p, "message": m} for s, p, m in (
+            ("a", ["0"], "fix: un"), ("b", ["0"], "Une suite"), ("c", ["0", "1"], "fix: une fusion"),
+            ("d", ["0"], "Une suite\n\nCorrige: T-0001"))]
+        self.assertEqual([c["sha"] for c in controles_tests.correctifs_de(projet, commits)], ["a", "d"])
+
+    def test_une_branche_jetable_ne_se_juge_pas(self):
+        self.corriger(NE_SE_CHARGE_PAS)
+        self.assertEqual((self.partir("proto/essai").constats, self.dit), ([], ""))
+        self.assertEqual(len(self.partir("proto/essai", "travail").erreurs()), 2)
+
+    def test_l_outil_absent_ne_retient_rien(self):
+        p = self.racine / ".socle/adapter.toml"
+        p.write_text(p.read_text().replace("python3 -m unittest {test_args}", "outil-absent {test_args}"))
+        git(self.racine, "commit", "-qam", "un outil que cette machine n'a pas", "--no-verify")
+        self.corriger(PROUVE)
+        r = self.partir()
+        self.assertEqual(r.erreurs(), [])
+        self.assertIn("l'outil de test manque ici", r.constats[0].message)
+
+    def test_trop_long_le_hook_dit_la_commande(self):
+        self.corriger(PROUVE.replace("self.assertEqual", "__import__('time').sleep(60)\n        self.assertEqual"))
+        with unittest.mock.patch.object(hooks, "DELAI_DES_CORRECTIFS", 1):
+            debut = time.monotonic()
+            r = self.partir()
+        self.assertLess(time.monotonic() - debut, 20)
+        self.assertIn("trop long ici", r.erreurs()[0].message)
+        self.assertIn("sans limite de temps", r.erreurs()[1].message)
+        self.assertEqual(self.partir().constats, [])
+
+    def test_une_commande_coupee_l_est_avec_ce_qu_elle_a_lance(self):
+        temoin = self.racine / "vivant"
+        with self.assertRaises(subprocess.TimeoutExpired):
+            controles_tests._lancer_en_groupe(f"(sleep 2; touch {temoin}) & wait", self.racine, 0.5)
+        time.sleep(2.5)
+        self.assertFalse(temoin.exists())
+        self.assertEqual(controles_tests._lancer_en_groupe("echo oui; exit 3", self.racine, 10), (3, "oui\n"))
+
+    def test_le_hook_avant_push_refuse_puis_laisse_partir(self):
+        """Par le hook entier, après ses autres contrôles."""
+        self.corriger(NE_SE_CHARGE_PAS)
+        codes, sortie = [], io.StringIO()
+        for _ in range(2):
+            with contextlib.redirect_stderr(sortie), unittest.mock.patch("sys.stdin", io.StringIO("")), \
+                    unittest.mock.patch("socle.verification.etapes_rapides"), \
+                    unittest.mock.patch.object(contexte, "selectionner", side_effect=self.seulement(contexte.selectionner)):
+                codes.append(hooks.git_pre_push(config.Projet.charger(self.racine)))
+        self.assertEqual(codes, [1, 0], sortie.getvalue())
+        self.assertIn("ECHEC — 1 contrôle(s) : tests.regression", sortie.getvalue())
+
+    def test_le_hook_dit_un_correctif_parti_sans_etre_juge(self):
+        """L'avertissement d'un push accepté se lisait dans le rapport, pas
+        dans sa sortie : l'agent croyait le correctif prouvé."""
+        p = self.racine / ".socle/adapter.toml"
+        p.write_text(p.read_text().replace("python3 -m unittest {test_args}", "outil-absent {test_args}"))
+        git(self.racine, "commit", "-qam", "un outil que cette machine n'a pas", "--no-verify")
+        self.corriger(PASSE_DEJA)
+        sortie = io.StringIO()
+        with contextlib.redirect_stderr(sortie), unittest.mock.patch("sys.stdin", io.StringIO("")), \
+                unittest.mock.patch("socle.verification.etapes_rapides"), \
+                unittest.mock.patch.object(contexte, "selectionner", side_effect=self.seulement(contexte.selectionner)):
+            self.assertEqual(hooks.git_pre_push(config.Projet.charger(self.racine)), 0)
+        self.assertIn("socle — avertissement (tests.regression) : ", sortie.getvalue())
+        self.assertIn("l'outil de test manque ici", sortie.getvalue())
+
+    @staticmethod
+    def seulement(vraie):
+        """Les autres contrôles se taisent : le projet d'essai n'a pas de
+        mémoire à jour, et ce n'est pas ce qui se juge ici."""
+        return lambda etage, ids=None, rapide=False: vraie(etage, ids, rapide) if ids else []
 
 
 if __name__ == "__main__":

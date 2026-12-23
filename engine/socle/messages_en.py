@@ -1492,18 +1492,49 @@ MESSAGES: dict[str, str] = {
         "fix without a regression test: {sha} “{sujet}” (no file of {liste} added or changed{ailleurs})",
     "{sha} : impossible de préparer le commit parent":
         "{sha}: cannot prepare the parent commit",
-    "{sha} « {sujet} » : son test passe déjà sur le parent — il ne prouve pas le correctif ; si sa preuve dépend "
-    "de l'environnement, une demande validée qui nomme ce commit l'admet":
-        "{sha} “{sujet}”: its test already passes on the parent — it does not prove the fix; if its proof depends "
-        "on the environment, an approved request that names this commit admits it",
-    "{sha} « {sujet} » : son test passe déjà sur le parent ; admis par {id}, une demande validée qui nomme ce "
-    "commit":
-        "{sha} “{sujet}”: its test already passes on the parent; admitted by {id}, an approved request that names "
-        "this commit",
+    "{sha} « {sujet} » : son test passe déjà sur le parent, il ne prouve pas le correctif":
+        "{sha} “{sujet}”: its test already passes on the parent, it does not prove the fix",
     "{sha} « {sujet} » : son test ne se charge pas sur le parent (« {erreur} ») : il y échoue pour une autre raison "
-    "que le défaut. L'écrire contre ce qui existe déjà sur le parent":
+    "que le défaut":
         "{sha} “{sujet}”: its test does not load on the parent (“{erreur}”): it fails there for another reason than "
-        "the defect. Write it against what already exists on the parent",
+        "the defect",
+    "lui ajouter un test qui échoue sur le commit d'avant":
+        "add to it a test that fails on the commit before",
+    "récrire son test pour qu'il échoue sans le correctif":
+        "rewrite its test so that it fails without the fix",
+    "n'y laisser que les tests écrits contre ce qui existe déjà sur le parent, et mettre les autres dans le commit "
+    "d'après":
+        "leave in it only the tests written against what already exists on the parent, and put the others in the "
+        "next commit",
+    "une fois que `git worktree add` passe ici":
+        "once `git worktree add` works here",
+    "{sha} « {sujet} » : son test de régression ne finit pas sur le correctif, dans le délai de l'adaptateur "
+    "({delai} s)":
+        "{sha} “{sujet}”: its regression test does not end on the fix, within the adapter's time limit ({delai} s)",
+    "y corriger le code ou le test":
+        "correct the code or the test in it",
+    "{faute} ; admis par {id}, une demande validée qui nomme ce commit":
+        "{faute}; admitted by {id}, an approved request that names this commit",
+    "{faute}. Il est déjà poussé : un commit de plus n'y change rien, et le refaire demanderait un push forcé. "
+    "L'issue : une demande que l'humain valide, qui nomme le commit {sha} et dit ce qui prouve la correction":
+        "{faute}. It is already pushed: one more commit changes nothing, and redoing it would take a forced push. The "
+        "way out: a request the human approves, which names the commit {sha} and says what proves the correction",
+    "{faute}. Il n'est pas encore poussé : le refaire avant l'envoi, {remede} (`git commit --amend` si c'est le "
+    "dernier commit, sinon `git reset --soft {sha}~1`, puis recommiter)":
+        "{faute}. It is not pushed yet: redo it before the push, {remede} (`git commit --amend` if it is the last "
+        "commit, otherwise `git reset --soft {sha}~1`, then commit again)",
+    "{sha} « {sujet} » : pas jugé avant l'envoi, trop long ici ; la CI, elle, le jugera":
+        "{sha} “{sujet}”: not judged before the push, too long here; the CI will judge it",
+    "{sha} « {sujet} » : pas jugé avant l'envoi, l'outil de test manque ici ; la CI, elle, le jugera":
+        "{sha} “{sujet}”: not judged before the push, the test tool is missing here; the CI will judge it",
+    "socle — {n} correctif(s) partent : leurs tests se rejouent sur le commit d'avant ({delai} s au plus)…":
+        "socle — {n} fix(es) about to leave: their tests are replayed on the commit before ({delai} s at most)…",
+    "à faire avant de repousser : corriger le commit, puis `python3 .socle/socle check --only tests.regression`, qui "
+    "le rejuge sans limite de temps. Repoussé tel quel, il part, et la CI tranche : à ne faire que si elle seule peut "
+    "le prouver, ou si une demande posée à l'humain nomme déjà ce commit":
+        "to do before pushing again: correct the commit, then `python3 .socle/socle check --only tests.regression`, "
+        "which judges it again without a time limit. Pushed again as it is, it leaves, and the CI decides: only do so "
+        "if the CI alone can prove it, or if a request already asked of the human names this commit",
     "{sha} « {sujet} » : son test de régression échoue sur le correctif lui-même":
         "{sha} “{sujet}”: its regression test fails on the fix itself",
     "module hors du cliquet de mutation : l'y poser à mesurer (`\"{m}\" = { pending = true }` sous `[mutation.caps]` "
@@ -2719,6 +2750,13 @@ MESSAGES: dict[str, str] = {
         "fast steps longer than their one-second threshold",
     "étapes rapides plus longues que leur seuil d'une seconde, lancées par le hook avant envoi":
         "fast steps longer than their one-second threshold, run by the pre-push hook",
+    "correctif dont le test ne se charge pas sur le parent, sur le point de partir":
+        "fix whose test does not load on the parent, about to leave",
+    "un correctif que son test prouve part au premier push":
+        "a fix that its test proves leaves on the first push",
+    "un correctif refusé avant l'envoi part au second push, et la CI l'admet sur une demande validée qui le nomme":
+        "a fix refused before the push leaves on the second one, and the CI admits it on an approved request that "
+        "names it",
     "correctif sans test de régression":
         "fix without a regression test",
     "correctif de la documentation qui touche aussi un fichier qu'aucun adaptateur ne juge, sans test":

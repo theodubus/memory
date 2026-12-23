@@ -739,7 +739,7 @@ agent, which fixes them alone. Those that concern the human:
 | `cliquet.garde-fous` | a threshold was loosened | restore it, or approve a request that cites it |
 | `tests.attendus` | an expected value changed, in a test or a case file, or a test disappeared | approve a request that names the test or cites the case file, or restore it |
 | `tests.code-teste` | a public function without a test | write the test, or `Waive-test:` in the commit |
-| `tests.regression` | a fix without a test that proves it | write that test; if its proof depends on the environment, or if the fix touches no file an adapter judges, approve a request that names the commit |
+| `tests.regression` | a fix without a test that proves it | not pushed yet, the agent redoes the commit: the hook before the push tells it in time; already pushed, approve a request that names the commit |
 | `docs.correspondance` | code changed without its documentation | update the documentation, or `Waive-doc:` in the commit |
 | `mutation.vivante` | the weekly sweep no longer runs | re-enable it in GitHub's Actions tab |
 | `prive.fuites` | a name of the private list entered a file that may become public | the agent rephrases; only you remove a name from the list |

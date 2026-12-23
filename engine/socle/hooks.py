@@ -22,6 +22,7 @@ rend « les hooks tournent-ils ? » vérifiable.
 from __future__ import annotations
 
 import ast
+import contextlib
 import dataclasses
 import difflib
 import fnmatch
@@ -4215,6 +4216,9 @@ def git_pre_push(projet: config.Projet) -> int:
                    memoire=verification.hors_des_etapes(projet)[0]), file=sys.stderr)
     else:
         verification.etapes_rapides(projet, rapport)
+    if rapport.reussi and base and tete:
+        # En dernier : le plus long, et vain si le reste refuse déjà.
+        rapport.fusionner(correctifs_qui_partent(projet, lignes, base, tete))
     if not rapport.reussi:
         tracer_refus(projet.racine, "git-pre-push", ",".join(rapport.controles_en_echec()))
         rapport.afficher(trad("socle — vérification avant push"), flux=sys.stderr, court=True)
@@ -4227,8 +4231,58 @@ def git_pre_push(projet: config.Projet) -> int:
                            reference=reference, sha=garde[:10]), file=sys.stderr)
         return 1
     garder_pousses(projet.racine, lignes)
-    _dire_avertissements(rapport, (verification.CONTROLE_DUREE,))
+    _dire_avertissements(rapport, (verification.CONTROLE_DUREE, "tests.regression"))
     return 0
+
+
+# Ce que le hook avant push passe, en secondes, à rejouer les tests des
+# correctifs qui partent ; au-delà, il dit la commande au lieu d'attendre.
+DELAI_DES_CORRECTIFS = 180
+
+
+def _chemin_correctifs(racine: Path) -> Path:
+    """Où le hook avant push garde les correctifs qu'il a déjà jugés, à côté
+    des commits poussés."""
+    return _chemin_pousses(racine).with_name("judged-fixes.json")
+
+
+def correctifs_qui_partent(projet: config.Projet, lignes: list[str], base: str, tete: str):
+    """Les correctifs qui partent, jugés par `tests.regression` comme la CI les
+    jugera (B-0521, ADR-0182) : une fois poussé, un correctif refusé ne se
+    refait plus. Chacun une seule fois : le même commit repoussé tel quel
+    passe, et la CI tranche. C'est ce qui laisse partir un correctif dont la
+    preuve ne vaut que dans la CI, ou celui qu'une demande encore sans réponse
+    nomme."""
+    import subprocess
+
+    from socle import checks_tests as controles_tests, context as contexte
+    from socle.report import Rapport
+
+    if lignes and all(projet.branche_jetable(b) for b in branches_envoyees(lignes)):
+        return Rapport()
+    neufs = set(outils.git(projet.racine, "rev-list", tete, "--not", "--remotes", check=False).split())
+    chemin, vus = _chemin_correctifs(projet.racine), []
+    try:
+        vus = [s for s in json.loads(chemin.read_text(encoding="utf-8")) if isinstance(s, str)]
+    except (OSError, ValueError, TypeError):
+        pass
+    ctx = contexte.Contexte(projet.juge_a(tete), etage="ci", base=base, tete=tete, avant_push=True,
+                            echeance=time.monotonic() + DELAI_DES_CORRECTIFS)
+    ctx.partants = frozenset(c["sha"] for c in controles_tests.correctifs_de(projet, ctx.commits)
+                             if c["sha"] in neufs and c["sha"] not in vus)
+    if not ctx.partants:
+        return Rapport()
+    print(trad("socle — {n} correctif(s) partent : leurs tests se rejouent sur le commit d'avant ({delai} s au plus)…",
+               n=len(ctx.partants), delai=DELAI_DES_CORRECTIFS), file=sys.stderr, flush=True)
+    rapport = contexte.executer(ctx, ["tests.regression"])
+    with contextlib.suppress(OSError):
+        outils.ecrire(chemin, json.dumps([*vus, *sorted(ctx.partants)]) + "\n")
+    if not rapport.reussi:
+        rapport.erreur("tests.regression", trad(
+            "à faire avant de repousser : corriger le commit, puis `python3 .socle/socle check --only tests.regression`, "
+            "qui le rejuge sans limite de temps. Repoussé tel quel, il part, et la CI tranche : à ne faire que si elle "
+            "seule peut le prouver, ou si une demande posée à l'humain nomme déjà ce commit"))
+    return rapport
 
 
 def _avertissements(rapport, controles) -> list[str]:
@@ -4243,8 +4297,9 @@ def _avertissements(rapport, controles) -> list[str]:
 def _dire_avertissements(rapport, aussi: tuple[str, ...] = ()) -> None:
     """Le hook git qui laisse passer se tait, sauf pour `aussi`, qu'il dit
     sur sa sortie d'erreur : au hook avant push, le total des étapes rapides
-    qu'il vient de lancer au-delà de leur seuil (`verify.duree`, B-0258),
-    que l'agent lit dans la sortie de son `git push`. Le rapport d'un refus
-    les montre déjà."""
+    qu'il vient de lancer au-delà de leur seuil (`verify.duree`, B-0258), et
+    un correctif qui part sans avoir pu être jugé (B-0521), que l'agent lit
+    dans la sortie de son `git push`. Le rapport d'un refus les montre
+    déjà."""
     for ligne in _avertissements(rapport, aussi):
         print(ligne, file=sys.stderr)

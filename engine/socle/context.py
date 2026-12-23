@@ -69,6 +69,11 @@ class Contexte:
     # le hook avant push donne les branches distantes qu'il envoie, que la
     # CI jugera sous leur nom (D-0087).
     branches: list[str] | None = None
+    # Avant un push : les seuls correctifs que `tests.regression` juge, ceux
+    # qui partent, et l'heure (`time.monotonic`) où il s'arrête. En CI, `None` :
+    # tous ceux de la plage, chacun sous le délai de l'adaptateur.
+    partants: frozenset[str] | None = None
+    echeance: float | None = None
     _cache: dict = field(default_factory=dict)
 
     @property
