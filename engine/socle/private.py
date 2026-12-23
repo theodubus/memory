@@ -181,6 +181,22 @@ def verrou_non_pousse(projet: config.Projet, lignes: list[str]) -> tuple[str | N
     return None, None
 
 
+def principale_a_avancer(racine: Path) -> str | None:
+    """La commande qui avance la branche principale du dépôt privé distant au
+    commit que désigne le verrou de la branche par défaut publique, une fois
+    une branche fusionnée (D-0358) : c'est là que l'humain lit sa mémoire.
+    `None` quand elle le contient déjà, ou qu'elle a divergé, autant que ces
+    clones le sachent."""
+    depot, publique = depot_compagnon(racine), outils.branche_par_defaut(racine)
+    verrou = lire_verrou(racine, publique) if depot is not None and publique else None
+    principale = outils.branche_par_defaut(depot) if verrou else None
+    if not principale or "/" not in principale or not outils.objet_existe(depot, verrou) \
+            or outils.resoudre(depot, principale) == verrou \
+            or not outils.git_reussit(depot, "merge-base", "--is-ancestor", principale, verrou):
+        return None
+    return commande_de_push(racine, verrou, principale.split("/", 1)[1])
+
+
 def ecrire_verrou(racine: Path, sha: str):
     (racine / fichier_verrou(racine)).write_text(
         trad("# Le commit du dépôt privé qui correspond à ce commit public (mode compagnon).\n"
@@ -549,7 +565,10 @@ def ligne_etat(projet: config.Projet) -> str:
         return trad("mémoire privée : mode « {m} » inconnu (attendu : {liste})", m=m, liste=', '.join(MODES))
     a = acces(projet)
     if a.disponible:
-        return trad("mémoire privée : {raison} (mode {m})", raison=a.raison, m=m)
+        avance = principale_a_avancer(projet.racine) if m == "compagnon" else None
+        return trad("mémoire privée : {raison} (mode {m})", raison=a.raison, m=m) + ("\n  " + trad(
+            "la branche principale du dépôt privé est en retard sur celle du dépôt public ; l'avancer : `{commande}`",
+            commande=avance) if avance else "")
     return (trad("mémoire privée : INDISPONIBLE (mode {m}) — {raison} ; les contrôles qui l'exigent le "
                  "signalent ; ne pas conclure sur ce qui en dépend", m=m, raison=a.raison)
             + ("\n  " + comment_recuperer(projet) if m == "compagnon" else ""))

@@ -1812,6 +1812,9 @@ MESSAGES: dict[str, str] = {
     "`socle private lock` pour l'avancer)":
         "available, but at commit {sha} and not at lock {verrou} (`socle private extract` to go back to the lock, "
         "`socle private lock` to move it forward)",
+    "la branche principale du dépôt privé est en retard sur celle du dépôt public ; l'avancer : `{commande}`":
+        "the main branch of the private repository is behind that of the public repository; move it forward: "
+        "`{commande}`",
     "disponible, au commit {sha}":
         "available, at commit {sha}",
     "{n} fichier(s) privé(s) illisible(s) : chiffrés, la clé manque ici":

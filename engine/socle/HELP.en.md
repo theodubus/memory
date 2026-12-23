@@ -734,7 +734,9 @@ private repository, in the variable `SOCLE_PRIVE_DEPOT` of their environment,
 and attach that repository to each session: it then finds it again at its
 start. `[private] repo` of the policy gives the same address, but makes it
 public; it prevails, and is needed if the same environment serves another
-project with a private memory.
+project with a private memory. The agent pushes that repository on its own,
+main branch included, never forcing it: it follows each merge in the public
+repository, and that is where you read the memory.
 
 ## When a check refuses
 

@@ -21,6 +21,19 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-23-d — L'agent pousse seul la branche principale du dépôt privé de la mémoire
+
+En mode compagnon, le hook de l'agent refusait `git -C memory/private push origin
+main`, et laissait passer la même poussée écrite autrement. Il lit maintenant le
+dépôt visé : vers le dépôt privé, l'agent pousse toute branche, sous toute forme de la
+commande ; forcer ou supprimer y reste refusé, comme tout push vers la branche par
+défaut du dépôt public. Une fois une branche publique fusionnée, l'état donne la
+commande qui avance la branche principale du dépôt privé, celle que l'humain lit.
+
+À faire : rien.
+
 # 0.3.2 — 2026-12-23
 
 ## 2026-12-23-c — Une session neuve retrouve la mémoire privée du projet, ou dit comment

@@ -51,6 +51,11 @@ like its branch: the command that `private lock` gives, or the refusal of the
 pre-push hook. Otherwise the CI does not find the commit of the lock, and it
 disappears with the container.
 
+The main branch of the private repository moves forward once the public branch
+is merged, to the commit of its lock: that is where the human reads the memory.
+The agent pushes it on its own, never forcing it; as long as it is behind, the
+state gives the command.
+
 ## Finding the private repository again
 
 The start clones it at the lock when it is missing, if the human gave its

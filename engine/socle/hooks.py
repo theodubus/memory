@@ -1970,6 +1970,12 @@ def _change_de_branche(c: commandes.Commande) -> bool:
     return sous == "symbolic-ref" and (len(args) > 1 or commandes.drapeau(options, "d", ("--delete",)))
 
 
+def _autre_depot(c: commandes.Commande, environnement: dict) -> bool:
+    """Une variable (`GIT_DIR`…) désigne-t-elle à cette commande un autre
+    dépôt que celui de son dossier ?"""
+    return any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement))
+
+
 def branche_substituee(depart: str, avant: list[commandes.Commande], c: commandes.Commande,
                        environnement: dict) -> str | None:
     """La branche courante, en quoi se développent les substitutions qui la
@@ -1986,8 +1992,7 @@ def branche_substituee(depart: str, avant: list[commandes.Commande], c: commande
             BRANCHE_COURANTE.search(x or "") for x in c.argv + [v for _, v in c.affectations]):
         return None
     base, i = _git_global(c.argv)
-    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) \
-            or any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement)):
+    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) or _autre_depot(c, environnement):
         return None
     ici = posixpath.normpath(depart)
 
@@ -2067,8 +2072,46 @@ SUPPRESSION_DISTANTE = a_traduire("suppression d'une branche distante ; une bran
                                   "ailleurs se supprime par `python3 .socle/socle prune-branches`")
 
 
-def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
-    """L'action irréversible ou externe d'un `git`, sur son argv développé."""
+def _depots_ou_pousse(clone: Path, distants: list[str]) -> set[tuple[str, str] | None]:
+    """Les dépôts où poussent ces dépôts distants d'un clone ; `None` parmi
+    eux pour une adresse qui ne se lit pas."""
+    return {_proprietaire_et_depot(url.strip()) for nom in distants for url in
+            outils.git(clone, "remote", "get-url", "--push", "--all", nom, check=False).splitlines() or [""]}
+
+
+def pousse_au_prive(racine: Path, c: commandes.Commande, argv: list[str], depart: str,
+                    environnement: dict | None = None) -> bool:
+    """Ce `git push`, d'argv développé `argv`, part-il du clone du dépôt privé
+    de la mémoire vers un dépôt distant de ce clone, qui n'est pas celui du
+    dépôt public ? L'agent y pousse seul la branche principale (D-0358).
+    `depart` : le dossier où part la commande. Une forme qui désigne un autre
+    dépôt que par `-C` ou `cd` (`--git-dir`, `-c`, `GIT_DIR`, une adresse à
+    la place d'un nom, `--repo`) se juge comme un push public."""
+    clone = prive.depot_compagnon(racine)
+    base, i = _git_global(argv)
+    if clone is None or any(x != "-C" for x in argv[1:i:2]) or _autre_depot(c, environnement or {}):
+        return False
+    lieu = posixpath.join(c.lieu or posixpath.join(depart, c.dossier), base)
+    if commandes.INCONNU in lieu:
+        return False
+    haut = outils.git(racine, "-C", posixpath.join(depart, lieu), "rev-parse", "--show-toplevel", check=False).strip()
+    if not haut or os.path.realpath(haut) != os.path.realpath(clone):
+        return False
+    options, args = commandes.options_et_arguments(argv[i + 1:])
+    distants = outils.git(clone, "remote", check=False).split()
+    vises = args[:1] or distants
+    if not vises or any(o.startswith("--repo") for o in options) or not set(vises) <= set(distants):
+        return False
+    depots = _depots_ou_pousse(clone, vises)
+    return None not in depots and not depots & _depots_ou_pousse(
+        racine, outils.git(racine, "remote", check=False).split())
+
+
+def _git_irreversible(racine: Path, argv: list[str], au_prive: bool = False) -> str | None:
+    """L'action irréversible ou externe d'un `git`, sur son argv développé.
+    `au_prive` (`pousse_au_prive`) : aucune branche du dépôt privé de la
+    mémoire n'est réservée à l'humain ; forcer, supprimer ou tout pousser y
+    reste refusé (D-0358)."""
     sous, reste = commandes.git_sous_commande(argv)
     options, args = commandes.options_et_arguments(reste)
     if sous == "push":
@@ -2083,6 +2126,8 @@ def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
             return trad("push forcé (+)")
         if any(r.startswith(":") for r in refs):
             return trad(SUPPRESSION_DISTANTE)
+        if au_prive:
+            return None
         cibles = [r.split(":", 1)[-1].removeprefix("refs/heads/") for r in refs] or \
             [outils.git(racine, "rev-parse", "--abbrev-ref", "HEAD", check=False).strip()]
         protegee = next((x for x in cibles if x in _branches_protegees(racine)), None)
@@ -2100,17 +2145,21 @@ def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
 
 
 def irreversible(racine: Path, c: commandes.Commande, environnement: dict | None = None,
-                 branche: str | None = None) -> str | None:
+                 branche: str | None = None, depart: str | None = None) -> str | None:
     """L'action irréversible ou externe qu'une commande simple lance
     (politique, point 4), dite en clair ; `None` sinon. Un `git` se juge sur
     son argv développé avec les variables connues (`environnement`, celles
     du shell de l'agent) : `F=--force; git push $F …` est un push forcé
     (B-0254), sous ses deux formes ; avec `branche` (`branche_substituee`),
-    `$(git branch --show-current)` y vaut la branche courante (ADR-0097)."""
+    `$(git branch --show-current)` y vaut la branche courante (ADR-0097).
+    `depart`, le dossier où part la commande, n'est donné qu'en mode
+    compagnon : le push du dépôt privé s'y reconnaît (`pousse_au_prive`)."""
     nom, argv = c.programme, c.argv
     if nom == "git":
         argvs = _argvs_developpes(_avec_la_branche(c, branche), environnement, racine)
-        return next(filter(None, (_git_irreversible(racine, a) for a in argvs)), None)
+        return next(filter(None, (
+            _git_irreversible(racine, a, depart is not None and commandes.git_sous_commande(a)[0] == "push"
+                              and pousse_au_prive(racine, c, a, depart, environnement)) for a in argvs)), None)
     if nom in ("npm", "cargo", "poetry", "uv", "pnpm", "yarn") and "publish" in argv[1:3]:
         return f"{nom} publish"
     if (nom, argv[1:2]) in (("twine", ["upload"]), ("gem", ["push"])):
@@ -2195,11 +2244,15 @@ def _gh_api(argv: list[str]) -> tuple[str, list[str], list[str], bool]:
     return methode, args, champs, entree
 
 
-def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
-    """Le propriétaire et le dépôt de l'origine du clone, en minuscules."""
-    url = outils.git(racine, "remote", "get-url", "origin", check=False).strip()
+def _proprietaire_et_depot(url: str) -> tuple[str, str] | None:
+    """Le propriétaire et le dépôt d'une adresse git, en minuscules."""
     m = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
     return (m.group(1).lower(), m.group(2).lower()) if m else None
+
+
+def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
+    """Le propriétaire et le dépôt de l'origine du clone, en minuscules."""
+    return _proprietaire_et_depot(outils.git(racine, "remote", "get-url", "origin", check=False).strip())
 
 
 def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None:
@@ -2476,7 +2529,8 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
         # `$(git branch --show-current)` d'un push : la branche courante,
         # quand rien ne la change avant lui (B-0254, ADR-0097).
         branche = branche_substituee(depart_de(racine, cwd), simples[:k], c, environnement)
-        action = irreversible(racine, c, environnement, branche)
+        action = irreversible(racine, c, environnement, branche,
+                              depart_de(racine, cwd) if prive.mode(projet) == "compagnon" else None)
         # Sous une politique qui la permet, la fusion de sa pull request par
         # `gh api`, à ses conditions (ADR-0126).
         fusion = fusion_par_l_api(projet, c) if action else None
@@ -2838,8 +2892,14 @@ def _raison_avant_outil(projet: config.Projet, entree: dict, autre: config.Proje
 # --------------------------------------------------------------------------
 
 
-def _vers_le_prive(racine: Path, cmd: str) -> bool:
-    return bool(re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd))
+def _vers_le_prive(racine: Path, cmd: str, cwd: str | None = None) -> bool:
+    """La commande vise-t-elle le dépôt privé de la mémoire : elle y va, ou
+    part de lui (`cwd`) sans en sortir ? Rien n'y est une publication."""
+    if re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd):
+        return True
+    clone = prive.depot_compagnon(racine)
+    return clone is not None and Path(os.path.realpath(depart_de(racine, cwd))).is_relative_to(clone.resolve()) \
+        and not re.search(r"-C|\b(?:cd|pushd|popd)\b|--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE", cmd)
 
 
 def _fuites_dans(projet: config.Projet, texte: str) -> str | None:
@@ -2907,7 +2967,7 @@ def _noms_publies(racine: Path, simples: list) -> list[str]:
 
 
 def _fuite_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str | None:
-    if prive.mode(projet) is None or _vers_le_prive(projet.racine, cmd):
+    if prive.mode(projet) is None or _vers_le_prive(projet.racine, cmd, cwd):
         return None
     if PUSH_BASH.search(cmd):
         tete = outils.git(projet.racine, "rev-parse", "HEAD", check=False).strip()

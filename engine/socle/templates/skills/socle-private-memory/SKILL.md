@@ -51,6 +51,11 @@ sienne : la commande que donne `private lock`, ou le refus du hook avant
 push. Sinon la CI ne trouve pas le commit du verrou, et il disparaît avec le
 conteneur.
 
+La branche principale du dépôt privé avance une fois la branche publique
+fusionnée, au commit de son verrou : c'est là que l'humain lit la mémoire.
+L'agent la pousse seul, sans jamais la forcer ; tant qu'elle est en retard,
+l'état en donne la commande.
+
 ## Retrouver le dépôt privé
 
 Le démarrage le clone au verrou quand il manque, si l'humain en a donné

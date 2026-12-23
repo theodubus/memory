@@ -19,6 +19,20 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-23-d — The agent pushes the main branch of the private memory repository on its own
+
+In companion mode, the agent's hook refused `git -C memory/private push origin main`,
+and let the same push through when written another way. It now reads which repository
+is targeted: to the private repository, the agent pushes any branch, whatever the form
+of the command; forcing or deleting stays refused there, like any push to the default
+branch of the public repository. Once a public branch is merged, the state gives the
+command that moves forward the main branch of the private repository, the one the human
+reads.
+
+To do: nothing.
+
 # 0.3.2 — 2026-12-23
 
 ## 2026-12-23-c — A new session finds the project's private memory again, or says how
