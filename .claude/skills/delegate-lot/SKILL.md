@@ -12,9 +12,9 @@ ADR-0079.
 ## L'annonce et la clôture
 
 À l'annonce d'un lot, puis à sa clôture, lancer
-`python3 .socle/socle roadmap --format markdown`, au moment de la donner,
-et en coller la sortie dans la réponse, entière, sans une ligne retouchée
-ni réécrite de mémoire (B-0274, C-0032). Après la clôture du cinquième lot
+`python3 .socle/socle roadmap` et en coller la sortie dans la réponse,
+dans un bloc de code : avec `--format markdown`, au moment de la donner,
+entière, sans une ligne retouchée ni réécrite de mémoire (B-0274, C-0032). Après la clôture du cinquième lot
 depuis la dernière revue de cap, ou d'un jalon, la revue de cap passe avant
 le lot suivant : le skill `direction-review` (D-0145).
 
@@ -144,8 +144,7 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   la moitié de son budget, poussée, son lien donné (J-2026-11-12-F). Sauf un changement mécanique de valeurs
   attendues, des tests qui lisent un format que Théo a validé : une
   question dans la conversation qui nomme chaque test, avec sa valeur
-  avant et après, et sa réponse consignée en séance (proposition 2 de
-  `docs/fabrication/allegements.md`).
+  avant et après, et sa réponse consignée en séance.
 
 ## Les mesures de l'atelier
 
