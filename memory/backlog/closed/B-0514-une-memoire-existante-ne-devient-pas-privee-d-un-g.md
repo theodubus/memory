@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0514 — Une mémoire existante ne devient pas privée d'un geste : une entrée à la fois, sous un numéro neuf, sans les demandes ni les consignes
 
-> statut : ouvert · origine : J-2026-12-22-BB · ref : D-0355 · lu : backlog@b22cc2e4
+> statut : fait · origine : J-2026-12-22-BB · ref : D-0355, ce commit · lu : backlog@b22cc2e4
 
 Point 3 de `docs/fabrication/alarme/memoire-privee-2026-12-22.md`, lu dans le code
 (`engine/socle/move.py`), pas rejoué. Alarme a dû convertir par un script 170
@@ -42,4 +42,4 @@ Elle laisse passer ce que l'historique public contient déjà.
 
 ## Satisfait quand
 
-- [ ] Une commande rend privée toute la mémoire d'un projet, les mots de l'humain intacts, et les contrôles passent aussitôt
+- [x] Une commande rend privée toute la mémoire d'un projet, les mots de l'humain intacts, et les contrôles passent aussitôt

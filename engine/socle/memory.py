@@ -649,6 +649,12 @@ class Memoire:
         """{ancien numéro : l'entrée qui le porte désormais} (ADR-0083)."""
         return {a: e for e in self.entrees(BACKLOG) for a in e.anciens}
 
+    def en_prive(self, ident: str) -> Entree | None:
+        """L'entrée privée du même numéro qu'un identifiant public sans
+        entrée, que citent des mots gardés tels quels dans une mémoire
+        convertie (ADR-0173) ; sous son ancien numéro aussi."""
+        return None if ident.startswith("P") else self.resoudre(f"P{ident}")
+
     def resoudre(self, ident: str) -> Entree | None:
         """L'entrée d'un identifiant, ou celle qu'un ancien numéro désigne
         désormais."""

@@ -135,12 +135,12 @@ def _identifiants_dits(ligne: str, dits: list[tuple[int, int]]) -> list[re.Match
 
 def paroles(chemin: str, texte: str) -> list[str]:
     """Les mots de l'humain que porte un fichier de la mémoire, ce qu'une
-    conversion ne change jamais : ligne par ligne, puis les identifiants cités
-    entre guillemets."""
+    conversion ne change jamais : ses consignes et ses décisions ligne par
+    ligne, puis les identifiants des autres lignes citées et des guillemets."""
     lu = _lire(chemin, texte)
+    dits = {**_dits(lu), **{i: [(0, len(lu.lignes[i - 1]))] for i in lu.citees}}
     return [lu.lignes[i - 1] for i in sorted(lu.exactes)] + [
-        m.group(0) for i, dits in _dits(lu).items() if i not in lu.exactes
-        for m in _identifiants_dits(lu.lignes[i - 1], dits)]
+        m.group(0) for i in sorted(dits) if i not in lu.exactes for m in _identifiants_dits(lu.lignes[i - 1], dits[i])]
 
 
 def chemin_converti(chemin: str, idents: set[str]) -> str:
@@ -211,12 +211,16 @@ def convertir(fichiers: dict[str, str], perdues: dict[tuple[str, int], list[str]
     neufs = {c: chemin_converti(c, idents) for c in fichiers}
     noms = {c.rpartition("/")[2]: n.rpartition("/")[2] for c, n in neufs.items()}
     dossiers = {c[:i] for c in fichiers for i in range(len(c)) if c[i] == "/"} - {memoire.DOSSIER}
+    # Une entrée close a changé de dossier depuis qu'on l'a citée par son chemin.
+    backlog = config.FORMAT_ACTUEL.backlog + "/"
+    du_backlog = {c.rpartition("/")[2]: n for c, n in neufs.items() if c.startswith(backlog)}
     courantes = {i: memoire.empreintes_entree(d[0]) for i, d in defs.items()}
 
     def cible(chemin: str) -> str | None:
         """Où est passé ce fichier, ou ce dossier, de la mémoire."""
         nu = chemin.rstrip("/")
-        return neufs.get(nu) or (config.FORMAT_ACTUEL.dans_prive(chemin) if nu in dossiers else None)
+        return neufs.get(nu) or (config.FORMAT_ACTUEL.dans_prive(chemin) if nu in dossiers else
+                                 du_backlog.get(nu.rpartition("/")[2]) if nu.startswith(backlog) else None)
 
     def jeton(m: re.Match) -> str:
         if m["adresse"]:
@@ -407,14 +411,17 @@ def base_convertie(projet: config.Projet, tete: str | None, mem: memoire.Memoire
 
 
 def _sans_empreinte(texte: str) -> str:
-    return memoire.CITATION_RE.sub(lambda m: m["id"], texte)
+    """Un texte converti sans ce que la conversion calcule sur la mémoire
+    présente : l'empreinte d'une entrée citée, et le dossier d'une entrée du
+    backlog, que sa clôture range parmi les closes."""
+    texte = memoire.CITATION_RE.sub(lambda m: m["id"], texte)
+    return texte.replace(f"backlog/{memoire.DOSSIER_CLOS}/", "backlog/")
 
 
 def meme_reponse(chemin: str, avant: dict[str, str], apres: dict[str, str | None]) -> bool:
     """La réponse `chemin` d'une mémoire convertie est-elle la même des deux
-    côtés, et sa demande aussi ? Hors des empreintes, que la conversion
-    recalcule : la branche a pu changer, avant elle, une entrée que la demande
-    cite. Que la réponse porte bien sur sa demande, `demandes.reponses` le
+    côtés, et sa demande aussi ? Hors de ce que la conversion recalcule : la
+    branche a pu changer ou clore, avant elle, une entrée que la demande cite. Que la réponse porte bien sur sa demande, `demandes.reponses` le
     juge."""
     def mots(textes: dict[str, str | None]) -> tuple[str, str] | None:
         reponse, demande = textes.get(chemin), textes.get(memoire.demande_de_reponse(chemin))
@@ -425,9 +432,8 @@ def meme_reponse(chemin: str, avant: dict[str, str], apres: dict[str, str | None
 
 
 def sans_empreintes(defs: dict[str, list[memoire.Entree]]) -> dict[str, list[memoire.Entree]]:
-    """Les mêmes entrées, leurs citations sans empreinte : la conversion les
-    recalcule sur les versions présentes, que la branche a pu changer avant
-    elle."""
+    """Les mêmes entrées, sans ce que la conversion recalcule sur les
+    versions présentes, que la branche a pu changer ou clore avant elle."""
     sans = _sans_empreinte
     return {i: [dataclasses.replace(e, titre=sans(e.titre), texte=sans(e.texte), corps=sans(e.corps),
                                     meta={k: sans(v) for k, v in e.meta.items()}) for e in d] for i, d in defs.items()}

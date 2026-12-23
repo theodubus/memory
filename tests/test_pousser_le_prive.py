@@ -110,7 +110,10 @@ class TestPousserLePrive(Compagnon):
             for cmd, cwd in ((gh, str(self.prive)), (f"cd {PRIVE} && {gh}", None), (f"git status && {gh}", str(self.prive))):
                 with self.subTest(cmd, cwd=cwd):
                     self.assertIn("fuite de la mémoire privée", hooks._fuite_bash(self.projet, cmd, cwd) or "")
-        self.assertIsNone(hooks._fuite_bash(self.projet, "gh pr comment 3 --repo moi/projet --body 'fait'", str(self.prive)))
+        for cmd in ("gh pr comment 3 --repo moi/projet --body 'fait'",
+                    # Un message qui parle de `gh` n'en lance aucun.
+                    f"git commit -m '{P}F-0001 : le hook lit aussi gh pr comment'"):
+            self.assertIsNone(hooks._fuite_bash(self.projet, cmd, str(self.prive)))
 
 
 if __name__ == "__main__":

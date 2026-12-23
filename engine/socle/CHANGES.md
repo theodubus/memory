@@ -28,9 +28,9 @@ avant elles.
 `socle private move` bascule une entrée à la fois, sous un numéro neuf, sans les
 demandes ni les consignes. `socle private convert` met toute la mémoire publique dans
 la zone privée, un P devant chaque identifiant, son numéro gardé. Elle ne récrit
-d'une réponse de l'humain que l'empreinte de sa demande, garde tels quels ses consignes,
-les lignes citées (`>`) et les identifiants entre guillemets, et n'écrit rien si l'un
-d'eux en sortait changé. L'agent la lance une seule fois, sous une demande validée
+d'une réponse de l'humain que l'empreinte de sa demande, garde ses consignes mot
+pour mot, et les identifiants des lignes citées (`>`) et des guillemets ; elle n'écrit
+rien si une réponse, une consigne ou un tel identifiant en sortait changé. L'agent la lance une seule fois, sous une demande validée
 qui la nomme ; dans un dépôt neuf, avant le premier commit. Avec une mémoire privée,
 le P d'un identifiant ne compte plus dans les budgets, et l'état ne redonne plus à
 chaque démarrage une réponse privée déjà vue.

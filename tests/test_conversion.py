@@ -290,6 +290,26 @@ class TestConversion(Projet):
         self.livrer()
         self.assertEqual(self.constats(), [])
 
+    def test_un_ancien_numero_dit_mene_a_l_entree_privee(self):
+        """Seconde revue de L-0115 : une entrée renumérotée garde son ancien
+        numéro dans les paroles d'alors."""
+        besoin, journal = "memory/backlog/B-0001-un-besoin.md", "memory/journal/2026-12.md"
+        (self.racine / besoin).write_text(self.lire(besoin).replace("statut : ouvert", "statut : ouvert · ancien : B-0009"))
+        (self.racine / journal).write_text(self.lire(journal).replace("> Fais B-0001,", "> Fais B-0009, « B-0009 »,")
+                                           + "\n« Et B-0009 ? »\n")
+        self.base = self.commit("Renuméroté")
+        self.autoriser()
+        self.convertir()
+        self.assertIn("« Et B-0009 ? »", self.lire("memory/private/journal/2026-12.md"))
+        self.livrer()
+        self.assertEqual(self.constats(), [])
+        code, sortie = self.socle("show", "B-0009")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn(f"B-0009 est dans la mémoire privée : {P}B-0001", sortie)
+        mem = memoire.Memoire.charger(self.racine)
+        self.assertEqual([mem.en_prive(i) and mem.en_prive(i).id for i in ("B-0009", "B-0002", "B-0099", f"{P}B-0001")],
+                         [f"{P}B-0001", f"{P}B-0002", None, None])
+
     def test_un_chemin_et_une_citation_lue_suivent_meme_entre_guillemets(self):
         """Personne ne dicte une empreinte, et un chemin mort ne mène à rien."""
         b1 = memoire.empreinte_entree(memoire.Memoire.charger(self.racine).entree("B-0001"))
@@ -333,6 +353,8 @@ class TestConversion(Projet):
         self.assertEqual(conversion.paroles("memory/journal/2026-12.md", "<!-- socle: couche=journal zone=publique -->\n"
                                             "## J-2026-12-01-A — « B-0001 »\n\nB-0002, « B-0003@12345678 et B-0004 ».\n"),
                          ["B-0001", "B-0004"])
+        self.assertEqual(conversion.paroles("memory/journal/2026-12.md", self.lire("memory/journal/2026-12.md")),
+                         ["> Attends-moi sur B-0002", "B-0001", "B-0002"])
 
     def test_le_fichier_public_d_un_fichier_converti(self):
         publics = {c for c in outils.fichiers_courants(self.racine) if conversion.a_convertir(c)}
@@ -548,6 +570,32 @@ class TestAjoutSeul(Projet):
         (self.racine / reponse).write_text(texte.replace(outils.sha256(question), outils.sha256(autre)))
         self.assertEqual(demandes.verifier_reponse(demandes.charger(self.racine, None, demande, autre)), [])
         self.assertIn(dit, self.constats())
+
+
+class TestCloreAvantDeConvertir(Projet):
+    def test_une_entree_close_avant_la_conversion_garde_les_reponses_et_le_journal(self):
+        """Seconde revue de L-0115 : close, l'entrée que citent une demande et
+        le journal par leur chemin a changé de dossier à la tête."""
+        self.repondre("D-0005", "Garder", "On garde `memory/backlog/B-0001-un-besoin.md` ?", "Oui")
+        p = self.racine / "memory/journal/2026-12.md"
+        p.write_text(p.read_text() + "\n## J-2026-12-02-A — Un chemin\n\nVoir `memory/backlog/B-0001-un-besoin.md` et "
+                                     "[le besoin](../backlog/B-0001-un-besoin.md).\n")
+        self.base = self.commit("Une demande qui cite le besoin par son chemin")
+        ouvert = self.racine / "memory/backlog/B-0001-un-besoin.md"
+        (self.racine / "memory/backlog/closed" / ouvert.name).write_text(ouvert.read_text().replace(
+            "statut : ouvert", "statut : fait · ref : ce commit").replace("- [ ]", "- [x]"))
+        ouvert.unlink()
+        t = self.racine / "memory/backlog/T-0001-doubler.md"
+        t.write_text(t.read_text().replace("(B-0001-un-besoin.md#", "(closed/B-0001-un-besoin.md#"))
+        self.autoriser()
+        self.convertir()
+        clos = f"backlog/closed/{P}B-0001-un-besoin.md"
+        self.assertIn(f"On garde `memory/private/{clos}` ?", self.lire(f"memory/private/requests/{P}D-0005-garder.md"))
+        self.assertIn(f"Voir `memory/private/{clos}` et [le besoin](../{clos}).",
+                      self.lire("memory/private/journal/2026-12.md"))
+        self.livrer()
+        # Sa tâche reste ouverte : ce n'est pas l'objet de l'essai.
+        self.assertEqual([c for c in self.constats() if not c.startswith("memoire.formes")], [])
 
 
 class TestValidationPerimee(Projet):

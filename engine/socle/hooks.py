@@ -2897,7 +2897,7 @@ def _vers_le_prive(racine: Path, cmd: str, cwd: str | None = None) -> bool:
     """La commande vise-t-elle le dépôt privé de la mémoire : elle y va, ou
     part de lui (`cwd`) sans en sortir ? Aucun `git` n'y est une publication ;
     `gh`, lui, écrit sur GitHub, où qu'il parte."""
-    if GH_PUBLIE.search(cmd):
+    if GH_PUBLIE.search(cmd) and any(c.programme == "gh" for c in commandes.analyser(cmd)):
         return False
     if re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd):
         return True

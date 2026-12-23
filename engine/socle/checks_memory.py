@@ -414,7 +414,8 @@ def references(ctx, r):
             # Dans la zone privée, un identifiant que citent des mots que la
             # conversion laisse tels quels désigne l'entrée privée du même
             # numéro (ADR-0173).
-            if ident not in defs and ident not in anciens and not (est_prive(chemin) and f"P{ident}" in defs):
+            if ident not in defs and ident not in anciens \
+                    and not (est_prive(chemin) and (f"P{ident}" in defs or f"P{ident}" in anciens)):
                 signaler(trad("`{ident}` ne désigne aucune entrée de la mémoire", ident=ident), chemin, ligne, ident)
         for i, ligne, code in memoire.lignes_hors_code(texte):
             if code:

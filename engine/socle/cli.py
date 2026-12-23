@@ -473,10 +473,10 @@ def cmd_show(args) -> int:
             e = mem.resoudre(ident)
             print(trad("{ancien} est l'ancien numéro de {ident}", ancien=ident, ident=e.id))
             ident = e.id
-        if e is None and mem.entree(f"P{ident}") is not None:
+        if e is None and mem.en_prive(ident) is not None:
             # Un identifiant que citent les mots de l'humain, dans une mémoire
             # convertie en privé (ADR-0173).
-            e = mem.entree(f"P{ident}")
+            e = mem.en_prive(ident)
             print(trad("{ancien} est dans la mémoire privée : {ident}", ancien=ident, ident=e.id))
             ident = e.id
         if e is None:

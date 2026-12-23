@@ -21,7 +21,7 @@ passer ce qu'elles disaient arrêter, ou refusaient ce qu'elles permettaient
    suivent quand même, personne ne les dictant. La commande dit donc ce qu'elle garde, et
    non que rien n'a changé.
 3. **Une réponse convertie se compare hors de son empreinte**, sa demande avec elle : la
-   branche a pu changer, avant de convertir, une entrée que la demande cite.
+   branche a pu changer ou clore, avant de convertir, une entrée que la demande cite.
 4. **`gh` publie d'où qu'il parte.** Depuis le clone privé, seul un `git` échappe à la
    recherche de fuites. La preuve qu'exige ADR-0098@3081a5ed : une régression de ce lot,
    reproduite.

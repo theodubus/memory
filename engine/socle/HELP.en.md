@@ -740,9 +740,10 @@ repository, and that is where you read the memory.
 
 **Making an existing memory private.** Name every layer in `[private] layers`
 of the policy, then ask the agent to convert the memory: it makes a request
-and, once approved, runs `socle private convert`, only once. Your answers,
-your directives and what the memory quotes from you do not change. If the
-repository has already been public, its history keeps the old text.
+and, once approved, runs `socle private convert`, only once. Your answers
+and your directives do not change; elsewhere, what the memory quotes from you
+keeps its identifiers. If the repository has already been public, its history
+keeps the old text.
 
 ## When a check refuses
 
