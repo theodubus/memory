@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0358-l-agent-pousse-seul-la-branche-principale-du-depot.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Oui"
+empreinte = "sha256:a2d21758c4d3d780c83d4bc1a74866c749309df3277cbd05d68714dd1cbe11fe"

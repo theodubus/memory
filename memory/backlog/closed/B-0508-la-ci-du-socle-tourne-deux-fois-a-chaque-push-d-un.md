@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0508 — La CI du socle tourne deux fois à chaque push d'une pull request, et les exécutions s'empilent
 
-> statut : ouvert · origine : J-2026-12-22-AL · ref : D-0354 · lu : backlog@19e780c6
+> statut : fait · origine : J-2026-12-22-AL · ref : D-0354, ce commit · lu : backlog@19e780c6
 
 Vu chez Alarme à sa mise à jour du 22 décembre
 (`docs/fabrication/alarme/mise-a-jour-2026-12-22.md`) : le workflow du socle se

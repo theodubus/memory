@@ -16,6 +16,12 @@ si son juge les passe outre. À chercher avant tout code. ADR-0166@011a5b4e gard
 réserve une autre voie, le hook qui répondrait « autorisé » pour la fusion qu'il vient
 de juger ; elle donne au moteur un droit, et se demande à Théo.
 
+**Le 23 décembre au matin**, Théo demande la fusion dans la conversation : la même
+commande passe du premier coup. Il écrit : « Fusionne la 203 : pourquoi tu ne l'as pas
+deja fait, depuis quand tu fusionne pas toi meme ?? ». La gêne est la sienne
+(C-0036@1dd1e2aa) : il attend que l'agent fusionne seul. Ce qui a changé entre les deux
+essais est sa demande ; que ce soit la cause n'est pas établi.
+
 ## Satisfait quand
 
 - [ ] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début

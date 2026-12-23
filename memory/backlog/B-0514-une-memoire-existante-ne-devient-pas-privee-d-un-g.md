@@ -14,7 +14,7 @@ les mots de l'humain intacts.
 
 ## Spécification
 
-Proposée le 23 décembre (J-2026-12-23-D) ; le point 3 attend la réponse de Théo.
+Proposée le 23 décembre (J-2026-12-23-D) ; le point 3 tranché par Théo (D-0359@e33b3844).
 
 1. `socle private convert` met toute la mémoire publique dans la zone privée, à la
    même place, chaque identifiant précédé d'un `P`, son numéro gardé, dans les titres,
@@ -27,8 +27,8 @@ Proposée le 23 décembre (J-2026-12-23-D) ; le point 3 attend la réponse de Th
 3. **Les réponses de l'humain.** La demande change, ses identifiants avec elle, donc
    l'empreinte que porte chaque réponse aussi. La commande récrit cette seule ligne, et
    refuse d'écrire quoi que ce soit si la réponse, la citation, la date ou l'auteur en
-   sortent changés. La question posée à Théo : l'agent peut-il la lancer, ou lui seul ?
-   Conseillé : l'agent, une seule fois, sous une demande validée qui la nomme.
+   sortent changés. L'agent la lance, une seule fois, sous une demande validée qui la
+   nomme.
 4. Une validation se reconnaît à son identifiant (`requests.identite`) : renommée, une
    ancienne passerait pour ajoutée par la branche de conversion, et couvrirait de
    nouveau. La conversion se fait donc sans autre changement, ou garde l'ancien nom.
