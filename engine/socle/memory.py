@@ -133,6 +133,16 @@ def hors_zone_privee(chemin: str) -> str:
     return chemin[len(DOSSIER_PRIVE) + 1:] if est_prive(chemin) else chemin
 
 
+def taille(chemin: str, texte: str) -> int:
+    """Les octets d'un fichier de mémoire que son budget compte. Dans la zone
+    privée, aux mêmes budgets que la publique, le P de chaque identifiant et le
+    dossier de chaque chemin de la mémoire ne comptent pas : une mémoire
+    convertie en privé, gelée, n'y dépasserait pas un budget qu'elle tenait."""
+    if est_prive(chemin):
+        texte = ID_RE.sub(lambda m: m.group(0).removeprefix("P"), texte).replace(DOSSIER_PRIVE + "/", DOSSIER + "/")
+    return len(texte.encode("utf-8"))
+
+
 def lisible(texte: str | None) -> bool:
     """Un fichier de mémoire se lit en clair quand sa première ligne non vide
     porte l'en-tête du socle ; chiffré, il ne se lit pas. La liste des termes

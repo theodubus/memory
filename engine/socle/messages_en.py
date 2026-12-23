@@ -4,6 +4,77 @@ sont les mêmes des deux côtés ; `tests/test_messages.py` le vérifie, et
 qu'aucun message enveloppé n'y manque."""
 
 MESSAGES: dict[str, str] = {
+    "mode compagnon : toute la mémoire convertie en privé, sous la demande validée qui nomme la commande, passe la fin "
+    "de tour, le commit et la CI":
+        "companion mode: the whole memory converted to private, under the approved request that names the command, passes "
+        "the end of turn, the commit and the CI",
+    "mot d'une consigne de l'humain changé à la conversion en mémoire privée":
+        "word of a directive from the human changed when converting to a private memory",
+    "mémoire convertie en privé sans la demande validée qui nomme la commande":
+        "memory converted to private without the approved request that names the command",
+    "{ancien} est dans la mémoire privée : {ident}":
+        "{ancien} is in the private memory: {ident}",
+    "refus, rien n'est écrit : {raison}":
+        "refused, nothing is written: {raison}",
+    "`{ident}` et {liste} se citent l'une l'autre avec leur empreinte présente":
+        "`{ident}` and {liste} cite each other with their present fingerprint",
+    "{chemin} ne porte pas sur le texte présent de sa demande : la conversion dirait juste une réponse qui ne"
+    " l'est plus. Remettre la demande telle que l'humain l'a lue, ou lui dire ce qui a changé":
+        "{chemin} does not bear on the present text of its request: the conversion would call valid an answer"
+        " that no longer is. Put the request back as the human read it, or tell them what changed",
+    "{chemin} : sa réponse, sa citation, sa date ou son auteur sortiraient changés de la conversion":
+        "{chemin}: its answer, its quote, its date or its author would come out of the conversion changed",
+    "aucune mémoire privée dans la politique (`[private] mode`) : rien où convertir":
+        "no private memory in the policy (`[private] mode`): nowhere to convert to",
+    "la politique garde en public {couches} : la mémoire convertie est toute privée, et la suivante doit "
+    "l'être aussi, le public ne citant jamais le privé. L'humain les nomme toutes dans `[private] layers` : "
+    "{toutes}":
+        "the policy keeps {couches} public: the converted memory is all private, and what follows must be "
+        "too, as the public never cites the private. The human names them all in `[private] layers`: {toutes}",
+    "le dépôt privé a des changements sans commit : les commiter d'abord, que la conversion soit un commit à "
+    "elle seule":
+        "the private repository has uncommitted changes: commit them first, so that the conversion is a "
+        "commit of its own",
+    "une passation attend ({chemin}), et elle cite la mémoire publique : la reprendre d'abord":
+        "a handoff is waiting ({chemin}), and it cites the public memory: pick it up first",
+    "la mémoire publique n'a aucune entrée : rien à convertir":
+        "the public memory has no entry: nothing to convert",
+    "défini(s) plusieurs fois : {liste} ; `python3 .socle/socle renumber` d'abord":
+        "defined several times: {liste}; `python3 .socle/socle renumber` first",
+    "la zone privée a déjà {liste} : la conversion garde chaque numéro et chaque fichier à sa place, et se "
+    "fait avant d'y écrire. Retirer d'abord ce qui y a été écrit, puis le récrire après elle ; la demande de "
+    "la conversion se pose en public (`--public`)":
+        "the private area already has {liste}: the conversion keeps each number and each file in its place, "
+        "and is done before writing there. First remove what was written there, then write it again after it;"
+        " the request for the conversion is made in public (`--public`)",
+    "aucune demande validée ne nomme `{commande}` : l'agent convertit une seule fois, sous l'accord de "
+    "l'humain. La poser en public (`python3 .socle/socle new request \"…\" --public`, ou `socle decision` sur "
+    "ce qu'il vient de dire), et y écrire la commande":
+        "no approved request names `{commande}`: the agent converts only once, with the human's agreement. "
+        "Make it in public (`python3 .socle/socle new request \"…\" --public`, or `socle decision` on what they"
+        " just said), and write the command in it",
+    "{n} entrée(s) et {m} réponse(s) de l'humain dans {dossier}/, sous {ident} : chaque identifiant y prend "
+    "un P, aucun mot de l'humain n'a changé":
+        "{n} entry(ies) and {m} answer(s) from the human in {dossier}/, under {ident}: each identifier takes "
+        "a P there, no word of the human has changed",
+    "{n} référence(s) que ce dépôt n'a pas (commit, fichier ou lien de l'ancien) devenues du texte":
+        "{n} reference(s) this repository does not have (a commit, file or link of the previous one) turned "
+        "into text",
+    "Ensuite : commiter dans le dépôt privé, `python3 .socle/socle private lock`, puis commiter ici, et "
+    "`python3 .socle/socle verify --fast`":
+        "Next: commit in the private repository, `python3 .socle/socle private lock`, then commit here, and "
+        "`python3 .socle/socle verify --fast`",
+    "Ensuite : commiter, puis `python3 .socle/socle verify --fast`":
+        "Next: commit, then `python3 .socle/socle verify --fast`",
+    "la mémoire convertie ne redit pas la mémoire publique : {liste} ; c'est un défaut du socle, à signaler":
+        "the converted memory does not say again what the public memory says: {liste}; this is a defect of "
+        "the socle, to report",
+    "  … et {n} autre(s)":
+        "  … and {n} more",
+    "{n} fichier(s) public(s) citent une entrée devenue privée : y dire la chose en clair, sans son "
+    "identifiant ; les contrôles refusent ceux de la documentation :":
+        "{n} public file(s) cite an entry that became private: say the thing plainly there, without its "
+        "identifier; the checks refuse those of the documentation:",
     "socle — commit refusé : un second commit dans la même commande que le précédent. Le filtre de l'agent ne "
     "passe qu'une fois par commande, et chaque commit d'agent doit le passer : lancer ce commit dans une commande "
     "à part.":
@@ -2267,10 +2338,10 @@ MESSAGES: dict[str, str] = {
         "show a memory entry, with its fingerprint, or an index",
     "l'index des décisions ou du backlog ouvert":
         "the index of the decisions or of the open backlog",
-    "mémoire privée : état, verrou du dépôt compagnon, termes, bascule ; `install` (humain seul) met en place le "
-    "dépôt compagnon":
-        "private memory: status, companion repository lock, terms, move; `install` (human only) sets up the "
-        "companion repository",
+    "mémoire privée : état, verrou du dépôt compagnon, termes, bascule d'une entrée (`move`) ou de toute la mémoire "
+    "(`convert`) ; `install` (humain seul) met en place le dépôt compagnon":
+        "private memory: status, companion repository lock, terms, move of one entry (`move`) or of the whole memory "
+        "(`convert`); `install` (human only) sets up the companion repository",
     "avec `term` : le terme à ajouter à la liste privée ; avec `move` : l'identifiant de l'entrée publique à "
     "basculer dans la mémoire privée":
         "with `term`: the term to add to the private list; with `move`: the identifier of the public entry to move "

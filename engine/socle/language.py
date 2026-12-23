@@ -38,6 +38,9 @@ CHAMPS = {
     "reformulee": {"fr": "reformulée", "en": "reworded"},
     "basculee": {"fr": "basculée", "en": "made-private"},
     "depuis": {"fr": "depuis", "en": "from"},
+    # L'entrée du journal d'une mémoire convertie en privé : la demande validée
+    # qui l'autorise (ADR-0173).
+    "conversion": {"fr": "conversion", "en": "conversion"},
     "report": {"fr": "report", "en": "deferred"},
     "forme": {"fr": "forme", "en": "form"},
     "sujet": {"fr": "sujet", "en": "about"},
@@ -193,6 +196,25 @@ TEXTES = {
     "titre-basculee": {"fr": "Entrée basculée dans la mémoire privée", "en": "Entry moved to the private memory"},
     "texte-basculee": {"fr": "Son contenu est dans la mémoire privée.", "en": "Its content is in the private memory."},
     "titre-journal": {"fr": "Journal", "en": "Journal"},
+    # Ce que `socle private convert` laisse en public, et son entrée de
+    # journal (ADR-0173).
+    "texte-convertie": {"fr": "Dans la mémoire privée du projet.", "en": "In the project's private memory."},
+    "titre-conversion": {"fr": "La mémoire publique devient privée, par `socle private convert`",
+                         "en": "The public memory becomes private, by `socle private convert`"},
+    "journal-conversion": {
+        "fr": "{entrees} entrées et {reponses} réponses de l'humain, chacune à son numéro, un P devant. Un bloc de code "
+              "et une ligne citée gardent leurs identifiants : sans P, ils désignent l'entrée privée du même numéro. "
+              "Une citation d'une version passée a perdu son empreinte. Une référence « ce commit » d'avant désigne un "
+              "commit du dépôt public.",
+        "en": "{entrees} entries and {reponses} answers from the human, each with its number, a P in front. A code block "
+              "and a quoted line keep their identifiers: without a P, they mean the private entry of the same number. "
+              "A citation of a past version lost its fingerprint. An earlier “this commit” reference means a commit of "
+              "the public repository."},
+    "journal-conversion-perdues": {
+        "fr": "Les commits, fichiers et liens que ce dépôt n'a pas venaient de celui d'avant : ils sont devenus du "
+              "texte, et cette entrée tient lieu de preuve ou d'origine là où il en faut une.",
+        "en": "The commits, files and links this repository does not have came from the previous one: they became "
+              "text, and this entry stands as the proof or the origin where one is due."},
     # La passation (`socle handoff write`) : son titre, ce qui attend.
     "titre-passation": {"fr": "Passation", "en": "Handoff"},
     "attente-passation": {"fr": "Ce qui attend : {attente}.", "en": "What is waiting: {attente}."},

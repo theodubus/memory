@@ -473,6 +473,12 @@ def cmd_show(args) -> int:
             e = mem.resoudre(ident)
             print(trad("{ancien} est l'ancien numéro de {ident}", ancien=ident, ident=e.id))
             ident = e.id
+        if e is None and mem.entree(f"P{ident}") is not None:
+            # Un identifiant que citent les mots de l'humain, dans une mémoire
+            # convertie en privé (ADR-0173).
+            e = mem.entree(f"P{ident}")
+            print(trad("{ancien} est dans la mémoire privée : {ident}", ancien=ident, ident=e.id))
+            ident = e.id
         if e is None:
             print(trad("{ident} : aucune entrée de ce nom dans la mémoire", ident=ident), file=sys.stderr)
             code = 1
@@ -539,6 +545,16 @@ def cmd_prive(args) -> int:
             lignes = bascule.basculer(projet, args.terme[0], date.today().isoformat())
         except ValueError as e:
             print(f"refus : {e}", file=sys.stderr)
+            return 1
+        print("\n".join(lignes))
+        return 0
+    if args.action == "convert":
+        from socle import conversion
+
+        try:
+            lignes = conversion.convertir_le_projet(projet, date.today().isoformat())
+        except ValueError as e:
+            print(trad("refus, rien n'est écrit : {raison}", raison=e), file=sys.stderr)
             return 1
         print("\n".join(lignes))
         return 0
@@ -1513,8 +1529,9 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.set_defaults(f=cmd_show)
 
     s = sp.add_parser("private", help=trad("mémoire privée : état, verrou du dépôt compagnon, termes, bascule "
-                                           "; `install` (humain seul) met en place le dépôt compagnon"))
-    s.add_argument("action", choices=("status", "install", "lock", "extract", "recover", "term", "move"))
+                                           "d'une entrée (`move`) ou de toute la mémoire (`convert`) ; `install` "
+                                           "(humain seul) met en place le dépôt compagnon"))
+    s.add_argument("action", choices=("status", "install", "lock", "extract", "recover", "term", "move", "convert"))
     s.add_argument("terme", nargs="*", help=trad("avec `term` : le terme à ajouter à la liste privée ; avec "
                                                  "`move` : l'identifiant de l'entrée publique à basculer dans "
                                                  "la mémoire privée"))

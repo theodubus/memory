@@ -24,7 +24,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import config, requests as demandes, language as langue, links as liens, memory as memoire, utils as outils
+from socle import (config, requests as demandes, language as langue, links as liens, memory as memoire, private as prive,
+                   utils as outils)
 from socle.messages import a_traduire, trad
 
 # Les lignes qu'un récap de fin d'intervention doit contenir : ce qui revient
@@ -528,7 +529,8 @@ def fait_par_l_humain(projet: config.Projet) -> list[Element]:
     for d in demandes.toutes(projet.racine):
         if d.reponse is None or d.reponse.get("canal") != "terminal" or not d.chemin_reponse:
             continue
-        if depuis and outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}"):
+        if depuis and (outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}")
+                       or prive.lire_prive(projet, depuis, d.chemin_reponse) is not None):
             continue
         r = d.reponse
         quoi = (f"{d.id} — {d.entree.titre if d.entree else d.chemin} : « {r.get('reponse', '')} »"

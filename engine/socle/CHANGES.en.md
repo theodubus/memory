@@ -21,6 +21,20 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-e — An existing memory becomes private in one go, the human's words untouched
+
+`socle private move` moves one entry at a time, under a new number, without the
+requests or the directives. `socle private convert` puts the whole public memory in the
+private area, a P in front of each identifier, its number kept. Of an answer from the
+human, it only rewrites the fingerprint of its request, and it writes nothing if a
+single one of their words came out changed. The agent runs it only once, under an
+approved request that names it; in a new repository, before the first commit. With a
+private memory, the P of an identifier no longer counts in the budgets, and the state no
+longer gives again at each start a private answer already seen.
+
+To do: nothing; to make a project's memory private, the skill `socle-private-memory`
+says how.
+
 ## 2026-12-23-d — The agent pushes the main branch of the private memory repository on its own
 
 In companion mode, the agent's hook refused `git -C memory/private push origin main`,

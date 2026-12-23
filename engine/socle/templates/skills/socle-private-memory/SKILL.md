@@ -31,6 +31,21 @@ python3 .socle/socle private move <ID>
 
 L'historique public garde l'ancien texte : le dire à l'humain.
 
+## Convertir toute la mémoire publique
+
+Une seule fois, avant d'écrire en privé : la politique rend privées toutes
+les couches (`[private] layers`), et une demande que l'humain a validée,
+posée en public, nomme la commande.
+
+```sh
+python3 .socle/socle private convert
+```
+
+Elle ne change aucun mot de l'humain, et n'écrit rien si elle refuse. Elle
+nomme les fichiers publics qui citent une entrée devenue privée : y dire la
+chose en clair, sans son identifiant, dans le code aussi. Dans un dépôt neuf,
+la lancer avant le premier commit, pour que la mémoire ne soit jamais publique.
+
 ## Ne rien recopier en public
 
 Rien de privé ne se recopie en public : ni un identifiant `P…`, ni son

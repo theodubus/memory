@@ -206,9 +206,18 @@ def _existe(ctx, chemin: str, historique: bool = False) -> bool:
     pas), un chemin qui a existé dans l'historique du dépôt vaut aussi : la
     mémoire ne suit pas un renommage."""
     chemin = chemin.strip("/")
-    if _existe_tel_quel(ctx, chemin) or historique and _a_existe(ctx, chemin):
+    if _existe_tel_quel(ctx, chemin) or historique and _a_existe(ctx, chemin) or _lieu_d_une_couche(ctx, chemin):
         return True
     return _basculee(ctx, chemin) is not None or _dans_une_rustine(ctx, chemin)
+
+
+def _lieu_d_une_couche(ctx, chemin: str) -> bool:
+    """Avec une mémoire privée, le lieu d'une couche se cite même si toutes ses
+    entrées sont privées : la section du socle d'`AGENTS.md` nomme chacun, et la
+    zone privée reprend la même arborescence (ADR-0173)."""
+    ch = ctx.projet.chemins
+    return chemin in (ch.consignes, ch.decisions, ch.journal, ch.backlog, ch.demandes) \
+        and bool(ctx.projet.pol("private", "mode"))
 
 
 RUSTINE = re.compile(r"^\+\+\+ b/(\S+)", re.M)
@@ -402,7 +411,10 @@ def references(ctx, r):
             if ident.startswith("P"):
                 if not est_prive(chemin) or not prive_dispo:
                     continue  # fuite : `memoire.prive` ; indisponible : signalé à part
-            if ident not in defs and ident not in anciens:
+            # Dans la zone privée, un identifiant que citent des mots que la
+            # conversion laisse tels quels désigne l'entrée privée du même
+            # numéro (ADR-0173).
+            if ident not in defs and ident not in anciens and not (est_prive(chemin) and f"P{ident}" in defs):
                 signaler(trad("`{ident}` ne désigne aucune entrée de la mémoire", ident=ident), chemin, ligne, ident)
         for i, ligne, code in memoire.lignes_hors_code(texte):
             if code:
@@ -1253,7 +1265,7 @@ def budgets(ctx, r):
             demande = miroirs.get(chemin, chemin).startswith(ch.demandes + "/") and not memoire.est_reponse(chemin)
             if demande:
                 texte = demandes.hors_empreintes(texte, ctx.projet)
-            octets = len(texte.encode("utf-8"))
+            octets = memoire.taille(chemin, texte)
             lignes = texte.count("\n") + (0 if texte.endswith("\n") or not texte else 1)
             # Rien ne s'archive d'un fichier d'instructions, et la section du
             # socle s'y régénère à chaque mise à jour (B-0129).
@@ -1287,7 +1299,7 @@ def budgets(ctx, r):
     budget = ctx.projet.budget_octets(actif)
     if budget is not None and actif in ctx.fichiers and actif_prive in ctx.fichiers:
         public, prive = ctx.lire(actif) or "", ctx.lire(actif_prive) or ""
-        tailles = [len(public.encode("utf-8")), len(prive.encode("utf-8"))]
+        tailles = [memoire.taille(actif, public), memoire.taille(actif_prive, prive)]
         # Seul au-delà, chacun l'a déjà dit ; chiffré, le privé ne se mesure pas.
         if memoire.lisible(prive) and max(tailles) <= budget < sum(tailles):
             r.erreur("memoire.budgets", trad("{public} + {prive} octets pour le chantier actif public et privé, qui "
@@ -1384,14 +1396,16 @@ def _titres_a_plat(t: str) -> str:
 def ajout_seul(ctx, r):
     """Journal et décisions en ajout seul ; un fait ne disparaît pas, ne change
     qu'avec une nouvelle preuve, et se barre quand il est réfuté. La mémoire
-    privée aussi, relue à la base."""
-    from socle import private as prive
+    privée aussi, relue à la base ; celle que la branche a convertie, telle que
+    la conversion la rend (ADR-0173)."""
+    from socle import conversion, private as prive
 
     avec_privee, avant = prive.mode(ctx.projet) is not None, ctx.memoire_base.definitions()
     _comparer(ctx, r, {i: d for i, d in avant.items() if not (avec_privee and d[0].prive)}, ctx.memoire.definitions())
     apres = prive.memoire_privee(ctx) if avec_privee and ctx.base_privee_lue else None
     if apres is not None:
-        _comparer(ctx, r, {i: d for i, d in avant.items() if d[0].prive}, apres.definitions())
+        privees = {i: d for i, d in avant.items() if d[0].prive}, apres.definitions()
+        _comparer(ctx, r, *(map(conversion.sans_empreintes, privees) if ctx.conversion else privees))
     elif avec_privee:
         r.indisponible("memoire.ajout-seul", trad("mémoire privée illisible ici : son ajout seul n'est pas "
                                                   "vérifié"))
@@ -1399,12 +1413,13 @@ def ajout_seul(ctx, r):
     # Une réponse privée aussi, contre la zone privée de la base (ADR-0169) ;
     # illisible d'un côté, c'est dit plus haut.
     if apres is not None:
-        zone_base = prive.zone_a(ctx.projet, ctx.base) or {}
+        zone_base = {**(prive.zone_a(ctx.projet, ctx.base) or {}), **ctx.conversion}
         zone_tete = prive.zone_a(ctx.projet, ctx.tete) or {} if ctx.tete else \
             {c: outils.lire_a(ctx.racine, None, c) for c in zone_base if memoire.est_reponse(c)}
     else:
         zone_base = zone_tete = {}
-    publiques = (c for c in ctx.fichiers_base if not (avec_privee and est_prive(c)))
+    publiques = (c for c in ctx.fichiers_base if not (avec_privee and est_prive(c))
+                 and not (ctx.conversion and conversion.a_convertir(c)))
     for c in sorted({c for c in (*publiques, *zone_base) if memoire.est_reponse(c)}):
         avant_, apres_ = (zone_base[c], zone_tete.get(c)) if c in zone_base else (ctx.lire_base(c), ctx.lire(c))
         if avant_ != apres_:

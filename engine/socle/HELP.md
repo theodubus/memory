@@ -757,6 +757,12 @@ autre projet à mémoire privée. L'agent pousse seul ce dépôt, branche
 principale comprise, sans jamais la forcer : elle suit chaque fusion dans le
 dépôt public, et c'est là que vous lisez la mémoire.
 
+**Rendre privée une mémoire qui existe.** Nommez toutes les couches dans
+`[private] layers` de la politique, puis demandez à l'agent de convertir la
+mémoire : il pose une demande, et, une fois validée, lance
+`socle private convert`, une seule fois. Vos mots et vos réponses ne changent
+pas. Si le dépôt a déjà été public, son historique garde l'ancien texte.
+
 ## Quand un contrôle refuse
 
 Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent

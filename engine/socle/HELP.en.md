@@ -738,6 +738,12 @@ project with a private memory. The agent pushes that repository on its own,
 main branch included, never forcing it: it follows each merge in the public
 repository, and that is where you read the memory.
 
+**Making an existing memory private.** Name every layer in `[private] layers`
+of the policy, then ask the agent to convert the memory: it makes a request
+and, once approved, runs `socle private convert`, only once. Your words and
+your answers do not change. If the repository has already been public, its
+history keeps the old text.
+
 ## When a check refuses
 
 Each refusal says what it saw and how to get out of it. Most are for the

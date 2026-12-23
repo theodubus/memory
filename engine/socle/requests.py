@@ -737,8 +737,12 @@ def validations_ajoutees(racine: Path, base: str | None, tete: str | None) -> li
     (ADR-0169)."""
     avant, privee_lue = _toutes(racine, base) if base else ([], True)
     deja = {identite(d) for d in avant if d.reponse is not None}
+    presentes = toutes(racine, tete)
+    # Une validation publique que la branche a convertie en privé (`socle
+    # private convert`) garde son numéro, un P devant : elle n'est pas ajoutée.
+    deja |= {f"P{i}" for i in deja - {identite(d) for d in presentes}}
     return [
-        d for d in toutes(racine, tete)
+        d for d in presentes
         if d.validee and identite(d) not in deja and (privee_lue or not memoire.est_prive(d.chemin))
         and not verifier_reponse(d)
     ]

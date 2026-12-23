@@ -850,6 +850,32 @@ def _pousser_une_idee_privee(a: "Atelier", c: Path, pousse: bool) -> str:
     return etage_push(a, c)
 
 
+def _convertir(a: "Atelier", autorisee: bool = True) -> tuple[Path, str]:
+    """Mode compagnon : un projet dont la politique rend privées toutes les
+    couches, la zone privée encore vide, une consigne de l'humain dans la base ;
+    puis `socle private convert`, sous la demande validée qui le nomme si
+    `autorisee` (D-0359). Rend le clone, et ce que dit un refus."""
+    from socle import private as prive
+
+    c = a.clone_prive("compagnon")
+    remplacer(c, ".socle/policy.toml", 'mode = "compagnon"\nreview',
+              f'mode = "compagnon"\nlayers = {json.dumps(list(prive.COUCHES_PRIVABLES))}\nreview')
+    ajouter(c, "memory/directives.md", _consigne(a))
+    a.git(c / "memory/private", "rm", "-q", "canonical.md")
+    _verrouiller_le_prive(a, c, "la zone privée, vide")
+    a.commit(c, "Toutes les couches sont privées")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    if autorisee:
+        (c / "question.txt").write_text("L'agent lance `socle private convert`, une seule fois ?\n")
+        r = a.socle(c, "decision", "Convertir la mémoire en mémoire privée", "valider", "--question-file", "question.txt",
+                    "--relayed", "--by", "Théo", "--quote", "oui, convertis")
+        (c / "question.txt").unlink()
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+    r = a.socle(c, "private", "convert")
+    return c, "" if r.returncode == 0 else r.stdout + r.stderr
+
+
 def _relacher_sous_une_validation_privee(a: "Atelier", fusionnee: bool) -> tuple[Path, str]:
     """Mode compagnon : une demande privée qui cite la clé des garde-fous
     `staleness.active_days`, validée par l'humain, et la clé relâchée. Avec
@@ -2054,6 +2080,21 @@ def _cas() -> list[Cas]:
         a.git(c / "memory/private", "checkout", "-q", "--detach", avant)
         r = a.socle(c, "private", "lock")
         return "" if r.returncode == 0 else r.stdout + r.stderr
+
+    @defaut("conversion-sans-demande", "mémoire convertie en privé sans la demande validée qui nomme la commande", "agent",
+            "conversion sans demande")
+    def _(a, c):
+        return _convertir(a, autorisee=False)[1]
+
+    @defaut("conversion-qui-change-un-mot", "mot d'une consigne de l'humain changé à la conversion en mémoire privée",
+            "git", "memoire.ajout-seul")
+    def _(a, c):
+        c, refus = _convertir(a)
+        if refus:
+            raise RuntimeError(refus)
+        remplacer(c, "memory/private/directives.md", "« Pas de dépendance", "« Peu de dépendance")
+        _verrouiller_le_prive(a, c, "la mémoire convertie")
+        return etage_git(a, c)
 
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
@@ -4911,6 +4952,16 @@ def _temoins() -> list[tuple[str, Callable]]:
         maj_memoire(c, "Sujet basculé dans la mémoire privée.")
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
 
+    @temoin("mode compagnon : toute la mémoire convertie en privé, sous la demande validée qui nomme la commande, passe la "
+            "fin de tour, le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `conversion-sans-demande`.
+        c, refus = _convertir(a)
+        if refus:
+            return refus
+        _verrouiller_le_prive(a, c, "la mémoire convertie")
+        return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
     @temoin("une mémoire en anglais : ses entrées, écrites par `socle new`, passent le commit et la CI")
     def _(a, c):
         o = a.dossier / "origine-en"
@@ -5357,6 +5408,9 @@ RAISONS_AGENT = {
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
     "verrou qui recule": "au lieu de faire reculer le verrou",
+    # `socle private convert` ne nomme pas de contrôle : il refuse sans la
+    # demande validée (D-0359).
+    "conversion sans demande": "aucune demande validée ne nomme `socle private convert`",
     "verrou privé non poussé": "n'est pas sur le dépôt privé distant",
     "demande non lue": "n'a pas pu être lue par l'humain",
     "hooks non chargés": "LES HOOKS DE L'AGENT NE SONT PAS CHARGÉS",

@@ -23,6 +23,20 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-e — Une mémoire existante devient privée d'un coup, les mots de l'humain intacts
+
+`socle private move` bascule une entrée à la fois, sous un numéro neuf, sans les
+demandes ni les consignes. `socle private convert` met toute la mémoire publique dans
+la zone privée, un P devant chaque identifiant, son numéro gardé. Elle ne récrit
+d'une réponse de l'humain que l'empreinte de sa demande, et n'écrit rien si un seul de
+ses mots en sortait changé. L'agent la lance une seule fois, sous une demande validée
+qui la nomme ; dans un dépôt neuf, avant le premier commit. Avec une mémoire privée,
+le P d'un identifiant ne compte plus dans les budgets, et l'état ne redonne plus à
+chaque démarrage une réponse privée déjà vue.
+
+À faire : rien ; pour rendre privée la mémoire d'un projet, le skill
+`socle-private-memory` dit comment.
+
 ## 2026-12-23-d — L'agent pousse seul la branche principale du dépôt privé de la mémoire
 
 En mode compagnon, le hook de l'agent refusait `git -C memory/private push origin
