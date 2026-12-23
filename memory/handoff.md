@@ -1,6 +1,7 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-12-23T12:48:13Z · branche : claude/practical-faraday-brd7v1 · chaîne : 0
+> écrite : 2026-12-23T13:32:22Z · branche : claude/practical-faraday-brd7v1 · chaîne : 0
+> départ : 2026-12-23T17:05:00Z · utilisation : 94 % @ 2026-12-23T17:00:00Z, 12 % @ 2026-12-28T02:00:00Z · coût : 20 % (--cost), 3 % (--cost) · plafond-semaine : 85 %
 
-Ce qui attend : La réponse de Théo à D-0361 (où vit la mémoire privée d'Alarme en session cloud), et aux suggestions 2 et 3 de la revue de cap 26 (J-2026-12-23-X). Ne pas fusionner la pull request 205 avant elle : la fusion publie la 0.3.3, dont le guide conseille d'attacher le dépôt privé à la session, ce qui en éteint les hooks. Quelle que soit la réponse, corriger d'abord ce conseil dans le guide, le skill socle-private-memory et private setup (B-0513).
+Ce qui attend : T-0376 : l'étude de la mémoire privée, sans code, puis la demande neuve à Théo qui remplace D-0361. Ne pas fusionner la pull request 205 avant sa réponse : la fusion publie la 0.3.3, dont le guide conseille d'attacher le dépôt privé à la session, ce qui en éteint les hooks. Si Théo a répondu sur la fusion automatique de GitHub (B-0516) ou donné la consommation de CI d'Alarme, s'en servir.
