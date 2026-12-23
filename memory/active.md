@@ -5,12 +5,12 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0115, pour Alarme : T-0370 et T-0371 faites, `verify --fast` passe. Reste sa revue, dont
-les constats sont dans l'entrée du lot, puis sa clôture.
+L-0115, pour Alarme : T-0370 et T-0371 écrites, relues, pas fusionnées. Quatre bloquants
+à corriger, leurs cas et leurs remèdes dans J-2026-12-23-I.
 
 ## Prochaines étapes
 
-1. Corriger les bloquants de la revue, clore L-0115 et B-0514.
+1. Corriger ces bloquants, un test chacun, puis clore L-0115 et B-0514.
 2. B-0515, découpé en tâches, en un lot sur la même pull request (J-2026-12-23-H).
 3. Publier la 0.3.3 avec les deux lots (delegate-lot, « La livraison »), et fusionner.
 4. La première session cloud d'Alarme à mémoire privée dira si le dépôt privé s'y

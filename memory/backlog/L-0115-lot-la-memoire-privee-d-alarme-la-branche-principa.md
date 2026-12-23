@@ -14,3 +14,8 @@ publie dès qu'il est prêt (D-0353).
 ### Passe 1 — 2026-12-23
 
 Commits : e68ecdcb..966cf085
+- Bloquant : une validation périmée revaut une fois la conversion fusionnée, sa demande passant pour ajoutée par le commit de conversion
+- Bloquant : depuis le clone privé, le hook ne cherche plus de fuite dans ce que `gh` publie vers le dépôt public
+- Bloquant : une réponse dont la demande cite une entrée que la branche a changée avant de convertir est dite modifiée, sans issue
+- Bloquant : le journal garde des mots de Théo entre « », que la conversion récrit en disant qu'aucun n'a changé
+- Ouvre : rien
