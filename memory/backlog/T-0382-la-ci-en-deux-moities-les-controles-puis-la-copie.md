@@ -11,7 +11,7 @@ de l'adaptateur et l'auto-test, et rend son verdict sur une branche.
 
 - [ ] Dans un projet à copie, la CI posée ne lance qu'un travail, au push, jugé depuis la branche par défaut
 - [ ] La copie part même quand un contrôle échoue, sauf si la politique, la liste des termes ou la copie elle-même sont en cause
-- [ ] Sans clé, ou dépôt injoignable, la CI échoue et dit quoi faire
-- [ ] L'auto-test ne se rejoue pas pour un moteur que la copie a déjà éprouvé
-- [ ] Le balayage de mutation ne se pose pas dans un projet à copie, et l'installeur le dit
-- [ ] Un projet sans copie ne voit rien changer à sa CI
+- [x] Sans clé, ou dépôt injoignable, la CI échoue et dit quoi faire
+- [x] L'auto-test ne se rejoue pas pour un moteur que la copie a déjà éprouvé
+- [x] Le balayage de mutation ne se pose pas dans un projet à copie, et l'installeur le dit
+- [x] Un projet sans copie ne voit rien changer à sa CI

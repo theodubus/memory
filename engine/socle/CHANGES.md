@@ -23,6 +23,18 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-n — La CI d'un projet privé peut tourner dans une copie publique de son code
+
+GitHub compte les minutes de CI d'un dépôt privé, pas celles d'un dépôt public. Un projet peut
+maintenant rester privé, mémoire et historique compris, et pousser son code seul dans un dépôt
+public, où tournent ses tests et l'auto-test du socle ; le dépôt privé ne joue que les contrôles,
+une à deux minutes par push. L'humain dit ce qui a le droit de partir, dans la politique ; tout le
+reste reste, et ce qui part est relu avant de partir. L'agent lit le verdict des deux moitiés par
+`socle public-copy result --wait`. Le guide dit quand choisir cette voie et ses gestes, « Une copie
+publique pour la CI d'un projet privé ».
+
+À faire : rien ; un projet qui ne déclare pas de copie garde sa CI telle quelle.
+
 ## 2026-12-23-m — Un correctif se juge avant de partir, et une demande validée l'admet toujours
 
 Un correctif livre un test qui échoue sur le commit d'avant, ce que seule la CI vérifiait. Refusé

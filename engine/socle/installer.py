@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from socle import VERSION, config, fingerprint as empreinte, language as langue, messages, mutation, utils as outils
-from socle import verification
+from socle import public_copy as copie_publique, verification
 from socle.messages import a_traduire, trad
 from socle.report import en_echec_dans
 from socle.templates import DOSSIER as MODELES, gabarit
@@ -477,6 +477,9 @@ def _balayage_planifie(cible: Path, texte_adaptateur: str, autres: list[str] = (
             if "command" in (c := tomllib.loads(x).get("capabilities", {}).get("mutation", {}))]
     if not caps:
         return False, ""
+    if copie_publique.declaree(config.Projet.charger(cible)):
+        return False, trad("balayage de mutation non planifié : dans un projet à copie publique, il prendrait des "
+                           "heures de minutes privées")
     flux = sorted(str(p.relative_to(cible)).replace(os.sep, "/") for p in (cible / ".github/workflows").glob("*")
                   if p.is_file()) if (cible / ".github/workflows").is_dir() else []
     if mutation.WORKFLOW in flux:
@@ -630,6 +633,30 @@ def politique_d_avant(cible: Path, dossier_moteur: str) -> str | None:
         if outils.git(cible, "ls-tree", "--name-only", commit, "--", chemin, check=False).strip():
             return outils.git(cible, "show", f"{commit}:{chemin}", check=False)
     return None
+
+
+def politique_de_la_copie(texte: str, depot: str, motifs: list[str]) -> str:
+    """La politique, avec la copie publique que l'humain choisit : sa section
+    récrite, ou ajoutée à la fin ; rien d'autre n'y change."""
+    m = re.search(rf"(?m)^\[{copie_publique.SECTION}\][ \t]*$", texte)
+    avant, apres = texte, ""
+    if m:
+        suivante = re.search(r"(?m)^\[", texte[m.end():])
+        avant, apres = texte[:m.start()], texte[m.end() + suivante.start():] if suivante else ""
+    commentaire = trad("# La copie publique du code, où tourne la CI (le guide, « Une copie publique pour la CI\n"
+                       "# d'un projet privé ») : le dépôt qui la reçoit, et ce qui a le droit d'y partir.")
+    lignes = [f"[{copie_publique.SECTION}]", *commentaire.splitlines(), f"repo = {json.dumps(depot)}", "paths = [",
+              *(f"  {json.dumps(m_, ensure_ascii=False)}," for m_ in motifs), "]"]
+    return avant.rstrip("\n") + "\n\n" + "\n".join(lignes) + "\n" + (f"\n{apres}" if apres else "")
+
+
+def refus_de_la_copie(cible: Path, depot: str, motifs: list[str]) -> str | None:
+    """Pourquoi cette copie publique ne se déclare pas ; `None` si rien ne
+    s'y oppose. Se demande avant que rien ne s'écrive."""
+    projet = config.Projet.charger(cible)
+    projet.politique = {**projet.politique, copie_publique.SECTION: {"repo": depot, "paths": motifs}}
+    fautes = copie_publique.fautes(projet, outils.fichiers_courants(cible) if outils.est_depot(cible) else [])
+    return trad("copie publique : {fautes}", fautes=" ; ".join(fautes)) if fautes else None
 
 
 def lignes_changees(ecart: list[str]) -> list[str]:
@@ -1032,14 +1059,16 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict,
                          plafonds: dict[str, dict] | None = None, source: str = "",
                          humain: str = "", autres: list[tuple[str, str]] = (),
                          connus: AdaptateursConnus | None = None,
-                         remplacer: tuple[str, str] | None = None) -> tuple[str, list[str]]:
+                         remplacer: tuple[str, str] | None = None,
+                         publique: tuple[str, list[str]] | None = None) -> tuple[str, list[str]]:
     """La politique, les adaptateurs et les garde-fous, posés s'ils manquent ;
     rend la langue de la mémoire. `autres` : (nom, texte) des adaptateurs des
     autres langages, posés dans `.socle/adapters/` (ADR-0051). `remplacer` :
     (texte, demande) qui remplace le principal en place, sur cette demande
     validée (ADR-0127). `connus` : à la
     mise à jour, ce que le projet a porté des adaptateurs maintenus ; une copie
-    qu'il n'a pas adaptée s'en rafraîchit (ADR-0052)."""
+    qu'il n'a pas adaptée s'en rafraîchit (ADR-0052). `publique` : le dépôt et
+    les motifs d'une copie publique, que l'humain demande (ADR-0181)."""
     journal = []
     neuf = not (cible / ch.politique).is_file()
     politique = gabarit("policy.toml", langue_memoire if langue_memoire and neuf else "fr")
@@ -1111,6 +1140,13 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict,
                 if ecartes:
                     journal.append(trad("!! plafonds de {source} écartés, faute d'un module de ce nom qui porte du "
                                         "code : {liste}", source=source, liste=", ".join(ecartes)))
+    if publique:
+        p = cible / ch.politique
+        with messages.dans(lg):
+            outils.ecrire(p, politique_de_la_copie(p.read_text(encoding="utf-8"), *publique))
+        journal.append(trad("copie publique déclarée dans la politique ({depot}), un changement protégé à approuver ; "
+                            "ce qui partirait, à montrer à l'humain : `python3 .socle/socle public-copy files`",
+                            depot=publique[0]))
     poses, sortie = _poser_autres_adaptateurs(cible, autres, ch, connus)
     journal += sortie
     gf = cible / ch.garde_fous
@@ -1287,8 +1323,11 @@ def ci_du_socle(cible: Path, textes: list[str], lg: str = "fr") -> tuple[str, st
     les étapes des adaptateurs `textes`, les branches jetables écartées des
     envois, dans la langue de la mémoire ; et le nom du travail en place,
     quand il le garde au lieu du sien (`None` sinon)."""
-    workflow = gabarit("socle.yml", lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
-    workflow = workflow.replace("@@BRANCHES_JETABLES@@", ignorer_aux_envois(config.Projet.charger(cible)))
+    projet = config.Projet.charger(cible)
+    # Un projet à copie publique n'en joue ici que la moitié (ADR-0181).
+    nom = "socle-with-copy.yml" if copie_publique.declaree(projet) else "socle.yml"
+    workflow = gabarit(nom, lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
+    workflow = workflow.replace("@@BRANCHES_JETABLES@@", ignorer_aux_envois(projet))
     # Le nom du travail est celui qu'une protection de branche exige : une
     # mise à jour garde celui qui est en place, quelle que soit la langue.
     existant = cible / CI_DU_SOCLE
@@ -1352,6 +1391,9 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
     outils.ecrire(cible / CI_DU_SOCLE, workflow)
     if balayage:
         outils.ecrire(cible / mutation.WORKFLOW, workflow_de_balayage(textes, lg))
+    elif copie_publique.declaree(config.Projet.charger(cible)) and (cible / mutation.WORKFLOW).is_file():
+        (cible / mutation.WORKFLOW).unlink()
+        journal.append(trad("{workflow} retiré", workflow=mutation.WORKFLOW))
     if motif:
         journal.append(motif)
     journal += _codeowners(cible, proprietaire)
@@ -1415,7 +1457,8 @@ def fichiers_du_remplacement(cible: Path, ch: config.Chemins, lg: str, texte: st
 
 def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", adoption: bool = False,
               mode: str = config.MODE_PROJET, source: Path | None = None,
-              langue_memoire: str | None = None, plafonds: Path | None = None, humain: str = "") -> int:
+              langue_memoire: str | None = None, plafonds: Path | None = None, humain: str = "",
+              publique: tuple[str, list[str]] | None = None) -> int:
     """Installe ou met à jour le socle dans `cible`. Ses messages sont dans la
     langue de la mémoire du projet : celle qu'il a déjà, ou celle choisie pour
     un projet neuf."""
@@ -1428,14 +1471,18 @@ def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", 
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
+        refus = refus_de_la_copie(cible, *publique) if publique else None
+        if refus:
+            print(trad("refus : {refus}", refus=refus), file=sys.stderr)
+            return 2
         return _installer(cible, adaptateur, proprietaire, adoption, mode, source, langue_memoire, caps,
-                          plafonds.name if plafonds else "", humain)
+                          plafonds.name if plafonds else "", humain, publique)
 
 
 def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adoption: bool, mode: str,
                source: Path | None,
                langue_memoire: str | None, plafonds: dict[str, dict] | None = None, source_plafonds: str = "",
-               humain: str = "") -> int:
+               humain: str = "", publique: tuple[str, list[str]] | None = None) -> int:
     ch = config.FORMAT_ACTUEL
 
     refus = _refus_cible(cible)
@@ -1627,7 +1674,7 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
 
     # 2. Les fichiers du projet : posés s'ils manquent, jamais écrasés.
     lg, poses = _poser_configuration(cible, texte_adaptateur, ancien, langue_memoire, ch, plafonds, source_plafonds,
-                                     humain, autres, connus, remplacer)
+                                     humain, autres, connus, remplacer, publique)
     journal += poses
     # Rien quand le moteur n'est pas recopié : en mode amont, ou lancé depuis
     # le projet, la copie en place est celle que les notes décriraient.

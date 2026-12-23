@@ -9,8 +9,8 @@ révision, son commit sans parent, et la relecture de tout ce qui part. Selon
 
 ## Fait quand
 
-- [ ] L'arbre qui part ne contient que les fichiers des motifs, le moteur, les adaptateurs et un workflow ; jamais la mémoire, les instructions de l'agent, la politique ni un workflow du projet
-- [ ] Un motif qui couvre un fichier qui ne part jamais, une section illisible, ou le dépôt lui-même pour cible est refusé
+- [x] L'arbre qui part ne contient que les fichiers des motifs, le moteur, les adaptateurs et un workflow ; jamais la mémoire, les instructions de l'agent, la politique ni un workflow du projet
+- [x] Un motif qui couvre un fichier qui ne part jamais, une section illisible, ou le dépôt lui-même pour cible est refusé
 - [ ] Un terme privé ou un secret reconnaissable, dans un fichier qui part ou son nom, arrête la copie
-- [ ] Avant un push, le hook dit les fichiers qui partiraient pour la première fois
-- [ ] Chaque refus a son défaut injecté et son témoin sain
+- [x] Avant un push, le hook dit les fichiers qui partiraient pour la première fois
+- [x] Chaque refus a son défaut injecté et son témoin sain

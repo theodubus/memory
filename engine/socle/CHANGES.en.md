@@ -21,6 +21,18 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-n — The CI of a private project can run in a public copy of its code
+
+GitHub counts the CI minutes of a private repository, not those of a public one. A project can now
+stay private, memory and history included, and push its code alone to a public repository, where
+its tests and the socle's self-test run; the private repository only runs the checks, one to two
+minutes per push. The human says what may leave, in the policy; everything else stays, and what
+leaves is read again before it does. The agent reads the verdict of both halves with `socle
+public-copy result --wait`. The guide says when to choose this way and its steps, “A public copy
+for the CI of a private project”.
+
+To do: nothing; a project that declares no copy keeps its CI as it is.
+
 ## 2026-12-23-m — A fix is judged before it leaves, and an approved request always admits it
 
 A fix delivers a test that fails on the commit before, which only the CI checked. Refused there, it

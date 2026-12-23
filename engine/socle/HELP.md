@@ -745,7 +745,64 @@ devenir public, donner à l'agent les noms à ne jamais y écrire (un client,
 un nom de code) : il les ajoute à `.socle/private-terms.txt`, et les
 contrôles refusent un fichier qui en contient un. La mémoire peut les citer.
 En retirer un vous revient. Dans un dépôt public, cette liste publierait
-elle-même ces noms.
+elle-même ces noms. Un projet à copie publique (ci-dessous) dit ce qui part :
+la liste ne juge alors que cela.
+
+**Une copie publique pour la CI d'un projet privé.** GitHub compte les minutes
+de CI d'un dépôt privé (2 000 par mois sur un compte gratuit, pour tous ses
+dépôts privés), pas celles d'un dépôt public. Quand elles ne suffisent pas, le
+projet peut rester privé, mémoire et historique compris, et faire tourner ses
+tests dans un dépôt public qui ne reçoit que son code. À choisir si ce code
+peut être lu par tous ; un dépôt privé dont la CI tient dans ses minutes n'y
+gagne rien.
+
+- *Ce qui part* : les fichiers que nomme la liste de la politique, le moteur du
+  socle et les adaptateurs, à chaque push, en un commit sans historique,
+  d'auteur et de message fixes. Tout le reste reste, un dossier nouveau
+  compris.
+- *Ce qui ne part jamais*, même nommé : la mémoire, les instructions de
+  l'agent, la politique, les workflows. Une clé reconnaissable ou un nom de la
+  liste privée arrête la copie.
+- *Ce que tout le monde lit* : ce code, et le journal des tests, avec ce qu'ils
+  impriment. Un contenu privé écrit dans un fichier de code partirait avec lui,
+  et ce qui a été lu ne se reprend pas : le hook avant envoi dit chaque fichier
+  qui part pour la première fois.
+- *Ce que cela coûte* : une à deux minutes privées par push, pour les
+  contrôles. Les autres workflows du projet gardent les leurs. Le balayage de
+  mutation, trop long, ne se planifie plus.
+- *Au quotidien* : rien ne change. L'agent lit le verdict des deux moitiés par
+  `python3 .socle/socle public-copy result --wait` ; la page de la pull request
+  ne montre que les contrôles, pas les tests.
+
+L'agent mène la mise en place ; trois gestes vous reviennent, un par un :
+
+1. Créer le dépôt public, vide, sans README : https://github.com/new
+2. Lui donner la liste de ce qui part. Il l'écrit dans la politique par
+   l'installeur, vous montre chaque fichier concerné, et vous validez dans la
+   conversation :
+
+```sh
+python3 .socle/socle install --target . --public-copy <propriétaire>/<nom> --public-copy-paths "src/**,tests/**"
+python3 .socle/socle public-copy files
+```
+
+3. Créer une clé, sur un ordinateur, que l'agent ne voit jamais :
+
+```sh
+ssh-keygen -t ed25519 -N "" -C "socle, copie publique" -f socle-copie
+```
+
+   Le contenu de `socle-copie.pub` se colle dans les clés de déploiement du
+   dépôt **public** (`https://github.com/<propriétaire>/<nom>/settings/keys/new`),
+   « Allow write access » coché. Celui de `socle-copie` se colle dans les
+   secrets du dépôt **privé**
+   (`https://github.com/<propriétaire>/<projet>/settings/secrets/actions/new`),
+   sous le nom `SOCLE_PUBLIC_COPY_KEY`. Puis effacer les deux fichiers. Cette
+   clé n'ouvre que la copie.
+
+Le premier push le vérifie : sans clé, ou avec une clé en lecture seule, la CI
+échoue et le dit. Pour arrêter : retirer la section `[public_copy]` de la
+politique, relancer l'installeur, puis supprimer le dépôt public.
 
 ## Quand un contrôle refuse
 
@@ -762,6 +819,7 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `docs.correspondance` | du code a changé sans sa documentation | mettre la documentation à jour, ou `Dispense-doc:` dans le commit |
 | `mutation.vivante` | le balayage hebdomadaire ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
 | `prive.fuites` | un nom de la liste privée est entré dans un fichier qui peut devenir public | l'agent reformule ; vous seul retirez un nom de la liste |
+| `copie.perimetre`, `copie.fuites`, `copie.envoi` | rien n'est parti dans la copie publique : sa liste couvre ce qui reste privé, un fichier porte un secret ou un nom privé, ou la clé manque | l'agent corrige le fichier ; la liste et la clé vous reviennent |
 | `prive.mode-retire` | le projet garde une mémoire privée d'une version d'avant, que le socle ne lit plus | choisir avec l'agent : la garder en restant à la version 0.3.2, ou s'en passer |
 
 ## Référence
@@ -937,7 +995,8 @@ hook le refuse.
 **Le skill `socle-batch`.** Un lot ne part qu'après la correction de ses
 bloquants : une fois poussées, une décision et une entrée de journal ne se
 réécrivent plus. L'agent attend la CI du commit poussé
-(`gh run list --commit <sha>`) : la ligne « CI » de l'état suit la tête. Il l'attend en
+(`gh run list --commit <sha>`, ou `public-copy result --wait` avec une copie
+publique) : la ligne « CI » de l'état suit la tête. Il l'attend en
 arrière-plan, la main rendue : au premier plan, un message de l'humain
 resterait en file tout le temps qu'elle dure.
 

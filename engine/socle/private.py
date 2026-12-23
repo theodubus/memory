@@ -35,9 +35,16 @@ ZONE_RETIREE = config.FORMAT_ACTUEL.memoire + "/private"
 VERROU_RETIRE = config.DOSSIER + "/private.lock"
 
 
+# Les instructions de l'agent, où qu'elles soient : un sous-dossier peut avoir
+# les siennes.
+INSTRUCTIONS_DE_L_AGENT = re.compile(r"(?:^|/)(?:\.claude/|(?:AGENTS|CLAUDE)(?:\.local)?\.md$)")
+
+
 def peut_partir(chemin: str) -> bool:
-    """Ce fichier peut-il devenir public ?"""
-    return chemin.startswith(ADAPTATEURS) or not chemin.startswith(JAMAIS_PUBLICS)
+    """Ce fichier peut-il devenir public, d'un dépôt privé qui ne dit pas ce
+    qu'il publie ?"""
+    return chemin.startswith(ADAPTATEURS) or not (
+        chemin.startswith(JAMAIS_PUBLICS) or INSTRUCTIONS_DE_L_AGENT.search(chemin))
 
 
 def _lire(texte: str | None) -> list[str]:
@@ -113,14 +120,17 @@ def _frontiere(texte: str, i: int, j: int) -> bool:
 def controle_fuites(ctx, r):
     """Aucun terme de la liste privée dans un fichier modifié qui peut
     devenir public, ni dans le nom d'un fichier nouveau. Le terme trouvé n'est
-    jamais écrit."""
+    jamais écrit. Un projet qui déclare une copie publique dit ce qui part :
+    le reste se lit librement."""
+    from socle import public_copy as copie
+
     liste = termes(ctx.racine, ctx.tete)
     if not liste:
         return
     moteur = ctx.projet.dossier_moteur.rstrip("/") + "/"
     presents, anciens = set(ctx.fichiers), set(ctx.fichiers_base)
     for c in ctx.changes:
-        if c not in presents or not peut_partir(c) or c.startswith(moteur):
+        if c not in presents or not copie.peut_devenir_public(ctx.projet, c) or c.startswith(moteur):
             continue
         if c not in anciens:
             # Le nom d'un fichier nouveau part avec son contenu.

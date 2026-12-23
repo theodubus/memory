@@ -726,7 +726,63 @@ code may become public, give the agent the names never to write there (a
 client, a code name): it adds them to `.socle/private-terms.txt`, and the
 checks refuse a file that contains one. The memory may cite them. Removing
 one is up to you. In a public repository, this list would itself publish
-these names.
+these names. A project with a public copy (below) says what leaves: the list
+then judges only that.
+
+**A public copy for the CI of a private project.** GitHub counts the CI
+minutes of a private repository (2,000 a month on a free account, for all its
+private repositories), not those of a public one. When they are not enough,
+the project can stay private, memory and history included, and run its tests
+in a public repository that receives only its code. Choose it if everyone may
+read that code; a private repository whose CI fits in its minutes gains
+nothing from it.
+
+- *What leaves*: the files named by the policy's list, the socle's engine and
+  the adapters, on each push, in one commit without history, with a fixed
+  author and message. Everything else stays, a new folder included.
+- *What never leaves*, even if named: the memory, the agent's instructions, the
+  policy, the workflows. A recognisable key or a name of the private list stops
+  the copy.
+- *What everyone reads*: that code, and the log of the tests, with what they
+  print. Private content written in a code file would leave with it, and what
+  has been read cannot be taken back: the hook before the push names each file
+  that leaves for the first time.
+- *What it costs*: one to two private minutes per push, for the checks. The
+  project's other workflows keep theirs. The mutation sweep, too long, is no
+  longer scheduled.
+- *Day to day*: nothing changes. The agent reads the verdict of both halves
+  with `python3 .socle/socle public-copy result --wait`; the page of the pull
+  request shows only the checks, not the tests.
+
+The agent carries out the set-up; three actions are yours, one at a time:
+
+1. Create the public repository, empty, without a README: https://github.com/new
+2. Give it the list of what leaves. It writes it in the policy through the
+   installer, shows you every file concerned, and you approve in the
+   conversation:
+
+```sh
+python3 .socle/socle install --target . --public-copy <owner>/<name> --public-copy-paths "src/**,tests/**"
+python3 .socle/socle public-copy files
+```
+
+3. Create a key, on a computer, which the agent never sees:
+
+```sh
+ssh-keygen -t ed25519 -N "" -C "socle, public copy" -f socle-copy
+```
+
+   The content of `socle-copy.pub` goes into the deploy keys of the **public**
+   repository (`https://github.com/<owner>/<name>/settings/keys/new`), with
+   “Allow write access” ticked. That of `socle-copy` goes into the secrets of
+   the **private** repository
+   (`https://github.com/<owner>/<project>/settings/secrets/actions/new`), under
+   the name `SOCLE_PUBLIC_COPY_KEY`. Then delete both files. This key opens the
+   copy only.
+
+The first push checks it: without a key, or with a read-only one, the CI fails
+and says so. To stop: remove the `[public_copy]` section from the policy, run
+the installer again, then delete the public repository.
 
 ## When a check refuses
 
@@ -743,6 +799,7 @@ agent, which fixes them alone. Those that concern the human:
 | `docs.correspondance` | code changed without its documentation | update the documentation, or `Waive-doc:` in the commit |
 | `mutation.vivante` | the weekly sweep no longer runs | re-enable it in GitHub's Actions tab |
 | `prive.fuites` | a name of the private list entered a file that may become public | the agent rephrases; only you remove a name from the list |
+| `copie.perimetre`, `copie.fuites`, `copie.envoi` | nothing left for the public copy: its list covers what stays private, a file carries a secret or a private name, or the key is missing | the agent corrects the file; the list and the key are yours |
 | `prive.mode-retire` | the project keeps a private memory from an earlier version, which the socle no longer reads | choose with the agent: keep it by staying on version 0.3.2, or do without it |
 
 ## Reference

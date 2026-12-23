@@ -8,7 +8,7 @@ section de la politique, que l'humain approuve dans la conversation.
 
 ## Fait quand
 
-- [ ] Le guide, français et anglais, dit quand choisir cette voie, ses minutes privées, ce qui part, et les gestes avec leurs liens
-- [ ] `socle install --public-copy <dépôt> --public-copy-paths <motifs>` écrit la section, un changement protégé à approuver
-- [ ] La mise en place que dit le guide se joue de bout en bout sur un projet jetable, avec deux dépôts locaux
-- [ ] Les notes de version, française et anglaise, le disent
+- [x] Le guide, français et anglais, dit quand choisir cette voie, ses minutes privées, ce qui part, et les gestes avec leurs liens
+- [x] `socle install --public-copy <dépôt> --public-copy-paths <motifs>` écrit la section, un changement protégé à approuver
+- [x] La mise en place que dit le guide se joue de bout en bout sur un projet jetable, avec deux dépôts locaux
+- [x] Les notes de version, française et anglaise, le disent

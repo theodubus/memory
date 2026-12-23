@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -156,6 +157,8 @@ def cmd_ci(args) -> int:
     projet = _projet(args)
     base = _base(projet, args.base)
     rapport = Rapport()
+    if args.copy:
+        return _ci_de_la_copie(projet, base)
     jouer = not args.no_selftest and autotest_a_jouer(projet, base)
     # L'auto-test tourne une fois, ici, pas aussi dans la suite de tests du
     # projet qui le contient : il y coûterait une seconde fois.
@@ -173,6 +176,82 @@ def cmd_ci(args) -> int:
                    "depuis la base ; il se joue sur la branche par défaut, et par `socle selftest`"), flush=True)
     rapport.afficher(f"socle {VERSION} — CI" + (f", base {base[:10]}" if base else trad(", sans base")))
     return 0 if rapport.reussi else 1
+
+
+def _ci_de_la_copie(projet: config.Projet, base: str | None) -> int:
+    """`socle ci --copy`, la moitié privée de la CI d'un projet à copie
+    publique (ADR-0181) : les contrôles, puis l'envoi de la copie. La clé sort
+    de l'environnement d'abord : les tests d'un correctif, que rejoue
+    `tests.regression`, n'ont pas à la voir."""
+    from socle import context as contexte, public_copy as copie
+
+    cle = os.environ.pop(copie.CLE, "")
+    rapport = contexte.executer(contexte.Contexte(projet, etage="ci", base=base))
+    defaut = _branche_par_defaut_en_ci(projet.racine)
+    copie.envoi_en_ci(projet, rapport, cle, principale=os.environ.get("GITHUB_REF") == f"refs/heads/{defaut}")
+    rapport.afficher(trad("socle {version} — CI, contrôles et copie publique", version=VERSION)
+                     + (f", base {base[:10]}" if base else trad(", sans base")))
+    return 0 if rapport.reussi else 1
+
+
+# L'attente la plus longue de `socle public-copy result --wait`, en secondes :
+# une épreuve plus longue se redemande.
+ATTENTE_DU_VERDICT = 5400
+
+
+def cmd_copie_publique(args) -> int:
+    """`socle public-copy` : `files`, ce qui part ; `result`, le verdict des
+    deux moitiés de la CI d'un commit ; `run` et `report`, dans la CI de la
+    copie, l'épreuve et son verdict."""
+    from socle import links as liens, public_copy as copie
+
+    projet = _projet(args)
+    if args.language:
+        messages.choisir(args.language)
+    temporaire = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir())
+    note = temporaire / "socle-selftest"
+    if args.action == "run":
+        return copie.eprouver(projet, note)
+    if args.action == "report":
+        print(copie.rendre_verdict(projet, args.status, temporaire / "socle.log", note))
+        return 0
+    if not copie.declaree(projet):
+        print(trad("ce projet n'a pas de copie publique : sa politique n'a pas de section `[public_copy]`"),
+              file=sys.stderr)
+        return 2
+    if args.action == "files":
+        return _ce_qui_part(projet)
+    sha = liens.commit_pousse(projet.racine) if not args.commit else outils.git(
+        projet.racine, "rev-parse", "--verify", "--quiet", f"{args.commit}^{{commit}}", check=False).strip()
+    if not sha:
+        print(trad("commit introuvable : {commit}", commit=args.commit or "HEAD"), file=sys.stderr)
+        return 2
+    verdict = copie.resultat(projet, sha, ATTENTE_DU_VERDICT if args.wait else 0)
+    mots = {copie.PASSE: trad("CI VERTE"), copie.ECHOUE: trad("CI ROUGE"), copie.EN_COURS: trad("CI en cours")}
+    print(f"{mots.get(verdict.etat, trad('CI sans verdict'))} — {sha[:10]}")
+    print("\n".join(f"  {l}".rstrip() for bloc in verdict.lignes for l in bloc.splitlines() or [""]))
+    return copie.CODES[verdict.etat]
+
+
+def _ce_qui_part(projet: config.Projet) -> int:
+    """Les fichiers du dernier commit qui partent dans la copie, avec la
+    politique de l'arbre de travail : la liste se montre à l'humain avant
+    qu'il ne l'approuve. Ce qui l'empêcherait de partir se dit à la suite."""
+    from socle import public_copy as copie
+
+    fautes = copie.fautes(projet, outils.fichiers_courants(projet.racine))
+    tous = copie.partent(projet)
+    siens = [c for c in tous if not copie.accompagne(projet, c)]
+    print(trad("{n} fichier(s) du projet partent dans {depot}, avec le moteur du socle et les adaptateurs :",
+               n=len(siens), depot=copie.depot(projet) or "?"))
+    print("\n".join(f"  {c}" for c in siens))
+    for motif in copie.motifs(projet):
+        if not outils.filtrer(siens, [motif]):
+            print("\n" + trad("Le motif « {motif} » ne désigne aucun fichier.", motif=motif))
+    maux = [*fautes, *(f"{c} : {f}" for c, f in copie.fuites(projet))]
+    if maux:
+        print("\n" + trad("Rien ne partirait tant que :") + "\n" + "\n".join(f"  !! {m}" for m in maux))
+    return 1 if maux else 0
 
 
 def cmd_hook(args) -> int:
@@ -870,6 +949,12 @@ def cmd_approve(args) -> int:
 def cmd_install(args) -> int:
     from socle import installer as installeur
 
+    motifs = [m.strip() for m in (getattr(args, "public_copy_paths", None) or "").split(",") if m.strip()]
+    publique = getattr(args, "public_copy", None)
+    if bool(publique) != bool(motifs):
+        print(trad("refus : `--public-copy` et `--public-copy-paths` vont ensemble, le dépôt public et ce qui y part"),
+              file=sys.stderr)
+        return 2
     return installeur.installer(
         cible=Path(args.target).resolve(),
         adaptateur=args.adapter or "auto",
@@ -880,6 +965,7 @@ def cmd_install(args) -> int:
         langue_memoire=getattr(args, "language", None),
         plafonds=Path(args.mutation_caps).resolve() if getattr(args, "mutation_caps", None) else None,
         humain=getattr(args, "human", None) or "",
+        publique=(publique, motifs) if motifs else None,
     )
 
 
@@ -1190,7 +1276,7 @@ GROUPES = {
                                   "approve"],
     a_traduire("pour l'agent"): ["new", "show", "url", "review", "direction", "verify", "check", "next-id", "private",
                                  "mutation-verdict", "mutation-run", "renumber", "archive", "start", "close",
-                                 "handoff", "session-title", "prune-branches", "checks"],
+                                 "handoff", "session-title", "prune-branches", "public-copy", "checks"],
     a_traduire("internes (hooks, CI, moteur)"): ["hook", "ci", "selftest", "fingerprint"],
 }
 
@@ -1309,6 +1395,9 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                                         "sur la branche par défaut"))
     s.add_argument("--base")
     s.add_argument("--no-selftest", action="store_true")
+    s.add_argument("--copy", action="store_true",
+                   help=trad("dans un projet à copie publique : les contrôles seuls, puis l'envoi de la copie, où "
+                             "tournent les étapes de l'adaptateur et l'auto-test"))
     s.set_defaults(f=cmd_ci)
 
     s = sp.add_parser("hook", help=trad("point d'entrée des hooks de l'agent et de git"))
@@ -1353,6 +1442,18 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.add_argument("action", choices=("term",))
     s.add_argument("terme", nargs="+", help=trad("le terme, ou `re:` et une expression régulière"))
     s.set_defaults(f=cmd_prive)
+
+    s = sp.add_parser("public-copy", help=trad("la copie publique du code d'un projet privé, où tourne sa CI : ce qui y "
+                                               "part (`files`), le verdict d'un commit (`result --wait`)"))
+    s.add_argument("action", choices=("files", "result", "run", "report"))
+    s.add_argument("commit", nargs="?", help=trad("avec `result` : le commit poussé (défaut : le dernier poussé de la "
+                                                  "branche)"))
+    s.add_argument("--wait", action="store_true", help=trad("avec `result` : attendre la fin des deux moitiés, une "
+                                                            "heure et demie au plus"))
+    s.add_argument("--status", default="failure", help=trad("avec `report`, dans la CI de la copie : le statut de son "
+                                                            "travail"))
+    s.add_argument("--language", choices=("fr", "en"), help=trad("avec `run` et `report` : la langue du journal"))
+    s.set_defaults(f=cmd_copie_publique)
 
     s = sp.add_parser("url", help=trad("le permalien d'un fichier ou d'une entrée, à donner à l'humain"))
     s.add_argument("cibles", nargs="+", metavar="chemin|ID")
@@ -1438,6 +1539,12 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                              "(défaut : fr)"))
     s.add_argument("--mutation-caps", help=trad("des plafonds de mutation déjà mesurés, à reprendre au lieu de poser "
                                                 "ces modules « à mesurer » : un fichier TOML de `[mutation.caps]`"))
+    s.add_argument("--public-copy", metavar="depot",
+                   help=trad("faire tourner la CI d'un projet privé dans une copie publique de son code : le dépôt "
+                             "public, `<propriétaire>/<nom>`, qui se déclare dans la politique"))
+    s.add_argument("--public-copy-paths", metavar="motifs",
+                   help=trad("avec `--public-copy` : ce qui part, des motifs séparés par des virgules, par exemple "
+                             "`src/**,tests/**`"))
     s.set_defaults(f=cmd_install)
 
     s = sp.add_parser("init", help=trad("initialiser la mémoire depuis un cadrage, rien, ou le dépôt existant"))
