@@ -14,8 +14,9 @@ B-0516.
 
 1. La 206 fusionnée : vérifier les workflows de `main`, Python 3.11 compris, puis clore L-0117.
 2. B-0516, le choix de Théo : la fusion lui revient en son absence, ou il l'autorise lui-même.
-3. B-0518, la copie publique pour Alarme : spécifiée ; sa réponse sur le jeton, puis ses quatre tâches
-   en un lot ou deux. B-0513 et B-0517 se trient alors.
-4. En usage : B-0506 et B-0507 aux comptes rendus de mise à jour ; B-0500 à la première version qui
+3. B-0519, retirer la mémoire privée en second dépôt : la confirmation de Théo, puis un lot, avant B-0518.
+4. B-0518, la copie publique pour Alarme : spécifiée ; sa réponse sur le jeton, puis ses quatre tâches.
+   B-0513 et B-0517 se trient avec B-0519.
+5. En usage : B-0506 et B-0507 aux comptes rendus de mise à jour ; B-0500 à la première version qui
    vaut la peine.
-5. JA-0006 clos : la question du socle stable (C-0035@3e1f2526).
+6. JA-0006 clos : la question du socle stable (C-0035@3e1f2526).
