@@ -715,16 +715,19 @@ privé chiffré ici compte pour absent : il n'est ni lu ni jugé.
 **Le verrou** (mode compagnon) s'écrit par `socle private lock`, une
 fois les changements privés commités dans le dépôt privé ;
 `socle private extract` remet la mémoire privée au commit du verrou, après un
-retour à un ancien commit du code. Le hook avant push refuse un push public
-dont le verrou désigne un commit que le dépôt privé distant n'a pas : le
-dépôt privé se pousse d'abord.
+retour à un ancien commit du code, ou quand le verrou a avancé par le dépôt
+public ; le commit du verrou perdu, au dernier que ce dépôt privé a. Le
+verrou ne recule pas : `private lock` refuse une mémoire privée d'avant lui.
+Le hook avant push refuse une branche publique dont le verrou désigne un
+commit que le dépôt privé distant n'a pas : le dépôt privé se pousse
+d'abord, sur une branche du nom de la publique.
 
 **La récupérer.** En CI, `socle private recover` la clone au verrou avec les
 secrets `SOCLE_PRIVE_DEPOT` et `SOCLE_PRIVE_CLE`. Ailleurs, le démarrage d'une
 session de Claude Code le fait seul quand elle manque, et la même commande à
 la demande, avec l'accès git de la session, à l'adresse que l'humain a
-donnée : la variable d'environnement `SOCLE_PRIVE_DEPOT`, sinon
-`[private] repo` de la politique, qui rend ce nom public.
+donnée : `[private] repo` de la politique, qui rend ce nom public, sinon la
+variable d'environnement `SOCLE_PRIVE_DEPOT`.
 
 **À un commit public**, la mémoire privée est celle du commit que son verrou
 désigne, ou ce que le filtre déchiffre. C'est la base des contrôles : une
@@ -946,7 +949,9 @@ pour toutes les décisions, `backlog@…` pour le backlog ouvert).
 L'empreinte d'index que `socle new` et `socle show --index` font citer
 est celle du dernier commit, sous les lignes de l'arbre : un changement
 pas encore commité, un statut passé à « en cours », ne la périme pas. Elle
-compte les entrées privées, au commit que le verrou désigne.
+compte les entrées privées, au commit que le verrou désigne ; un fichier
+public peut aussi citer l'index public seul, celui que voit une session sans
+accès au privé.
 
 Citer `ADR-NNNN@xxxxxxxx`, c'est montrer qu'on a lu cette version-là. Une
 citation ajoutée doit désigner la version actuelle de l'entrée, ou celle du

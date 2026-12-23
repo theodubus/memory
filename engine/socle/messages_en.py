@@ -5406,24 +5406,33 @@ MESSAGES: dict[str, str] = {
         "repository{injoignable}: the CI would not find it, and it would disappear with this clone. Push it first: "
         "`{commande}`",
     "le commit {sha} de la mémoire privée, que désigne {verrou}, n'est ni dans ce clone du dépôt privé ni sur son dépôt "
-    "distant{injoignable} : il est resté dans un autre clone, ou perdu. S'il ne se retrouve pas, remettre le verrou sur "
-    "la mémoire privée présente, `python3 .socle/socle private lock`, le commiter, et dire à l'humain que ce qu'il "
-    "désignait manque":
+    "distant{injoignable} : il est resté dans un autre clone, ou perdu. S'il ne se retrouve pas : `python3 "
+    ".socle/socle private extract`, qui met la mémoire privée au dernier verrou que son dépôt a, puis `python3 "
+    ".socle/socle private lock`, à commiter, et dire à l'humain ce qui manque":
         "the commit {sha} of the private memory, which {verrou} points to, is neither in this clone of the private "
         "repository nor on its remote{injoignable}: it stayed in another clone, or is lost. If it cannot be found "
-        "again, put the lock back on the private memory present here, `python3 .socle/socle private lock`, commit it, "
-        "and tell the human that what it pointed to is missing",
+        "again: `python3 .socle/socle private extract`, which moves the private memory to the last lock its repository "
+        "has, then `python3 .socle/socle private lock`, to commit, and tell the human what is missing",
     "le commit {sha} que désigne {verrou} n'est ni dans ce clone du dépôt privé ni sur son dépôt distant":
         "the commit {sha} that {verrou} points to is neither in this clone of the private repository nor on its remote",
     "mémoire privée : `{dossier}/` n'est pas vide, et n'est pas un clone : l'écarter, puis relancer `python3 "
     ".socle/socle private recover`":
         "private memory: `{dossier}/` is not empty, and is not a clone: move it aside, then run `python3 .socle/socle "
         "private recover` again",
-    "mémoire privée : récupérée, mais le commit {sha} que désigne {verrou} n'est pas sur son dépôt distant : il est "
-    "resté dans un autre clone, ou perdu. Le dire à l'humain ; ce qui est là est la branche par défaut du dépôt privé":
-        "private memory: recovered, but the commit {sha} that {verrou} points to is not on its remote: it stayed in "
-        "another clone, or is lost. Tell the human; what is here is the default branch of the private repository",
-    "mémoire privée : son dépôt est vide": "private memory: its repository is empty",
+    "mémoire privée : récupérée au dernier verrou que son dépôt a, {connu} ; le commit {sha} que désigne {verrou} n'y "
+    "est pas : il est resté dans un autre clone, ou perdu. Le dire à l'humain ; s'il ne se retrouve pas, `python3 "
+    ".socle/socle private lock`, à commiter":
+        "private memory: recovered at the last lock its repository has, {connu}; the commit {sha} that {verrou} points "
+        "to is not there: it stayed in another clone, or is lost. Tell the human; if it cannot be found again, `python3 "
+        ".socle/socle private lock`, to commit",
+    "mémoire privée au dernier verrou que son dépôt a, {connu}, ou à sa suite. S'il ne se retrouve pas : `python3 "
+    ".socle/socle private lock`, à commiter, et dire à l'humain ce qui manque":
+        "private memory at the last lock its repository has, {connu}, or after it. If it cannot be found again: "
+        "`python3 .socle/socle private lock`, to commit, and tell the human what is missing",
+    "mémoire privée : le dépôt cloné n'a aucun commit que le verrou ait jamais désigné ; ce n'est sans doute pas celui "
+    "de ce projet, et il n'est pas gardé. Le dire à l'humain, qui en donne l'adresse":
+        "private memory: the cloned repository has no commit the lock ever pointed to; it is probably not this "
+        "project's, and it is not kept. Tell the human, who gives its address",
     "mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher à la session avec le droit "
     "d'y pousser, ou demander à l'humain de le faire, puis `python3 .socle/socle private recover`":
         "private memory: its repository could not be cloned; in a cloud session, attach it to the session with the "
@@ -5432,6 +5441,21 @@ MESSAGES: dict[str, str] = {
     "distant, où la CI et les autres clones le cherchent":
         "private memory: {raison}; nothing checks that the private commit {verrou} points to is on the remote private "
         "repository, where the CI and the other clones look for it",
+    "disponible, mais au commit {sha}, d'avant le verrou {verrou} : `python3 .socle/socle private extract` l'y met":
+        "available, but at commit {sha}, from before the lock {verrou}: `python3 .socle/socle private extract` moves it "
+        "there",
+    "le verrou désigne {verrou}, et le dépôt privé en est à un commit d'avant, {sha} : `socle private extract` l'y met":
+        "the lock points to {verrou}, and the private repository is at an earlier commit, {sha}: `socle private "
+        "extract` moves it there",
+    "refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a désigné ({verrou}) "
+    "; l'y mettre, "
+    "`python3 .socle/socle private extract`, au lieu de faire reculer le verrou, qui perdrait ce qui s'y est écrit "
+    "depuis":
+        "refused: the private memory present here ({sha}) is from before the last known commit the lock pointed to ({verrou}); move "
+        "it there, `python3 .socle/socle private extract`, instead of moving the lock back, which would lose what was "
+        "written since",
+    "verrou reculé à une mémoire privée d'avant, après une reprise":
+        "lock moved back to an earlier private memory, after resuming",
     "son dépôt n'a pas de dépôt distant": "its repository has no remote",
     "son dépôt n'est pas cloné ici": "its repository is not cloned here",
     "à pousser avant le dépôt public : `{commande}`": "to push before the public repository: `{commande}`",

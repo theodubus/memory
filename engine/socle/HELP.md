@@ -752,7 +752,8 @@ sessions cloud, dont le conteneur est neuf à chaque fois, donnez aussi
 l'adresse du dépôt privé, dans la variable `SOCLE_PRIVE_DEPOT` de leur
 environnement, et attachez ce dépôt à chaque session : elle le retrouve alors
 à son démarrage. `[private] repo` de la politique donne la même adresse, mais
-la rend publique.
+la rend publique ; il l'emporte, et s'impose si le même environnement sert un
+autre projet à mémoire privée.
 
 ## Quand un contrôle refuse
 

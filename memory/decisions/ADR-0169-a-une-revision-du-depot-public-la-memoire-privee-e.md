@@ -29,7 +29,8 @@ CI les acceptait. Et Alarme met toute sa mémoire en privé, demandes comprises
    privée modifiée ou supprimée est refusée, comme une publique.
 3. **Une citation privée** se juge contre la zone privée de la base et de chaque
    commit de la plage. L'index que l'on cite compte les entrées privées
-   (ADR-0116@7b8efddd), où qu'il soit cité.
+   (ADR-0116@7b8efddd). Un fichier public peut aussi citer l'index public seul : une
+   session sans accès au privé n'en voit pas d'autre.
 4. **Illisible, elle ne prouve rien dans un sens ni dans l'autre** : dépôt privé
    non cloné, commit du verrou absent, clé manquante. Une citation privée n'est
    pas jugée, ce qui se dit ; aucune validation privée ne compte, et le refus dit

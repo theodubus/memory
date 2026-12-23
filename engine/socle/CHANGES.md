@@ -29,20 +29,23 @@ En mode compagnon, un conteneur neuf n'avait que le dépôt public : l'état dis
 la mémoire privée indisponible, sans adresse ni commande, et que rien ne revenait
 à l'humain. Le démarrage d'une session clone maintenant le dépôt privé au commit
 du verrou, à l'adresse que l'humain a donnée ; sinon l'état dit la commande, et ce
-qui revient à l'humain. `socle private recover` fait de même à la demande, et
-`socle private extract` va chercher un commit que le clone n'a pas encore.
+qui revient à l'humain. `socle private recover` fait de même à la demande. La
+reprise d'une passation met la mémoire privée au verrou de sa branche, par `socle
+private extract`, qui va chercher un commit que le clone n'a pas encore.
 
 À faire : rien, sauf en mode compagnon : demander à l'humain de poser l'adresse du
 dépôt privé dans la variable `SOCLE_PRIVE_DEPOT` de l'environnement de ses sessions,
-ou, s'il accepte que ce nom soit public, sous `[private] repo` de la politique.
+ou, s'il accepte que ce nom soit public ou si cet environnement sert un autre projet
+à mémoire privée, sous `[private] repo` de la politique.
 
 ## 2026-12-23-b — Un push public attend que le commit privé de son verrou soit sur le dépôt privé distant
 
 En mode compagnon, rien n'exigeait de pousser le dépôt privé : le push public
 passait, la CI échouait, et un conteneur recyclé emportait la mémoire. Le hook avant
 push refuse maintenant, et donne la commande qui pousse le commit privé, sur une
-branche du nom de celle du dépôt public ; `socle private lock` la donne aussi. Une
-branche déjà poussée avec un verrou perdu en repart : le refus dit comment.
+branche du nom de celle du dépôt public ; `socle private lock` la donne aussi, et
+refuse de faire reculer le verrou. Une branche déjà poussée avec un verrou perdu en
+repart : le refus dit comment.
 
 À faire : rien ; pousser le dépôt privé avant le public, comme le dit le skill
 `socle-private-memory`.

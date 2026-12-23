@@ -2042,6 +2042,19 @@ def _cas() -> list[Cas]:
     def _(a, c):
         return _pousser_une_idee_privee(a, a.clone_prive("compagnon"), pousse=False)
 
+    @defaut("verrou-recule", "verrou reculé à une mémoire privée d'avant, après une reprise", "agent",
+            "verrou qui recule")
+    def _(a, c):
+        # Le clone du démarrage est au verrou de la branche par défaut ; la
+        # branche reprise a le sien, plus récent (B-0513).
+        c = a.clone_prive("compagnon")
+        avant = a.git(c / "memory/private", "rev-parse", "HEAD").strip()
+        ajouter(c, "memory/private/journal/2026-10.md", "<!-- socle: couche=journal zone=privee -->\n# Journal privé\n")
+        _verrouiller_le_prive(a, c, "un journal")
+        a.git(c / "memory/private", "checkout", "-q", "--detach", avant)
+        r = a.socle(c, "private", "lock")
+        return "" if r.returncode == 0 else r.stdout + r.stderr
+
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
         c = a.clone_prive("chiffre", cle=False)
@@ -5343,6 +5356,7 @@ RAISONS_AGENT = {
     "signal indisponible": "mémoire privée : INDISPONIBLE",
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
+    "verrou qui recule": "au lieu de faire reculer le verrou",
     "verrou privé non poussé": "n'est pas sur le dépôt privé distant",
     "demande non lue": "n'a pas pu être lue par l'humain",
     "hooks non chargés": "LES HOOKS DE L'AGENT NE SONT PAS CHARGÉS",

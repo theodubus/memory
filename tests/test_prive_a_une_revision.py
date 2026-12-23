@@ -217,6 +217,22 @@ class TestReponsePriveeCompagnon(ReponsePrivee):
 class TestReponsePriveeChiffree(ReponsePrivee):
     mode = "chiffre"
 
+    def test_sans_la_cle_une_reponse_privee_n_est_pas_dite_modifiee(self):
+        """Revue de L-0114 : chiffrée à la base, elle ne se lisait pas à la
+        tête, et la CI d'un fork la disait supprimée."""
+        self.demander(TEST_DOUBLE)
+        self.repondre()
+        base = self.commit("La réponse de Théo")
+        clone = self.racine.parent / (self.racine.name + "-sans-cle")
+        self.addCleanup(shutil.rmtree, clone, ignore_errors=True)
+        git(self.racine.parent, "clone", "-q", str(self.racine), str(clone))
+        self.assertTrue(list(clone.glob("memory/private/requests/*.answer.toml")))
+        (clone / "notes.txt").write_text("une phrase\n")
+        r = Rapport()
+        controles_memoire.ajout_seul(contexte.Contexte(config.Projet.charger(clone), etage="ci", base=base), r)
+        self.assertEqual(r.erreurs(), [])
+        self.assertEqual([c.gravite for c in r.constats], [INDISPONIBLE])
+
     def poser_la_zone(self):
         filtre = Path(tempfile.mkdtemp(prefix="socle-filtre-")) / "filtre.py"
         self.addCleanup(shutil.rmtree, filtre.parent, ignore_errors=True)
@@ -382,6 +398,22 @@ class TestCitationsPrivees(Lectures):
         refus = self.refus(self.main)
         self.assertEqual(len(refus), 1, refus)
         self.assertIn(f"`backlog@{vide}` ne correspond à aucune version récente", refus[0])
+
+
+    def test_une_entree_publique_cite_l_index_que_voit_une_session_sans_acces(self):
+        """Revue de L-0114 : `socle new` y écrit l'empreinte de l'index public
+        seul, que la CI, qui a la clé, refusait sans issue."""
+        (self.racine / "memory/backlog").mkdir(parents=True)
+        public = self.racine / "memory/backlog/T-0001-public.md"
+        texte = ("<!-- socle: couche=backlog zone=publique -->\n# T-0001 — Une tâche publique\n\n> statut : ouvert · "
+                 "origine : commit:{main} · besoin : B-0001 · lu : backlog@{lu}\n\n## Fait quand\n\n- [ ] oui\n")
+        vide = outils.sha256("")[:8]
+        public.write_text(texte.format(main=self.main, lu=vide))
+        self.assertEqual(self.refus(self.main), [])
+        self.commit("une tâche publique")
+        self.assertEqual(self.refus(self.main), [])
+        public.write_text(texte.format(main=self.main, lu="0badc0de"))
+        self.assertEqual(len(self.refus(self.main)), 1)
 
 
 class TestCitationsPriveesChiffrees(TestCitationsPrivees):

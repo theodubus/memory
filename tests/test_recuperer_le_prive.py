@@ -11,9 +11,12 @@ import tempfile
 import time
 import unittest
 import unittest.mock
+from datetime import datetime, timezone
 from pathlib import Path
 
-from socle import cli, config, hooks, human as humain, memory as memoire, private as prive, state as etat
+from socle import (cli, config, context as contexte, handoff as passation, hooks, human as humain, memory as memoire,
+                   private as prive, state as etat)
+from socle.report import Rapport
 from tests.test_attendus import git
 
 P = "P"  # un identifiant privé en clair dans ce fichier public serait une fuite
@@ -84,10 +87,13 @@ class TestRecuperer(unittest.TestCase):
         # Le démarrage suivant n'y touche plus.
         self.assertEqual(prive.recuperer_au_demarrage(self.projet()), [])
 
-    def test_l_adresse_de_l_environnement_l_emporte(self):
+    def test_l_adresse_de_la_politique_l_emporte_sur_celle_de_l_environnement(self):
+        """Un environnement de sessions sert souvent plusieurs projets ; la
+        politique est celle du projet."""
         self.politique(self.dossier / "absent")
-        self.assertEqual(prive.adresse_connue(self.projet()), str(self.dossier / "absent"))
         with unittest.mock.patch.dict(os.environ, {"SOCLE_PRIVE_DEPOT": str(self.origine)}):
+            self.assertEqual(prive.adresse_connue(self.projet()), str(self.dossier / "absent"))
+            self.politique()
             self.assertEqual(prive.adresse_connue(self.projet()), str(self.origine))
             self.assertEqual(self.recover(), (0, f"mémoire privée : récupérée au verrou {self.verrou[:10]}\n"))
             self.assertIn("disponible, au commit", self.recover()[1])
@@ -128,19 +134,36 @@ class TestRecuperer(unittest.TestCase):
                                                  "request d'un fork ?)\n"))
         self.assertIsNone(prive.depot_compagnon(self.racine))
 
-    def test_un_verrou_perdu_ou_abime(self):
+    def test_un_verrou_perdu_rend_le_dernier_que_le_depot_a(self):
+        """Jamais sa branche par défaut, que les lots n'avancent pas (revue de
+        L-0114)."""
         self.politique(self.origine)
         prive.ecrire_verrou(self.racine, "0" * 39 + "1")
+        self.commit(self.racine)
         reussi, ligne = prive.cloner_au_verrou(self.projet())
         self.assertFalse(reussi)
-        self.assertIn("récupérée, mais le commit 0000000000 que désigne .socle/private.lock n'est pas", ligne)
-        # Le clone sert : rien n'y paraît effacé.
-        self.assertEqual(prive.commit_compagnon(self.racine), self.apres)
+        self.assertIn(f"récupérée au dernier verrou que son dépôt a, {self.verrou[:10]} ; le commit 0000000000", ligne)
+        self.assertEqual(prive.commit_compagnon(self.racine), self.verrou)
         self.assertEqual(prive.compagnon_modifie(self.racine), [])
-        shutil.rmtree(self.racine / "memory/private")
+        depot = self.racine / "memory/private"
+        self.assertEqual(prive.dernier_verrou_connu(self.racine, depot), self.verrou)
+        self.assertEqual(prive.dernier_verrou_connu(self.racine, depot, "HEAD~1"), self.verrou)
+        shutil.rmtree(depot)
         prive.ecrire_verrou(self.racine, "--upload-pack=x")
         self.assertEqual(prive.cloner_au_verrou(self.projet()), (False, "mémoire privée : pas de verrou "
                                                                         "(.socle/private.lock)"))
+
+    def test_le_depot_d_un_autre_projet_n_est_pas_garde(self):
+        autre = self.dossier / "autre"
+        autre.mkdir()
+        git(autre, "init", "-q", "-b", "main")
+        (autre / "canonical.md").write_text(CANONIQUE.replace("Un fait privé", "Le secret d'un autre"))
+        self.commit(autre)
+        self.politique(autre)
+        sortie = self.demarrer()
+        self.assertIn("n'a aucun commit que le verrou ait jamais désigné", sortie)
+        self.assertNotIn("Le secret d'un autre", sortie)
+        self.assertFalse((self.racine / "memory/private").exists())
 
     def test_un_dossier_qui_n_est_pas_un_clone_reste(self):
         self.politique(self.origine)
@@ -150,6 +173,9 @@ class TestRecuperer(unittest.TestCase):
         self.assertFalse(reussi)
         self.assertIn("n'est pas vide, et n'est pas un clone", ligne)
         self.assertEqual((self.racine / "memory/private/notes.md").read_text(), "à moi\n")
+        shutil.rmtree(self.racine / "memory/private")
+        (self.racine / "memory/private").write_text("un fichier\n")
+        self.assertEqual(prive.cloner_au_verrou(self.projet()), (False, ligne))
 
     def test_un_clone_qui_pend_est_coupe(self):
         faux = self.dossier / "bin"
@@ -183,8 +209,52 @@ class TestRecuperer(unittest.TestCase):
         self.assertEqual(prive.commit_compagnon(self.racine), nouveau)
         prive.ecrire_verrou(self.racine, "0" * 39 + "1")
         code, sortie = extraire()
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 0)
         self.assertIn("n'est ni dans ce clone du dépôt privé ni sur son dépôt distant", sortie)
+        # Ce qui continue le dernier verrou connu n'est pas reculé.
+        self.assertEqual(prive.commit_compagnon(self.racine), nouveau)
+
+    def test_la_reprise_fait_suivre_le_verrou_jamais_l_inverse(self):
+        """Le démarrage clone au verrou de la branche par défaut ; la branche
+        de la passation a le sien, plus récent."""
+        self.politique(self.origine)
+        prive.recuperer_au_demarrage(self.projet())
+        self.assertFalse(prive.en_retard_sur_le_verrou(self.racine))
+        prive.ecrire_verrou(self.racine, self.apres)
+        self.assertTrue(prive.en_retard_sur_le_verrou(self.racine))
+        self.assertFalse(prive.en_retard_sur_le_verrou(self.racine, "HEAD"))
+        self.assertIn(f"au commit {self.verrou[:10]}, d'avant le verrou {self.apres[:10]}", prive.ligne_etat(self.projet()))
+        r = Rapport()
+        prive.controle_verrou(contexte.Contexte(self.projet(), etage="agent"), r)
+        self.assertEqual([c.message for c in r.erreurs()], [
+            f"le verrou désigne {self.apres[:10]}, et le dépôt privé en est à un commit d'avant, {self.verrou[:10]} : "
+            "`socle private extract` l'y met"])
+
+        def lancer(action: str) -> tuple[int, str]:
+            flux = io.StringIO()
+            with contextlib.redirect_stdout(flux), contextlib.redirect_stderr(flux):
+                return cli.cmd_prive(argparse.Namespace(root=str(self.racine), action=action)), flux.getvalue()
+
+        code, sortie = lancer("lock")
+        self.assertEqual(code, 1)
+        self.assertIn("au lieu de faire reculer le verrou", sortie)
+        self.assertEqual(prive.lire_verrou(self.racine), self.apres)
+        self.assertEqual(lancer("extract")[0], 0)
+        self.assertEqual(lancer("lock")[0], 0)
+        # Un verrou plus récent, que ce clone n'a pas encore, ne recule pas non plus.
+        (self.origine / "canonical.md").write_text(CANONIQUE + "\nTrois.\n")
+        prive.ecrire_verrou(self.racine, self.commit(self.origine))
+        self.assertEqual(lancer("lock")[0], 1)
+
+    def test_les_etapes_de_la_reprise_le_disent(self):
+        etape = passation.textes_des_etapes()["memoire-privee"]
+        for mode, dite in (("compagnon", True), ("chiffre", False)):
+            (self.racine / ".socle/policy.toml").write_text(f'[private]\nmode = "{mode}"\n')
+            p = memoire.Passation(datetime(2026, 12, 23, tzinfo=timezone.utc), "travail", 0, "Rien.")
+            etapes = passation.etapes(self.projet(), p, passation.Verdict(place="origin/travail"))
+            self.assertEqual(etape in etapes, dite)
+            if dite:
+                self.assertLess(etapes.index(etape), next(i for i, x in enumerate(etapes) if "Premier commit" in x))
 
     def test_l_etat_garde_sa_ligne(self):
         lignes = prive.ligne_etat(self.projet()).splitlines()

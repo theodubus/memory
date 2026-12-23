@@ -52,6 +52,12 @@ request ouverte, n'en ouvrir aucune avant sa fusion, que « Pour toi »
 demande à l'humain, avec son lien ; sinon, ouvrir celle de la session,
 qui porte aussi les commits de {branche}.
 
+## memoire-privee
+
+Sitôt placée, `python3 .socle/socle private extract` : le dépôt privé suit
+le verrou de la passation ; puis relire l'état (`python3 .socle/socle
+state`), dont la mémoire privée était absente, ou celle d'avant.
+
 ## premier-commit
 
 Premier commit : retirer {chemin}, puis le pousser aussitôt.

@@ -28,13 +28,14 @@ the private memory was unavailable, with neither address nor command, and that
 nothing was up to the human. The start of a session now clones the private
 repository at the commit of the lock, at the address the human gave; otherwise the
 state says the command, and what is up to the human. `socle private recover` does
-the same on request, and `socle private extract` fetches a commit the clone does
-not have yet.
+the same on request. Resuming a handoff moves the private memory to the lock of its
+branch, with `socle private extract`, which fetches a commit the clone does not have
+yet.
 
 To do: nothing, except in companion mode: ask the human to put the address of the
 private repository in the variable `SOCLE_PRIVE_DEPOT` of their sessions'
-environment, or, if they accept that this name is public, under `[private] repo` of
-the policy.
+environment, or, if they accept that this name is public or if that environment
+serves another project with a private memory, under `[private] repo` of the policy.
 
 ## 2026-12-23-b — A public push waits until the private commit of its lock is on the remote private repository
 
@@ -42,7 +43,8 @@ In companion mode, nothing required pushing the private repository: the public p
 went through, the CI failed, and a recycled container took the memory away. The
 pre-push hook now refuses, and gives the command that pushes the private commit, on
 a branch named like that of the public repository; `socle private lock` gives it
-too. A branch already pushed with a lost lock gets out of it: the refusal says how.
+too, and refuses to move the lock back. A branch already pushed with a lost lock gets
+out of it: the refusal says how.
 
 To do: nothing; push the private repository before the public one, as the skill
 `socle-private-memory` says.

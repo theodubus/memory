@@ -559,6 +559,16 @@ def cmd_prive(args) -> int:
                        n=len(modifies)),
                   file=sys.stderr)
             return 1
+        ancien = prive.lire_verrou(racine)
+        if ancien and not outils.objet_existe(prive.depot_compagnon(racine), ancien):
+            prive.relire_les_distants(prive.depot_compagnon(racine))
+        if prive.en_retard_sur_le_verrou(racine):
+            print(trad("refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a "
+                       "désigné ({verrou}) ; l'y mettre, `python3 .socle/socle private extract`, au lieu de faire reculer le "
+                       "verrou, qui perdrait ce qui s'y est écrit depuis", sha=sha[:10],
+                       verrou=prive.dernier_verrou_connu(racine, prive.depot_compagnon(racine))[:10]),
+                  file=sys.stderr)
+            return 1
         prive.ecrire_verrou(racine, sha)
         print(trad("verrou : {sha} — à commiter avec le reste (`{fichier_verrou}`)",
                    sha=sha[:10], fichier_verrou=prive.fichier_verrou(projet.racine)))
@@ -576,9 +586,19 @@ def cmd_prive(args) -> int:
         # Poussé depuis un autre clone : celui-ci ne l'a pas encore.
         prive.relire_les_distants(depot)
     if not outils.objet_existe(depot, verrou):
+        # Perdu : le dernier verrou que ce dépôt a, sauf si la mémoire privée
+        # présente est déjà lui, ou le continue.
+        connu = prive.dernier_verrou_connu(racine, depot)
+        if connu is not None and not outils.git_reussit(depot, "merge-base", "--is-ancestor", connu, "HEAD"):
+            outils.git(depot, "checkout", "-q", "--detach", connu)
         print(trad("le commit {sha} que désigne {verrou} n'est ni dans ce clone du dépôt privé ni sur son dépôt "
                    "distant", sha=verrou[:10], verrou=prive.fichier_verrou(racine)), file=sys.stderr)
-        return 1
+        if connu is None:
+            return 1
+        print(trad("mémoire privée au dernier verrou que son dépôt a, {connu}, ou à sa suite. S'il ne se retrouve pas : "
+                   "`python3 .socle/socle private lock`, à commiter, et dire à l'humain ce qui manque",
+                   connu=connu[:10]))
+        return 0
     outils.git(depot, "checkout", "-q", "--detach", verrou)
     print(trad("mémoire privée remise au verrou : {verrou}", verrou=verrou[:10]))
     return 0

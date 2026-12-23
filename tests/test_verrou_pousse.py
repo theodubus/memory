@@ -37,8 +37,12 @@ class TestVerrouPousse(unittest.TestCase):
         self.prive = self.racine / "memory/private"
         git(self.racine, "clone", "-q", str(self.dossier / "prive.git"), str(self.prive))
         git(self.prive, "checkout", "-qB", "main")
-        self.noter("Un.")
+        (self.prive / "README.md").write_text("Mémoire privée.\n")
+        git(self.prive, "add", "-A")
+        git(self.prive, "commit", "-qm", "installation")
         git(self.prive, "push", "-q", "-u", "origin", "main")
+        self.lot1 = self.noter("Un.")
+        git(self.prive, "push", "-q", "origin", "HEAD:refs/heads/lot-1")
         self.commit("base")
         git(self.racine, "push", "-q", "-u", "origin", "main")
         git(self.racine, "checkout", "-qb", "travail")
@@ -59,6 +63,10 @@ class TestVerrouPousse(unittest.TestCase):
         git(self.racine, "add", "-A")
         git(self.racine, "commit", "-qm", message)
         return git(self.racine, "rev-parse", "HEAD").strip()
+
+    def prive_(self, action: str) -> tuple[int, str]:
+        with contextlib.redirect_stdout(io.StringIO()) as flux, contextlib.redirect_stderr(flux):
+            return cli.cmd_prive(argparse.Namespace(root=str(self.racine), action=action)), flux.getvalue()
 
     def pousser(self, reference: str = "refs/heads/travail") -> tuple[int, str]:
         """Le hook avant push, puis le push quand il le laisse partir."""
@@ -99,15 +107,25 @@ class TestVerrouPousse(unittest.TestCase):
         git(self.racine, "push", "-q", "-u", "origin", "travail")
         shutil.rmtree(self.prive)
         git(self.racine, "clone", "-q", str(self.dossier / "prive.git"), str(self.prive))
+        # La branche principale du dépôt privé est restée à son installation :
+        # les lots se poussent sur des branches du nom des publiques.
+        self.assertFalse((self.prive / "canonical.md").exists())
         (self.racine / "a.txt").write_text("a\n")
         self.commit("un commit de plus")
         code, sortie = self.pousser()
         self.assertEqual(code, 1, sortie)
         self.assertIn(f"le commit {perdu[:10]} de la mémoire privée", sortie)
         self.assertIn("n'est ni dans ce clone du dépôt privé ni sur son dépôt distant :", sortie)
+        # Reculer le verrou à cette branche principale effacerait la mémoire
+        # du lot d'avant (revue de L-0114) : refusé.
+        self.assertEqual(self.prive_("lock")[0], 1)
         # L'issue que donne le refus.
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(cli.cmd_prive(argparse.Namespace(root=str(self.racine), action="lock")), 0)
+        code, sortie = self.prive_("extract")
+        self.assertEqual(code, 0, sortie)
+        self.assertIn(f"au dernier verrou que son dépôt a, {self.lot1[:10]}", sortie)
+        self.assertIn("Un.", (self.prive / "canonical.md").read_text())
+        self.assertEqual(self.prive_("lock")[0], 0)
+        self.assertEqual(prive.lire_verrou(self.racine), self.lot1)
         self.commit("le verrou remis")
         self.assertEqual(self.pousser(), (0, ""))
 
@@ -121,6 +139,17 @@ class TestVerrouPousse(unittest.TestCase):
         self.assertFalse(prive.sur_un_distant(self.prive, prive.commit_compagnon(self.racine)))
         self.assertEqual(self.pousser(), (0, ""))
         self.assertTrue(prive.sur_un_distant(self.prive, prive.commit_compagnon(self.racine)))
+
+    def test_un_clone_qui_ne_suit_qu_une_branche_voit_son_push(self):
+        """Un clone à une seule branche ne suit pas celle qu'il pousse : le
+        refus se répétait sans fin."""
+        shutil.rmtree(self.prive)
+        git(self.racine, "clone", "-q", "--single-branch", "-b", "lot-1", str(self.dossier / "prive.git"), str(self.prive))
+        sha = self.noter("Deux.")
+        self.commit("la mémoire avancée")
+        self.assertEqual(self.pousser()[0], 1)
+        git(self.racine, *prive.commande_de_push(self.racine, sha, "travail").split()[1:])
+        self.assertEqual(self.pousser(), (0, ""))
 
     def test_injoignable_le_refus_le_dit(self):
         self.noter("Deux.")
@@ -155,9 +184,8 @@ class TestVerrouPousse(unittest.TestCase):
         zeros = "0" * 40
         self.assertEqual(prive.verrou_non_pousse(projet, [f"(delete) {zeros} refs/heads/vieille {tete}"]), (None, None))
         self.assertEqual(prive.verrou_non_pousse(projet, ["illisible"]), (None, None))
-        # Une étiquette envoyée : la branche courante donne le nom.
-        refus, _ = prive.verrou_non_pousse(projet, [f"refs/tags/v1 {tete} refs/tags/v1 {zeros}"])
-        self.assertIn(":refs/heads/travail`", refus)
+        self.assertEqual(prive.verrou_non_pousse(projet, [f"refs/tags/v1 {tete} refs/tags/v1 {zeros}"]), (None, None))
+        self.assertIn(":refs/heads/x`", prive.verrou_non_pousse(projet, [f"refs/heads/x {tete} refs/heads/x {zeros}"])[0])
         (self.racine / ".socle/policy.toml").write_text("")
         self.assertEqual(prive.verrou_non_pousse(config.Projet.charger(self.racine),
                                                  [f"refs/heads/x {tete} refs/heads/x {zeros}"]), (None, None))

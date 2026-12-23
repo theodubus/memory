@@ -111,8 +111,10 @@ def relire_les_distants(depot: Path) -> bool:
 
     env = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes", **os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
-        return subprocess.run(["git", "fetch", "-q", "--all"], cwd=depot, env=env, capture_output=True, timeout=30,
-                              stdin=subprocess.DEVNULL).returncode == 0
+        # Chaque branche, même dans un clone qui n'en suit qu'une.
+        return all(subprocess.run(["git", "fetch", "-q", distant, f"+refs/heads/*:refs/remotes/{distant}/*"], cwd=depot,
+                                  env=env, capture_output=True, timeout=30, stdin=subprocess.DEVNULL).returncode == 0
+                   for distant in outils.git(depot, "remote", check=False).split())
     except subprocess.TimeoutExpired:
         return False
 
@@ -126,20 +128,19 @@ def commande_de_push(racine: Path, sha: str, branche: str) -> str:
 
 def verrou_non_pousse(projet: config.Projet, lignes: list[str]) -> tuple[str | None, str | None]:
     """Mode compagnon, au hook avant push (ADR-0170) : pourquoi refuser ce
-    push, ou `None`, quand le commit privé que désigne un commit public qui
-    part n'est pas sur le dépôt privé distant ; et, sinon, ce qui n'a pas pu
-    se vérifier. `lignes` : celles que git donne au hook."""
+    push, ou `None`, quand le commit privé que désigne la tête d'une branche
+    qui part n'est pas sur le dépôt privé distant ; et, sinon, ce qui n'a pas
+    pu se vérifier. `lignes` : celles que git donne au hook."""
     if mode(projet) != "compagnon":
         return None, None
     racine = projet.racine
     vises: dict[str, str] = {}  # le commit privé, et la branche qui l'envoie
     for morceaux in (l.split() for l in lignes):
-        if len(morceaux) < 4 or set(morceaux[1]) == {"0"}:
-            continue  # une suppression : rien ne part
-        verrou, reference = lire_verrou(racine, morceaux[1]), morceaux[2]
+        if len(morceaux) < 4 or set(morceaux[1]) == {"0"} or not morceaux[2].startswith("refs/heads/"):
+            continue  # une suppression ne publie rien ; une étiquette, un commit que sa branche a fait juger
+        verrou = lire_verrou(racine, morceaux[1])
         if verrou:
-            vises.setdefault(verrou, reference.removeprefix("refs/heads/") if reference.startswith("refs/heads/")
-                             else outils.branche_courante(racine) or "main")
+            vises.setdefault(verrou, morceaux[2].removeprefix("refs/heads/"))
     if not vises:
         return None, None
     depot = depot_compagnon(racine)
@@ -161,8 +162,9 @@ def verrou_non_pousse(projet: config.Projet, lignes: list[str]) -> tuple[str | N
                          injoignable=injoignable, commande=commande_de_push(racine, verrou, branche)), None)
         return (trad("le commit {sha} de la mémoire privée, que désigne {verrou}, n'est ni dans ce clone du dépôt "
                      "privé ni sur son dépôt distant{injoignable} : il est resté dans un autre clone, ou perdu. S'il "
-                     "ne se retrouve pas, remettre le verrou sur la mémoire privée présente, `python3 .socle/socle "
-                     "private lock`, le commiter, et dire à l'humain que ce qu'il désignait manque",
+                     "ne se retrouve pas : `python3 .socle/socle private extract`, qui met la mémoire privée au dernier "
+                     "verrou que son dépôt a, puis `python3 .socle/socle private lock`, à commiter, et dire à l'humain "
+                     "ce qui manque",
                      sha=verrou[:10], verrou=fichier_verrou(racine), injoignable=injoignable), None)
     return None, None
 
@@ -174,15 +176,45 @@ def ecrire_verrou(racine: Path, sha: str):
         f'commit = "{sha}"\n', encoding="utf-8")
 
 
+def dernier_verrou_connu(racine: Path, depot: Path, rev: str | None = None) -> str | None:
+    """Le commit que désigne le verrou, dans l'arbre ou à `rev` ; perdu, le
+    dernier que l'histoire du dépôt public a désigné et que ce dépôt privé a.
+    `None` : il n'en a aucun, et n'est sans doute pas celui de ce projet. Sa
+    branche par défaut ne dit rien : la mémoire privée se pousse sur des
+    branches du nom des publiques (ADR-0170)."""
+    verrou = lire_verrou(racine, rev)
+    if verrou and outils.objet_existe(depot, verrou):
+        return verrou
+    for sha in outils.git(racine, "log", "--format=%H", rev if rev and outils.rev_existe(racine, rev) else "HEAD", "--",
+                          fichier_verrou(racine, rev), check=False).split():
+        ancien = lire_verrou(racine, sha)
+        if ancien and outils.objet_existe(depot, ancien):
+            return ancien
+    return None
+
+
+def en_retard_sur_le_verrou(racine: Path, rev: str | None = None) -> bool:
+    """Le dépôt privé présent est-il à un commit d'avant celui du verrou, dans
+    l'arbre ou à `rev`, ou, celui-là perdu, d'avant le dernier connu ? Le
+    verrou a avancé par le dépôt public (une passation reprise, une fusion) :
+    c'est à la mémoire privée de le suivre, jamais l'inverse."""
+    depot, sha = depot_compagnon(racine), commit_compagnon(racine)
+    if depot is None or sha is None or lire_verrou(racine, rev) in (None, sha):
+        return False
+    connu = dernier_verrou_connu(racine, depot, rev)
+    return connu not in (None, sha) and outils.git_reussit(depot, "merge-base", "--is-ancestor", sha, connu)
+
+
 # Le clone du démarrage, ou de `socle private recover`, ne s'attend pas plus.
 DELAI_DU_CLONE = 60
 
 
 def adresse_connue(projet: config.Projet) -> str:
-    """L'adresse du dépôt privé que l'humain a donnée (ADR-0171) : la
-    variable `SOCLE_PRIVE_DEPOT` de l'environnement, sinon `[private] repo` de
-    la politique, qui la rend publique ; vide sans l'une ni l'autre."""
-    return os.environ.get("SOCLE_PRIVE_DEPOT", "").strip() or str(projet.pol("private", "repo", defaut="") or "").strip()
+    """L'adresse du dépôt privé que l'humain a donnée (ADR-0171) :
+    `[private] repo` de la politique, propre au projet mais publique, sinon la
+    variable `SOCLE_PRIVE_DEPOT`, que plusieurs projets d'un même environnement
+    partagent ; vide sans l'une ni l'autre."""
+    return str(projet.pol("private", "repo", defaut="") or "").strip() or os.environ.get("SOCLE_PRIVE_DEPOT", "").strip()
 
 
 def comment_recuperer(projet: config.Projet) -> str:
@@ -208,7 +240,7 @@ def cloner_au_verrou(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> tu
     cible = racine / dossier(racine)
     if verrou is None or not re.fullmatch(r"[0-9a-f]{40,64}", verrou):
         return False, trad("mémoire privée : pas de verrou ({verrou})", verrou=fichier_verrou(racine))
-    if cible.exists() and any(cible.iterdir()):
+    if cible.exists() and (not cible.is_dir() or any(cible.iterdir())):
         return False, trad("mémoire privée : `{dossier}/` n'est pas vide, et n'est pas un clone : l'écarter, puis "
                            "relancer `python3 .socle/socle private recover`", dossier=dossier(racine))
     a_cote = config.chemin_trace(racine).parent
@@ -228,21 +260,23 @@ def cloner_au_verrou(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> tu
             return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher "
                                "à la session avec le droit d'y pousser, ou demander à l'humain de le faire, puis "
                                "`python3 .socle/socle private recover`")
-        branche = outils.branche_courante(racine)
-        trouve = git("-C", "clone", "checkout", "-q", *(("-B", branche) if branche else ("--detach",)), verrou)
-        if not trouve and not git("-C", "clone", "checkout", "-q", "--detach", "origin/HEAD"):
-            return False, trad("mémoire privée : son dépôt est vide")
+        connu, branche = dernier_verrou_connu(racine, provisoire / "clone"), outils.branche_courante(racine)
+        if connu is None or not git("-C", "clone", "checkout", "-q", *(("-B", branche) if branche else ("--detach",)),
+                                    connu):
+            return False, trad("mémoire privée : le dépôt cloné n'a aucun commit que le verrou ait jamais désigné ; ce "
+                               "n'est sans doute pas celui de ce projet, et il n'est pas gardé. Le dire à l'humain, qui "
+                               "en donne l'adresse")
         cible.parent.mkdir(parents=True, exist_ok=True)
         if cible.exists():
             cible.rmdir()
         shutil.move(provisoire / "clone", cible)
     finally:
         shutil.rmtree(provisoire, ignore_errors=True)
-    if not trouve:
-        return False, trad("mémoire privée : récupérée, mais le commit {sha} que désigne {verrou} n'est pas sur son "
-                           "dépôt distant : il est resté dans un autre clone, ou perdu. Le dire à l'humain ; ce qui "
-                           "est là est la branche par défaut du dépôt privé", sha=verrou[:10],
-                           verrou=fichier_verrou(racine))
+    if connu != verrou:
+        return False, trad("mémoire privée : récupérée au dernier verrou que son dépôt a, {connu} ; le commit {sha} "
+                           "que désigne {verrou} n'y est pas : il est resté dans un autre clone, ou perdu. Le dire à "
+                           "l'humain ; s'il ne se retrouve pas, `python3 .socle/socle private lock`, à commiter",
+                           connu=connu[:10], sha=verrou[:10], verrou=fichier_verrou(racine))
     return True, trad("mémoire privée : récupérée au verrou {verrou}", verrou=verrou[:10])
 
 
@@ -476,6 +510,9 @@ def acces(projet: config.Projet, illisibles: list[str] | None = None) -> Acces:
         if sha is None:
             return Acces(False, trad("le dépôt privé n'est pas cloné dans `{dossier}/`", dossier=dossier(racine)))
         verrou = lire_verrou(racine)
+        if en_retard_sur_le_verrou(racine):
+            return Acces(True, trad("disponible, mais au commit {sha}, d'avant le verrou {verrou} : `python3 "
+                                    ".socle/socle private extract` l'y met", sha=sha[:10], verrou=verrou[:10]))
         if verrou and verrou != sha:
             return Acces(True, trad("disponible, mais au commit {sha} et non au verrou {verrou} (`socle "
                                     "private extract` pour revenir au verrou, `socle private lock` pour "
@@ -675,7 +712,11 @@ def controle_verrou(ctx, r):
     if modifies and ctx.etage != "ci":
         r.erreur("prive.verrou", trad("{n} changement(s) de la mémoire privée hors de tout commit du dépôt "
                                       "privé : les y commiter, puis `socle private lock`", n=len(modifies)), dossier(ctx.racine))
-    if sha != verrou:
+    if en_retard_sur_le_verrou(ctx.racine, ctx.tete):
+        r.erreur("prive.verrou", trad("le verrou désigne {verrou}, et le dépôt privé en est à un commit d'avant, "
+                                      "{sha} : `socle private extract` l'y met", verrou=verrou[:10], sha=sha[:10]),
+                 fichier_verrou(ctx.racine))
+    elif sha != verrou:
         r.erreur("prive.verrou", trad("le verrou désigne {verrou}, le dépôt privé est à {sha} : `socle private "
                                       "lock` pour l'avancer, ou `socle private extract` pour y revenir",
                                       verrou=verrou[:10], sha=sha[:10]), fichier_verrou(ctx.racine))

@@ -63,7 +63,9 @@ python3 .socle/socle private recover
 ```
 
 When the lock moves through the public repository, when resuming a handoff
-for instance, the private memory follows it:
+for instance, the private memory follows it, never the other way round; if the
+commit of the lock is lost, it takes the last one its repository has, and the
+human is told:
 
 ```sh
 python3 .socle/socle private extract

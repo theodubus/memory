@@ -15,3 +15,7 @@ aussi, une fois spécifiée.
 ### Passe 1 — 2026-12-23
 
 Commits : cd47ac05..4da28ffa
+- Bloquant : le verrou perdu se remettait sur la branche par défaut du dépôt privé, que rien n'avance : la mémoire privée reculait
+- Bloquant : une session sans accès au privé citait un index que la CI, qui a la clé, refusait sans issue
+- Bloquant : sans la clé du mode chiffré, toute réponse privée était dite modifiée ou supprimée
+- Ouvre : rien

@@ -50,6 +50,13 @@ request, open none before its merge, which `For you:` asks of the human,
 with its link; otherwise, open the session's own, which also carries the
 commits of {branche}.
 
+## memoire-privee
+
+Once in place, `python3 .socle/socle private extract`: the private
+repository follows the lock of the handoff; then read the state again
+(`python3 .socle/socle state`), whose private memory was missing, or the
+earlier one.
+
 ## premier-commit
 
 First commit: remove {chemin}, then push it at once.

@@ -1404,7 +1404,8 @@ def ajout_seul(ctx, r):
             {c: outils.lire_a(ctx.racine, None, c) for c in zone_base if memoire.est_reponse(c)}
     else:
         zone_base = zone_tete = {}
-    for c in sorted({c for c in (*ctx.fichiers_base, *zone_base) if memoire.est_reponse(c)}):
+    publiques = (c for c in ctx.fichiers_base if not (avec_privee and est_prive(c)))
+    for c in sorted({c for c in (*publiques, *zone_base) if memoire.est_reponse(c)}):
         avant_, apres_ = (zone_base[c], zone_tete.get(c)) if c in zone_base else (ctx.lire_base(c), ctx.lire(c))
         if avant_ != apres_:
             r.erreur("memoire.ajout-seul", trad("réponse humaine modifiée ou supprimée : elle est définitive"), c)

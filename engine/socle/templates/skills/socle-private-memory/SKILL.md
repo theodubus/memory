@@ -63,7 +63,8 @@ python3 .socle/socle private recover
 ```
 
 Quand le verrou avance par le dépôt public, à la reprise d'une passation par
-exemple, la mémoire privée le suit :
+exemple, la mémoire privée le suit, et jamais l'inverse ; le commit du verrou
+perdu, elle prend le dernier que son dépôt a, et l'humain l'apprend :
 
 ```sh
 python3 .socle/socle private extract
