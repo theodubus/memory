@@ -39,11 +39,23 @@ est_prive = memoire.est_prive
 @controle("memoire.format")
 def format_memoire(ctx, r):
     """En-têtes, couches, identifiants, statuts : la mémoire se lit par script."""
+    from socle import private as prive
+
     ch = ctx.projet.chemins
-    # Le backlog est un dossier, qu'aucun sujet ne rend requis.
-    for requis in (ch.canonique, ch.actif):
-        if requis not in ctx.fichiers:
-            r.erreur("memoire.format", trad("fichier de mémoire requis absent"), requis)
+    # Le backlog est un dossier, qu'aucun sujet ne rend requis. Dans un projet
+    # tout privé, les deux sont dus dans la zone privée, là où elle se lit, dès
+    # qu'elle porte une mémoire ; avant, la publique attend d'être convertie.
+    requis, presents = [ch.canonique, ch.actif], set(ctx.fichiers)
+    if (not presents.issuperset(requis) or any(map(est_prive, ctx.memoire.fichiers))) and prive.tout_prive(ctx.projet):
+        zone = prive.memoire_privee(ctx)
+        privees = {c for c in zone.fichiers if est_prive(c)} if zone is not None else set()
+        if zone is None:
+            requis = []  # illisible ici : `prive.acces` le dit
+        elif privees:
+            requis, presents = [ch.dans_prive(c) for c in requis], privees
+    for c in requis:
+        if c not in presents:
+            r.erreur("memoire.format", trad("fichier de mémoire requis absent"), c)
     for chemin, f in sorted(ctx.memoire.fichiers.items()):
         attendue = memoire.couche_attendue(chemin)
         if attendue == "inconnue":
@@ -216,7 +228,7 @@ def _lieu_d_une_couche(ctx, chemin: str) -> bool:
     entrées sont privées : la section du socle d'`AGENTS.md` nomme chacun, et la
     zone privée reprend la même arborescence (ADR-0173)."""
     ch = ctx.projet.chemins
-    return chemin in (ch.consignes, ch.decisions, ch.journal, ch.backlog, ch.demandes) \
+    return chemin in (ch.canonique, ch.actif, ch.consignes, ch.decisions, ch.journal, ch.backlog, ch.demandes) \
         and bool(ctx.projet.pol("private", "mode"))
 
 
@@ -903,11 +915,16 @@ def preuves(ctx, r):
 def collisions(ctx, r):
     """Un identifiant que la branche définit et que la branche par défaut a
     pris aussi depuis leur divergence, pour une autre entrée, serait défini
-    deux fois à la fusion : dit avant, avec la commande qui répare."""
+    deux fois à la fusion : dit avant, avec la commande qui répare. Un
+    identifiant privé de même, au verrou de chacune."""
     from socle import identifiers as identifiants
 
     bases = identifiants.bases_a_comparer(ctx.racine, ctx.base)
-    for ident, ici, la_bas in identifiants.collisions(ctx.racine, ctx.tete, ctx.memoire, bases):
+    trouvees, privee_comparee = identifiants.collisions_du_projet(ctx.projet, ctx.tete, ctx.memoire, bases)
+    if not privee_comparee:
+        r.indisponible("memoire.collisions", trad("mémoire privée illisible ici, à la tête, à la base ou à leur point de "
+                                                  "divergence : ses numéros ne sont pas comparés"))
+    for ident, ici, la_bas in trouvees:
         r.erreur("memoire.collisions", trad("`{ident}` est pris aussi sur la branche par défaut, depuis que "
                                             "cette branche s'en est séparée, pour « {titre} » : à la fusion, "
                                             "il serait défini deux fois. `python3 .socle/socle renumber "
@@ -1330,6 +1347,12 @@ def date_derniere_modif(ctx, chemin: str) -> float | None:
     return float(sortie) if sortie else None
 
 
+def derniere_date(depot: Path, chemin: str) -> float | None:
+    """La date du dernier commit qui a changé ce fichier dans ce dépôt."""
+    sortie = outils.git(depot, "log", "-1", "--format=%ct", "--", chemin, check=False).strip()
+    return float(sortie) if sortie else None
+
+
 def _sales(ctx) -> set[str]:
     if not outils.a_des_commits(ctx.racine):
         return set(ctx.fichiers)
@@ -1340,11 +1363,18 @@ def _sales(ctx) -> set[str]:
 @controle("memoire.peremption")
 def peremption(ctx, r):
     """Un chantier actif qui ne bouge plus est signalé — un avertissement, pas un échec."""
+    from socle import private as prive
+
     jours = ctx.projet.gf("staleness", "active_days", defaut=7)
     chemin = ctx.projet.chemins.actif
-    if chemin not in ctx.fichiers:
-        return
-    t = date_derniere_modif(ctx, chemin)
+    if chemin in ctx.fichiers and not prive.tout_prive(ctx.projet):
+        t = date_derniere_modif(ctx, chemin)
+    else:
+        lieu = prive.chantier_actif(ctx.projet)
+        if lieu is None or lieu[0] != ctx.racine and prive.compagnon_modifie(ctx.racine):
+            return
+        chemin = ctx.projet.chemins.dans_prive(chemin)
+        t = derniere_date(*lieu)
     if t is None:
         return
     age = (time.time() - t) / 86400
@@ -1355,11 +1385,22 @@ def peremption(ctx, r):
 
 @controle("memoire.retard", etages=("agent",), base=True)
 def retard(ctx, r):
-    """Du code a changé et la mémoire non : la fin de tour attend sa mise à jour."""
+    """Du code a changé et la mémoire non : la fin de tour attend sa mise à jour.
+
+    Publique ou privée. Tout privé, un dépôt privé absent d'ici ne peut pas la
+    recevoir : c'est dit, et rien n'est refusé."""
+    from socle import private as prive
+
     if not ctx.projet.gf("memory", "require_update_on_code_change", defaut=True):
         return
     code = outils.filtrer(ctx.changes, ctx.projet.chemins_code())
     if code and not any(memoire.est_memoire(c) for c in ctx.changes):
+        privee = prive.mode(ctx.projet) is not None and prive.privee_changee(ctx.projet, ctx.base)
+        if privee:
+            return
+        if privee is None and prive.tout_prive(ctx.projet):
+            r.indisponible("memoire.retard", trad("mémoire privée indisponible : rien ne dit si elle a changé avec le code"))
+            return
         r.erreur("memoire.retard", trad("{n} fichier(s) de code changé(s) depuis la base et aucun de "
                                         "`{memoire}/` : mettre à jour le chantier actif ou le journal avant de "
                                         "conclure", n=len(code), memoire=ctx.projet.chemins.memoire))

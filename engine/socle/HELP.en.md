@@ -725,10 +725,13 @@ two steps. A copy for another language, `.socle/adapters/<name>.toml`, is
 replaced another way: you remove it, then the agent runs the installer
 again.
 
-**Setting up the private memory** (companion mode). Create an empty private
-repository on GitHub, then
-`python3 .socle/socle private install --repo <address>`. The command ends
-with the two settings to make on GitHub, with their links. For your cloud
+**Setting up the private memory** (companion mode). Ask the agent for it,
+saying whether the whole memory must be private. It makes a request and, once
+approved, creates the private repository and sets everything up, except the key
+that gives the CI access to that repository: it tells you its steps, to do on
+your computer, and never sees it. To do it all yourself: an empty private
+repository on GitHub, then `python3 .socle/socle private install --repo
+<address>`, which ends with the two settings to make on GitHub. For your cloud
 sessions, whose container is new each time, also give the address of the
 private repository, in the variable `SOCLE_PRIVE_DEPOT` of their environment,
 and attach that repository to each session: it then finds it again at its
@@ -738,9 +741,10 @@ project with a private memory. The agent pushes that repository on its own,
 main branch included, never forcing it: it follows each merge in the public
 repository, and that is where you read the memory.
 
-**Making an existing memory private.** Name every layer in `[private] layers`
-of the policy, then ask the agent to convert the memory: it makes a request
-and, once approved, runs `socle private convert`, only once. Your answers
+**Making an existing memory private.** It is the same request: the policy
+makes every layer private there (`[private] layers`), and the agent runs
+`socle private convert`, only once. Only two one-line files stay in public,
+which say where it is. Your answers
 and your directives do not change; elsewhere, what the memory quotes from you
 keeps its identifiers. If the repository has already been public, its history
 keeps the old text.
@@ -792,7 +796,7 @@ agent, which fixes them alone. Those that concern the human:
 | `consumption` | what a Claude Code session cost, and what made it cost |
 | `answer`, `decision`, `reviewed` | answer a request, record a decision in session, a review |
 | `approve` | approve one's own protected changes |
-| `private install` | set up the private memory |
+| `private install` | set up the private memory, key included; the agent does the rest with `private setup` |
 
 The other commands serve the agent and the hooks; `python3 .socle/socle
 --help` lists them all, and `python3 .socle/socle checks` lists the checks.

@@ -754,7 +754,11 @@ def recap_manquant(projet: config.Projet, message: str) -> list[str]:
 
 
 def prochaines_etapes(projet: config.Projet) -> str:
-    """La section « Prochaines étapes » du chantier actif, telle qu'écrite."""
-    texte = outils.lire_a(projet.racine, None, projet.chemins.actif) or ""
+    """La section « Prochaines étapes » du chantier actif, telle qu'écrite, en
+    privé quand il n'est que là."""
+    from socle import private as prive
+
+    lieu = prive.chantier_actif(projet)
+    texte = (lieu[0] / lieu[1]).read_text(encoding="utf-8") if lieu else ""
     m = re.search(r"^##\s+(?:Prochaines étapes|Next steps)\s*$(.*?)(?=^##\s|\Z)", texte, re.M | re.S)
     return m.group(1).strip() if m else ""

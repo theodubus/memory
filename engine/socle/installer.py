@@ -469,13 +469,15 @@ def rafraichir_copie(cible: Path, chemin: str, base: str | None, connus: Adaptat
                  nom=chemin, base=base)]
 
 
-def politique_privee(texte: str, mode: str, relecture: str | None, demandes: bool) -> str:
+def politique_privee(texte: str, mode: str, relecture: str | None, demandes: bool,
+                     couches: list[str] | None = None) -> str:
     """La politique du gabarit, avec la mémoire privée choisie à
-    l'installation au lieu de son exemple en commentaire."""
+    l'installation au lieu de son exemple en commentaire. `couches`, quand
+    elles sont nommées, remplacent le choix des demandes."""
     bloc = f'[private]\nmode = "{mode}"\n'
     if relecture:
         bloc += f'review = "{relecture}"\n'
-    bloc += f"requests = {'true' if demandes else 'false'}\n"
+    bloc += f"layers = {json.dumps(couches)}\n" if couches else f"requests = {'true' if demandes else 'false'}\n"
     debut = texte.index("# [private]\n")
     fin = texte.find("\n\n", debut)
     fin = len(texte) if fin == -1 else fin + 1
@@ -1040,7 +1042,8 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
                          plafonds: dict[str, dict] | None = None, source: str = "",
                          humain: str = "", autres: list[tuple[str, str]] = (),
                          connus: AdaptateursConnus | None = None,
-                         remplacer: tuple[str, str] | None = None) -> tuple[str, list[str]]:
+                         remplacer: tuple[str, str] | None = None,
+                         couches: list[str] | None = None) -> tuple[str, list[str]]:
     """La politique, les adaptateurs et les garde-fous, posés s'ils manquent ;
     rend la langue de la mémoire. `autres` : (nom, texte) des adaptateurs des
     autres langages, posés dans `.socle/adapters/` (ADR-0051). `remplacer` :
@@ -1052,7 +1055,7 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
     neuf = not (cible / ch.politique).is_file()
     politique = gabarit("policy.toml", langue_memoire if langue_memoire and neuf else "fr")
     if prive:
-        politique = politique_privee(politique, prive, relecture, demandes_privees)
+        politique = politique_privee(politique, prive, relecture, demandes_privees, couches)
     if langue_memoire and not (cible / ch.politique).is_file():
         politique = politique_langue(politique, langue_memoire)
     if neuf:
@@ -1070,10 +1073,10 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
         texte_pol = p_pol.read_text(encoding="utf-8")
         if not re.search(r"(?m)^\[private\]\s*$", texte_pol):
             if "# [private]\n" in texte_pol:
-                texte_pol = politique_privee(texte_pol, prive, relecture, demandes_privees)
+                texte_pol = politique_privee(texte_pol, prive, relecture, demandes_privees, couches)
             else:
                 texte_pol = politique_privee(texte_pol.rstrip("\n") + "\n\n# [private]\n", prive, relecture,
-                                             demandes_privees)
+                                             demandes_privees, couches)
             p_pol.write_text(texte_pol, encoding="utf-8")
             journal.append(trad("mémoire privée ajoutée à la politique ({prive}) : un changement protégé, à "
                                 "approuver", prive=prive))
@@ -1209,7 +1212,12 @@ def _poser_autres_adaptateurs(cible: Path, autres: list[tuple[str, str]], ch: co
 def _poser_memoire(cible: Path, lg: str, nom_adaptateur: str, adoption: bool, ch: config.Chemins) -> list[str]:
     """La mémoire initiale : chaque couche absente, et le journal ouvert. À la
     mise à jour aussi : une couche que le moteur nouveau apporte (les
-    consignes de l'humain) se pose vide sous son en-tête."""
+    consignes de l'humain) se pose vide sous son en-tête. Rien dans un projet
+    tout privé : la mise en place du dépôt privé y pose la sienne."""
+    from socle import private as prive
+
+    if prive.tout_prive(config.Projet.charger(cible)):
+        return []
     journal = []
     jour = date.today().isoformat()
     for nom, lieu in (("canonical.md", ch.canonique), ("active.md", ch.actif), ("directives.md", ch.consignes)):
@@ -1431,7 +1439,8 @@ def fichiers_du_remplacement(cible: Path, ch: config.Chemins, lg: str, texte: st
 def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", adoption: bool = False,
               mode: str = config.MODE_PROJET, source: Path | None = None, prive: str | None = None,
               relecture: str | None = None, demandes_privees: bool = False, filtre: str = "git-crypt",
-              langue_memoire: str | None = None, plafonds: Path | None = None, humain: str = "") -> int:
+              langue_memoire: str | None = None, plafonds: Path | None = None, humain: str = "",
+              couches: str | None = None) -> int:
     """Installe ou met à jour le socle dans `cible`. Ses messages sont dans la
     langue de la mémoire du projet : celle qu'il a déjà, ou celle choisie pour
     un projet neuf."""
@@ -1439,21 +1448,26 @@ def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", 
     lg = langue.du_projet(config.Projet.charger(cible)) if existant else (langue_memoire or "fr")
     with messages.dans(lg):
         # Les plafonds déjà mesurés se lisent avant que rien ne s'écrive.
+        from socle.private import lire_couches
+
         try:
             caps = lire_plafonds(plafonds) if plafonds else None
+            privees = lire_couches(couches) if couches else None
+            if privees and not prive:
+                raise ValueError(trad("`--private-layers` sans `--private` : dire aussi le mode"))
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
         return _installer(cible, adaptateur, proprietaire, adoption, mode, source, prive, relecture,
                           demandes_privees, filtre, langue_memoire, caps, plafonds.name if plafonds else "",
-                          humain)
+                          humain, privees)
 
 
 def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adoption: bool, mode: str,
                source: Path | None,
                prive: str | None, relecture: str | None, demandes_privees: bool, filtre: str,
                langue_memoire: str | None, plafonds: dict[str, dict] | None = None, source_plafonds: str = "",
-               humain: str = "") -> int:
+               humain: str = "", couches: list[str] | None = None) -> int:
     ch = config.FORMAT_ACTUEL
 
     refus = _refus_cible(cible)
@@ -1646,7 +1660,7 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
     # 2. Les fichiers du projet : posés s'ils manquent, jamais écrasés.
     lg, poses = _poser_configuration(cible, texte_adaptateur, ancien, prive, relecture, demandes_privees,
                                      langue_memoire, ch, plafonds, source_plafonds, humain, autres, connus,
-                                     remplacer)
+                                     remplacer, couches)
     journal += poses
     # Rien quand le moteur n'est pas recopié : en mode amont, ou lancé depuis
     # le projet, la copie en place est celle que les notes décriraient.
@@ -2146,7 +2160,8 @@ def _prive(cible: Path, mode: str, filtre: str) -> list[str]:
             res.append(trad("mémoire privée (compagnon) : dépôt privé trouvé, verrou à {sha}", sha=sha[:10]))
         else:
             res.append(trad("!! mémoire privée (compagnon) : dépôt privé absent — le mettre en place : "
-                            "`python3 .socle/socle private install --repo <adresse du dépôt privé>`"))
+                            "`python3 .socle/socle private install --repo <adresse du dépôt privé>`, ou par l'agent, "
+                            "la clé de la CI à part : `python3 .socle/socle private setup --repo <la même>`"))
     else:
         p = cible / ".gitattributes"
         texte = p.read_text(encoding="utf-8") if p.is_file() else ""
@@ -2377,7 +2392,8 @@ def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str], notes: list
         etapes.append(trad("mettre en place le dépôt privé (créé vide sur GitHub, privé) : clone, premier "
                            "commit, verrou (ce qui règle `prive.verrou`), clé de déploiement, puis les deux "
                            "gestes sur GitHub, avec leurs liens : `python3 .socle/socle private install --repo "
-                           "<adresse du dépôt privé>`"))
+                           "<adresse du dépôt privé>` ; ou demander à l'agent de le faire, sauf la clé (le skill "
+                           "`socle-private-memory`)"))
     elif mode and mode != "compagnon":
         filtre = "git-crypt"
         attributs = cible / ".gitattributes"

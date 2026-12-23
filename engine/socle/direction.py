@@ -19,7 +19,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import config, language as langue, memory as memoire, utils as outils
+from socle import config, language as langue, memory as memoire, private as prive, utils as outils
 from socle.messages import a_traduire, trad
 
 
@@ -60,7 +60,8 @@ def derniere_revue(projet: config.Projet, mem: memoire.Memoire) -> Revue | None:
 def commit_de_l_entree(racine: Path, e: memoire.Entree) -> str | None:
     """Le commit qui a écrit le titre d'une entrée, le plus ancien de
     l'historique de son fichier : son SHA entier ; `None` s'il est
-    introuvable."""
+    introuvable. D'une entrée du dépôt privé (mode compagnon), le commit
+    public avec lequel elle est arrivée."""
     chemin = racine / e.fichier
     if not outils.est_depot(chemin.parent):
         return None
@@ -71,7 +72,10 @@ def commit_de_l_entree(racine: Path, e: memoire.Entree) -> str | None:
     commit = sortie.split()[-1]
     # La limite d'un clone superficiel montre tout son arbre comme ajouté :
     # elle n'est pas le commit qui a écrit l'entrée.
-    return None if commit in limites_superficielles(chemin.parent) else commit
+    if commit in limites_superficielles(chemin.parent):
+        return None
+    du_prive = memoire.est_prive(e.fichier) and prive.depot_compagnon(racine) is not None
+    return prive.commit_public(racine, commit) if du_prive else commit
 
 
 def limites_superficielles(dossier: Path) -> set[str]:
@@ -88,8 +92,7 @@ def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
     d'instructions, la mémoire canonique, les consignes de l'humain en
     vigueur, sa parole mot pour mot, où il dit souvent le but (B-0481), les
     jalons ouverts et ce que garde `memory/archives/` (le document de
-    cadrage). Les consignes privées n'y sont pas : le dossier ne nomme que
-    la mémoire publique."""
+    cadrage) ; dans la mémoire publique, puis dans la privée."""
     from socle import state as etat
 
     racine, ch = projet.racine, projet.chemins
@@ -97,18 +100,18 @@ def sources_du_but(projet: config.Projet, mem: memoire.Memoire) -> list[str]:
     nom = next((n for n in (config.INSTRUCTIONS, "CLAUDE.md") if (racine / n).is_file()), None)
     if nom:
         res.append(trad("`{chemin}`, sa partie qui précède la section du socle", chemin=nom))
-    if (racine / ch.canonique).is_file():
-        res.append(f"`{ch.canonique}`")
-    consignes = etat.consignes_en_vigueur(mem, ch.consignes)
-    if consignes:
-        res.append(trad("`{chemin}`, les consignes de l'humain en vigueur ({n}), sa parole mot pour mot",
-                        chemin=ch.consignes, n=len(consignes)))
+    res += [f"`{c}`" for c in (ch.canonique, ch.dans_prive(ch.canonique)) if (racine / c).is_file()]
+    for lieu in (ch.consignes, ch.dans_prive(ch.consignes)):
+        consignes = etat.consignes_en_vigueur(mem, lieu)
+        if consignes:
+            res.append(trad("`{chemin}`, les consignes de l'humain en vigueur ({n}), sa parole mot pour mot",
+                            chemin=lieu, n=len(consignes)))
     g = memoire.Graphe(mem)
     for j in memoire.jalons_ouverts(g):
         res.append(trad("le jalon ouvert {id} — {titre}", id=j, titre=g.entrees[j].titre))
-    archives = racine / ch.archives
-    if archives.is_dir():
-        res += [f"`{ch.archives}/{f.name}`" for f in sorted(archives.iterdir()) if f.suffix == ".md"]
+    for lieu in (ch.archives, ch.dans_prive(ch.archives)):
+        if (racine / lieu).is_dir():
+            res += [f"`{lieu}/{f.name}`" for f in sorted((racine / lieu).iterdir()) if f.suffix == ".md"]
     return res
 
 
@@ -163,22 +166,31 @@ def _lot_des_taches(entrees: dict[str, memoire.Entree]) -> dict[str, str]:
 # Un fichier du backlog dans un diff de `git log -p`, et l'identifiant que
 # son nom porte.
 FICHIER_DU_DIFF = re.compile(r"^(?:\+\+\+ b/|--- a/)(?P<chemin>\S+)$")
-ID_DU_FICHIER = re.compile(r"^(?P<id>B-\d+)(?:-|\.md$)")
+ID_DU_FICHIER = re.compile(r"^(?P<id>P?B-\d+)(?:-|\.md$)")
 
 
 def passes_en_reserve(projet: config.Projet, depuis: str | None) -> set[str]:
-    """Les besoins dont un fichier du backlog public a porté le champ
-    `réserve` dans un commit de la fenêtre, depuis `depuis` (tout
+    """Les besoins dont un fichier du backlog a porté le champ `réserve`
+    dans un commit de la fenêtre, dépôt privé compris (mode compagnon), depuis `depuis` (tout
     l'historique sans lui) : passés par la réserve, même s'ils n'y sont ni
     au début ni à la fin (B-0482). Un seul `git log`, sans recharger la
     mémoire de chaque commit. Un besoin passé par la réserve sans ce champ,
     à placer, n'y est pas : la ligne de la réserve le tait. Sans git, ou
     sur une erreur, rien."""
-    dossier = projet.chemins.backlog
+    dossier, racine = projet.chemins.backlog, projet.racine
+    vus = _passes_dans(racine, dossier, depuis)
+    depot = prive.depot_compagnon(racine)
+    if depot is not None:
+        vus |= _passes_dans(depot, dossier.split("/", 1)[1], prive.lire_verrou(racine, depuis) if depuis else None)
+    return vus
+
+
+def _passes_dans(depot: Path, dossier: str, depuis: str | None) -> set[str]:
+    """Ce que `passes_en_reserve` lit dans l'historique d'un dépôt."""
     plage = [f"{depuis}..HEAD"] if depuis else ["HEAD"]
     r = subprocess.run(["git", "log", "--format=", "-p", "-U0", "--no-color", "--no-ext-diff",
                         "-G", "serve[[:space:]]*:", *plage, "--", dossier],
-                       cwd=projet.racine, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                       cwd=depot, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         return set()
     vus, courant = set(), None
@@ -485,9 +497,12 @@ def dossier(projet: config.Projet) -> str:
         s.append(trad("Le backlog d'aujourd'hui, comparé à une mémoire vide : le commit de la dernière revue est "
                       "introuvable."))
     else:
-        avant = memoire.Memoire.charger(projet.racine, rev=revue.commit)
+        avant, lue = prive.memoire_entiere(projet, revue.commit)
         s.append(trad("Le backlog d'aujourd'hui, comparé à celui du commit de la dernière revue ({commit}). Si les "
                       "ouvertures rattrapent les fermetures, c'est la première suggestion.", commit=revue.commit[:10]))
+        if not lue:
+            s.append(trad("La mémoire privée de ce commit ne se lit pas ici : chaque entrée privée y paraît ouverte "
+                          "depuis, à tort."))
     passes = passes_en_reserve(projet, revue.commit if revue else None)
     s += [""] + lignes_de_la_part(part_calculee(avant, mem, passes))
     s += ["", trad("## Le but écrit"), "",
@@ -510,7 +525,9 @@ def dossier(projet: config.Projet) -> str:
                "backlog` ;"),
           trad("- l'effort, par dossier : `git log --shortstat --format='%h %ad %s' --date=short {depuis}-- "
                "<dossier>` ;", depuis=depuis),
-          trad("- le journal, par mot : `grep -rn \"<mot>\" {journal}/` ;", journal=projet.chemins.journal),
+          trad("- le journal, par mot : `grep -rn \"<mot>\" {journal}/` ;", journal="/ ".join(
+              [c for c in (projet.chemins.journal, projet.chemins.dans_prive(projet.chemins.journal))
+               if (projet.racine / c).is_dir()] or [projet.chemins.journal])),
           trad("- les décisions : `python3 .socle/socle show --index decisions` ; une entrée : `python3 "
                ".socle/socle show <ID>`."),
           "", trad("## Ce que tu rends"), "", rendre,

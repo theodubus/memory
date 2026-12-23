@@ -675,11 +675,20 @@ def _ajout_prive(projet: config.Projet, rev: str, chemin: str) -> tuple[str, str
         return outils.ajout(racine, rev, chemin)
     depot, verrou = depot_compagnon(racine), lire_verrou(racine, rev)
     trouve = outils.ajout(depot, verrou, memoire.hors_zone_privee(chemin)) if depot is not None and verrou else None
+    sha = commit_public(racine, trouve[0], rev) if trouve else None
+    return (sha, f"{memoire.DOSSIER_PRIVE}/{trouve[1]}") if sha else None
+
+
+def commit_public(racine: Path, du_prive: str, rev: str = "HEAD") -> str | None:
+    """Mode compagnon : le premier commit public, dans l'historique de `rev`,
+    dont le verrou désigne le commit `du_prive` du dépôt privé, ou un qui le
+    contient ; `None` sans lui."""
+    depot = depot_compagnon(racine)
     for sha in outils.git(racine, "log", "--reverse", "--format=%H", rev, "--", fichier_verrou(racine, rev),
-                          check=False).split() if trouve else ():
+                          check=False).split() if depot is not None else ():
         vise = lire_verrou(racine, sha)
-        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", trouve[0], vise):
-            return sha, f"{memoire.DOSSIER_PRIVE}/{trouve[1]}"
+        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", du_prive, vise):
+            return sha
     return None
 
 
@@ -755,10 +764,11 @@ def controle_verrou(ctx, r):
     verrou = lire_verrou(ctx.racine, ctx.tete)
     if verrou is None:
         if commit_compagnon(ctx.racine) is None:
-            # Rien n'est encore en place : c'est à l'humain.
-            r.erreur("prive.verrou", trad("mode compagnon sans dépôt privé ni verrou : sa mise en place "
-                                          "revient à l'humain, `private install --repo <adresse du dépôt "
-                                          "privé>`"), fichier_verrou(ctx.racine))
+            # Rien n'est encore en place.
+            r.erreur("prive.verrou", trad("mode compagnon sans dépôt privé ni verrou : sa mise en place revient à "
+                                          "l'humain, `private install --repo <adresse du dépôt privé>`, ou à "
+                                          "l'agent sauf la clé de la CI, `private setup --repo <la même>`"),
+                     fichier_verrou(ctx.racine))
         else:
             r.erreur("prive.verrou", trad("mode compagnon sans verrou : `socle private lock`"),
                      fichier_verrou(ctx.racine))
@@ -879,6 +889,51 @@ def couches_privees(projet: config.Projet) -> set[str]:
         return set(COUCHES_PRIVABLES) - set(COUCHES_PUBLIQUES_PAR_DEFAUT) | (
             {"demandes"} if projet.pol("private", "requests", defaut=False) else set())
     return {outils.cle(c) for c in choix} & set(COUCHES_PRIVABLES)
+
+
+def tout_prive(projet: config.Projet) -> bool:
+    """La politique rend-elle privées toutes les couches ? Rien de la mémoire
+    n'est alors dû en public (B-0515)."""
+    return couches_privees(projet) == set(COUCHES_PRIVABLES)
+
+
+def chantier_actif(projet: config.Projet) -> tuple[Path, str] | None:
+    """Où vit le chantier actif : le dépôt qui le suit et son chemin dans ce
+    dépôt, le public d'abord, sauf dans un projet tout privé, où il ne dit que
+    où est la mémoire ; `None` s'il n'est nulle part, ou ne se lit pas ici."""
+    racine, ch = projet.racine, projet.chemins
+    if (racine / ch.actif).is_file() and not tout_prive(projet):
+        return racine, ch.actif
+    chemin = ch.dans_prive(ch.actif)
+    if not (racine / chemin).is_file() or not lisible(outils.lire_a(racine, None, chemin)):
+        return None
+    depot = depot_compagnon(racine)
+    return (depot, memoire.hors_zone_privee(chemin)) if depot is not None else (racine, chemin)
+
+
+def privee_changee(projet: config.Projet, base: str) -> bool | None:
+    """Mode compagnon : la mémoire du dépôt privé a-t-elle changé depuis le
+    commit public `base`, commitée ou non ? Le dépôt public ne la voit pas
+    changer. `None` quand ce dépôt n'est pas cloné ici."""
+    if mode(projet) != "compagnon":
+        return False
+    sha = commit_compagnon(projet.racine)
+    if sha is None:
+        return None
+    return bool(compagnon_modifie(projet.racine)) or sha != lire_verrou(projet.racine, base)
+
+
+def lire_couches(choix: str) -> list[str]:
+    """Les couches que nomme `--private-layers`, séparées par des virgules, ou
+    toutes (`all`) ; `ValueError` pour un nom inconnu."""
+    noms = [outils.cle(c) for c in choix.split(",") if c.strip()]
+    if noms == ["all"]:
+        return list(COUCHES_PRIVABLES)
+    inconnus = [c for c in noms if c not in COUCHES_PRIVABLES]
+    if inconnus or not noms:
+        raise ValueError(trad("`--private-layers {choix}` : attendu `all`, ou des couches parmi {liste}", choix=choix,
+                              liste=", ".join(COUCHES_PRIVABLES)))
+    return [c for c in COUCHES_PRIVABLES if c in noms]
 
 
 def couches_inconnues(projet: config.Projet) -> list[str]:

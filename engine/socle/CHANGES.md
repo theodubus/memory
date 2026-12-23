@@ -23,6 +23,31 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-g — L'agent met en place la mémoire privée d'un projet, sauf la clé d'accès
+
+Toute la mise en place était réservée à l'humain, et demandait un ordinateur. L'agent
+la mène maintenant sous une seule demande : l'installeur écrit le mode et les couches
+(`--private-layers all`), et `socle private setup --repo <adresse>` clone le dépôt
+privé, y pose son premier commit, le pousse et écrit le verrou. La clé qui donne à la
+CI l'accès au dépôt privé reste à l'humain : la commande en dit les gestes, et l'agent
+ne la voit jamais. `socle private install`, qui la crée aussi, reste à l'humain.
+
+À faire : rien ; pour mettre en place une mémoire privée, le skill
+`socle-private-memory` dit comment.
+
+## 2026-12-23-f — Un projet dont toute la mémoire est privée travaille comme les autres
+
+Avec les six couches privées : la fin de tour refusait chaque tour qui change du code,
+ne voyant pas changer le dépôt privé ; `socle review` ne trouvait pas un lot privé, et
+`socle direction` échouait après une revue consignée en privé ; deux sessions
+prenaient le même numéro privé ; `canonical.md` et `active.md` restaient dus en public,
+et une mise à jour y reposait des fichiers vides. Corrigé : le dossier d'un lot privé
+donne ses critères, celui d'un lot public reste sans rien de privé, un numéro pris de
+deux côtés est refusé avant la fusion et se répare par `socle renumber`, et rien de la
+mémoire n'est plus dû en public.
+
+À faire : rien.
+
 ## 2026-12-23-e — Une mémoire existante devient privée d'un coup, les mots de l'humain intacts
 
 `socle private move` bascule une entrée à la fois, sous un numéro neuf, sans les

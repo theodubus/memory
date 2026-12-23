@@ -876,6 +876,44 @@ def _convertir(a: "Atelier", autorisee: bool = True) -> tuple[Path, str]:
     return c, "" if r.returncode == 0 else r.stdout + r.stderr
 
 
+def _tout_prive(a: "Atelier") -> Path:
+    """Un projet dont toute la mémoire est privée, sa conversion fusionnée
+    dans la branche par défaut de ce clone : le travail d'après (B-0515)."""
+    c, refus = _convertir(a)
+    if refus:
+        raise RuntimeError(refus)
+    _verrouiller_le_prive(a, c, "la mémoire convertie")
+    a.commit(c, "La mémoire devient privée")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return c
+
+
+def _noter_en_prive(c: Path, lettre: str, titre: str) -> None:
+    """Une entrée de plus au journal privé, dans le mois de son fichier."""
+    journal = sorted((c / "memory/private/journal").glob("*.md"))[-1]
+    journal.write_text(journal.read_text(encoding="utf-8") + f"\n## PJ-{journal.stem[:7]}-28-{lettre} — {titre}\n\n"
+                                                             "Fait.\n", encoding="utf-8")
+
+
+def _deux_sessions_en_prive(a: "Atelier", second: str) -> Path:
+    """Deux sessions parties du même commit d'un projet tout privé, que rien
+    n'a fait se voir : la première écrit l'entrée A du jour et se fusionne, la
+    seconde écrit l'entrée `second`. Rend le clone de celle-ci."""
+    from socle import private as prive
+
+    c = _tout_prive(a)
+    depart = a.git(c, "rev-parse", "HEAD").strip()
+    _noter_en_prive(c, "A", "La première session")
+    _verrouiller_le_prive(a, c, "La première session")
+    a.commit(c, "La première session")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    a.git(c, "checkout", "-q", "-B", "seconde", depart)
+    a.git(c / "memory/private", "checkout", "-q", "-B", "seconde", prive.lire_verrou(c))
+    _noter_en_prive(c, second, "La seconde session")
+    _verrouiller_le_prive(a, c, "La seconde session", pousse=False)
+    return c
+
+
 def _relacher_sous_une_validation_privee(a: "Atelier", fusionnee: bool) -> tuple[Path, str]:
     """Mode compagnon : une demande privée qui cite la clé des garde-fous
     `staleness.active_days`, validée par l'humain, et la clé relâchée. Avec
@@ -2095,6 +2133,19 @@ def _cas() -> list[Cas]:
         remplacer(c, "memory/private/directives.md", "« Pas de dépendance", "« Peu de dépendance")
         _verrouiller_le_prive(a, c, "la mémoire convertie")
         return etage_git(a, c)
+
+    @defaut("numero-prive-pris-deux-fois", "même numéro privé pris par deux sessions qui ne se voient pas", "agent",
+            "memoire.collisions")
+    def _(a, c):
+        return etage_stop(a, _deux_sessions_en_prive(a, "A"))
+
+    @defaut("tout-prive-code-sans-memoire", "projet tout privé : code changé sans que la mémoire privée change", "agent",
+            "memoire.retard")
+    def _(a, c):
+        c = _tout_prive(a)
+        remplacer(c, "calc.py", "return FACTEUR * x", "return x * FACTEUR")
+        remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nmême")
+        return etage_stop(a, c)
 
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
@@ -4961,6 +5012,22 @@ def _temoins() -> list[tuple[str, Callable]]:
             return refus
         _verrouiller_le_prive(a, c, "la mémoire convertie")
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : du code et une note au journal privé passent la fin de tour, le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-code-sans-memoire`.
+        c = _tout_prive(a)
+        remplacer(c, "calc.py", "return FACTEUR * x", "return x * FACTEUR")
+        remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nmême")
+        _noter_en_prive(c, "A", "Le facteur d'abord")
+        _verrouiller_le_prive(a, c, "Le facteur d'abord")
+        return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : deux sessions parties du même commit, chacune son numéro, passent")
+    def _(a, c):
+        # Le pendant sain de `numero-prive-pris-deux-fois`.
+        c = _deux_sessions_en_prive(a, "B")
+        return etage_stop(a, c) or etage_git(a, c)
 
     @temoin("une mémoire en anglais : ses entrées, écrites par `socle new`, passent le commit et la CI")
     def _(a, c):

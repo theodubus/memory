@@ -549,7 +549,8 @@ def convertir_le_projet(projet: config.Projet, jour: str) -> list[str]:
             if vide == racine / ch.memoire or any(vide.iterdir()):
                 break
             vide.rmdir()
-    # Ce que les contrôles exigent encore en public (B-0515).
+    # Ce qui dit à un lecteur du dépôt public où est la mémoire ; rien n'y est
+    # à remplir (ADR-0175).
     for c in (ch.canonique, ch.actif):
         if c in fichiers:
             titre = next((l for l in fichiers[c].splitlines() if l.startswith("# ")), f"# {memoire.couche_attendue(c)}")

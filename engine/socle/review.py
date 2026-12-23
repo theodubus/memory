@@ -25,7 +25,7 @@ import re
 import subprocess
 from datetime import date
 
-from socle import config, language as langue, memory as memoire, utils as outils
+from socle import config, language as langue, memory as memoire, private as zone_privee, utils as outils
 from socle.messages import a_traduire, trad
 
 # Au-delà, le diff se tronque, et le dossier le dit : un relecteur qui reçoit
@@ -117,7 +117,9 @@ def sans_la_fusion(projet: config.Projet, debut: str) -> tuple[str, str | None]:
 
 
 def _hors_memoire(projet: config.Projet) -> list[str]:
-    return ["--", ".", f":(exclude){projet.chemins.memoire}"]
+    """Tout sauf la mémoire, et le verrou de sa part privée, qui avance avec
+    elle : écrire la passe d'un lot privé n'en fait pas une passe nouvelle."""
+    return ["--", ".", f":(exclude){projet.chemins.memoire}", f":(exclude){projet.chemins.prive_lock}"]
 
 
 def _commits_hors_memoire(projet: config.Projet, depuis: str, jusqua: str) -> int:
@@ -219,25 +221,52 @@ def _diff(projet: config.Projet, base: str) -> tuple[str, list[str]]:
     return diff, fichiers
 
 
-def sujets_du_lot(projet: config.Projet, base: str) -> tuple[list, list]:
+def _definitions_au_debut(projet: config.Projet, debut: str, avec_prive: bool) -> dict[str, list]:
+    """Les entrées que la mémoire définissait au début du lot, privées
+    comprises avec `avec_prive`. Illisibles d'ici, celles-ci passeraient
+    toutes pour ouvertes par le lot : `ReferenceRefusee`."""
+    if not avec_prive:
+        return memoire.Memoire.charger(projet.racine, debut).definitions()
+    mem, lue = zone_privee.memoire_entiere(projet, debut)
+    if not lue:
+        raise ReferenceRefusee(trad("la mémoire privée d'où se mesure le lot, à {debut}, ne se lit pas ici : `python3 "
+                                    ".socle/socle private recover`, ou la clé de son chiffrement ; rien n'est relu",
+                                    debut=debut[:10]))
+    return mem.definitions()
+
+
+def _au_debut(e, avant: dict[str, list], presentes: dict[str, list]):
+    """L'entrée `e` au début du lot, sous son numéro, sous l'ancien d'une
+    entrée renumérotée (ADR-0083), ou en public pour celle que le lot a
+    convertie en privé (ADR-0173) ; `None` si le lot l'ajoute."""
+    ids = [e.id, *e.anciens]
+    if memoire.est_prive(e.fichier) and e.id[1:] not in presentes:
+        ids.append(e.id[1:])
+    return next((avant[i][0] for i in ids if i in avant), None)
+
+
+def sujets_du_lot(projet: config.Projet, base: str, avec_prive: bool = False) -> tuple[list, list]:
     """Les sujets du backlog que le lot touche (ADR-0073), mesurés depuis
     l'ancêtre commun de `base` et de HEAD (ADR-0081) : ceux qu'il sert,
     dont le « Fait quand » est la barre du relecteur, qui existaient à son
     début et dont il change le statut ou le « Fait quand », ou qu'il ouvre
     et clôt ; puis ceux qu'il ouvre sans les clore, ce qu'il renvoie au
     backlog. Un sujet dont il ne change que le reste (un `après`, un
-    constat ajouté, sa place parmi les clos) n'est ni l'un ni l'autre."""
+    constat ajouté, sa place parmi les clos) n'est ni l'un ni l'autre. Un
+    sujet privé n'y est qu'avec `avec_prive`, pour un lot privé."""
     debut = _debut(projet.racine, base)
     touches = set(outils.git(projet.racine, "diff", "--name-only", debut, "--", projet.chemins.backlog,
                              check=False).split())
-    avant = memoire.Memoire.charger(projet.racine, debut)
+    avant = _definitions_au_debut(projet, debut, avec_prive)
     mem = memoire.Memoire.charger(projet.racine)
+    presentes = mem.definitions()
     servis, ouverts = [], []
     for e in mem.entrees(memoire.BACKLOG):
-        if e.fichier not in touches or memoire.est_prive(e.fichier):
+        # Le dépôt public ne voit pas changer un fichier du dépôt privé :
+        # une entrée privée se compare à elle-même.
+        if not (avec_prive if memoire.est_prive(e.fichier) else e.fichier in touches):
             continue
-        # Sous son numéro, ou sous l'ancien d'une entrée renumérotée (ADR-0083).
-        ancien = next((avant.entree(i) for i in (e.id, *e.anciens) if avant.entree(i)), None)
+        ancien = _au_debut(e, avant, presentes)
         if ancien is None:
             (servis if e.statut in memoire.BACKLOG_CLOS else ouverts).append(e)
         elif e.statut != ancien.statut or _cases(e) != _cases(ancien):
@@ -273,35 +302,41 @@ def messages_depuis(racine, depuis: str) -> list[str]:
     return res
 
 
-def decisions_ecrites(projet: config.Projet, base: str) -> list:
+def decisions_ecrites(projet: config.Projet, base: str, avec_prive: bool = False) -> list:
     """Les décisions et les demandes que le lot ajoute à la mémoire : la
     spécification ou le modèle de menace écrits avant son code, que ses
     sujets, plus anciens, ne citent pas (ADR-0073), depuis l'ancêtre commun
-    de `base` et de HEAD (ADR-0081)."""
-    ajoutes = set(outils.git(projet.racine, "diff", "--name-only", "--diff-filter=A", _debut(projet.racine, base),
+    de `base` et de HEAD (ADR-0081) ; les privées, pour un lot privé."""
+    debut = _debut(projet.racine, base)
+    ajoutes = set(outils.git(projet.racine, "diff", "--name-only", "--diff-filter=A", debut,
                              "--", projet.chemins.memoire, check=False).split())
     mem = memoire.Memoire.charger(projet.racine)
-    return [e for e in mem.entrees() if e.fichier in ajoutes and e.id.startswith(("ADR-", "D-"))
-            and not memoire.est_prive(e.fichier)]
+    avant = _definitions_au_debut(projet, debut, True) if avec_prive else {}
+    presentes = mem.definitions()
+    return [e for e in mem.entrees(("ADR", "D"))
+            if (avec_prive and _au_debut(e, avant, presentes) is None if memoire.est_prive(e.fichier)
+                else e.fichier in ajoutes)]
 
 
-def decisions_citees(projet: config.Projet, sujets: list) -> list:
-    """Les décisions et les demandes que ces sujets citent, en entier."""
+def decisions_citees(projet: config.Projet, sujets: list, avec_prive: bool = False) -> list:
+    """Les décisions et les demandes que ces sujets citent, en entier ; les
+    privées, pour un lot privé, un identifiant public sans entrée y désignant
+    la privée du même numéro (ADR-0173)."""
     mem = memoire.Memoire.charger(projet.racine)
+    defs = mem.definitions()
     vus, res = set(), []
     for s in sujets:
         for ident, _ in memoire.mentions(s.texte):
-            if ident in vus or not ident.startswith(("ADR-", "D-")):
+            e = defs[ident][0] if ident in defs else mem.en_prive(ident)
+            if e is None or e.id in vus or e.type not in ("ADR", "D") or memoire.est_prive(e.fichier) and not avec_prive:
                 continue
-            vus.add(ident)
-            e = mem.entree(ident)
-            if e is not None and not memoire.est_prive(e.fichier):
-                res.append(e)
+            vus.add(e.id)
+            res.append(e)
     return res
 
 
 def contenus_approuves(projet: config.Projet, decisions: list, plafond: int = PLAFOND_SUJET,
-                       debut: str | None = None) -> list[str]:
+                       debut: str | None = None, avec_prive: bool = False) -> list[str]:
     """Ce qu'approuvent les décisions de séance de `decisions` qui désignent
     un fichier, leur champ `sujet` (B-0286) : sous un titre qui nomme la
     décision et le chemin, le texte du fichier tel qu'il était au début du
@@ -309,12 +344,12 @@ def contenus_approuves(projet: config.Projet, decisions: list, plafond: int = PL
     changée, ce que le dossier dit alors ; dans l'arbre de travail si le lot
     le crée ou sans `debut`. Son chemin seul au-delà de `plafond` octets, ou
     s'il n'existe pas. Un fichier privé, jugé sur son chemin normalisé
-    quelle qu'en soit l'écriture, ou hors du dépôt, ne se donne pas. Vide
-    sans aucune. Relevé par la revue de L-0018 : lu dans l'arbre, le
+    quelle qu'en soit l'écriture, ne se donne que pour un lot privé
+    (`avec_prive`) ; hors du dépôt, jamais. Vide sans aucune. Relevé par la revue de L-0018 : lu dans l'arbre, le
     dossier donnait pour barre la version que le lot avait modifiée."""
     from socle import requests as demandes
 
-    voulues = [e.id for e in decisions if e.id.startswith("D-")]
+    voulues = [e.id for e in decisions if e.type == "D"]
     if not voulues:
         return []
     par_id = {d.entree.id: d for d in demandes.toutes(projet.racine) if d.entree is not None}
@@ -328,14 +363,20 @@ def contenus_approuves(projet: config.Projet, decisions: list, plafond: int = PL
         fichier = (projet.racine / chemin).resolve()
         # Le chemin normalisé, non le brut : `./memory/private/…` est privé
         # comme `memory/private/…` (B-0297).
-        if not fichier.is_relative_to(racine) or memoire.est_prive(fichier.relative_to(racine).as_posix()):
+        prive = fichier.is_relative_to(racine) and memoire.est_prive(fichier.relative_to(racine).as_posix())
+        if not fichier.is_relative_to(racine) or prive and not avec_prive:
             continue
         lignes += [f"### {ident} — `{chemin}`" + (f" (@{empreinte})" if empreinte else ""), ""]
         # Les octets, des deux côtés : lu en texte, l'arbre traduisait ses fins
         # de ligne `\r` et la version d'avant non, et un binaire identique se
         # disait changé (relevé par turtle_survival, J-2026-12-05-A).
         actuel = fichier.read_bytes() if fichier.is_file() else None
-        avant = _octets_a(projet.racine, debut, chemin) if debut else None
+        avant = None
+        if debut and prive:
+            texte = zone_privee.lire_prive(projet, debut, fichier.relative_to(racine).as_posix())
+            avant = texte.encode("utf-8") if texte is not None else None
+        elif debut:
+            avant = _octets_a(projet.racine, debut, chemin)
         octets = avant if avant is not None else actuel
         if avant is not None and actuel != avant:
             lignes += [trad("(le lot change `{chemin}` : voici sa version d'avant le lot, celle qu'approuve la "
@@ -439,6 +480,12 @@ CONSIGNE_SECONDE = a_traduire(
     "corrigé, ce qu'elle fait régresser, contre les mêmes entrées.")
 
 
+CONSIGNE_PRIVEE = a_traduire(
+    "**Ce lot est privé** : ce dossier porte de la mémoire privée du projet, et le dépôt que tu lis aussi. Rien n'en "
+    "sort, ni son contenu ni un identifiant en `P…` : ni commit, ni pull request, ni commentaire, ni service "
+    "extérieur. Ton compte rendu ne va qu'à l'agent qui t'a lancé.")
+
+
 # Une case d'une tâche qui livre une demande, un relevé ou une entrée de
 # la mémoire se juge par ce qu'elle produit (ADR-0088, T-0087), dans le
 # dossier complet comme dans le dossier court.
@@ -510,7 +557,7 @@ def _mesurer(projet: config.Projet, base: str | None, depuis: str | None) -> tup
 
 
 def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFOND_DIFF,
-            depuis: str | None = None, court: bool = False) -> str:
+            depuis: str | None = None, court: bool = False, avec_prive: bool = False) -> str:
     """Ce que reçoit le relecteur, en plus du dépôt qu'il peut lire : la
     consigne, le diff du lot, les sujets du lot, les décisions qu'il écrit
     et celles que citent ses sujets et ses décisions, une fois chacune
@@ -526,7 +573,8 @@ def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFO
     le diff et les critères des tâches du lot, sans le reste de leurs
     entrées ni les décisions qu'elles citent ; un lot qui touche un
     garde-fou (`garde_fous_touches`, mesuré sur tout le lot) lève
-    `CourtRefuse`."""
+    `CourtRefuse`. `avec_prive` : le lot est privé, et ses entrées privées
+    sont sa barre (B-0515) ; sans lui, le dossier n'en dit rien."""
     base, note, debut = _mesurer(projet, base, depuis)
     # Le diff et les sujets du lot, sans ce qu'une fusion de la branche par
     # défaut a apporté depuis son début (B-0241) ; ses passes gardent `debut`.
@@ -544,6 +592,8 @@ def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFO
     else:
         lignes = [trad("# Revue adversariale d'un lot"), "", trad(CONSIGNE_ROLE), "", trad(CONSIGNE_BARRE), "", trad(CONSIGNE_CASES), "",
                   trad(CONSIGNE_CLASSES), ""]
+    if avec_prive:
+        lignes += [trad(CONSIGNE_PRIVEE), ""]
     if not base:
         lignes.append(trad("(aucune base connue : ni branche distante, ni branche par défaut ; rien à relire)"))
         return "\n".join(lignes) + "\n"
@@ -586,11 +636,12 @@ def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFO
         if len(montre) < len(diff):
             lignes.append(trad("(diff tronqué : {n} caractère(s) de plus non montrés ; `git diff {base}` les "
                                "donne)", n=len(diff) - len(montre), base=origine))
-    servis, ouverts = sujets_du_lot(projet, origine_du_lot)
+    servis, ouverts = sujets_du_lot(projet, origine_du_lot, avec_prive)
     if court:
         lignes += ["", trad("## Les critères des tâches du lot : ta barre"), ""]
         lignes += _criteres_du_lot(servis) or [trad("(aucune entrée du backlog servie)")]
-        lignes += contenus_approuves(projet, decisions_citees(projet, servis), debut=origine_du_lot)
+        lignes += contenus_approuves(projet, decisions_citees(projet, servis, avec_prive), debut=origine_du_lot,
+                                     avec_prive=avec_prive)
         return "\n".join(lignes).rstrip() + "\n"
     if servis:
         lignes += ["", trad("## Les entrées du backlog que sert le lot : leurs critères sont ta barre"), ""]
@@ -599,7 +650,7 @@ def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFO
     if ouverts:
         lignes += ["", trad("## Les entrées que le lot ouvre : ce qu'il renvoie au backlog"), ""]
         lignes += [f"- {s.id} — {s.titre}" for s in ouverts]
-    ecrites = decisions_ecrites(projet, origine_du_lot)
+    ecrites = decisions_ecrites(projet, origine_du_lot, avec_prive)
     if ecrites:
         lignes += ["", trad("## Les décisions et les demandes que le lot écrit"), ""]
         for e in ecrites:
@@ -607,13 +658,13 @@ def dossier(projet: config.Projet, base: str | None = None, plafond: int = PLAFO
     # Celles que citent les entrées du lot, puis celles que citent les
     # décisions qu'il écrit, chacune une fois : la spécification validée
     # qu'une décision du lot applique est la barre du relecteur (B-0273).
-    citees = decisions_citees(projet, servis + ecrites)
+    citees = decisions_citees(projet, servis + ecrites, avec_prive)
     decisions = [e for e in citees if e.id not in {d.id for d in ecrites}]
     if decisions:
         lignes += ["", trad("## Les décisions et les demandes qu'elles citent"), ""]
         for e in decisions:
             lignes += [e.texte.strip(), ""]
-    approuves = contenus_approuves(projet, citees, debut=origine_du_lot)
+    approuves = contenus_approuves(projet, citees, debut=origine_du_lot, avec_prive=avec_prive)
     if approuves:
         lignes += [""] + approuves
     return "\n".join(lignes).rstrip() + "\n"
@@ -629,21 +680,20 @@ PLAFOND_LISTE = 30
 
 def lot_de_la_revue(projet: config.Projet, nom: str | None = None) -> memoire.Entree | None:
     """Le lot dont `socle review` produit la passe (ADR-0084) : celui que
-    `--batch` nomme, ouvert ; sinon le seul lot `en cours` du backlog
-    public, `None` s'il n'y en a pas. Plusieurs, ou un nom qui ne désigne
-    pas un lot ouvert, lèvent `PasseRefusee`."""
+    `--batch` nomme, ouvert ; sinon le seul lot `en cours` du backlog,
+    public ou privé, `None` s'il n'y en a pas. Plusieurs, ou un nom qui ne
+    désigne pas un lot ouvert, lèvent `PasseRefusee`."""
     mem = memoire.Memoire.charger(projet.racine)
     if nom:
-        e = mem.resoudre(nom)
-        if e is None or not memoire.est_lot(e) or e.basculee or memoire.est_prive(e.fichier):
-            raise PasseRefusee(trad("--batch {nom} : aucun lot de ce nom au backlog public ; rien n'est relu",
-                                    nom=nom))
+        e = mem.resoudre(nom) or mem.en_prive(nom)
+        if e is None or not memoire.est_lot(e) or e.basculee:
+            raise PasseRefusee(trad("--batch {nom} : aucun lot de ce nom au backlog ; rien n'est relu", nom=nom))
         if e.statut in memoire.BACKLOG_CLOS:
             raise PasseRefusee(trad("--batch {nom} : le lot est clos (« {statut} ») ; une passe s'écrit dans un lot "
                                     "ouvert ; rien n'est relu", nom=nom, statut=e.statut))
         return e
-    lots = sorted((e for e in mem.entrees("L") if e.statut == "en-cours" and not e.archivee and not e.basculee
-                   and not memoire.est_prive(e.fichier)), key=lambda e: e.id)
+    lots = sorted((e for e in mem.entrees("L") if e.statut == "en-cours" and not e.archivee and not e.basculee),
+                  key=lambda e: e.id)
     if len(lots) > 1:
         raise PasseRefusee(trad("{n} lots sont en cours ({lots}) : `socle review --batch L-NNNN` nomme celui de cette "
                                 "revue ; rien n'est relu", n=len(lots), lots=", ".join(e.id for e in lots)))
@@ -713,21 +763,23 @@ def relire(projet: config.Projet, base: str | None = None, plafond: int = PLAFON
     passe. `court` : le dossier court (B-0288), qu'un lot qui touche
     un garde-fou refuse (`CourtRefuse`) avant que rien ne s'écrive. L'état
     relu est celui de l'arbre de travail : ses fichiers suivis modifiés
-    hors de la mémoire comptent, et la passe en garde l'empreinte."""
+    hors de la mémoire comptent, et la passe en garde l'empreinte. Un lot
+    privé se relit avec ses entrées privées ; un lot public, sans rien d'elles."""
     lot = lot_de_la_revue(projet, nom_du_lot)
     if lot is None:
         return dossier(projet, base, plafond, depuis, court=court), trad(
             "(aucun lot en cours au backlog : cette passe ne s'écrit dans aucun lot ; `socle review --batch L-NNNN` "
             "nomme le sien)")
     _, _, debut = _mesurer(projet, base, depuis)
+    prive = memoire.est_prive(lot.fichier)
     if debut is None:
-        return dossier(projet, base, plafond, depuis, court=court), None
+        return dossier(projet, base, plafond, depuis, court=court, avec_prive=prive), None
     deja = memoire.passes(lot)
     if deja and meme_passe(projet, deja[-1]):
-        return dossier(projet, base, plafond, depuis, court=court), trad(
+        return dossier(projet, base, plafond, depuis, court=court, avec_prive=prive), trad(
             "(la passe {n} du lot {lot} : rien n'a changé hors de la mémoire depuis ce qu'elle a relu, son commit et "
             "l'arbre de travail ; son dossier se redonne, rien ne s'écrit)", n=deja[-1].numero, lot=lot.id)
-    texte = dossier(projet, base, plafond, depuis, court=court)
+    texte = dossier(projet, base, plafond, depuis, court=court, avec_prive=prive)
     depart = depuis or debut
     if outils.git_reussit(projet.racine, "diff", "--quiet", depart, *_hors_memoire(projet)):
         return texte, None

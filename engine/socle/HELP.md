@@ -744,10 +744,13 @@ n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux gestes.
 Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se remplace
 autrement : vous la retirez, puis l'agent relance l'installeur.
 
-**Mettre en place la mémoire privée** (mode compagnon). Créer un dépôt
-privé vide sur GitHub, puis
-`python3 .socle/socle private install --repo <adresse>`. La commande
-termine par les deux réglages à faire sur GitHub, avec leurs liens. Pour vos
+**Mettre en place la mémoire privée** (mode compagnon). Demandez-la à
+l'agent, en disant si toute la mémoire doit être privée. Il pose une demande,
+et, une fois validée, crée le dépôt privé et met tout en place, sauf la clé
+qui donne à la CI l'accès à ce dépôt : il vous en dit les gestes, à faire sur
+votre ordinateur, et ne la voit jamais. Pour tout faire vous-même : un dépôt
+privé vide sur GitHub, puis `python3 .socle/socle private install --repo
+<adresse>`, qui termine par les deux réglages à faire sur GitHub. Pour vos
 sessions cloud, dont le conteneur est neuf à chaque fois, donnez aussi
 l'adresse du dépôt privé, dans la variable `SOCLE_PRIVE_DEPOT` de leur
 environnement, et attachez ce dépôt à chaque session : elle le retrouve alors
@@ -757,10 +760,10 @@ autre projet à mémoire privée. L'agent pousse seul ce dépôt, branche
 principale comprise, sans jamais la forcer : elle suit chaque fusion dans le
 dépôt public, et c'est là que vous lisez la mémoire.
 
-**Rendre privée une mémoire qui existe.** Nommez toutes les couches dans
-`[private] layers` de la politique, puis demandez à l'agent de convertir la
-mémoire : il pose une demande, et, une fois validée, lance
-`socle private convert`, une seule fois. Vos réponses et vos consignes
+**Rendre privée une mémoire qui existe.** C'est la même demande : la
+politique y rend toutes les couches privées (`[private] layers`), et l'agent
+lance `socle private convert`, une seule fois. Il n'en reste en public
+que deux fichiers d'une ligne, qui disent où elle est. Vos réponses et vos consignes
 ne changent pas ; ailleurs, ce que la mémoire cite de vous garde ses
 identifiants. Si le dépôt a déjà été public, son historique garde l'ancien
 texte.
@@ -812,7 +815,7 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `consumption` | ce qu'une session de Claude Code a coûté, et ce qui l'a fait coûter |
 | `answer`, `decision`, `reviewed` | répondre à une demande, consigner une décision en séance, une relecture |
 | `approve` | approuver ses propres changements protégés |
-| `private install` | mettre en place la mémoire privée |
+| `private install` | mettre en place la mémoire privée, clé comprise ; l'agent fait le reste par `private setup` |
 
 Les autres commandes servent à l'agent et aux hooks ; `python3 .socle/socle
 --help` les liste toutes, et `python3 .socle/socle checks` liste les

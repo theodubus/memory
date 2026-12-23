@@ -535,6 +535,15 @@ def cmd_prive(args) -> int:
         code, lignes = prive_installation.installer_compagnon(projet, args.repo)
         print("\n".join(lignes), file=sys.stderr if code else sys.stdout)
         return code
+    if args.action == "setup":
+        if not args.repo:
+            print("`socle private setup --repo <adresse du dépôt privé>`", file=sys.stderr)
+            return 1
+        from socle import private_setup as prive_installation
+
+        code, lignes = prive_installation.installer_sans_la_cle(projet, args.repo)
+        print("\n".join(lignes), file=sys.stderr if code else sys.stdout)
+        return code
     if args.action == "move":
         if len(args.terme) != 1:
             print(trad("`socle private move <ID>` : l'identifiant d'une entrée publique"), file=sys.stderr)
@@ -1044,6 +1053,7 @@ def cmd_install(args) -> int:
         langue_memoire=getattr(args, "language", None),
         plafonds=Path(args.mutation_caps).resolve() if getattr(args, "mutation_caps", None) else None,
         humain=getattr(args, "human", None) or "",
+        couches=getattr(args, "private_layers", None),
     )
 
 
@@ -1529,14 +1539,15 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.set_defaults(f=cmd_show)
 
     s = sp.add_parser("private", help=trad("mémoire privée : état, verrou du dépôt compagnon, termes, bascule "
-                                           "d'une entrée (`move`) ou de toute la mémoire (`convert`) ; `install` "
-                                           "(humain seul) met en place le dépôt compagnon"))
-    s.add_argument("action", choices=("status", "install", "lock", "extract", "recover", "term", "move", "convert"))
+                                           "d'une entrée (`move`) ou de toute la mémoire (`convert`) ; `setup` met "
+                                           "en place le dépôt compagnon, sauf la clé de la CI ; `install` (humain "
+                                           "seul), la clé comprise"))
+    s.add_argument("action", choices=("status", "setup", "install", "lock", "extract", "recover", "term", "move",
+                                      "convert"))
     s.add_argument("terme", nargs="*", help=trad("avec `term` : le terme à ajouter à la liste privée ; avec "
                                                  "`move` : l'identifiant de l'entrée publique à basculer dans "
                                                  "la mémoire privée"))
-    s.add_argument("--repo", help=trad("avec `install` (humain seul) : l'adresse du dépôt privé, cloné et mis "
-                                       "en place"))
+    s.add_argument("--repo", help=trad("avec `setup` ou `install` : l'adresse du dépôt privé, cloné et mis en place"))
     s.set_defaults(f=cmd_prive)
 
     s = sp.add_parser("reviewed", help=trad("tu as relu ce qui part vers le dépôt public ; l'agent y relaie "
@@ -1631,6 +1642,9 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.add_argument("--review", choices=("aucune", "chaque-push", "lots"), help=trad("relecture humaine avant publication"))
     s.add_argument("--private-requests", action="store_true", help=trad("demandes et réponses dans la mémoire "
                                                                         "privée"))
+    s.add_argument("--private-layers", metavar="all|COUCHE,…",
+                   help=trad("avec `--private` : les couches dont le contenu nouveau est privé, toutes (`all`) ou "
+                             "nommées"))
     s.add_argument("--filter", default="git-crypt", help=trad("mode chiffré : le nom du filtre git de l'outil"))
     s.add_argument("--language", choices=("fr", "en"),
                    help=trad("langue de la mémoire d'un projet neuf : mots-clés, gabarits et messages du moteur "

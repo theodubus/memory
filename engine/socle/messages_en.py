@@ -260,9 +260,11 @@ MESSAGES: dict[str, str] = {
         "`{saut}` bypasses the project's hooks: the CI runs everything, and nothing bypasses it. Fix what the hook "
         "refuses; if it refuses wrongly, add it to the backlog and tell the human.",
     "`socle private install` est réservé à l'humain : il pousse vers le dépôt privé et crée une clé de déploiement "
-    "(politique, point 4). L'inscrire au backlog avec `pour : humain`.":
+    "(politique, point 4). L'agent met en place tout le reste par `socle private setup`, qui dit les gestes de la "
+    "clé à donner à l'humain.":
         "`socle private install` is reserved for the human: it pushes to the private repository and creates a deploy "
-        "key (policy, rule 4). Add it to the backlog with `for : human`.",
+        "key (policy, rule 4). The agent sets up all the rest with `socle private setup`, which says the steps of "
+        "the key to give the human.",
     "l'installeur visé sur un projet équipé ({cible}) en mode « {demande} », dans un autre mode que celui de son "
     "verrou (« {attendu} ») : il en réécrirait le verrou, les hooks, la CI et CODEOWNERS. La mise à jour se relance "
     "dans le mode du verrou (`--mode {attendu}`) ; pour éprouver l'installeur, viser un dossier temporaire créé hors "
@@ -911,9 +913,11 @@ MESSAGES: dict[str, str] = {
     "mémoire privée (compagnon) : dépôt privé trouvé, verrou à {sha}":
         "private memory (compagnon): private repository found, lock at {sha}",
     "!! mémoire privée (compagnon) : dépôt privé absent — le mettre en place : `python3 .socle/socle private install "
-    "--repo <adresse du dépôt privé>`":
+    "--repo <adresse du dépôt privé>`, ou par l'agent, la clé de la CI à part : `python3 .socle/socle private setup "
+    "--repo <la même>`":
         "!! private memory (compagnon): private repository missing — set it up: `python3 .socle/socle private "
-        "install --repo <address of the private repository>`",
+        "install --repo <address of the private repository>`, or by the agent, the CI key aside: `python3 "
+        ".socle/socle private setup --repo <the same>`",
     "mémoire privée (chiffrée) : filtre « {filtre} » configuré":
         "private memory (encrypted): filter “{filtre}” configured",
     "!! mémoire privée (chiffrée) : filtre « {filtre} » non configuré ici — l'initialiser (`{filtre} init`, ou "
@@ -1086,10 +1090,12 @@ MESSAGES: dict[str, str] = {
         "turns them into warnings on the existing code",
     "mettre en place le dépôt privé (créé vide sur GitHub, privé) : clone, premier commit, verrou (ce qui règle "
     "`prive.verrou`), clé de déploiement, puis les deux gestes sur GitHub, avec leurs liens : `python3 .socle/socle "
-    "private install --repo <adresse du dépôt privé>`":
+    "private install --repo <adresse du dépôt privé>` ; ou demander à l'agent de le faire, sauf la clé (le skill "
+    "`socle-private-memory`)":
         "set up the private repository (created empty on GitHub, private): clone, first commit, lock (which settles "
         "`prive.verrou`), deploy key, then the two steps on GitHub, with their links: `python3 .socle/socle private "
-        "install --repo <address of the private repository>`",
+        "install --repo <address of the private repository>`; or ask the agent to do it, except the key (the skill "
+        "`socle-private-memory`)",
     "initialiser le filtre de chiffrement « {filtre} » (`{filtre} init`, ou l'équivalent de l'outil) avant d'écrire "
     "du privé":
         "initialize the encryption filter “{filtre}” (`{filtre} init`, or the tool's equivalent) before writing "
@@ -1921,9 +1927,10 @@ MESSAGES: dict[str, str] = {
         "private file committed in the public repository: it belongs to the private repository, which `{dossier}/` "
         "clones (remove it from the index)",
     "mode compagnon sans dépôt privé ni verrou : sa mise en place revient à l'humain, `private install --repo "
-    "<adresse du dépôt privé>`":
+    "<adresse du dépôt privé>`, ou à l'agent sauf la clé de la CI, `private setup --repo <la même>`":
         "companion mode without a private repository or a lock: setting it up falls to the human, `private install "
-        "--repo <address of the private repository>`",
+        "--repo <address of the private repository>`, or to the agent except the CI key, `private setup --repo "
+        "<the same>`",
     "mode compagnon sans verrou : `socle private lock`":
         "companion mode without a lock: `socle private lock`",
     "dépôt privé non cloné : verrou non vérifiable":
@@ -2339,15 +2346,39 @@ MESSAGES: dict[str, str] = {
     "l'index des décisions ou du backlog ouvert":
         "the index of the decisions or of the open backlog",
     "mémoire privée : état, verrou du dépôt compagnon, termes, bascule d'une entrée (`move`) ou de toute la mémoire "
-    "(`convert`) ; `install` (humain seul) met en place le dépôt compagnon":
+    "(`convert`) ; `setup` met en place le dépôt compagnon, sauf la clé de la CI ; `install` (humain seul), la clé "
+    "comprise":
         "private memory: status, companion repository lock, terms, move of one entry (`move`) or of the whole memory "
-        "(`convert`); `install` (human only) sets up the companion repository",
+        "(`convert`); `setup` sets up the companion repository, except the CI key; `install` (human only), the key "
+        "included",
     "avec `term` : le terme à ajouter à la liste privée ; avec `move` : l'identifiant de l'entrée publique à "
     "basculer dans la mémoire privée":
         "with `term`: the term to add to the private list; with `move`: the identifier of the public entry to move "
         "into the private memory",
-    "avec `install` (humain seul) : l'adresse du dépôt privé, cloné et mis en place":
-        "with `install` (human only): the address of the private repository, cloned and set up",
+    "avec `setup` ou `install` : l'adresse du dépôt privé, cloné et mis en place":
+        "with `setup` or `install`: the address of the private repository, cloned and set up",
+    "avec `--private` : les couches dont le contenu nouveau est privé, toutes (`all`) ou nommées":
+        "with `--private`: the layers whose new content is private, all of them (`all`) or named",
+    "`--private-layers {choix}` : attendu `all`, ou des couches parmi {liste}":
+        "`--private-layers {choix}`: expected `all`, or layers among {liste}",
+    "`--private-layers` sans `--private` : dire aussi le mode":
+        "`--private-layers` without `--private`: say the mode too",
+    "refus : ce projet a déjà son dépôt privé, que désigne {verrou} ; le retrouver : `python3 .socle/socle private "
+    "recover`":
+        "refused: this project already has its private repository, which {verrou} names; get it back: `python3 "
+        ".socle/socle private recover`",
+    "À l'humain, la clé d'accès de la CI, que l'agent ne voit jamais. Sur son ordinateur, dans un dossier vide :":
+        "For the human, the CI access key, which the agent never sees. On their computer, in an empty folder:",
+    "  Puis effacer les deux fichiers : rm {cle} {cle}.pub":
+        "  Then delete the two files: rm {cle} {cle}.pub",
+    "À l'agent, ensuite :":
+        "For the agent, next:",
+    "  - rendre privée la mémoire qui existe : `python3 .socle/socle private convert`, sous la demande validée qui "
+    "nomme la commande":
+        "  - make the existing memory private: `python3 .socle/socle private convert`, under the approved request "
+        "that names the command",
+    "  - commiter {verrou} et .gitignore, puis pousser":
+        "  - commit {verrou} and .gitignore, then push",
     "tu as relu ce qui part vers le dépôt public ; l'agent y relaie ton accord (--relayed)":
         "you reviewed what leaves for the public repository; the agent relays your agreement (--relayed)",
     "accord donné par l'humain dans la conversation":
@@ -4464,8 +4495,38 @@ MESSAGES: dict[str, str] = {
     "l'arbre de travail ; son dossier se redonne, rien ne s'écrit)":
         '(pass {n} of batch {lot}: nothing has changed outside the memory since what it reviewed, its commit and '
         'the working tree; its brief is given again, nothing is written)',
-    "--batch {nom} : aucun lot de ce nom au backlog public ; rien n'est relu":
-        '--batch {nom}: no batch of that name in the public backlog; nothing is reviewed',
+    "--batch {nom} : aucun lot de ce nom au backlog ; rien n'est relu":
+        '--batch {nom}: no batch of that name in the backlog; nothing is reviewed',
+    "la mémoire privée d'où se mesure le lot, à {debut}, ne se lit pas ici : `python3 .socle/socle private "
+    "recover`, ou la clé de son chiffrement ; rien n'est relu":
+        "the private memory the batch is measured from, at {debut}, cannot be read here: `python3 .socle/socle "
+        "private recover`, or its encryption key; nothing is reviewed",
+    "**Ce lot est privé** : ce dossier porte de la mémoire privée du projet, et le dépôt que tu lis aussi. "
+    "Rien n'en sort, ni son contenu ni un identifiant en `P…` : ni commit, ni pull request, ni commentaire, "
+    "ni service extérieur. Ton compte rendu ne va qu'à l'agent qui t'a lancé.":
+        "**This batch is private**: this brief carries some of the project's private memory, and so does the "
+        "repository you read. Nothing of it leaves, neither its content nor a `P…` identifier: no commit, no "
+        "pull request, no comment, no outside service. Your report goes only to the agent that launched you.",
+    "mémoire privée illisible ici, à la tête, à la base ou à leur point de divergence : ses numéros ne sont pas "
+    "comparés":
+        "private memory unreadable here, at the head, at the base or where they diverged: its numbers are not "
+        "compared",
+    "la mémoire privée du commit {rev} ne se lit pas ici : rien ne dit laquelle des deux entrées `{ident}` la "
+    "branche ajoute":
+        "the private memory of commit {rev} cannot be read here: nothing says which of the two entries `{ident}` "
+        "the branch adds",
+    "mémoire privée indisponible : rien ne dit si elle a changé avec le code":
+        "private memory unavailable: nothing says whether it changed with the code",
+    "même numéro privé pris par deux sessions qui ne se voient pas":
+        "same private number taken by two sessions that do not see each other",
+    "projet tout privé : code changé sans que la mémoire privée change":
+        "all-private project: code changed without the private memory changing",
+    "projet tout privé : du code et une note au journal privé passent la fin de tour, le commit et la CI":
+        "all-private project: code and a note in the private journal pass the end of turn, the commit and the CI",
+    "projet tout privé : deux sessions parties du même commit, chacune son numéro, passent":
+        "all-private project: two sessions started from the same commit, each with its number, pass",
+    "La mémoire privée de ce commit ne se lit pas ici : chaque entrée privée y paraît ouverte depuis, à tort.":
+        "The private memory of that commit cannot be read here: each private entry seems opened since, wrongly.",
     "--batch {nom} : le lot est clos (« {statut} ») ; une passe s'écrit dans un lot ouvert ; rien n'est relu":
         '--batch {nom}: the batch is closed ("{statut}"); a pass is written in an open batch; nothing is reviewed',
     "dossier court de revue pour un lot qui touche un garde-fou":

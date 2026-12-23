@@ -2590,8 +2590,8 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
         h = commande_humaine(c)
         if h and h[0] == "private install":
             return trad("`socle private install` est réservé à l'humain : il pousse vers le dépôt privé "
-                        "et crée une clé de déploiement (politique, point 4). L'inscrire au backlog avec "
-                        "`pour : humain`.")
+                        "et crée une clé de déploiement (politique, point 4). L'agent met en place tout le reste "
+                        "par `socle private setup`, qui dit les gestes de la clé à donner à l'humain.")
         if h and h[0] == "approve":
             return trad("`socle approve` est réservé à l'humain : il valide ses propres changements "
                         "protégés.")

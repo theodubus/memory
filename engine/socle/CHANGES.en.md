@@ -21,6 +21,31 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-g — The agent sets up a project's private memory, except the access key
+
+The whole setup was for the human only, and needed a computer. The agent now carries it
+out under a single request: the installer writes the mode and the layers
+(`--private-layers all`), and `socle private setup --repo <address>` clones the private
+repository, makes its first commit, pushes it and writes the lock. The key that gives the
+CI access to the private repository stays with the human: the command tells its steps,
+and the agent never sees it. `socle private install`, which also creates it, stays with
+the human.
+
+To do: nothing; to set up a private memory, the skill `socle-private-memory` says how.
+
+## 2026-12-23-f — A project whose whole memory is private works like the others
+
+With the six layers private: the end of turn refused every turn that changes code, not
+seeing the private repository change; `socle review` did not find a private batch, and
+`socle direction` failed after a review recorded in private; two sessions took the same
+private number; `canonical.md` and `active.md` stayed due in public, and an update put
+empty files back there. Fixed: the brief of a private batch gives its criteria, that of a
+public batch still has nothing private, a number taken on both sides is refused before
+the merge and is repaired by `socle renumber`, and nothing of the memory is due in public
+any more.
+
+To do: nothing.
+
 ## 2026-12-23-e — An existing memory becomes private in one go, the human's words untouched
 
 `socle private move` moves one entry at a time, under a new number, without the

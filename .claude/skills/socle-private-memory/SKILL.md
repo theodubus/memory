@@ -1,6 +1,6 @@
 ---
 name: socle-private-memory
-description: Travailler avec la mémoire privée du projet, quand la politique en choisit une : où écrire le contenu nouveau, basculer une entrée publique en privé, commiter en mode compagnon, ajouter un terme privé, faire relire avant publication. À utiliser avant d'écrire une entrée, de commiter ou de pousser dans un projet qui a une mémoire privée.
+description: Travailler avec la mémoire privée du projet, quand la politique en choisit une : où écrire le contenu nouveau, basculer une entrée publique en privé, commiter en mode compagnon, ajouter un terme privé, faire relire avant publication ; et la mettre en place. À utiliser avant d'écrire une entrée, de commiter, de fusionner ou de pousser dans un projet qui a une mémoire privée, et quand l'humain en veut une.
 ---
 
 # La mémoire privée
@@ -73,6 +73,27 @@ fusionnée, au commit de son verrou : c'est là que l'humain lit la mémoire.
 L'agent la pousse seul, sans jamais la forcer ; tant qu'elle est en retard,
 l'état en donne la commande.
 
+Quand la branche publique reçoit la branche par défaut (`git merge
+origin/main`), son verrou est en conflit : la mémoire privée reçoit de même
+le commit du verrou d'en face, que la deuxième commande donne, puis le
+verrou avance et entre dans la fusion. Garder un seul des deux perdrait ce
+que l'autre session a écrit.
+
+```sh
+git -C memory/private fetch origin
+git show origin/main:.socle/private.lock
+git -C memory/private merge <commit>
+python3 .socle/socle private lock
+```
+
+Un numéro privé que les deux sessions ont pris est refusé : `python3
+.socle/socle renumber <ID>` donne à celui de la branche le prochain libre.
+
+## Relire un lot privé
+
+Son dossier (`socle review`) porte ses entrées privées : il s'écrit hors du
+dépôt, et rien n'en sort, ni vers GitHub ni vers un service extérieur.
+
 ## Retrouver le dépôt privé
 
 Le démarrage le clone au verrou quand il manque, si l'humain en a donné
@@ -107,5 +128,28 @@ python3 .socle/socle reviewed --relayed --by <nom> --quote-file <fichier>
 Chiffrée, elle ne se lit pas sur GitHub : la donner en entier dans la
 conversation.
 
-Mettre en place la mémoire privée (`socle private install`) est réservé à
-l'humain.
+## La mettre en place
+
+L'agent fait tout, sauf la clé d'accès de la CI, sous une seule demande
+validée.
+
+1. L'installeur écrit le mode et les couches dans la politique, sans rien
+   commiter : `python3 .socle/socle install --target . --private compagnon
+   --private-layers all` (`all`, ou les couches voulues).
+2. La demande, en public (`socle new request "…" --public --protected`) :
+   le dépôt privé à créer et son nom, les couches, les fichiers protégés
+   changés, et `socle private convert` si le projet a déjà une mémoire.
+3. Une fois validée, le dépôt privé, vide, sur le compte de l'humain : `gh
+   api user/repos -f name=<nom> -F private=true` ; refusé, le lui demander.
+   En session cloud, l'attacher à la session, avec le droit d'y pousser.
+4. Sa mise en place, puis la conversion (plus haut) :
+
+```sh
+python3 .socle/socle private setup --repo <adresse>
+```
+
+5. Commiter et pousser, le dépôt privé d'abord. Donner à l'humain, tels
+   quels, les gestes que la commande imprime : la clé, qu'il crée et range
+   seul, et l'adresse à donner à ses sessions.
+
+`socle private install`, qui crée aussi la clé, est réservé à l'humain.

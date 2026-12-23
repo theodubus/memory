@@ -1,6 +1,6 @@
 ---
 name: socle-private-memory
-description: Work with the project's private memory, when the policy chooses one: where new content goes, moving a public entry to private, committing in companion mode, adding a private term, having a review before publication. Use before writing an entry, committing or pushing in a project that has a private memory.
+description: Work with the project's private memory, when the policy chooses one: where new content goes, moving a public entry to private, committing in companion mode, adding a private term, having a review before publication; and setting it up. Use before writing an entry, committing, merging or pushing in a project that has a private memory, and when the human wants one.
 ---
 
 # The private memory
@@ -73,6 +73,28 @@ is merged, to the commit of its lock: that is where the human reads the memory.
 The agent pushes it on its own, never forcing it; as long as it is behind, the
 state gives the command.
 
+When the public branch receives the default branch (`git merge origin/main`),
+its lock conflicts: the private memory receives the commit of the other lock in
+the same way, which the second command gives, then the lock moves forward and
+enters the merge. Keeping only one of the two would lose what the other session
+wrote.
+
+```sh
+git -C memory/private fetch origin
+git show origin/main:.socle/private.lock
+git -C memory/private merge <commit>
+python3 .socle/socle private lock
+```
+
+A private number both sessions took is refused: `python3 .socle/socle renumber
+<ID>` gives the branch's one the next free number.
+
+## Reviewing a private batch
+
+Its brief (`socle review`) carries its private entries: it is written outside
+the repository, and nothing of it leaves, neither to GitHub nor to an outside
+service.
+
 ## Finding the private repository again
 
 The start clones it at the lock when it is missing, if the human gave its
@@ -108,5 +130,28 @@ python3 .socle/socle reviewed --relayed --by <name> --quote-file <file>
 Encrypted, it cannot be read on GitHub: give it in full in the
 conversation.
 
-Setting up the private memory (`socle private install`) is for the human
-only.
+## Setting it up
+
+The agent does everything, except the CI access key, under a single approved
+request.
+
+1. The installer writes the mode and the layers in the policy, committing
+   nothing: `python3 .socle/socle install --target . --private compagnon
+   --private-layers all` (`all`, or the layers wanted).
+2. The request, in public (`socle new request "…" --public --protected`): the
+   private repository to create and its name, the layers, the protected files
+   changed, and `socle private convert` if the project already has a memory.
+3. Once approved, the private repository, empty, on the human's account: `gh
+   api user/repos -f name=<name> -F private=true`; if refused, ask them for it.
+   In a cloud session, attach it to the session, with the right to push to it.
+4. Its setup, then the conversion (above):
+
+```sh
+python3 .socle/socle private setup --repo <address>
+```
+
+5. Commit and push, the private repository first. Give the human, as they are,
+   the steps the command prints: the key, which they create and store alone, and
+   the address to give their sessions.
+
+`socle private install`, which also creates the key, is for the human only.

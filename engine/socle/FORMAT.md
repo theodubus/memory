@@ -752,6 +752,12 @@ donne en entier dans la conversation. Entrée par entrée, `--private` ou
 `--public` l'emporte sur la couche : c'est ainsi qu'une consigne de
 l'humain (« celle-ci en privé ») s'applique.
 
+**Tout privé.** Quand la politique nomme les six couches, `canonical.md` et
+`active.md` sont dus dans la zone privée, et rien de la mémoire ne l'est en
+public ; seule la passation (`memory/handoff.md`) y reste, que chaque clone
+lit. Un numéro privé se prend en regardant les branches distantes du dépôt
+privé, comme un public celles du dépôt public.
+
 **Une entrée publique se bascule** dans la mémoire privée
 (`socle private move <ID>`) : un fait, une entrée du backlog, une entrée de
 journal ou une décision. Une copie privée, sous un identifiant privé, en reprend le

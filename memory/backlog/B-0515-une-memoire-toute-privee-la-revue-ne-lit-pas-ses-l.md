@@ -46,8 +46,8 @@ Pour Alarme, Théo crée la clé sur son ordinateur. Le jeton, qui l'en passerai
    de la publique ; quand celle-ci reçoit la branche par défaut, la privée reçoit le
    commit de son verrou, puis le verrou avance.
 3. **Rien en public.** Tout privé, `canonical.md` et `active.md` sont dus dans la zone
-   privée, et plus en public ; la conversion n'y laisse rien, l'installeur n'y repose
-   rien. La fin de tour, qui veut que la mémoire change avec le code, voit celle du dépôt
+   privée, et plus en public ; ce que la conversion y laisse n'est pas à remplir, et
+   l'installeur n'y repose rien. La fin de tour, qui veut que la mémoire change avec le code, voit celle du dépôt
    privé : sans cela, elle refuse chaque tour qui change du code.
 4. **La mise en place.** `socle private setup --repo <adresse>`, permise à l'agent, clone
    le dépôt privé, y pose son premier commit et le pousse, écrit le verrou, et dit à
