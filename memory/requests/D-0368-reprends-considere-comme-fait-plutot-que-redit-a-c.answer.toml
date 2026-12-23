@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0368-reprends-considere-comme-fait-plutot-que-redit-a-c.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Concernant \"reprend\" ça arrive très rarement, on peut pas sinon le mettre en reserve ou considérer comme fait, et je t'avertirai si un jour ça revient ? Comme ça il apparait pas a chaque recap"
+empreinte = "sha256:2dc968432e4852ffb5d52c42d4370f84aed6a1ddc1534bb4f753067e24e66d04"

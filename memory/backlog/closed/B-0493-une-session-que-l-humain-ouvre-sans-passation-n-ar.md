@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0493 — Une session que l'humain ouvre sans passation n'archive pas les sessions finies du projet : celle d'avant reste dans sa liste
 
-> statut : ouvert · pour : humain · origine : J-2026-12-22-F · ref : B-0441, B-0480, C-0036@1dd1e2aa · lu : backlog@d2e98810
+> statut : fait · pour : humain · origine : J-2026-12-22-F · ref : B-0441, B-0480, C-0036@1dd1e2aa, D-0368 · lu : backlog@d2e98810
 
 Relevé par Théo le 22 décembre dans l'atelier (J-2026-12-22-F), une gêne
 qu'il nomme lui-même (C-0036@1dd1e2aa) : « Pourquoi ne pas avoir archivé
@@ -33,7 +33,11 @@ La correction est livrée (T-0344, ADR-0159). Le geste de Théo : la
 prochaine fois qu'il ouvre une session sans « reprends », ici ou dans un
 projet mis à jour, dire si la session finie d'avant a quitté sa liste.
 
+**Tenu pour fait par Théo le 23 décembre** (D-0368), la correction étant livrée et le cas très
+rare : les deux critères sont cochés sur sa parole, pas sur une session qui l'aurait montré. Il
+avertira si la gêne revient.
+
 ## Satisfait quand
 
-- [ ] Après le premier tour qui agit d'une session cloud ouverte sans passation, aucune session terminée du projet ne reste non archivée dans la liste de l'humain, hors celles qu'une tâche programmée vise ou qui ont du travail non poussé
-- [ ] Une session qui attend une réponse de l'humain n'est pas archivée par une session ouverte sans passation
+- [x] Après le premier tour qui agit d'une session cloud ouverte sans passation, aucune session terminée du projet ne reste non archivée dans la liste de l'humain, hors celles qu'une tâche programmée vise ou qui ont du travail non poussé
+- [x] Une session qui attend une réponse de l'humain n'est pas archivée par une session ouverte sans passation
