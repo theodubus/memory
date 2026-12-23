@@ -7,7 +7,11 @@ Théo retient cette voie pour Alarme (D-0366), sur l'étude de
 `docs/fabrication/memoire-privee-voies.md` : le travail et la mémoire restent dans le dépôt privé ;
 à chaque push, le code seul est copié dans un dépôt public, où la CI tourne sans plafond.
 
-**À spécifier d'abord, avec le modèle de menace** (ce qui part en public est une porte) :
+**Spécifié** dans `docs/fabrication/copie-publique-specification.md`, modèle de menace compris
+(J-2026-12-23-AG). Avant le code, une question à Théo : le résultat des tests lu par l'agent dans la
+copie, sans jeton, ou affiché aussi sur la pull request privée, avec un jeton posé dans le dépôt public.
+
+**Ce que la spécification devait couvrir** (ce qui part en public est une porte) :
 
 - la copie : une liste de ce qui part, tout le reste restant ; ni historique, ni message de commit,
   ni mémoire ; le contrôle des fuites sur ce qui part ;

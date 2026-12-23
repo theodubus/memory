@@ -25,6 +25,10 @@ Théo de l'exiger dans les règles de `main` si l'essai marche. Un test de `test
 affirme le refus actuel : D-0367. La consigne à l'agent va dans `delegate-lot` pour l'essai, dans le
 skill du produit s'il réussit.
 
+**L'essai** (J-2026-12-23-AG) : refusé par le mode automatique de Claude Code, avant GitHub. La tâche
+attend le choix de Théo sur B-0516 : elle se clôt sans son deuxième critère s'il garde la fusion pour
+lui, et le hook dit alors s'il garde cette porte.
+
 ## Fait quand
 
 - [x] Le hook laisse armer et désarmer la fusion automatique de la pull request de l'agent, et la refuse pour un autre dépôt ou sous une politique qui ne permet pas la fusion

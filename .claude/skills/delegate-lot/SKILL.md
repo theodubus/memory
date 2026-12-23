@@ -90,15 +90,12 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   commit fait pendant l'attente déplace (J-2026-11-24-AS). Sans `gh`
   authentifié, l'état le dit : un réveil à l'heure probable de la fin,
   revérifié à chaque tour.
-- **La fusion automatique, à l'essai** (T-0377, ADR-0177) : le lot relu et
-  poussé, rien n'attendant Théo, l'agent l'arme pendant que « Socle » tourne
-  encore, par une commande à part : `gh api -X PUT
-  repos/theodubus/memory/pulls/<n>/ccr/auto_merge -f merge_method=merge`.
-  GitHub n'attend pas le travail sous 3.11 : il se lit après, et publier une
-  version garde la fusion directe. Avant un autre push, sur une demande posée
-  ou un échec sous 3.11, il désarme : `-X DELETE`, même chemin. Refusée, la
-  fusion directe reste, et le journal cite le refus.
-- Avant la fusion directe comme après, l'attente laisse de côté le travail
+- **Une fusion que Claude Code refuse revient à Théo** (B-0516,
+  J-2026-12-23-AG), avec le lien de la pull request : aucune autre commande
+  ne la tente. Vu deux fois dans une session programmée : la 203, directe,
+  et la 206, automatique. L'annonce du lot y dit que la fusion peut lui
+  revenir, et la suite se prépare sans elle.
+- Avant la fusion comme après, l'attente laisse de côté le travail
   « Socle sous Python 3.14 » de `python-versions.yml` (C-0033,
   ADR-0124) : de ce workflow, elle attend le travail sous 3.11
   (`gh run view <id> --json jobs`). Un échec déjà connu sous 3.14 arrête
