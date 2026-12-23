@@ -270,6 +270,38 @@ class TestConversion(Projet):
         self.assertEqual(code, 0)
         self.assertIn(f"B-0002 est dans la mémoire privée : {P}B-0002", sortie)
 
+    def test_les_identifiants_entre_guillemets_restent(self):
+        """Revue de L-0115 : au journal, une parole courte de l'humain se cite
+        entre guillemets, sur une ou plusieurs lignes."""
+        chemin = "memory/journal/2026-12.md"
+        dits = ("« Fais B-0001\net pas « B-0002 » ni B-0001/B-0002 »", "« Laisse B-0001.\n\nEt B-0002 aussi »",
+                "“B-0002 d'abord”", '"B-0001, puis\nB-0002"', "« B-0002, jamais refermé")
+        (self.racine / chemin).write_text(self.lire(chemin).replace(
+            "Relevé dans", "\n\n".join(f"Sur B-0001, il dit : {d}" for d in dits) + "\n\nRelevé, B-0002, dans"))
+        self.base = self.commit("Ce qu'il a dit")
+        self.assertEqual(self.constats(), [])
+        self.autoriser()
+        self.convertir()
+        journal = self.lire("memory/private/journal/2026-12.md")
+        for d in dits:
+            with self.subTest(d):
+                self.assertIn(f"Sur {P}B-0001, il dit : {d}\n", journal)
+        self.assertIn(f"Relevé, {P}B-0002, dans", journal)
+        self.livrer()
+        self.assertEqual(self.constats(), [])
+
+    def test_un_chemin_et_une_citation_lue_suivent_meme_entre_guillemets(self):
+        """Personne ne dicte une empreinte, et un chemin mort ne mène à rien."""
+        b1 = memoire.empreinte_entree(memoire.Memoire.charger(self.racine).entree("B-0001"))
+        apres = conversion.convertir({
+            "memory/journal/2026-12.md": JOURNAL.format(sha=self.sha).replace(
+                "Relevé dans", f"« B-0001@{b1}, `memory/active.md`, `docs/B-0001.txt` » dans"),
+            **{c: self.lire(c) for c in ("memory/active.md", "memory/backlog/B-0001-un-besoin.md")}})
+        neuve = memoire.empreinte_entree(memoire.analyser(f"memory/private/backlog/{P}B-0001-un-besoin.md", apres[
+            f"memory/private/backlog/{P}B-0001-un-besoin.md"]).entrees[0])
+        self.assertIn(f"« {P}B-0001@{neuve}, `memory/private/active.md`, `docs/B-0001.txt` »",
+                      apres["memory/private/journal/2026-12.md"])
+
     def test_chaque_reponse_garde_les_mots_de_l_humain(self):
         avant = {c: self.lire(c) for c in outils.fichiers_courants(self.racine) if memoire.est_reponse(c)}
         self.autoriser()
@@ -297,6 +329,15 @@ class TestConversion(Projet):
         apres = conversion.convertir({c: self.lire(c) for c in outils.fichiers_courants(self.racine)
                                       if conversion.a_convertir(c)})
         self.assertIn("\nJe veux B-0001, et vite.\n", apres[conversion.chemin_converti(chemin, {"D-0009"})])
+        # Entre guillemets, les identifiants que quelqu'un a dits, et eux seuls.
+        self.assertEqual(conversion.paroles("memory/journal/2026-12.md", "<!-- socle: couche=journal zone=publique -->\n"
+                                            "## J-2026-12-01-A — « B-0001 »\n\nB-0002, « B-0003@12345678 et B-0004 ».\n"),
+                         ["B-0001", "B-0004"])
+
+    def test_le_fichier_public_d_un_fichier_converti(self):
+        publics = {c for c in outils.fichiers_courants(self.racine) if conversion.a_convertir(c)}
+        idents = conversion.identifiants({c: self.lire(c) for c in publics})
+        self.assertEqual({conversion.chemin_d_origine(conversion.chemin_converti(c, idents)) for c in publics}, publics)
 
     def test_un_document_public_qui_cite_une_entree_est_nomme(self):
         (self.racine / "docs/notes.md").write_text("# Notes\n\nTiré de ADR-0001 et de B-0001.\n")
@@ -471,6 +512,112 @@ class TestAjoutSeul(Projet):
         self.assertNotIn("@", self.lire(f"memory/private/decisions/{P}ADR-0001-doubler.md").split("Tiré de ")[1].split(",")[0])
         self.livrer()
         self.assertEqual(self.constats(), [])
+
+    def test_une_reponse_dont_la_demande_cite_une_entree_changee_avant_la_conversion(self):
+        """Revue de L-0115 : la demande, à la base, cite la version présente
+        du besoin ; à la tête, une version passée. L'empreinte de la réponse
+        diffère, les mots de l'humain non."""
+        for p in list(self.prive.iterdir()):
+            if p.name not in (".git", "README.md"):
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+        git(self.racine, "checkout", "-q", "-f", "travail")
+        git(self.racine, "clean", "-qfd", "memory")
+        b1 = memoire.empreinte_entree(memoire.Memoire.charger(self.racine).entree("B-0001"))
+        self.repondre("D-0005", "Garder", f"On garde B-0001@{b1} ?", "Oui")
+        self.base = self.commit("Une demande qui cite le besoin")
+        p = self.racine / "memory/backlog/B-0001-un-besoin.md"
+        p.write_text(p.read_text().replace("Le double de", "Le double exact de"))
+        self.autoriser()
+        self.convertir()
+        demande, reponse = (f"memory/private/requests/{P}D-0005-garder{s}" for s in (".md", ".answer.toml"))
+        self.assertIn(f"On garde {P}B-0001 ?", self.lire(demande))
+        tete = self.livrer()
+        for options in ({}, {"etage": "ci", "tete": tete}):
+            with self.subTest(options):
+                self.assertEqual(self.constats(**options), [])
+        # Un mot de la réponse, ou de la demande sous une empreinte refaite.
+        texte, question = self.lire(reponse), self.lire(demande)
+        avant = {reponse: texte, demande: question.replace(f"{P}B-0001", f"{P}B-0001@{b1}")}
+        self.assertTrue(conversion.meme_reponse(reponse, avant, {reponse: texte, demande: question}))
+        self.assertFalse(conversion.meme_reponse(reponse, avant, {reponse: texte, demande: None}))
+        dit = f"memoire.ajout-seul {reponse}:None réponse humaine modifiée ou supprimée : elle est définitive"
+        (self.racine / reponse).write_text(texte.replace('"Oui"', '"Oui, vite"'))
+        self.assertIn(dit, self.constats())
+        autre = question.replace("On garde", "On jette")
+        (self.racine / demande).write_text(autre)
+        (self.racine / reponse).write_text(texte.replace(outils.sha256(question), outils.sha256(autre)))
+        self.assertEqual(demandes.verifier_reponse(demandes.charger(self.racine, None, demande, autre)), [])
+        self.assertIn(dit, self.constats())
+
+
+class TestValidationPerimee(Projet):
+    """Revue de L-0115 : une validation que la conversion a renommée passait
+    pour ajoutée par elle, et ce qu'elle nomme pour intact depuis (D-0189)."""
+
+    CLE = "active_days"
+
+    def seuil(self, valeur: int):
+        p = self.racine / ".socle/guardrails.toml"
+        p.write_text(re.sub(rf"(?m)^{self.CLE} = \d+", f"{self.CLE} = {valeur}", p.read_text()))
+
+    def ecrire(self):
+        super().ecrire()
+        self.repondre("D-0004", "Relâcher", f"`staleness.{self.CLE}` passe de 7 à 10 jours ?", "Oui")
+        p = self.racine / "memory/backlog/T-0001-doubler.md"
+        p.write_text(p.read_text().replace("- [ ] Un test", "- [ ] Relâcher sous D-0004"))
+
+    def fusionner(self, sha: str):
+        git(self.racine, "update-ref", "refs/remotes/origin/main", sha)
+        self.base = sha
+
+    def cliquet(self) -> list[str]:
+        ctx = contexte.Contexte(self.projet(), etage="ci", base=self.base, tete=self.commit("Le seuil"))
+        return [c.message for c in contexte.executer(ctx, ["cliquet.garde-fous"]).erreurs()]
+
+    def convertie_et_fusionnee(self):
+        self.autoriser()
+        self.convertir()
+        self.fusionner(self.livrer())
+
+    def test_ce_qu_elle_nomme_a_change_avant_la_conversion(self):
+        self.seuil(10)
+        self.fusionner(self.commit("Relâché, sous D-0004"))
+        self.seuil(30)
+        refus = "dont ce qu'elle nomme a changé depuis sa demande"
+        self.assertTrue(any(f"D-0004, {refus}" in m for m in self.cliquet()))
+        git(self.racine, "reset", "-q", "--hard", "HEAD^")
+        self.convertie_et_fusionnee()
+        self.seuil(30)
+        constats = self.cliquet()
+        self.assertTrue(any(refus in m for m in constats), constats)
+
+    def test_ce_qu_elle_nomme_n_a_pas_bouge(self):
+        """Le témoin sain : la conversion n'épuise pas une validation."""
+        git(self.racine, "update-ref", "refs/remotes/origin/main", self.base)
+        self.convertie_et_fusionnee()
+        self.seuil(10)
+        self.assertEqual(self.cliquet(), [])
+
+    def refusee_dans_un_depot_neuf(self):
+        self.convertie_et_fusionnee()
+        self.seuil(30)
+        constats = self.cliquet()
+        self.assertTrue(any("dont la demande n'a pas son historique dans ce clone" in m for m in constats), constats)
+
+    def test_un_depot_neuf_dont_le_premier_commit_porte_la_memoire_publique(self):
+        shutil.rmtree(self.racine / ".git")
+        depots_modeles.initialiser(self.racine)
+        self.commit("Le premier commit")
+        self.refusee_dans_un_depot_neuf()
+
+    def test_un_depot_neuf_dont_la_memoire_publique_n_a_jamais_ete_commitee(self):
+        """Rien ne dit de quand date une demande arrivée avec la conversion."""
+        shutil.rmtree(self.racine / ".git")
+        depots_modeles.initialiser(self.racine)
+        (self.racine / "memory/requests").rename(self.dossier / "demandes")
+        self.commit("Le premier commit")
+        (self.dossier / "demandes").rename(self.racine / "memory/requests")
+        self.refusee_dans_un_depot_neuf()
 
 
 class TestDepotNeuf(Projet):

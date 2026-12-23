@@ -41,8 +41,9 @@ the command.
 python3 .socle/socle private convert
 ```
 
-It changes no word of the human, and writes nothing if it refuses. It names
-the public files that cite an entry that became private: say the thing plainly
+It keeps the human's answers, their directives, the quoted lines (`>`) and the
+identifiers in quotation marks, and writes nothing if it refuses. It names the
+public files that cite an entry that became private: say the thing plainly
 there, without its identifier, in the code too. In a new repository, run it
 before the first commit, so that the memory is never public.
 

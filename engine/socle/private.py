@@ -647,23 +647,51 @@ def parent_de_l_ajout(projet: config.Projet, rev: str, chemin: str) -> str | Non
     """Le dépôt public tel qu'il était juste avant de recevoir le fichier
     `chemin`, public ou privé, dans l'historique de `rev`. En mode compagnon,
     un fichier privé arrive avec le premier commit public dont le verrou
-    désigne un commit privé qui le porte. `None` sans cet historique."""
+    désigne un commit privé qui le porte. Celui que `socle private convert` a
+    rendu privé date de son ajout en public, avant elle ; ce que l'humain
+    avait sous les yeux en y répondant n'est pas le dépôt d'avant la
+    conversion. `None` sans cet historique."""
+    from socle import conversion
+
     racine = projet.racine
-    if not est_prive(chemin) or mode(projet) != "compagnon":
+    if not est_prive(chemin):
         return outils.parent_de_l_ajout(racine, rev, chemin)
+    trouve = _ajout_prive(projet, rev, chemin)
+    if trouve is None:
+        return None
+    sha, nom = trouve
+    en_public = outils.ajout(racine, sha, conversion.chemin_d_origine(nom))
+    if en_public:
+        return outils.premier_parent(racine, en_public[0])
+    parent = outils.premier_parent(racine, sha)
+    return parent if parent and not _apporte_une_conversion(projet, parent, sha) else None
+
+
+def _ajout_prive(projet: config.Projet, rev: str, chemin: str) -> tuple[str, str] | None:
+    """Le commit public avec lequel un fichier privé est arrivé, et le nom
+    qu'il avait alors."""
+    racine = projet.racine
+    if mode(projet) != "compagnon":
+        return outils.ajout(racine, rev, chemin)
     depot, verrou = depot_compagnon(racine), lire_verrou(racine, rev)
-    if depot is None or not verrou:
-        return None
-    ajouts = outils.git(depot, "log", "--follow", "--diff-filter=A", "--format=%H", verrou, "--",
-                        memoire.hors_zone_privee(chemin), check=False).split()
-    if not ajouts:
-        return None
+    trouve = outils.ajout(depot, verrou, memoire.hors_zone_privee(chemin)) if depot is not None and verrou else None
     for sha in outils.git(racine, "log", "--reverse", "--format=%H", rev, "--", fichier_verrou(racine, rev),
-                          check=False).split():
+                          check=False).split() if trouve else ():
         vise = lire_verrou(racine, sha)
-        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", ajouts[0], vise):
-            return outils.git(racine, "rev-parse", "--verify", "-q", f"{sha}^1", check=False).strip() or None
+        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", trouve[0], vise):
+            return sha, f"{memoire.DOSSIER_PRIVE}/{trouve[1]}"
     return None
+
+
+def _apporte_une_conversion(projet: config.Projet, parent: str, sha: str) -> bool:
+    """La mémoire publique est-elle devenue privée (`socle private convert`)
+    entre ces deux commits publics ? Oui aussi quand rien ne le dit ici."""
+    def conversions(rev: str) -> set[str] | None:
+        mem = memoire_privee_a(projet, rev)
+        return None if mem is None else {e.id for e in mem.entrees("J") if e.refs("conversion")}
+
+    apres = conversions(sha)
+    return apres is None or bool(apres) and not apres <= (conversions(parent) or set())
 
 
 def arbre_commite(ctx) -> str | None:

@@ -102,6 +102,16 @@ class TestPousserLePrive(Compagnon):
             with self.subTest(cmd, cwd=cwd):
                 self.assertIn("fuite de la mémoire privée", hooks._fuite_bash(self.projet, cmd, cwd) or "")
 
+    def test_depuis_le_clone_prive_gh_publie_quand_meme(self):
+        """Revue de L-0115 : `gh` écrit sur GitHub, où qu'il parte."""
+        for gh in (f"gh pr comment 3 --repo moi/projet --body 'voir {P}F-0001'",
+                   f"gh api repos/moi/projet/issues/3/comments -f body='voir {P}F-0001'",
+                   f"gh pr create --repo moi/projet --body \"$(cat <<'FIN'\nvoir {P}F-0001\nFIN\n)\""):
+            for cmd, cwd in ((gh, str(self.prive)), (f"cd {PRIVE} && {gh}", None), (f"git status && {gh}", str(self.prive))):
+                with self.subTest(cmd, cwd=cwd):
+                    self.assertIn("fuite de la mémoire privée", hooks._fuite_bash(self.projet, cmd, cwd) or "")
+        self.assertIsNone(hooks._fuite_bash(self.projet, "gh pr comment 3 --repo moi/projet --body 'fait'", str(self.prive)))
+
 
 if __name__ == "__main__":
     unittest.main()

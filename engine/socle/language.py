@@ -202,12 +202,12 @@ TEXTES = {
     "titre-conversion": {"fr": "La mémoire publique devient privée, par `socle private convert`",
                          "en": "The public memory becomes private, by `socle private convert`"},
     "journal-conversion": {
-        "fr": "{entrees} entrées et {reponses} réponses de l'humain, chacune à son numéro, un P devant. Un bloc de code "
-              "et une ligne citée gardent leurs identifiants : sans P, ils désignent l'entrée privée du même numéro. "
+        "fr": "{entrees} entrées et {reponses} réponses de l'humain, chacune à son numéro, un P devant. Un bloc de "
+              "code, une ligne citée et des guillemets gardent leurs identifiants : sans P, ils désignent l'entrée privée du même numéro. "
               "Une citation d'une version passée a perdu son empreinte. Une référence « ce commit » d'avant désigne un "
               "commit du dépôt public.",
-        "en": "{entrees} entries and {reponses} answers from the human, each with its number, a P in front. A code block "
-              "and a quoted line keep their identifiers: without a P, they mean the private entry of the same number. "
+        "en": "{entrees} entries and {reponses} answers from the human, each with its number, a P in front. A code block, "
+              "a quoted line and quotation marks keep their identifiers: without a P, they mean the private entry of the same number. "
               "A citation of a past version lost its fingerprint. An earlier “this commit” reference means a commit of "
               "the public repository."},
     "journal-conversion-perdues": {

@@ -54,9 +54,9 @@ MESSAGES: dict[str, str] = {
         "Make it in public (`python3 .socle/socle new request \"…\" --public`, or `socle decision` on what they"
         " just said), and write the command in it",
     "{n} entrée(s) et {m} réponse(s) de l'humain dans {dossier}/, sous {ident} : chaque identifiant y prend "
-    "un P, aucun mot de l'humain n'a changé":
+    "un P, sauf dans une ligne citée (`>`), un bloc de code ou des guillemets":
         "{n} entry(ies) and {m} answer(s) from the human in {dossier}/, under {ident}: each identifier takes "
-        "a P there, no word of the human has changed",
+        "a P there, except in a quoted line (`>`), a code block or quotation marks",
     "{n} référence(s) que ce dépôt n'a pas (commit, fichier ou lien de l'ancien) devenues du texte":
         "{n} reference(s) this repository does not have (a commit, file or link of the previous one) turned "
         "into text",

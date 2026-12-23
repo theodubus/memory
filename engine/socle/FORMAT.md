@@ -783,13 +783,15 @@ une seule fois, sous une demande validée qui nomme la commande, dans un
 projet dont la politique rend privées toutes les couches, avant d'écrire en
 privé ; sinon elle n'écrit rien, et dit pourquoi. Une citation de la version
 présente reçoit son empreinte nouvelle, une citation d'une version passée
-perd la sienne. Une ligne citée (`>`) et un bloc de code gardent leurs
-identifiants, le texte d'une consigne et une décision donnée ne changent en
-rien, et une réponse humaine ne change que de ligne `empreinte`. Un commit,
-un fichier ou un lien que ce dépôt n'a pas devient du texte. Une entrée du
-journal privé garde la trace de la conversion, sous le champ
-`conversion : PD-NNNN`, sa demande ; les contrôles comparent alors la zone
-privée à la mémoire publique de la base, convertie de même.
+perd la sienne. Une ligne citée (`>`), un bloc de code et ce qui est entre
+guillemets gardent leurs identifiants, le texte d'une consigne et une
+décision donnée ne changent en rien, et une réponse humaine ne change que de
+ligne `empreinte`. Un commit, un fichier ou un lien que ce dépôt n'a pas
+devient du texte. Une entrée du journal privé garde la trace de la
+conversion, sous le champ `conversion : PD-NNNN`, sa demande ; les contrôles
+comparent alors la zone privée à la mémoire publique de la base, convertie de
+même. Une validation d'avant la conversion ne revaut pas par elle : elle date
+toujours du jour où sa demande fut posée en public.
 
 Dans la zone privée, un identifiant public sans entrée désigne l'entrée
 privée du même numéro. Un budget n'y compte ni le `P` des identifiants, ni

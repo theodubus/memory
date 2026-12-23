@@ -26,8 +26,9 @@ under a line that names this file. Any other form (“nothing, unless …”,
 `socle private move` moves one entry at a time, under a new number, without the
 requests or the directives. `socle private convert` puts the whole public memory in the
 private area, a P in front of each identifier, its number kept. Of an answer from the
-human, it only rewrites the fingerprint of its request, and it writes nothing if a
-single one of their words came out changed. The agent runs it only once, under an
+human, it only rewrites the fingerprint of its request; it keeps as they are their
+directives, the quoted lines (`>`) and the identifiers in quotation marks, and writes
+nothing if one of them came out changed. The agent runs it only once, under an
 approved request that names it; in a new repository, before the first commit. With a
 private memory, the P of an identifier no longer counts in the budgets, and the state no
 longer gives again at each start a private answer already seen.

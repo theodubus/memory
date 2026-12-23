@@ -41,7 +41,8 @@ posée en public, nomme la commande.
 python3 .socle/socle private convert
 ```
 
-Elle ne change aucun mot de l'humain, et n'écrit rien si elle refuse. Elle
+Elle garde les réponses de l'humain, ses consignes, les lignes citées (`>`)
+et les identifiants entre guillemets, et n'écrit rien si elle refuse. Elle
 nomme les fichiers publics qui citent une entrée devenue privée : y dire la
 chose en clair, sans son identifiant, dans le code aussi. Dans un dépôt neuf,
 la lancer avant le premier commit, pour que la mémoire ne soit jamais publique.

@@ -26,6 +26,8 @@ COMMANDE = "socle private convert"
 # donnent les autres.
 RESTE_AFFICHE = 20
 
+# La seule ligne d'une réponse que la conversion récrit.
+LIGNE_D_EMPREINTE = re.compile(r"(?m)^[ \t]*empreinte[ \t]*=.*$")
 ADRESSE = r"https?://[^\s)>\]`]+"
 # Un chemin de la mémoire : seul, ou derrière `fichier:` ; celui d'un autre
 # dépôt (`depot:memory/…`) reste.
@@ -38,6 +40,10 @@ LIEN = re.compile(r"!?\[(?P<texte>[^\]\n]*)\](?P<avant>\(\s*<?)(?P<cible>[^)\s>]
 # Une empreinte à calculer, et la cible d'un lien déjà convertie.
 MARQUE = re.compile(r"\0([^\0]+)\0")
 GARDEE = re.compile(r"\x01(\d+)\x01")
+# Ce que quelqu'un a dit, cité dans une phrase : jusqu'au guillemet qui le
+# ferme, dans la même entrée ; sinon, jusqu'à la fin du paragraphe.
+_DIT = r"«(?:[^«»]|«[^«»]*»)*"
+GUILLEMETS = re.compile(rf"{_DIT}»|{_DIT}?(?=\n\s*\n|\Z)|“[^”]*”|\"[^\"\n]*(?:\n(?!\s*\n)[^\"\n]*)*\"")
 
 
 def a_convertir(chemin: str) -> bool:
@@ -96,11 +102,45 @@ def _lire(chemin: str, texte: str) -> _Fichier:
     return _Fichier(f, lignes, fins, code, meta, citees, exactes)
 
 
+def _dits(lu: _Fichier) -> dict[int, list[tuple[int, int]]]:
+    """Par ligne, ses parties entre guillemets. Un titre et une ligne de
+    métadonnées se lisent seuls ; le reste, d'un titre à l'autre."""
+    blocs: list[list[tuple[int, str]]] = [[]]
+    for i, ligne in enumerate(lu.lignes, 1):
+        if i in lu.code or i in lu.citees:
+            blocs[-1].append((i, ""))
+        elif i in lu.meta or memoire.TITRE_RE.match(ligne):
+            blocs += [[(i, ligne)], []]
+        else:
+            blocs[-1].append((i, ligne))
+    res: dict[int, list[tuple[int, int]]] = {}
+    for bloc in blocs:
+        texte, debut = "\n".join(l for _, l in bloc), 0
+        etendues = [m.span() for m in GUILLEMETS.finditer(texte)]
+        for i, ligne in bloc:
+            fin = debut + len(ligne)
+            siennes = [(max(a, debut) - debut, min(b, fin) - debut) for a, b in etendues if a < fin and b > debut]
+            if siennes:
+                res[i] = siennes
+            debut = fin + 1
+    return res
+
+
+def _identifiants_dits(ligne: str, dits: list[tuple[int, int]]) -> list[re.Match]:
+    """Les identifiants d'une ligne qu'elle cite entre guillemets. Une
+    empreinte ou un chemin n'en est pas : personne ne les dicte."""
+    return [m for m in JETON.finditer(ligne) if m["ident"] and any(a <= m.start() < b for a, b in dits)
+            and not _dans_un_chemin(m)]
+
+
 def paroles(chemin: str, texte: str) -> list[str]:
-    """Les mots de l'humain que porte un fichier de la mémoire, ligne par
-    ligne : ce qu'une conversion ne change jamais."""
+    """Les mots de l'humain que porte un fichier de la mémoire, ce qu'une
+    conversion ne change jamais : ligne par ligne, puis les identifiants cités
+    entre guillemets."""
     lu = _lire(chemin, texte)
-    return [lu.lignes[i - 1] for i in sorted(lu.exactes)]
+    return [lu.lignes[i - 1] for i in sorted(lu.exactes)] + [
+        m.group(0) for i, dits in _dits(lu).items() if i not in lu.exactes
+        for m in _identifiants_dits(lu.lignes[i - 1], dits)]
 
 
 def chemin_converti(chemin: str, idents: set[str]) -> str:
@@ -109,6 +149,13 @@ def chemin_converti(chemin: str, idents: set[str]) -> str:
     dossier_, _, nom = chemin.rpartition("/")
     m = re.match(r"((?:ADR|JA|F|B|T|L|D|C)-\d{4})(?=[-.])", nom)
     return config.FORMAT_ACTUEL.dans_prive(f"{dossier_}/{'P' if m and m.group(1) in idents else ''}{nom}")
+
+
+def chemin_d_origine(chemin: str) -> str:
+    """Le fichier public dont la conversion ferait ce fichier privé :
+    l'inverse de `chemin_converti`."""
+    dossier_, _, nom = f"{memoire.DOSSIER}/{memoire.hors_zone_privee(chemin)}".rpartition("/")
+    return f"{dossier_}/" + re.sub(r"^P(?=(?:ADR|JA|F|B|T|L|D|C)-\d{4}[-.])", "", nom)
 
 
 def identifiants(fichiers: dict[str, str]) -> set[str]:
@@ -148,9 +195,10 @@ def convertir(fichiers: dict[str, str], perdues: dict[tuple[str, int], list[str]
     Chaque identifiant que la mémoire définit prend un `P`, son numéro gardé,
     et chaque chemin de la mémoire suit son fichier. Une citation `ID@empreinte`
     de la version présente reçoit l'empreinte du texte converti ; d'une version
-    passée, elle la perd. Un bloc de code et les lignes citées (`>`) gardent
-    leurs identifiants : ce sont des mots que quelqu'un a écrits, et un
-    identifiant public y désigne l'entrée privée du même numéro.
+    passée, elle la perd. Un bloc de code, les lignes citées (`>`) et ce qui
+    est entre guillemets gardent leurs identifiants : ce sont des mots que
+    quelqu'un a dits, et un identifiant public y désigne l'entrée privée du
+    même numéro.
 
     `perdues` : par ligne, les références que ce dépôt n'a pas (un commit, un
     fichier, un lien de l'ancien dépôt), qui deviennent du texte ; dans les
@@ -204,16 +252,19 @@ def convertir(fichiers: dict[str, str], perdues: dict[tuple[str, int], list[str]
     gardes: list[str] = []
     for chemin, lu in lus.items():
         ici, la = posixpath.dirname(chemin), posixpath.dirname(neufs[chemin])
+        dits = _dits(lu)
         for i, ligne in enumerate(lu.lignes, 1):
             if i in lu.code or i in lu.exactes:
                 continue
+            for m in reversed(_identifiants_dits(ligne, dits.get(i, []))):
+                gardes.append(m.group(0))
+                ligne = f"{ligne[:m.start()]}\x01{len(gardes) - 1}\x01{ligne[m.end():]}"
             for objet in (perdues or {}).get((chemin, i), ()):
                 due = lu.meta.get(i) in ("F", *memoire.BACKLOG)
                 ligne = _en_texte(ligne, objet, journal if due else "")
             if i not in lu.citees:
                 ligne = JETON.sub(jeton, LIEN.sub(lambda m: lien(m, ici, la), ligne))
-                ligne = GARDEE.sub(lambda m: gardes[int(m.group(1))], ligne)
-            lu.lignes[i - 1] = ligne
+            lu.lignes[i - 1] = GARDEE.sub(lambda m: gardes[int(m.group(1))], ligne)
         for i, ligne in enumerate(lu.lignes):
             if ligne.strip():
                 lu.lignes[i] = _entete_privee(ligne)
@@ -319,7 +370,7 @@ def _reponse_convertie(texte: str, demande: str | None, convertie: str | None, c
     neuve = "sha256:" + outils.sha256(convertie)
     lignes = texte.splitlines(keepends=True)
     for i, ligne in enumerate(lignes):
-        if re.match(r"\s*empreinte\s*=", ligne):
+        if LIGNE_D_EMPREINTE.match(ligne):
             lignes[i] = ligne.replace(avant["empreinte"], neuve)
     res = "".join(lignes)
     if lire(res) != {**avant, "empreinte": neuve}:
@@ -355,13 +406,29 @@ def base_convertie(projet: config.Projet, tete: str | None, mem: memoire.Memoire
     return convertir({c: t for c, t in textes.items() if t is not None}, _perdues(projet, rev), cites[demande.id])
 
 
+def _sans_empreinte(texte: str) -> str:
+    return memoire.CITATION_RE.sub(lambda m: m["id"], texte)
+
+
+def meme_reponse(chemin: str, avant: dict[str, str], apres: dict[str, str | None]) -> bool:
+    """La réponse `chemin` d'une mémoire convertie est-elle la même des deux
+    côtés, et sa demande aussi ? Hors des empreintes, que la conversion
+    recalcule : la branche a pu changer, avant elle, une entrée que la demande
+    cite. Que la réponse porte bien sur sa demande, `demandes.reponses` le
+    juge."""
+    def mots(textes: dict[str, str | None]) -> tuple[str, str] | None:
+        reponse, demande = textes.get(chemin), textes.get(memoire.demande_de_reponse(chemin))
+        return None if reponse is None or demande is None else (
+            LIGNE_D_EMPREINTE.sub("", reponse), _sans_empreinte(demande))
+
+    return mots(avant) is not None and mots(avant) == mots(apres)
+
+
 def sans_empreintes(defs: dict[str, list[memoire.Entree]]) -> dict[str, list[memoire.Entree]]:
     """Les mêmes entrées, leurs citations sans empreinte : la conversion les
     recalcule sur les versions présentes, que la branche a pu changer avant
     elle."""
-    def sans(texte: str) -> str:
-        return memoire.CITATION_RE.sub(lambda m: m["id"], texte)
-
+    sans = _sans_empreinte
     return {i: [dataclasses.replace(e, titre=sans(e.titre), texte=sans(e.texte), corps=sans(e.corps),
                                     meta={k: sans(v) for k, v in e.meta.items()}) for e in d] for i, d in defs.items()}
 
@@ -484,7 +551,7 @@ def convertir_le_projet(projet: config.Projet, jour: str) -> list[str]:
                                       f"{langue.mot(langue.TEXTES, 'texte-convertie', lg)}\n")
 
     res = [trad("{n} entrée(s) et {m} réponse(s) de l'humain dans {dossier}/, sous {ident} : chaque identifiant y prend un P, "
-                "aucun mot de l'humain n'a changé", n=entrees, m=reponses, dossier=dossier(racine), ident=ident)]
+                "sauf dans une ligne citée (`>`), un bloc de code ou des guillemets", n=entrees, m=reponses, dossier=dossier(racine), ident=ident)]
     if perdues:
         res.append(trad("{n} référence(s) que ce dépôt n'a pas (commit, fichier ou lien de l'ancien) devenues du texte",
                         n=sum(map(len, perdues.values()))))

@@ -760,8 +760,9 @@ dépôt public, et c'est là que vous lisez la mémoire.
 **Rendre privée une mémoire qui existe.** Nommez toutes les couches dans
 `[private] layers` de la politique, puis demandez à l'agent de convertir la
 mémoire : il pose une demande, et, une fois validée, lance
-`socle private convert`, une seule fois. Vos mots et vos réponses ne changent
-pas. Si le dépôt a déjà été public, son historique garde l'ancien texte.
+`socle private convert`, une seule fois. Vos réponses, vos consignes
+et ce que la mémoire cite de vous ne changent pas. Si le dépôt a déjà été
+public, son historique garde l'ancien texte.
 
 ## Quand un contrôle refuse
 

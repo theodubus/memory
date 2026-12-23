@@ -58,7 +58,8 @@ REGLAGES_AGENT = re.compile(r"(^|/)\.claude/settings(\.local)?\.json$")
 # Ce qui part hors du dépôt par le shell : un message de commit, un tag, une
 # pull request ou un commentaire par `gh`. Ce qui vise le dépôt privé n'est
 # pas une publication.
-PUBLIE_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|tag)\b|\bgh\s+(?:pr|issue|release|api)\b")
+GH_PUBLIE = re.compile(r"\bgh\s+(?:pr|issue|release|api)\b")
+PUBLIE_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|tag)\b|" + GH_PUBLIE.pattern)
 PUSH_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?push\b")
 
 
@@ -2894,7 +2895,10 @@ def _raison_avant_outil(projet: config.Projet, entree: dict, autre: config.Proje
 
 def _vers_le_prive(racine: Path, cmd: str, cwd: str | None = None) -> bool:
     """La commande vise-t-elle le dépôt privé de la mémoire : elle y va, ou
-    part de lui (`cwd`) sans en sortir ? Rien n'y est une publication."""
+    part de lui (`cwd`) sans en sortir ? Aucun `git` n'y est une publication ;
+    `gh`, lui, écrit sur GitHub, où qu'il parte."""
+    if GH_PUBLIE.search(cmd):
+        return False
     if re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd):
         return True
     clone = prive.depot_compagnon(racine)
