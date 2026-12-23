@@ -21,6 +21,30 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-l — A cloud session that opens is named with the agent's first action
+
+The name of a session (status, time, repository, subject) was only set if the agent loaded the
+`socle-resume` skill: some sessions worked for a long time without it, or until the end. The
+start-up state now asks for it at the top, with the command and the identifier of the session.
+
+To do: nothing.
+
+## 2026-12-23-k — The private memory, in a second repository or encrypted, is removed from the socle
+
+The two private memory modes (`[private] mode` of the policy) are gone: their commands, their
+checks, their page in the guide and the `socle-private-memory` skill go with them. No known
+project used them, and the second repository did not work in a cloud session. A project that keeps
+one loses nothing: the installer refuses to update it, and the `prive.mode-retire` check says what
+to do with it.
+
+The list of private terms stays, for a private repository whose code may become public. It lives
+in `.socle/private-terms.txt`, and `prive.fuites` refuses a changed file that contains one of its
+terms, outside the memory and the agent's instructions. Commit messages and pull requests are no
+longer judged: those of a private repository stay private. The review before publication (`socle
+reviewed`) goes too.
+
+To do: nothing; the update removes the skill itself, a protected file its request already cites.
+
 ## 2026-12-23-j — The agent can arm GitHub's auto-merge, where it is allowed to merge
 
 Under a policy that allows the agent to merge, the hook lets through, in a cloud session, the
@@ -28,83 +52,6 @@ request for the auto-merge of its pull request, and its cancellation: GitHub the
 itself once the checks it requires are green. The hook reads the head of the pull request from
 GitHub, and refuses if it is not the last commit the agent pushed. The direct merge stays, and
 nothing changes under another policy.
-
-To do: nothing.
-
-## 2026-12-23-i — A private memory in a second repository works on a computer, not in a cloud session
-
-The guide, the `socle-private-memory` skill and `socle private setup` said to attach the
-private repository to each cloud session. That was wrong: a Claude Code session with several
-repositories no longer loads the hooks of any, hence not one of the socle's guardrails. They
-now say the opposite, as do the state and the start when the private memory is missing.
-
-To do: nothing; the skill `socle-private-memory` says where this mode works.
-
-## 2026-12-23-h — All private, the human's words are no longer written in public
-
-In a project whose policy makes the requests private, `socle decision` still wrote the
-question and the human's exact answer in public; so did `socle approve` and `socle
-init`. They now follow the policy, like `socle new`, with `--private` and `--public` for
-a given decision. And when the six layers are private, a new check, `prive.couches`,
-refuses a new entry in public, or active work still written there, at the end of the
-turn, at the commit and in the CI, except the request that authorizes `socle private
-convert`. An entry already pushed is
-moved, or, if it is a request or a directive, is reported without blocking anything: the
-public history keeps it.
-
-To do: nothing.
-
-## 2026-12-23-g — The agent sets up a project's private memory, except the access key
-
-The whole setup was for the human only, and needed a computer. The agent now carries it
-out with their agreement, given in the conversation: the installer writes the mode and the
-layers (`--private-layers all`), also in a policy that already has its section, and
-`socle private setup --repo <address>` clones the private repository, makes its first commit, pushes it and writes the lock.
-`socle decision --protected` records the agreement with the fingerprint of the protected
-files that change, and refuses if the question the human read leaves one out. The key that gives the
-CI access to the private repository stays with the human: the command tells its steps,
-and the agent never sees it. `socle private install`, which also creates it, stays with
-the human.
-
-To do: nothing; to set up a private memory, the skill `socle-private-memory` says how.
-
-## 2026-12-23-f — A project whose whole memory is private works like the others
-
-With the six layers private: the end of turn refused every turn that changes code, not
-seeing the private repository change; `socle review` did not find a private batch, and
-`socle direction` failed after a review recorded in private; two sessions took the same
-private number; `canonical.md` and `active.md` stayed due in public, and an update put
-empty files back there. Fixed: the brief of a private batch gives its criteria, that of a
-public batch still has nothing private, a number taken on both sides is refused before
-the merge and is repaired by `socle renumber`, and nothing of the memory is due in public
-any more.
-
-To do: nothing.
-
-## 2026-12-23-e — An existing memory becomes private in one go, the human's words untouched
-
-`socle private move` moves one entry at a time, under a new number, without the
-requests or the directives. `socle private convert` puts the whole public memory in the
-private area, a P in front of each identifier, its number kept. Of an answer from the
-human, it only rewrites the fingerprint of its request; it keeps their directives word
-for word, and the identifiers of quoted lines (`>`) and quotation marks; it writes nothing
-if an answer, a directive or such an identifier came out changed. The agent runs it only once, under an
-approved request that names it; in a new repository, before the first commit. With a
-private memory, the P of an identifier no longer counts in the budgets, and the state no
-longer gives again at each start a private answer already seen.
-
-To do: nothing; to make a project's memory private, the skill `socle-private-memory`
-says how.
-
-## 2026-12-23-d — The agent pushes the main branch of the private memory repository on its own
-
-In companion mode, the agent's hook refused `git -C memory/private push origin main`,
-and let the same push through when written another way. It now reads which repository
-is targeted: to the private repository, the agent pushes any branch, whatever the form
-of the command; forcing or deleting stays refused there, like any push to the default
-branch of the public repository. Once a public branch is merged, the state gives the
-command that moves forward the main branch of the private repository, the one the human
-reads.
 
 To do: nothing.
 

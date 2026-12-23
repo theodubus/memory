@@ -24,8 +24,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import (config, requests as demandes, language as langue, links as liens, memory as memoire, private as prive,
-                   utils as outils)
+from socle import config, requests as demandes, language as langue, links as liens, memory as memoire, utils as outils
 from socle.messages import a_traduire, trad
 
 # Les lignes qu'un récap de fin d'intervention doit contenir : ce qui revient
@@ -375,7 +374,7 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None) -> lis
     """Ce qui revient à l'humain. Les branches de l'agent déjà contenues
     ailleurs ne lui reviennent pas : l'agent les supprime (`socle
     prune-branches`, ADR-0114) ; `pour_l_agent`, s'il est donné, les reçoit."""
-    from socle import branches, private as prive
+    from socle import branches
 
     res = []
     toutes = demandes.toutes(projet.racine)
@@ -387,11 +386,6 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None) -> lis
         url, _ = liens.lien(projet, c)
         res.append(Element("action", trad("approuver la spécification `{chemin}` : aucune demande ne vous l'a "
                                           "soumise ; l'agent la soumet", chemin=c), url or ""))
-    if prive.mode(projet) == "compagnon" and prive.lire_verrou(projet.racine) and not prive.adresse_connue(projet) \
-            and prive.depot_compagnon(projet.racine) is None:
-        res.append(Element("action", trad("donner l'adresse du dépôt privé de la mémoire, que ce clone n'a pas et que "
-                                          "rien n'écrit : la variable `SOCLE_PRIVE_DEPOT` de l'environnement des "
-                                          "sessions, ou `[private] repo` de la politique, qui rend son nom public"), ""))
     mem = memoire.Memoire.charger(projet.racine)
     for e in mem.entrees(memoire.BACKLOG):
         if e.archivee or e.statut in memoire.BACKLOG_CLOS:
@@ -529,8 +523,7 @@ def fait_par_l_humain(projet: config.Projet) -> list[Element]:
     for d in demandes.toutes(projet.racine):
         if d.reponse is None or d.reponse.get("canal") != "terminal" or not d.chemin_reponse:
             continue
-        if depuis and (outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}")
-                       or prive.lire_prive(projet, depuis, d.chemin_reponse) is not None):
+        if depuis and outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}"):
             continue
         r = d.reponse
         quoi = (f"{d.id} — {d.entree.titre if d.entree else d.chemin} : « {r.get('reponse', '')} »"
@@ -754,11 +747,7 @@ def recap_manquant(projet: config.Projet, message: str) -> list[str]:
 
 
 def prochaines_etapes(projet: config.Projet) -> str:
-    """La section « Prochaines étapes » du chantier actif, telle qu'écrite, en
-    privé quand il n'est que là."""
-    from socle import private as prive
-
-    lieu = prive.chantier_actif(projet)
-    texte = (lieu[0] / lieu[1]).read_text(encoding="utf-8") if lieu else ""
+    """La section « Prochaines étapes » du chantier actif, telle qu'écrite."""
+    texte = outils.lire_a(projet.racine, None, projet.chemins.actif) or ""
     m = re.search(r"^##\s+(?:Prochaines étapes|Next steps)\s*$(.*?)(?=^##\s|\Z)", texte, re.M | re.S)
     return m.group(1).strip() if m else ""

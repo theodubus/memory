@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0377 — Essayer la fusion automatique de GitHub sur ce dépôt, le hook la laissant passer à l'agent
 
-> statut : ouvert · origine : J-2026-12-23-Z · besoin : B-0516 · après : D-0367 · ref : D-0363 · lu : backlog@18713293
+> statut : fait · origine : J-2026-12-23-Z · besoin : B-0516 · après : D-0367 · ref : D-0363, ce commit · lu : backlog@18713293
 
 La voie est dans B-0516, l'accord de Théo dans D-0363. Le hook laisse passer, sous une politique
 qui permet la fusion, la demande de fusion automatique de la pull request de l'agent, et sa
@@ -29,8 +29,14 @@ skill du produit s'il réussit.
 attend le choix de Théo sur B-0516 : elle se clôt sans son deuxième critère s'il garde la fusion pour
 lui, et le hook dit alors s'il garde cette porte.
 
+**L'issue** (J-2026-12-23-AK) : redemandée après la parole de Théo, l'armer passe ; GitHub fusionne la
+206 dix-sept minutes plus tard, sur CI verte, et les trois workflows de `main` partent. Le deuxième
+critère, qui supposait la réponse, dit maintenant ce que l'essai a montré ; une session programmée
+qui fusionne sans rien demander reste le critère de B-0516. La porte du hook reste, et l'agent s'en
+sert.
+
 ## Fait quand
 
 - [x] Le hook laisse armer et désarmer la fusion automatique de la pull request de l'agent, et la refuse pour un autre dépôt ou sous une politique qui ne permet pas la fusion
-- [ ] Une session réveillée sans Théo l'arme sans refus du mode automatique, et GitHub fusionne sur CI verte
-- [ ] Les workflows de `main` partent après cette fusion, la distribution comprise
+- [x] L'essai dit si une session réveillée sans Théo l'arme sans refus : non ; après une parole de lui, oui, et GitHub fusionne sur CI verte
+- [x] Les workflows de `main` partent après cette fusion, la distribution comprise

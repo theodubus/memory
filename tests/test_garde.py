@@ -120,7 +120,7 @@ PASSE = [
     ("push vers une branche de maintenance", B(f"{G} {P} origin maintenance-x")),
     ("push d'une branche nommée main-fix", B(f"{G} {P} origin main-fix")),
     ("relais avec sa citation", B(f"python3 {L} answer D-0001 valider --relayed --by Théo --quote-file /tmp/c.txt")),
-    ("verrouiller la mémoire privée", B(f"python3 {L} private lock")),
+    ("ajouter un terme privé", B(f"python3 {L} private term Mistral")),
     ("rm d'un fichier ordinaire", B("rm -f /tmp/x.txt && touch calc.py")),
     ("lire un réglage", B("cat .claude/settings.json")),
 ]
@@ -1483,8 +1483,6 @@ class TestGarde(unittest.TestCase):
         # Les réglages de Claude Code restent à l'humain (D-0099).
         self.assertIn("les réglages de Claude Code commandent ses hooks",
                       self.raison(f"{G} checkout HEAD -- .claude/settings.json"))
-        # Une demande privée n'est jamais sur l'origine publique.
-        self.assertFalse(hooks._jamais_poussee(self.racine, "memory/private/requests/PD-0001-x.md"))
         # Répondue sans être poussée : l'humain l'a lue dans la conversation.
         reponse = self.racine / "memory/requests/D-0001-politique.answer.toml"
         reponse.write_text('reponse = "valider"\npar = "Théo"\n')

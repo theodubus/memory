@@ -25,7 +25,7 @@ from socle import config, hooks, installer as installeur, memory as memoire, sta
 from socle import verification
 from socle.checks_ratchet import assouplissements
 from tests import depots_modeles
-from tests.test_bascule import MOTEUR, git
+from tests.projet_d_essai import MOTEUR, git
 
 ACTIF = """<!-- socle: couche=actif zone=publique -->
 # Chantier actif
@@ -169,7 +169,7 @@ class Demarrage(unittest.TestCase):
         premiers = sortie.encode("utf-8")[:2000].decode("utf-8", errors="ignore")
         ordre = ["== ", "ce qui revient à l'humain : 1", "  décision : D-0001 — La demande numéro 1",
                  "demandes humaines en attente : 1", "commit   :", "base     :", "CI       :", "branche  :",
-                 "mémoire  :", "hooks    :", "mémoire privée :", "backlog  :"]
+                 "mémoire  :", "hooks    :", "backlog  :"]
         positions = []
         for debut in ordre:
             ligne = next((l for l in premiers.splitlines() if l.startswith(debut)), None)
@@ -196,10 +196,8 @@ class Demarrage(unittest.TestCase):
         # Après l'entrée que l'installeur date du jour où le test tourne.
         self.assertEqual(derniere("2099-10-15", ["Z", "AA", "AD"]), "J-2099-10-15-AD")
         self.assertEqual(derniere("2099-11-16", ["A"]), "J-2099-11-16-A")
-        # Une entrée privée se range à sa date, parmi les publiques.
-        privee = "P" + "J-2026-10-16-A"
-        self.assertEqual(sorted([privee, "J-2026-10-15-AD", "J-2026-10-15-Z"], key=memoire.rang_au_journal),
-                         ["J-2026-10-15-Z", "J-2026-10-15-AD", privee])
+        self.assertEqual(sorted(["J-2026-10-16-A", "J-2026-10-15-AD", "J-2026-10-15-Z"], key=memoire.rang_au_journal),
+                         ["J-2026-10-15-Z", "J-2026-10-15-AD", "J-2026-10-16-A"])
 
     def test_une_demande_en_attente_ne_compte_pas_deux_fois(self):
         sortie = self.sortie()
@@ -369,6 +367,34 @@ class Demarrage(unittest.TestCase):
         self.assertLess(echec, next(k for k, l in enumerate(lignes) if l.startswith("backlog  :")))
         self.assertIn("- Étape 40 du chantier en cours, dite sur une ligne entière.", lignes)
 
+    def test_une_session_cloud_qui_s_ouvre_se_fait_nommer_en_tete_de_l_etat(self):
+        """B-0520 : la règle ne vivait que dans un skill, et une session qui
+        ne le chargeait pas travaillait sans nom."""
+        projet = self.projet()
+
+        def demarrer(source, cloud="true"):
+            env = {hooks.SESSION_CLOUD: cloud, "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Abc"}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(hooks, "completer_historique", return_value=["historique complété"]), \
+                    mock.patch.object(hooks, "installer_outils", return_value=[]), \
+                    mock.patch.object(hooks, "installer_hooks_git", return_value=True), \
+                    contextlib.redirect_stdout(io.StringIO()) as flux:
+                self.assertEqual(hooks.session_start(projet, {"source": source}), 0)
+            return flux.getvalue().splitlines()
+
+        lignes = demarrer("startup")
+        dites = [k for k, l in enumerate(lignes) if l.startswith("!! session à nommer avec ta première action")]
+        self.assertEqual(len(dites), 1)
+        self.assertIn("socle session-title running", lignes[dites[0]])
+        self.assertIn("(`session_id` : session_01Abc)", lignes[dites[0]])
+        self.assertLess(dites[0], lignes.index("historique complété"))
+        self.assertLess(dites[0], next(k for k, l in enumerate(lignes) if l.startswith("commit   :")))
+        # Reprise ou compactée, la session a son nom ; hors du cloud, elle
+        # n'en a pas à recevoir.
+        for source, cloud in (("resume", "true"), ("compact", "true"), ("startup", "")):
+            with self.subTest(source=source, cloud=cloud):
+                self.assertFalse(any("session à nommer" in l for l in demarrer(source, cloud)))
+
     def test_la_coupe_de_l_etat_atteint_les_lignes_du_hook_en_dernier_et_dit_ou_les_lire(self):
         """Quarante échecs des outils, chacun de plusieurs Ko : la coupe de
         l'état retire d'abord ce qui se relit ailleurs (les commits, le
@@ -440,9 +466,9 @@ class Demarrage(unittest.TestCase):
         self.assertFalse(any(l.startswith(("backlog  :", "  prêt :")) for l in lignes))
         self.assertIn(" : l'état dérivé, ", lignes[-1])
         court = etat.calculer(self.projet(), contenus=False)
-        alerte = ("!! le budget de memory/active.md (1600 octets, public et privé ensemble) dépasse la part du "
-                  "chantier actif dans la sortie du démarrage (660 octets, en-têtes déduits) : à son budget, il y "
-                  "serait coupé à chaque session ; le baisser à 660 au plus")
+        alerte = ("!! le budget de memory/active.md (1600 octets) dépasse la part du "
+                  "chantier actif dans la sortie du démarrage (694 octets, en-tête déduit) : à son budget, il y "
+                  "serait coupé à chaque session ; le baisser à 694 au plus")
         self.assertTrue(etat.alerte_budget_actif(self.projet())[0].startswith(alerte))
         self.assertIn(alerte, court)
         self.assertEqual(etat.alerte_budget_actif(self.projet(9500)), [])
@@ -491,22 +517,17 @@ class Demarrage(unittest.TestCase):
             self.assertEqual(projet.borne_demarrage(), config.BORNE_DEMARRAGE)
 
     def test_le_chantier_actif_dans_son_budget_n_est_jamais_coupe_quoi_que_pesent_les_autres(self):
-        """Public et privé, deux parties d'un même groupe : le budget du
-        chantier actif juge leur somme, et leur part la tient, leurs deux
-        en-têtes déduits. À leur budget, ils ne sont jamais coupés, même
-        quand l'état et les faits débordent de la leur et prennent ce que les
-        décisions laissent."""
+        """La part du chantier actif tient son budget, son en-tête déduit : à
+        son budget, il n'est jamais coupé, même quand l'état et les faits
+        débordent de la leur et prennent ce que les décisions laissent."""
         from socle import context as contexte
 
         projet = self.projet()
         permis = etat.budget_actif_permis(projet)
-        self.assertEqual(permis, 1710 - len("\n--- memory/active.md ---\n") - len("\n--- memory/private/active.md ---\n"))
+        self.assertEqual(permis, 1710 - len("\n--- memory/active.md ---\n"))
         for nom in ("guardrails.toml", "guardrails.en.toml"):
             gf = tomllib.loads((MOTEUR / "socle/templates" / nom).read_text(encoding="utf-8"))
             self.assertLessEqual(gf["budgets"]["memory/active.md"]["max_bytes"], permis, nom)
-        politique = self.racine / ".socle/policy.toml"
-        politique.write_text(politique.read_text() + '\n[private]\nmode = "chiffre"\n')
-        (self.racine / "memory/private").mkdir()
         self.faits(80)
         for n in range(2, 8):
             self.demande(n)
@@ -514,32 +535,16 @@ class Demarrage(unittest.TestCase):
                                         for n in range(4)])
         budget = projet.budget_octets("memory/active.md")
         self.assertEqual(budget, 1600)
-        for public, prive in ((budget, 0), (budget // 3, budget - budget // 3), (budget, budget)):
-            with self.subTest(public=public, prive=prive):
-                (self.racine / "memory/active.md").write_text(chantier_actif("publique", public))
-                (self.racine / "memory/private/active.md").unlink(missing_ok=True)
-                if prive:
-                    (self.racine / "memory/private/active.md").write_text(chantier_actif("privee", prive))
-                projet = self.projet()
-                rapport = contexte.executer(contexte.Contexte(projet, etage="git"), ["memoire.budgets"])
-                if public + prive > budget:
-                    self.assertFalse(rapport.reussi)
-                    self.assertIn(f"{public} + {prive} octets pour le chantier actif public et privé, qui partagent "
-                                  f"une part de la sortie du démarrage, pour un budget de {budget} à eux deux",
-                                  rapport.texte())
-                    continue
-                self.assertTrue(rapport.reussi, rapport.texte())
-                lignes = self.sortie().splitlines()
-                self.assertLessEqual(octets("\n".join(lignes)), 9500)
-                self.assertIn(" : l'état dérivé, ", lignes[-1])
-                self.assertIn(" ; les faits, ", lignes[-1])
-                self.assertNotIn("le chantier actif", lignes[-1])
-                self.assertEqual(entre(lignes, "--- memory/active.md ---", "--- memory/private/active.md" if prive
-                                       else "--- memory/canonical.md")[2:],
-                                 chantier_actif("publique", public).rstrip().splitlines())
-                if prive:
-                    self.assertEqual(entre(lignes, "--- memory/private/active.md ---", "--- memory/canonical.md")[2:],
-                                     chantier_actif("privee", prive).rstrip().splitlines())
+        (self.racine / "memory/active.md").write_text(chantier_actif("publique", budget))
+        rapport = contexte.executer(contexte.Contexte(self.projet(), etage="git"), ["memoire.budgets"])
+        self.assertTrue(rapport.reussi, rapport.texte())
+        lignes = self.sortie().splitlines()
+        self.assertLessEqual(octets("\n".join(lignes)), 9500)
+        self.assertIn(" : l'état dérivé, ", lignes[-1])
+        self.assertIn(" ; les faits, ", lignes[-1])
+        self.assertNotIn("le chantier actif", lignes[-1])
+        self.assertEqual(entre(lignes, "--- memory/active.md ---", "--- memory/canonical.md")[2:],
+                         chantier_actif("publique", budget).rstrip().splitlines())
 
     def test_une_mise_a_jour_signale_un_budget_du_chantier_actif_au_dela_de_sa_part(self):
         """Un projet installé avant gardait 6 000 octets pour son chantier
@@ -549,11 +554,11 @@ class Demarrage(unittest.TestCase):
                                              '"memory/active.md" = { max_bytes = 6000 }'))
         with contextlib.redirect_stdout(io.StringIO()) as flux:
             installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
-        self.assertIn("!! le budget de memory/active.md (6000 octets, public et privé ensemble) dépasse la part du "
-                      "chantier actif dans la sortie du démarrage (1650 octets, en-têtes déduits) : à son budget, il y "
-                      "serait coupé à chaque session ; le baisser à 1650 au plus", flux.getvalue())
+        self.assertIn("!! le budget de memory/active.md (6000 octets) dépasse la part du "
+                      "chantier actif dans la sortie du démarrage (1684 octets, en-tête déduit) : à son budget, il y "
+                      "serait coupé à chaque session ; le baisser à 1684 au plus", flux.getvalue())
         self.assertIn("max_bytes = 6000", gf.read_text())
-        gf.write_text(gf.read_text().replace("max_bytes = 6000", "max_bytes = 1650"))
+        gf.write_text(gf.read_text().replace("max_bytes = 6000", "max_bytes = 1684"))
         self.assertEqual(installeur.alerte_chantier_actif(self.racine), [])
 
     def test_une_couche_que_son_entree_suivante_ferait_deborder_se_dit_avec_sa_voie(self):
@@ -615,16 +620,6 @@ class Demarrage(unittest.TestCase):
         self.assertTrue(lignes()[1].endswith(
             " : ranger ses 2 consigne(s) levée(s) dans le journal (`python3 .socle/socle archive`), ou demander à "
             "l'humain un budget plus grand, par une demande : relever un budget assouplit un garde-fou"))
-        # La zone privée, en mode compagnon, sous le budget de la publique ;
-        # chiffrée, rien.
-        prive = self.racine / "memory/private/canonical.md"
-        (prive.parent / ".git").mkdir(parents=True, exist_ok=True)
-        prive.write_text((self.racine / "memory/canonical.md").read_text().replace("zone=publique", "zone=privee")
-                         + "\n\n")
-        self.assertEqual([l.split(" : ")[0] for l in lignes()],
-                         ["!! memory/canonical.md", "!! memory/private/canonical.md", "!! memory/directives.md"])
-        prive.write_text("AGE-ENCRYPTED-FILE\n")
-        self.assertEqual(len(lignes()), 2)
         # Une couche vide s'estime à 600 octets.
         (self.racine / "memory/canonical.md").write_text("<!-- socle: couche=canonique zone=publique -->\n# Faits\n")
         budget("memory/canonical.md", taille("memory/canonical.md") + etat.ENTREE_SANS_MESURE - 1)
@@ -700,7 +695,7 @@ class TestBorner(unittest.TestCase):
         self.assertEqual(len([l for l in res if l.startswith("etat")]), 5)
 
     def test_un_groupe_a_deux_parties_coupe_la_seconde_d_abord(self):
-        """Le chantier actif public et privé : la seconde partie perd ses
+        """Deux parties d'un même groupe : la seconde partie perd ses
         lignes, puis son en-tête avec la dernière, avant que la première ne
         perde les siennes, et ce qu'un autre groupe libère lui revient dans
         l'ordre inverse ; la ligne de coupe ne dit que les parties coupées."""

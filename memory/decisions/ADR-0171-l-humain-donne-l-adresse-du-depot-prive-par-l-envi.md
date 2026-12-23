@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0171 — L'humain donne l'adresse du dépôt privé par l'environnement ou la politique, et le démarrage d'une session le clone au verrou quand il manque
 
-> statut : acceptée · date : 2026-12-23 · source : B-0513@b97ad735, T-0369@63aef30e, ADR-0013@79585ee1, ADR-0105@6b94444a · lu : decisions@363e641f
+> statut : remplacée · date : 2026-12-23 · source : B-0513@b97ad735, T-0369@63aef30e, ADR-0013@79585ee1, ADR-0105@6b94444a · lu : decisions@363e641f · remplacée-par : ADR-0178
 
 ## Contexte
 

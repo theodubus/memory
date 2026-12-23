@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0517 — La CI ne lit la mémoire privée qu'avec une clé de déploiement, qui demande un ordinateur : un jeton de GitHub en second choix
 
-> statut : bloqué · origine : J-2026-12-23-K · lu : backlog@bb711f2b
+> statut : abandonné · origine : J-2026-12-23-K · lu : backlog@bb711f2b · ref : D-0369
 
 **Attend le premier usage de la mémoire privée par Alarme**, sur la réponse de Théo (D-0362).
 
@@ -17,6 +17,9 @@ Ne retient pas la 0.3.3 : pour Alarme, Théo prend l'ordinateur.
 seule, sa durée la plus longue, et ce que dit la CI quand il a expiré, qui doit nommer le
 geste au lieu d'un clone impossible. Le journal de la CI est public : ni l'adresse ni le
 jeton n'y paraissent.
+
+**Sans objet depuis L-0118** (ADR-0178) : la CI ne lit plus aucun dépôt privé, le second dépôt étant retiré du
+socle.
 
 ## Satisfait quand
 

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0170 — Le hook avant push refuse un push public tant que le commit privé que désigne son verrou n'est pas sur le dépôt privé distant
 
-> statut : acceptée · date : 2026-12-23 · source : B-0513@b97ad735, T-0368@be6f919d, ADR-0013@79585ee1, D-0356@35c1faea · lu : decisions@363e641f
+> statut : remplacée · date : 2026-12-23 · source : B-0513@b97ad735, T-0368@be6f919d, ADR-0013@79585ee1, D-0356@35c1faea · lu : decisions@363e641f · remplacée-par : ADR-0178
 
 ## Contexte
 

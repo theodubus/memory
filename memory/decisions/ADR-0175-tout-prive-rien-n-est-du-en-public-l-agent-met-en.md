@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0175 — Tout privé, rien de la mémoire n'est dû en public ; un lot privé se relit avec ses entrées ; l'agent met tout en place, sauf la clé
 
-> statut : acceptée · date : 2026-12-23 · source : B-0515@78bd9dec, D-0360@c1b6a2b8, J-2026-12-23-N@d7f27fa3 · lu : decisions@bbed2e83
+> statut : remplacée · date : 2026-12-23 · source : B-0515@78bd9dec, D-0360@c1b6a2b8, J-2026-12-23-N@d7f27fa3 · lu : decisions@bbed2e83 · remplacée-par : ADR-0178
 
 ## Contexte
 

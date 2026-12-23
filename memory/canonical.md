@@ -18,14 +18,13 @@ s'analyse en syntaxe 3.11.
 
 ## F-0002 — Chaque défaut injecté du cadrage est attrapé par le contrôle prévu
 
-> statut : mesuré · preuve : fichier:tests/test_autotest.py, J-2026-10-10-Y · date : 2026-10-10
+> statut : mesuré · preuve : fichier:tests/test_autotest.py, J-2026-10-10-Y, J-2026-12-23-AK · date : 2026-12-23
 
 `python3 .socle/socle selftest` injecte les défauts du tableau du cadrage,
 et d'autres, dans des projets jetables, par les vrais points d'entrée (hooks
 de l'agent, hook git, commande de CI). Chacun est attrapé par le contrôle
 attendu ; les témoins sains passent. « Mémoire privée non accessible »,
-déclaré non couvert jusqu'au jalon 7, l'est désormais, dans les deux modes
-de mémoire privée.
+couvert à partir du jalon 7, est parti avec la mémoire privée (ADR-0178).
 
 ## F-0003 — Les hooks d'un `.claude/settings.json` écrit en cours de session sont chargés dès l'appel d'outil suivant
 

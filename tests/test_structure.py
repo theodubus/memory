@@ -18,7 +18,7 @@ from socle import (checks_memory as controles_memoire, cli, config, context as c
                    selftest as autotest)
 from socle.report import Rapport
 from tests import depots_modeles
-from tests.test_bascule import MOTEUR, git
+from tests.projet_d_essai import MOTEUR, git
 
 JOURNAL = "J-2026-11-16-A"
 

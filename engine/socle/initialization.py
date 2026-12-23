@@ -13,7 +13,6 @@ source est « supposé ».
 
 from __future__ import annotations
 
-import posixpath
 import re
 import shutil
 from dataclasses import dataclass
@@ -38,15 +37,12 @@ class Question:
     effet: str  # ce que le défaut change
 
 
-def archiver_cadrage(racine: Path, document: Path, prive: bool = False) -> tuple[str, str]:
+def archiver_cadrage(racine: Path, document: Path) -> tuple[str, str]:
     """Le document, copié tel quel dans les archives de la mémoire, et son
     empreinte. Son nom perd ses espaces (une référence `fichier:` n'en a pas) ;
     un document différent du même nom prend un suffixe au lieu d'écraser
-    l'archive, et le même document se retrouve tel quel. Avec
-    une mémoire privée, il s'archive dans sa zone : c'est de lui que viennent
-    les termes privés."""
-    ch = config.FORMAT_ACTUEL
-    dossier = racine / (ch.dans_prive(ch.archives) if prive else ch.archives)
+    l'archive, et le même document se retrouve tel quel."""
+    dossier = racine / config.FORMAT_ACTUEL.archives
     dossier.mkdir(parents=True, exist_ok=True)
     nom = re.sub(r"\s+", "-", document.name.strip())
     base, ext = (nom.rsplit(".", 1)[0], "." + nom.rsplit(".", 1)[1]) if "." in nom else (nom, "")
@@ -214,9 +210,6 @@ def questions_de_depart(projet: config.Projet, cadrage: str | None, depot: bool)
                           trad("celui de l'adaptateur posé à l'installation"),
                           trad("l'adaptateur décide comment le socle lance les tests ; le changer demande ton "
                                "accord")))
-    q.append(Question(trad("Une partie de la mémoire doit-elle rester privée ?"),
-                      trad("non : toute la mémoire est publique"),
-                      trad("une mémoire privée se pose par l'installeur, en dépôt privé à côté ou chiffrée")))
     q.append(Question(trad("La politique d'autonomie par défaut (les huit points du cadrage) te convient-elle ?"),
                       trad("oui, telle quelle"),
                       trad("la politique dit ce que l'agent décide seul et ce qu'il te demande ; toi seul la "
@@ -243,10 +236,7 @@ def detecter(projet: config.Projet) -> bool:
 
 
 def demande_de_depart(projet: config.Projet, ident: str, questions: list[Question], cadrage: str | None,
-                      entrees: str, prive: bool = False) -> str:
-    from socle import requests as demandes
-
-    dossier, lg = demandes.dossier(projet, prive), langue.du_projet(projet)
+                      entrees: str) -> str:
     plafond = int(projet.pol("init_questions_max", defaut=7))
     lignes = []
     for i, q in enumerate(questions, 1):
@@ -256,18 +246,15 @@ def demande_de_depart(projet: config.Projet, ident: str, questions: list[Questio
         cite = trad("- Le document de cadrage, archivé tel quel sous `{cadrage}` : ce que le projet veut, d'où "
                     "l'agent tire les faits « supposés » et le backlog de départ.", cadrage=cadrage)
         lien = trad("- Le document de cadrage : [{nom}]({lien}).", nom=Path(cadrage).name,
-                    lien=posixpath.relpath(cadrage, dossier))
+                    lien=f"../{Path(cadrage).relative_to(projet.chemins.memoire)}")
     else:
         cite = trad("- Aucun élément de la mémoire : le projet commence, et ces questions en posent le départ.")
         # Le fichier d'instructions qui existe : l'installeur garde CLAUDE.md
         # quand le projet le lit par son nom.
         instr = config.INSTRUCTIONS if (projet.racine / config.INSTRUCTIONS).is_file() else "CLAUDE.md"
         lien = trad("- Les instructions du projet : [{instr}]({lien}), section de la politique d'autonomie.",
-                    instr=instr, lien=posixpath.relpath(instr, dossier))
-    texte = gabarit("starting-questions.md", lg)
-    if prive:
-        texte = demandes.rendre_privee(texte, lg)
-    return texte.format(
+                    instr=instr, lien=f"../../{instr}")
+    return gabarit("starting-questions.md", langue.du_projet(projet)).format(
         id=ident, date=date.today().isoformat(), nom=projet.racine.name, entrees=entrees, n=len(questions),
         plafond=plafond,
         questions="\n".join(lignes), elements=cite, lien=lien)
@@ -281,7 +268,7 @@ def initialiser(projet: config.Projet, cadrage: Path | None = None, depot: bool 
 
 
 def _initialiser(projet: config.Projet, cadrage: Path | None, depot: bool) -> int:
-    from socle import cli, private as prive, requests as demandes
+    from socle import cli
 
     racine = projet.racine
     if not projet.installe:
@@ -295,78 +282,56 @@ def _initialiser(projet: config.Projet, cadrage: Path | None, depot: bool) -> in
         or trad("rien du tout")
     sortie = [trad("initialisation depuis {entrees}", entrees=entrees)]
 
-    # Ce qu'il écrit suit la politique, couche par couche, comme `socle new`.
-    faits_prives, refus = prive.zone_d_ecriture(projet, "F")
-    questions_privees, refus_des_questions = prive.zone_d_ecriture(projet, "D")
-    if depot and refus or refus_des_questions:
-        print(trad("refus : la mémoire que ce projet garde en privé est indisponible ici ({raison}) ; la mettre en place "
-                   "d'abord", raison=prive.acces(projet).raison))
-        return 2
-
     archive = None
     if cadrage:
-        en_prive = prive.mode(projet) is not None
-        if en_prive and not prive.acces(projet).disponible:
-            print(trad("refus : avec une mémoire privée, le cadrage s'archive dans sa zone, indisponible ici "
-                       "({raison}) ; la mettre en place d'abord", raison=prive.acces(projet).raison))
-            return 2
-        archive, emp = archiver_cadrage(racine, cadrage, prive=en_prive)
-        journal_prive = en_prive and "journal" in prive.couches_privees(projet)
-        ident = mem.prochain_id("J", prive=journal_prive, date=jour)
-        journal = projet.chemins.dans_prive(projet.chemins.journal) if journal_prive else projet.chemins.journal
-        cli._ajouter(memoire.fichier_journal(racine / journal, jour[:7],
+        archive, emp = archiver_cadrage(racine, cadrage)
+        ident = mem.prochain_id("J", date=jour)
+        cli._ajouter(memoire.fichier_journal(racine / projet.chemins.journal, jour[:7],
                                              projet.budget_octets(f"{projet.chemins.journal}/{jour[:7]}.md"), 2000),
                      trad("\n## {ident} — Document de cadrage archivé tel quel\n\n{meta} · empreinte : {emp}\n\n"
                           "Archivé sans réécriture. Ce qu'il affirme entre dans la mémoire en « supposé », avec ce "
                           "fichier pour source, jusqu'à validation humaine.\n", ident=ident, emp=emp,
                           meta=langue.meta(lg, type="initialisation", ref=langue.ref_fichier(archive, lg))),
-                     langue.entete_fichier("journal", "privee" if journal_prive else "publique", lg))
+                     langue.entete_fichier("journal", "publique", lg))
         sortie.append(trad("document archivé : {archive} ({empreinte}…), journal {ident}", archive=archive,
                            empreinte=emp[:23], ident=ident))
         mem = memoire.Memoire.charger(racine)
 
     if depot:
         faits = auditer_depot(projet)
-        type_, premier = mem.prochain_id("F", prive=faits_prives).split("-")
+        premier = int(mem.prochain_id("F").split("-")[1])
         bloc = ""
         for k, f in enumerate(faits):
-            bloc += (f"\n## {type_}-{int(premier) + k:04d} — {f.titre}\n\n"
+            bloc += (f"\n## F-{premier + k:04d} — {f.titre}\n\n"
                      + langue.meta(lg, "F", statut="mesure", preuve=langue.ref_fichier(f.preuve, lg),
                                    source=trad("audit d'initialisation"), date=jour) + "\n")
         if bloc:
-            ch = projet.chemins
-            cli._ajouter(racine / (ch.dans_prive(ch.canonique) if faits_prives else ch.canonique), bloc,
-                         langue.entete_fichier("canonique", "privee" if faits_prives else "publique", lg))
+            cli._ajouter(racine / projet.chemins.canonique, bloc, langue.entete_fichier("canonique", "publique", lg))
         sortie.append(trad("audit du dépôt en lecture seule : {n} fait(s) mesuré(s), chacun avec son fichier",
                            n=len(faits)))
         mem = memoire.Memoire.charger(racine)
 
     qs = questions_de_depart(projet, archive, depot)
-    ident = mem.prochain_id("D", prive=questions_privees)
-    chemin = racine / demandes.dossier(projet, questions_privees) / (
-        f"{ident}-{'starting-questions' if lg == 'en' else 'questions-de-depart'}.md")
-    outils.ecrire(chemin, demande_de_depart(projet, ident, qs, archive, entrees, questions_privees))
+    ident = mem.prochain_id("D")
+    chemin = racine / projet.chemins.demandes / f"{ident}-{'starting-questions' if lg == 'en' else 'questions-de-depart'}.md"
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(demande_de_depart(projet, ident, qs, archive, entrees), encoding="utf-8")
     sortie.append(trad("questions de départ : {ident}, {n} question(s), chacune avec son défaut", ident=ident,
                        n=len(qs)))
 
     for l in sortie:
         print(f"  - {l}")
     print(trad("\nPour toi :"))
-    # En mode compagnon, ce qui s'est écrit en privé se pousse d'abord.
-    compagnon = prive.mode(projet) == "compagnon" and prive.compagnon_modifie(racine)
-    for i, etape in enumerate(pour_toi(ident, prive.dossier(racine) if compagnon else None), 1):
+    for i, etape in enumerate(pour_toi(ident), 1):
         print(f"  {i}. {etape}")
     print("\n" + gabarit("initialization.md", lg))
     return 0
 
 
-def pour_toi(ident: str, compagnon: str | None = None) -> list[str]:
+def pour_toi(ident: str) -> list[str]:
     """Ce qui revient à l'humain après `init`, avant la part de l'agent,
-    écrite pour lui. `compagnon` : le dépôt privé où `init` a écrit."""
-    return ([
-        trad("commiter puis pousser le dépôt privé : `git -C {dossier} add -A && git -C {dossier} commit -m "
-             "\"Initialiser la mémoire\" && python3 .socle/socle private lock`, qui dit la commande du push",
-             dossier=compagnon)] if compagnon else []) + [
+    écrite pour lui."""
+    return [
         trad('commiter puis pousser : `git add -A && git commit -m "Initialiser la mémoire" && git push` (la '
              "demande {ident} doit être sur GitHub pour que tu puisses la lire)", ident=ident),
         trad("ouvrir l'agent dans le projet : il relit les questions de départ et te les pose dans la "

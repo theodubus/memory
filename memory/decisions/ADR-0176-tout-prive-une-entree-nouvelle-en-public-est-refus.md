@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0176 — Tout privé, une entrée nouvelle en public est refusée ; la mise en place prend son accord dans la conversation, avant de rien changer
 
-> statut : acceptée · date : 2026-12-23 · source : J-2026-12-23-Q@d3a9b9ae, B-0515@78bd9dec, D-0360@c1b6a2b8 · lu : decisions@b7bbd286
+> statut : remplacée · date : 2026-12-23 · source : J-2026-12-23-Q@d3a9b9ae, B-0515@78bd9dec, D-0360@c1b6a2b8 · lu : decisions@b7bbd286 · remplacée-par : ADR-0178
 
 ## Contexte
 

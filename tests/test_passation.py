@@ -612,7 +612,7 @@ class TestLaCouche(unittest.TestCase):
         sans = PASSATION.split("\n", 1)[1]
         self.assertIn("en-tête `<!-- socle: couche=… zone=… -->` absent", self.erreurs(sans))
         prive = PASSATION.replace("zone=publique", "zone=privee")
-        self.assertIn("zone déclarée « privee » dans un emplacement « publique »", self.erreurs(prive))
+        self.assertIn("zone non déclarée (`zone=publique`)", self.erreurs(prive))
 
     def test_ses_champs_illisibles_sont_refuses(self):
         texte = PASSATION.replace("> écrite : 2026-11-24T10:05:00Z · branche : travail · chaîne : 0",
@@ -1948,18 +1948,6 @@ class TestLaPassationProgrammee(Depots):
                              utilisation=fenetres(75, 40))
         self.assertEqual(p.cout, "20 % (L-0007), 6 % (L-0008)")
         self.assertEqual(p.depart, REMISE_5H + timedelta(minutes=5))
-
-    def test_un_lot_prive_ne_se_nomme_pas(self):
-        # Un identifiant privé en clair dans ce fichier public serait une fuite.
-        ident = "P" + "L-0009"
-        prive = (f"<!-- socle: couche=backlog zone=privee -->\n# {ident} — Un lot privé\n\n> statut : fait · "
-                 "origine : fichier:app.py · ref : fichier:app.py · utilisation-début : 10 %, 20 % · "
-                 "utilisation-fin : 30 %, 24 %\n\nPour l'essai.\n")
-        ecrire(self.partante, f"memory/private/backlog/closed/{ident}-un-lot-prive.md", prive)
-        p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
-                             utilisation=fenetres(26, 40))
-        self.assertEqual(p.cout, "20 % (lot privé), 4 % (lot privé)")
-        self.assertNotIn(ident, self.texte())
 
     def test_la_commande_la_calcule_et_check_l_imprime(self):
         code, sortie, erreur = self.lancer(self.partante, "write", "--scheduled")

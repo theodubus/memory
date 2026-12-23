@@ -55,12 +55,6 @@ IRREVERSIBLES_OUTILS = [
 # Les réglages de Claude Code commandent ses hooks : un réglage local peut
 # les couper tous. Seul l'humain les modifie, où qu'ils soient.
 REGLAGES_AGENT = re.compile(r"(^|/)\.claude/settings(\.local)?\.json$")
-# Ce qui part hors du dépôt par le shell : un message de commit, un tag, une
-# pull request ou un commentaire par `gh`. Ce qui vise le dépôt privé n'est
-# pas une publication.
-GH_PUBLIE = re.compile(r"\bgh\s+(?:pr|issue|release|api)\b")
-PUBLIE_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|tag)\b|" + GH_PUBLIE.pattern)
-PUSH_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?push\b")
 
 
 def tracer(racine: Path, evenement: str, session: str = "", source: str = ""):
@@ -164,18 +158,17 @@ def installer_hooks_git(racine: Path) -> bool:
 
 
 def session_start(projet: config.Projet, entree: dict) -> int:
-    from socle import state as etat
+    from socle import sessions, state as etat
 
     tracer(projet.racine, "SessionStart", entree.get("session_id", ""), entree.get("source", ""))
     git_ok = installer_hooks_git(projet.racine)
     # Ses lignes entrent dans l'état, en tête avec les autres lignes d'action :
     # toute la sortie du hook tient sous la borne du démarrage (ADR-0071).
     # Gardées, `socle state --short` les redit, où la ligne de coupe renvoie.
-    # L'historique, la mémoire privée, puis les outils, sous un seul délai :
-    # les outils ont ce que les autres leur laissent (ADR-0105).
+    # L'historique, puis les outils, sous un seul délai : les outils ont ce
+    # que l'historique leur laisse (ADR-0105).
     fin = time.monotonic() + DELAI_DEMARRAGE
-    supplement = completer_historique(projet.racine, fin)
-    supplement += prive.recuperer_au_demarrage(projet, min(prive.DELAI_DU_CLONE, fin - time.monotonic()))
+    supplement = sessions.a_nommer(entree.get("source", "")) + completer_historique(projet.racine, fin)
     supplement += installer_outils(projet, fin)
     if not git_ok and (projet.racine / config.GIT_HOOKS).is_dir():
         supplement.append(trad("\n!! hooks git non branchés : `git config core.hooksPath .socle/git-hooks`"))
@@ -192,8 +185,7 @@ SESSION_CLOUD = "CLAUDE_CODE_REMOTE"
 # 300 secondes) en laissant à l'état ses trente secondes (ADR-0105).
 DELAI_DEMARRAGE = 270
 # L'historique en prend au plus cette part, son arrêt en plus ; les outils
-# ont le reste, au moins 140 secondes, moins le clone de la mémoire privée
-# quand il manque (`private.DELAI_DU_CLONE`).
+# ont le reste, au moins 140 secondes.
 DELAI_HISTORIQUE = 120
 # Après un échec dans le même conteneur, l'historique ne se retente que sous
 # ce délai, son arrêt en plus : un fetch qui pend ne repaie pas ses 120
@@ -442,23 +434,21 @@ def references_refusees(projet: config.Projet, rel: str, avant: str | None,
     # donne pas la bonne empreinte : elle s'obtient en relisant.
     base = outils.base_de_travail(projet.racine)
     commits = outils.git(projet.racine, "rev-list", "--reverse", f"{base}..HEAD", check=False).split() if base else []
-    mem_base, privee_lue = prive.memoire_entiere(projet, base) if base else (None, True)
-    plage = lp.Plage(projet.racine, mem_base, mem, commits, privee_lue)
+    plage = lp.Plage(projet.racine, memoire.Memoire.charger(projet.racine, base) if base else None, mem, commits)
     # Un ancien numéro (ADR-0083) se résout : son empreinte se juge contre
     # l'entrée qui le porte désormais.
     anciens = mem.anciens()
     for ident, h, ligne in memoire.citations(apres):
         soi = lp.entree_englobante(mem, rel, ligne)
         if (ident in defs or ident in anciens) and not lp.deja_citee(soi, f"{ident}@{h}", mem_avant, avant or "") \
-                and not lp.entree_lue(plage, rel, soi, ident, h) \
-                and (plage.privee_lue or not memoire.est_prive(rel)):
+                and not lp.entree_lue(plage, rel, soi, ident, h):
             fautes.append(trad("`{ident}@{h}` (ligne {ligne}) n'est pas l'empreinte de la version actuelle de "
                                "{ident} : la relire, `python3 .socle/socle show {ident}`",
                                ident=ident, h=h, ligne=ligne))
     for index, h, ligne in memoire.citations_index(apres):
         soi = lp.entree_englobante(mem, rel, ligne)
         if not lp.deja_citee(soi, f"{index}@{h}", mem_avant, avant or "") \
-                and not lp.index_lu(plage, rel, soi, index, h) and plage.privee_lue:
+                and not lp.index_lu(plage, rel, soi, index, h):
             fautes.append(trad("`{index}@{h}` (ligne {ligne}) n'est l'empreinte d'aucune version récente de "
                                "l'index : le relire, `python3 .socle/socle show --index {index}`",
                                index=index, h=h, ligne=ligne))
@@ -469,7 +459,7 @@ def references_refusees(projet: config.Projet, rel: str, avant: str | None,
     for ident, ligne in memoire.mentions(apres):
         par_ligne.setdefault(ligne, set()).add(ident)
     for ident, ligne in memoire.mentions(apres):
-        if ident in defs or ident.startswith("P"):
+        if ident in defs:
             continue
         if ident in anciens:
             # Un ancien numéro se juge sur les lignes que l'écriture ajoute,
@@ -1816,10 +1806,7 @@ def _jamais_poussee(racine: Path, chemin: str) -> bool:
     """La demande `chemin` n'est dans aucun commit de l'origine, à l'état de
     sa dernière lecture : l'humain n'a pas pu y lire ce qu'elle cite. Faux
     dans le doute : un dépôt sans branche distante connue, où l'humain lit
-    l'arbre de travail, et une demande privée, que l'origine publique ne
-    porte jamais."""
-    if memoire.est_prive(chemin):
-        return False
+    l'arbre de travail."""
     try:
         return bool(outils.git(racine, "for-each-ref", "--count=1", "--format=%(refname)", "refs/remotes").strip()) \
             and not outils.git(racine, "log", "-1", "--format=%H", "--remotes", "--", chemin).strip()
@@ -1971,12 +1958,6 @@ def _change_de_branche(c: commandes.Commande) -> bool:
     return sous == "symbolic-ref" and (len(args) > 1 or commandes.drapeau(options, "d", ("--delete",)))
 
 
-def _autre_depot(c: commandes.Commande, environnement: dict) -> bool:
-    """Une variable (`GIT_DIR`…) désigne-t-elle à cette commande un autre
-    dépôt que celui de son dossier ?"""
-    return any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement))
-
-
 def branche_substituee(depart: str, avant: list[commandes.Commande], c: commandes.Commande,
                        environnement: dict) -> str | None:
     """La branche courante, en quoi se développent les substitutions qui la
@@ -1993,7 +1974,8 @@ def branche_substituee(depart: str, avant: list[commandes.Commande], c: commande
             BRANCHE_COURANTE.search(x or "") for x in c.argv + [v for _, v in c.affectations]):
         return None
     base, i = _git_global(c.argv)
-    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) or _autre_depot(c, environnement):
+    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) \
+            or any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement)):
         return None
     ici = posixpath.normpath(depart)
 
@@ -2073,46 +2055,8 @@ SUPPRESSION_DISTANTE = a_traduire("suppression d'une branche distante ; une bran
                                   "ailleurs se supprime par `python3 .socle/socle prune-branches`")
 
 
-def _depots_ou_pousse(clone: Path, distants: list[str]) -> set[tuple[str, str] | None]:
-    """Les dépôts où poussent ces dépôts distants d'un clone ; `None` parmi
-    eux pour une adresse qui ne se lit pas."""
-    return {_proprietaire_et_depot(url.strip()) for nom in distants for url in
-            outils.git(clone, "remote", "get-url", "--push", "--all", nom, check=False).splitlines() or [""]}
-
-
-def pousse_au_prive(racine: Path, c: commandes.Commande, argv: list[str], depart: str,
-                    environnement: dict | None = None) -> bool:
-    """Ce `git push`, d'argv développé `argv`, part-il du clone du dépôt privé
-    de la mémoire vers un dépôt distant de ce clone, qui n'est pas celui du
-    dépôt public ? L'agent y pousse seul la branche principale (D-0358).
-    `depart` : le dossier où part la commande. Une forme qui désigne un autre
-    dépôt que par `-C` ou `cd` (`--git-dir`, `-c`, `GIT_DIR`, une adresse à
-    la place d'un nom, `--repo`) se juge comme un push public."""
-    clone = prive.depot_compagnon(racine)
-    base, i = _git_global(argv)
-    if clone is None or any(x != "-C" for x in argv[1:i:2]) or _autre_depot(c, environnement or {}):
-        return False
-    lieu = posixpath.join(c.lieu or posixpath.join(depart, c.dossier), base)
-    if commandes.INCONNU in lieu:
-        return False
-    haut = outils.git(racine, "-C", posixpath.join(depart, lieu), "rev-parse", "--show-toplevel", check=False).strip()
-    if not haut or os.path.realpath(haut) != os.path.realpath(clone):
-        return False
-    options, args = commandes.options_et_arguments(argv[i + 1:])
-    distants = outils.git(clone, "remote", check=False).split()
-    vises = args[:1] or distants
-    if not vises or any(o.startswith("--repo") for o in options) or not set(vises) <= set(distants):
-        return False
-    depots = _depots_ou_pousse(clone, vises)
-    return None not in depots and not depots & _depots_ou_pousse(
-        racine, outils.git(racine, "remote", check=False).split())
-
-
-def _git_irreversible(racine: Path, argv: list[str], au_prive: bool = False) -> str | None:
-    """L'action irréversible ou externe d'un `git`, sur son argv développé.
-    `au_prive` (`pousse_au_prive`) : aucune branche du dépôt privé de la
-    mémoire n'est réservée à l'humain ; forcer, supprimer ou tout pousser y
-    reste refusé (D-0358)."""
+def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
+    """L'action irréversible ou externe d'un `git`, sur son argv développé."""
     sous, reste = commandes.git_sous_commande(argv)
     options, args = commandes.options_et_arguments(reste)
     if sous == "push":
@@ -2127,8 +2071,6 @@ def _git_irreversible(racine: Path, argv: list[str], au_prive: bool = False) -> 
             return trad("push forcé (+)")
         if any(r.startswith(":") for r in refs):
             return trad(SUPPRESSION_DISTANTE)
-        if au_prive:
-            return None
         cibles = [r.split(":", 1)[-1].removeprefix("refs/heads/") for r in refs] or \
             [outils.git(racine, "rev-parse", "--abbrev-ref", "HEAD", check=False).strip()]
         protegee = next((x for x in cibles if x in _branches_protegees(racine)), None)
@@ -2146,21 +2088,17 @@ def _git_irreversible(racine: Path, argv: list[str], au_prive: bool = False) -> 
 
 
 def irreversible(racine: Path, c: commandes.Commande, environnement: dict | None = None,
-                 branche: str | None = None, depart: str | None = None) -> str | None:
+                 branche: str | None = None) -> str | None:
     """L'action irréversible ou externe qu'une commande simple lance
     (politique, point 4), dite en clair ; `None` sinon. Un `git` se juge sur
     son argv développé avec les variables connues (`environnement`, celles
     du shell de l'agent) : `F=--force; git push $F …` est un push forcé
     (B-0254), sous ses deux formes ; avec `branche` (`branche_substituee`),
-    `$(git branch --show-current)` y vaut la branche courante (ADR-0097).
-    `depart`, le dossier où part la commande, n'est donné qu'en mode
-    compagnon : le push du dépôt privé s'y reconnaît (`pousse_au_prive`)."""
+    `$(git branch --show-current)` y vaut la branche courante (ADR-0097)."""
     nom, argv = c.programme, c.argv
     if nom == "git":
         argvs = _argvs_developpes(_avec_la_branche(c, branche), environnement, racine)
-        return next(filter(None, (
-            _git_irreversible(racine, a, depart is not None and commandes.git_sous_commande(a)[0] == "push"
-                              and pousse_au_prive(racine, c, a, depart, environnement)) for a in argvs)), None)
+        return next(filter(None, (_git_irreversible(racine, a) for a in argvs)), None)
     if nom in ("npm", "cargo", "poetry", "uv", "pnpm", "yarn") and "publish" in argv[1:3]:
         return f"{nom} publish"
     if (nom, argv[1:2]) in (("twine", ["upload"]), ("gem", ["push"])):
@@ -2249,15 +2187,11 @@ def _gh_api(argv: list[str]) -> tuple[str, list[str], list[str], bool]:
     return methode, args, champs, entree
 
 
-def _proprietaire_et_depot(url: str) -> tuple[str, str] | None:
-    """Le propriétaire et le dépôt d'une adresse git, en minuscules."""
-    m = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
-    return (m.group(1).lower(), m.group(2).lower()) if m else None
-
-
 def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
     """Le propriétaire et le dépôt de l'origine du clone, en minuscules."""
-    return _proprietaire_et_depot(outils.git(racine, "remote", "get-url", "origin", check=False).strip())
+    url = outils.git(racine, "remote", "get-url", "origin", check=False).strip()
+    m = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    return (m.group(1).lower(), m.group(2).lower()) if m else None
 
 
 def _depot_etranger(racine: Path, chemin: re.Match) -> str:
@@ -2451,15 +2385,13 @@ def arguments_socle(c: commandes.Commande) -> list[str] | None:
 
 
 def commande_humaine(c: commandes.Commande) -> tuple[str, list[str]] | None:
-    """Une commande du socle réservée à l'humain (`answer`, `approve`,
-    `reviewed`, `private install`), quel que soit le chemin du lanceur (entre
+    """Une commande du socle réservée à l'humain (`answer`, `decision`,
+    `approve`), quel que soit le chemin du lanceur (entre
     guillemets, après un `cd`) : son nom et ses arguments ; `None` sinon."""
     reste = arguments_socle(c)
     if reste is None:
         return None
-    if reste[:2] == ["private", "install"]:
-        return "private install", reste
-    if reste and reste[0] in ("answer", "decision", "approve", "reviewed"):
+    if reste and reste[0] in ("answer", "decision", "approve"):
         return reste[0], reste
     return None
 
@@ -2551,8 +2483,7 @@ def installeur_hors_mode(projet: config.Projet, c: commandes.Commande,
     return (str(cible), demande, attendu) if demande != attendu else None
 
 
-COMMANDES_HUMAINES = _Repere(("answer", "decision", "approve", "reviewed"))
-INSTALLER_PRIVE = _Repere(("private install",))
+COMMANDES_HUMAINES = _Repere(("answer", "decision", "approve"))
 
 
 def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str | None:
@@ -2581,8 +2512,7 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
         # `$(git branch --show-current)` d'un push : la branche courante,
         # quand rien ne la change avant lui (B-0254, ADR-0097).
         branche = branche_substituee(depart_de(racine, cwd), simples[:k], c, environnement)
-        action = irreversible(racine, c, environnement, branche,
-                              depart_de(racine, cwd) if prive.mode(projet) == "compagnon" else None)
+        action = irreversible(racine, c, environnement, branche)
         # Sous une politique qui la permet, la fusion de sa pull request par
         # `gh api`, à ses conditions (ADR-0126).
         fusion = fusion_par_l_api(projet, c) if action else None
@@ -2646,10 +2576,6 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
                         "dépôt. Changer de mode revient à l'humain.",
                         cible=hors_mode[0], demande=hors_mode[1], attendu=hors_mode[2])
         h = commande_humaine(c)
-        if h and h[0] == "private install":
-            return trad("`socle private install` est réservé à l'humain : il pousse vers le dépôt privé "
-                        "et crée une clé de déploiement (politique, point 4). L'agent met en place tout le reste "
-                        "par `socle private setup`, qui dit les gestes de la clé à donner à l'humain.")
         if h and h[0] == "approve":
             return trad("`socle approve` est réservé à l'humain : il valide ses propres changements "
                         "protégés.")
@@ -2659,18 +2585,14 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
             if h else True
         # L'aide seule (`socle answer --help`) ne répond à rien (B-0184) ;
         # glissée parmi d'autres arguments, elle ne fait rien passer.
-        if h and h[0] in ("answer", "decision", "reviewed") and h[1][1:] in (["--help"], ["-h"]):
+        if h and h[0] in ("answer", "decision") and h[1][1:] in (["--help"], ["-h"]):
             relais = True
         if not relais:
             return trad("l'agent ne répond jamais à la place de l'humain. Il ne peut que relayer une "
                         "réponse donnée dans la conversation : `socle answer D-NNNN <réponse> --relayed "
-                        "--by <nom> --quote-file <texte exact>`, `socle decision "
+                        "--by <nom> --quote-file <texte exact>`, ou `socle decision "
                         "\"<question>\" <réponse> --relayed --by <nom> --quote-file <texte exact>` pour une "
-                        "décision prise en séance, ou `socle reviewed --relayed --by <nom> "
-                        "--quote-file <texte exact>` pour une relecture avant publication.")
-    faute = _fuite_bash(projet, cmd, cwd)
-    if faute:
-        return faute
+                        "décision prise en séance.")
     depart = depart_de(racine, cwd)
     # Chaque chemin écrit, développé comme le shell le ferait (B-0171),
     # depuis le dossier courant de l'agent (B-0205), dans le délai.
@@ -2945,119 +2867,30 @@ def _raison_avant_outil(projet: config.Projet, entree: dict, autre: config.Proje
 
 
 # --------------------------------------------------------------------------
-# Fuites de la mémoire privée : le hook de l'agent voit, avant
-# qu'elles partent, les écritures et les publications que ni les hooks git ni
-# la CI ne voient à temps (une description de pull request, un commentaire).
+# Les termes privés : le hook refuse, à l'écriture, celui qui entrerait dans
+# un fichier qui peut devenir public. `prive.fuites` le voit ensuite.
 # --------------------------------------------------------------------------
 
 
-def _vers_le_prive(racine: Path, cmd: str, cwd: str | None = None) -> bool:
-    """La commande vise-t-elle le dépôt privé de la mémoire : elle y va, ou
-    part de lui (`cwd`) sans en sortir ? Aucun `git` n'y est une publication ;
-    `gh`, lui, écrit sur GitHub, où qu'il parte."""
-    if GH_PUBLIE.search(cmd) and any(c.programme == "gh" for c in commandes.analyser(cmd)):
-        return False
-    if re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd):
-        return True
-    clone = prive.depot_compagnon(racine)
-    return clone is not None and Path(os.path.realpath(depart_de(racine, cwd))).is_relative_to(clone.resolve()) \
-        and not re.search(r"-C|\b(?:cd|pushd|popd)\b|--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE", cmd)
-
-
 def _fuites_dans(projet: config.Projet, texte: str) -> str | None:
-    t = prive.termes(projet)
-    trouve = prive.fuites(texte, t.liste)
+    trouve = prive.fuites(texte, prive.termes(projet.racine))
     if not trouve:
         return None
-    return trad("fuite de la mémoire privée : {termes}. Une écriture publique ne cite ni identifiant privé ni "
-                "terme de la liste privée : reformuler sans eux (politique, mémoire privée ; le skill "
-                "`socle-private-memory`).",
-                termes=", ".join(trouve[:5]))
-
-
-# Les options qui publient le contenu d'un fichier (corps d'une pull request,
-# notes d'une version, message de commit) : il part comme s'il était écrit
-# dans la commande.
-OPTIONS_FICHIER = {"--body-file", "--notes-file", "--file", "-F", "--field", "-f", "--raw-field"}
-
-
-def textes_publies(racine: Path, simples: list, cwd: str | None = None) -> list[str]:
-    """Ce que les commandes `git` et `gh` publient depuis un fichier :
-    `--body-file x`, `-F x`, et `gh api -F champ=@x`. Un chemin relatif se
-    lit depuis le dossier courant de l'agent (`cwd`) s'il est connu, sinon
-    depuis la racine, et après les `cd` de la commande (B-0205)."""
-    depart = Path(depart_de(racine, cwd))
-    res = []
-    for c in simples:
-        if c.programme not in ("git", "gh"):
-            continue
-        api = c.programme == "gh" and c.argv[1:2] == ["api"]
-        for i, x in enumerate(c.argv[1:], 1):
-            nom, egal, valeur = x.partition("=") if x.startswith("--") else (x, "", "")
-            if nom not in OPTIONS_FICHIER:
-                continue
-            if not egal:
-                valeur = c.argv[i + 1] if i + 1 < len(c.argv) else ""
-            if api or nom in ("--field", "-f", "--raw-field"):
-                if "=@" not in valeur:
-                    continue  # un champ écrit dans la commande, déjà lu avec elle
-                valeur = valeur.split("=@", 1)[1]
-            if valeur in ("", "-"):
-                continue
-            chemin = Path(os.path.expanduser(c.chemin(valeur)))
-            try:
-                res.append((chemin if chemin.is_absolute() else depart / chemin).read_text(
-                    encoding="utf-8", errors="replace")[:1_000_000])
-            except OSError:
-                continue
-    return res
-
-
-def _noms_publies(racine: Path, simples: list) -> list[str]:
-    """Les noms de branche qu'une commande crée ou pousse : publiés eux
-    aussi."""
-    res = []
-    for c in simples:
-        if c.programme != "git":
-            continue
-        sous, reste = commandes.git_sous_commande(c.argv)
-        if sous in ("push", "checkout", "switch", "branch"):
-            res += commandes.options_et_arguments(reste)[1]
-        if sous == "push":
-            res.append(outils.git(racine, "rev-parse", "--abbrev-ref", "HEAD", check=False).strip())
-    return res
-
-
-def _fuite_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str | None:
-    if prive.mode(projet) is None or _vers_le_prive(projet.racine, cmd, cwd):
-        return None
-    if PUSH_BASH.search(cmd):
-        tete = outils.git(projet.racine, "rev-parse", "HEAD", check=False).strip()
-        refus = prive.publication_refusee(projet, [tete])
-        if refus:
-            return refus
-    simples = commandes.analyser(cmd)
-    publie = _noms_publies(projet.racine, simples)
-    if PUBLIE_BASH.search(cmd):
-        publie += [cmd] + textes_publies(projet.racine, simples, cwd)
-    return _fuites_dans(projet, "\n".join(publie)) if publie else None
+    return trad("fuite dans un fichier qui peut devenir public : {termes} (`{chemin}`). Reformuler sans eux.",
+                termes=", ".join(trouve[:5]), chemin=projet.chemins.termes)
 
 
 def _fuite_outil(projet: config.Projet, outil: str, args: dict) -> str | None:
-    if prive.mode(projet) is None:
-        return None
-    if outil.startswith("mcp__"):
-        return _fuites_dans(projet, json.dumps(args, ensure_ascii=False))
     if outil in OUTILS_ECRITURE:
         rel = _relatif(projet.racine, args.get("file_path") or args.get("notebook_path") or "")
-        if not rel or prive.est_prive(rel):
+        if not rel or not prive.peut_partir(rel) or not prive.termes(projet.racine):
             return None
         avant, apres = contenu_apres(projet.racine, outil, args, rel)
         if apres is None:
             return None
         # Seul ce qui s'ajoute compte : une fuite plus ancienne ne bloque pas
         # chaque écriture suivante du même fichier. Le nom d'un fichier
-        # nouveau est publié comme son contenu.
+        # nouveau part avec son contenu.
         anciennes = set((avant or "").splitlines())
         ajout = "\n".join(l for l in apres.splitlines() if l not in anciennes)
         return _fuites_dans(projet, (rel + "\n" if avant is None else "") + ajout)
@@ -3942,7 +3775,8 @@ def git_prepare_commit_msg(projet: config.Projet, fichier: str, source: str = ""
     `Socle-Hooks-Since-Commit`. Un commit d'agent que le hook avant commit
     n'a pas jugé (`git revert`, `git cherry-pick`, `git merge`) se juge ici
     comme il l'aurait jugé, puis, sauf celui de `git merge`, que git fait
-    suivre de commit-msg, son message comme le juge commit-msg (ADR-0121) ;
+    suivre de commit-msg, son message avec les avertissements de commit-msg
+    (ADR-0121) ;
     pas un commit qu'un rebase rejoue, que le push juge."""
     # Le compte depuis le commit précédent se lit avant de tracer celui-ci.
     depuis = compter_depuis_le_commit(projet.racine, os.environ.get("CLAUDE_CODE_SESSION_ID"))
@@ -3959,7 +3793,7 @@ def git_prepare_commit_msg(projet: config.Projet, fichier: str, source: str = ""
     tracer(projet.racine, "git-prepare-commit-msg", "", worktree(projet.racine))
     _ecrire_les_trailers(projet, fichier, source, depuis)
     if a_juger and Path(fichier).name != "MERGE_MSG":
-        return juger_le_message(projet, fichier, ETAGE_PREPARE)
+        dire_les_avertissements(projet, fichier)
     return 0
 
 
@@ -4004,39 +3838,30 @@ def _ecrire_les_trailers(projet: config.Projet, fichier: str, source: str, depui
 
 
 def git_commit_msg(projet: config.Projet, fichier: str = "") -> int:
-    """Le message d'un commit public ne cite ni identifiant privé ni terme de
-    la liste privée : le seul étage, hors de l'agent, qui le voit avant le
-    commit. Il avertit aussi d'une fonction que la CI refusera faute
-    de test ou de dispense."""
+    """Avertit, dès le commit, de ce que la CI refusera : une fonction sans
+    test ni dispense, un correctif sans test, un commit sans ses hooks."""
     tracer(projet.racine, "git-commit-msg")
-    return juger_le_message(projet, fichier, "git-commit-msg")
+    dire_les_avertissements(projet, fichier)
+    return 0
 
 
-def juger_le_message(projet: config.Projet, fichier: str, etage: str) -> int:
-    """Le jugement de commit-msg : une fuite de la mémoire privée refusée,
-    les avertissements dits. 1 s'il refuse ; `etage` nomme le hook qui le
-    rend, dans la trace des refus."""
+def dire_les_avertissements(projet: config.Projet, fichier: str) -> None:
+    """Ce que commit-msg dit d'un message, sans jamais le refuser."""
     if not fichier:
-        return 0
+        return
     try:
         brut = Path(fichier).read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return 0
+        return
     # Sous la ligne de coupe de `git commit -v`, le diff : il ne fait pas
     # partie du message.
     coupe = re.search(r"(?m)^# -+ >8 -+$", brut)
     brut = brut[:coupe.start()] if coupe else brut
     message = "\n".join(l for l in brut.splitlines() if not l.startswith("#"))
-    faute = _fuites_dans(projet, message) if prive.mode(projet) is not None else None
-    if faute:
-        tracer_refus(projet.racine, etage, "fuite")
-        print(trad("socle — commit refusé : {faute}", faute=faute), file=sys.stderr)
-        return 1
     for avertissement in (code_sans_test(projet, message), hooks_absents(projet, message),
                           correctif_sans_test(projet, message)):
         if avertissement:
             print(avertissement, file=sys.stderr)
-    return 0
 
 
 def amendement_en_cours() -> bool:
@@ -4360,29 +4185,6 @@ def git_pre_push(projet: config.Projet) -> int:
         # des minutes par branche que `socle prune-branches` supprime
         # (ADR-0114).
         return 0
-    if prive.mode(projet):
-        # Le nom de la branche distante est publié lui aussi.
-        noms = [l.split()[2].removeprefix("refs/heads/") for l in lignes if len(l.split()) >= 4]
-        trouve = prive.fuites("\n".join(noms), prive.termes(projet).liste)
-        if trouve:
-            tracer_refus(projet.racine, "git-pre-push", "fuite")
-            print(trad("socle — push refusé : fuite de la mémoire privée dans le nom de la branche : {liste}",
-                       liste=', '.join(trouve)),
-                  file=sys.stderr)
-            return 1
-    refus = prive.publication_refusee(projet, [l.split()[1] for l in lignes if len(l.split()) >= 2])
-    if refus:
-        tracer_refus(projet.racine, "git-pre-push", "relecture")
-        print(trad("socle — push refusé : {refus}", refus=refus), file=sys.stderr)
-        return 1
-    refus, non_verifie = prive.verrou_non_pousse(projet, lignes)
-    if refus:
-        tracer_refus(projet.racine, "git-pre-push", "prive.verrou")
-        print(trad("socle — push refusé : {refus}", refus=refus), file=sys.stderr)
-        return 1
-    if non_verifie:
-        print(trad("socle — avertissement ({controle}) : {constat}", controle="prive.verrou", constat=non_verifie),
-              file=sys.stderr)
     base = outils.base_de_travail(projet.racine)
     # On juge ce qui part : le dernier commit, et non l'arbre, dont un
     # changement non commité ne part pas. Une mise à jour en session cloud y

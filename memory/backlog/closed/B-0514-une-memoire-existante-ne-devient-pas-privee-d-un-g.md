@@ -4,7 +4,7 @@
 > statut : fait · origine : J-2026-12-22-BB · ref : D-0355, ce commit · lu : backlog@b22cc2e4
 
 Point 3 de `docs/fabrication/alarme/memoire-privee-2026-12-22.md`, lu dans le code
-(`engine/socle/move.py`), pas rejoué. Alarme a dû convertir par un script 170
+(engine/socle/move.py), pas rejoué. Alarme a dû convertir par un script 170
 fichiers et 30 demandes répondues.
 
 Ce qui y a marché : un `P` devant chaque identifiant, le numéro gardé ; la zone de

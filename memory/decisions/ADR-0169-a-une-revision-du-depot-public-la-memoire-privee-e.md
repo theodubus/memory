@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0169 — À une révision du dépôt public, la mémoire privée est celle du commit que son verrou désigne, et une validation privée couvre ce que couvrirait la même en public
 
-> statut : acceptée · date : 2026-12-23 · source : B-0512@a290a7c8, D-0355@8029a756, ADR-0014@a636bd4d, D-0189@95adb0f5, ADR-0116@7b8efddd · lu : decisions@92df7b32
+> statut : remplacée · date : 2026-12-23 · source : B-0512@a290a7c8, D-0355@8029a756, ADR-0014@a636bd4d, D-0189@95adb0f5, ADR-0116@7b8efddd · lu : decisions@92df7b32 · remplacée-par : ADR-0178
 
 ## Contexte
 

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0013 — La mémoire privée : un lecteur qui ne connaît pas l'outil, un verrou par commit
 
-> statut : acceptée · date : 2026-10-10 · source : J-2026-10-10-Y@caa0663f · lu : decisions@ea6d58e5
+> statut : remplacée · date : 2026-10-10 · source : J-2026-10-10-Y@caa0663f · lu : decisions@ea6d58e5 · remplacée-par : ADR-0178
 
 ## Contexte
 

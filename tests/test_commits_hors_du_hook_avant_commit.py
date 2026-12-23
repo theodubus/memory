@@ -181,32 +181,28 @@ class TestCommitsQueLeHookAvantCommitNAPasVus(unittest.TestCase):
                 self.assertEqual(hooks.git_prepare_commit_msg(projet, str(message), "message"), 0)
                 juge.assert_called_once_with(projet, hooks.ETAGE_PREPARE)
 
-    def test_le_message_d_un_revert_d_agent_se_juge_comme_dans_commit_msg(self):
-        """Une fuite de la mémoire privée dans le message d'un revert est
-        refusée par `juger_le_message`, que `git_commit_msg` rend aussi ;
-        celui d'une fusion (`MERGE_MSG`) est laissé à commit-msg, que git lance
-        ensuite."""
+    def test_le_message_d_un_revert_d_agent_recoit_les_avertissements_de_commit_msg(self):
+        """`dire_les_avertissements` parle dans prepare-commit-msg pour un
+        revert, que git ne fait pas suivre de commit-msg ; celui d'une fusion
+        (`MERGE_MSG`) est laissé à commit-msg, que git lance ensuite."""
         self.canonique.write_text(self.canonique.read_text() + "\nUne ligne.\n")
         self.commit_sans_hooks("Une ligne")
         self.git("revert", "--no-commit", "HEAD", hooks_git=False)
         projet = config.Projet.charger(self.racine)
         env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": SESSION}
-        for nom, attendu in (("COMMIT_EDITMSG", 1), ("MERGE_MSG", 0)):
+        for nom, attendu in (("COMMIT_EDITMSG", True), ("MERGE_MSG", False)):
             message = self.racine / ".git" / nom
             message.write_text('Revert "Une ligne"\n')
             with self.subTest(nom), mock.patch.dict(os.environ, env), \
                     mock.patch.object(hooks, "juger_avant_commit", return_value=0), \
-                    mock.patch.object(hooks.prive, "mode", return_value="compagnon"), \
-                    mock.patch.object(hooks, "_fuites_dans", return_value="terme privé dans le message"), \
+                    mock.patch.object(hooks, "code_sans_test", return_value="une fonction sans test"), \
                     contextlib.redirect_stderr(io.StringIO()) as sortie:
-                self.assertEqual(hooks.git_prepare_commit_msg(projet, str(message), "message"), attendu)
-                self.assertEqual("terme privé dans le message" in sortie.getvalue(), bool(attendu))
-        self.assertEqual(self.dernier_refus()[3], f"{hooks.ETAGE_PREPARE}:fuite")
-        with mock.patch.object(hooks.prive, "mode", return_value="compagnon"), \
-                mock.patch.object(hooks, "_fuites_dans", return_value="terme privé"), \
-                contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(hooks.git_commit_msg(projet, str(self.racine / ".git/MERGE_MSG")), 1)
-        self.assertEqual(self.dernier_refus()[3], "git-commit-msg:fuite")
+                self.assertEqual(hooks.git_prepare_commit_msg(projet, str(message), "message"), 0)
+                self.assertEqual("une fonction sans test" in sortie.getvalue(), attendu)
+        with mock.patch.object(hooks, "code_sans_test", return_value="une fonction sans test"), \
+                contextlib.redirect_stderr(io.StringIO()) as sortie:
+            self.assertEqual(hooks.git_commit_msg(projet, str(self.racine / ".git/MERGE_MSG")), 0)
+        self.assertIn("une fonction sans test", sortie.getvalue())
 
     # Les commits de fusion (T-0237) : la branche par défaut est `origin/main`,
     # que `base_du_commit` lit.

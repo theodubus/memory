@@ -306,7 +306,7 @@ class TestAide(unittest.TestCase):
 
     def test_chaque_commande_dans_un_seul_groupe(self):
         p, aides = cli.analyseur()
-        ranges = [n for noms in cli.GROUPES.values() for n in noms if n not in cli.SOUS_COMMANDES]
+        ranges = [n for noms in cli.GROUPES.values() for n in noms]
         self.assertEqual(sorted(ranges), sorted(aides))
         self.assertIn("pour l'agent :", cli.aide_groupee(aides))
 
@@ -338,7 +338,7 @@ class TestAide(unittest.TestCase):
 
 class TestChecks(unittest.TestCase):
     def test_cmd_checks_liste_tous_les_controles_executes(self):
-        """`socle checks` oubliait les contrôles de la mémoire privée, que
+        """`socle checks` oubliait les contrôles `prive.*`, que
         l'exécution charge : la liste n'était pas celle qui tourne. Dans un
         interpréteur neuf, où aucun autre module ne les a déjà chargés."""
         import sys
@@ -349,7 +349,7 @@ class TestChecks(unittest.TestCase):
         sortie = subprocess.run([sys.executable, "-c", "from socle.cli import cmd_checks; cmd_checks(None)"],
                                 env={**os.environ, "PYTHONPATH": str(moteur)}, capture_output=True, text=True).stdout
         listes = {l.split()[0] for l in sortie.splitlines() if l.strip()}
-        self.assertIn("prive.verrou", listes)
+        self.assertIn("prive.fuites", listes)
         self.assertEqual(listes, set(contexte.charger_controles()))
 
 

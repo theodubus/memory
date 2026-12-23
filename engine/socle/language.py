@@ -36,11 +36,6 @@ CHAMPS = {
     "bloque": {"fr": "bloque", "en": "blocks"},
     "retiree": {"fr": "retirée", "en": "withdrawn"},
     "reformulee": {"fr": "reformulée", "en": "reworded"},
-    "basculee": {"fr": "basculée", "en": "made-private"},
-    "depuis": {"fr": "depuis", "en": "from"},
-    # L'entrée du journal d'une mémoire convertie en privé : la demande validée
-    # qui l'autorise (ADR-0173).
-    "conversion": {"fr": "conversion", "en": "conversion"},
     "report": {"fr": "report", "en": "deferred"},
     "forme": {"fr": "forme", "en": "form"},
     "sujet": {"fr": "sujet", "en": "about"},
@@ -129,7 +124,7 @@ COUCHES = {
     "passation": {"fr": "passation", "en": "handoff"},
     "consignes": {"fr": "consignes", "en": "directives"},
 }
-ZONES = {"publique": {"fr": "publique", "en": "public"}, "privee": {"fr": "privee", "en": "private"}}
+ZONES = {"publique": {"fr": "publique", "en": "public"}}
 
 # Les références typées : `fichier:chemin` s'écrit `file:chemin` en anglais.
 REFERENCES = {"commit": {"fr": "commit", "en": "commit"}, "fichier": {"fr": "fichier", "en": "file"},
@@ -193,35 +188,11 @@ VOULU = ("voulu", "intended")
 
 # Les textes fixes que le moteur écrit dans la mémoire.
 TEXTES = {
-    "titre-basculee": {"fr": "Entrée basculée dans la mémoire privée", "en": "Entry moved to the private memory"},
-    "texte-basculee": {"fr": "Son contenu est dans la mémoire privée.", "en": "Its content is in the private memory."},
     "titre-journal": {"fr": "Journal", "en": "Journal"},
-    # Ce que `socle private convert` laisse en public, et son entrée de
-    # journal (ADR-0173).
-    "texte-convertie": {"fr": "Dans la mémoire privée du projet.", "en": "In the project's private memory."},
-    "titre-conversion": {"fr": "La mémoire publique devient privée, par `socle private convert`",
-                         "en": "The public memory becomes private, by `socle private convert`"},
-    "journal-conversion": {
-        "fr": "{entrees} entrées et {reponses} réponses de l'humain, chacune à son numéro, un P devant. Un bloc de "
-              "code, une ligne citée et des guillemets gardent leurs identifiants : sans P, ils désignent l'entrée privée du même numéro. "
-              "Une citation d'une version passée a perdu son empreinte. Une référence « ce commit » d'avant désigne un "
-              "commit du dépôt public.",
-        "en": "{entrees} entries and {reponses} answers from the human, each with its number, a P in front. A code block, "
-              "a quoted line and quotation marks keep their identifiers: without a P, they mean the private entry of the same number. "
-              "A citation of a past version lost its fingerprint. An earlier “this commit” reference means a commit of "
-              "the public repository."},
-    "journal-conversion-perdues": {
-        "fr": "Les commits, fichiers et liens que ce dépôt n'a pas venaient de celui d'avant : ils sont devenus du "
-              "texte, et cette entrée tient lieu de preuve ou d'origine là où il en faut une.",
-        "en": "The commits, files and links this repository does not have came from the previous one: they became "
-              "text, and this entry stands as the proof or the origin where one is due."},
     # La passation (`socle handoff write`) : son titre, ce qui attend.
     "titre-passation": {"fr": "Passation", "en": "Handoff"},
     "attente-passation": {"fr": "Ce qui attend : {attente}.", "en": "What is waiting: {attente}."},
     "rien": {"fr": "rien", "en": "nothing"},
-    # Le lot qui donne le coût estimé d'une passation programmée, quand il est
-    # privé : son identifiant ne s'écrit pas en public (ADR-0120).
-    "lot-prive": {"fr": "lot privé", "en": "private batch"},
     # L'entrée du journal où `socle archive` range les consignes levées.
     "titre-consignes-rangees": {"fr": "Consignes levées rangées dans le journal",
                                 "en": "Lifted directives moved to the journal"},

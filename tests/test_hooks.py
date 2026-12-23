@@ -11,7 +11,7 @@ import unittest.mock
 from pathlib import Path
 
 from socle import cli, config, hooks, installer as installeur, verification
-from tests.test_bascule import Projet, git
+from tests.projet_d_essai import Projet, git
 
 # L'un des plus longs modules de la suite (120 s de calcul mesurées le
 # 27 novembre) : il se met de côté pendant les étapes rapides (T-0218,
@@ -57,16 +57,16 @@ class TestCommandesHumaines(unittest.TestCase):
         self.assertIsNone(hooks.COMMANDES_HUMAINES.search("grep -n 'socle answer' AGENTS.md"))
 
     def test_l_aide_passe_et_rien_de_plus(self):
-        """B-0184 : l'aide de `socle answer`, `decision` et `reviewed` était
+        """B-0184 : l'aide de `socle answer` et de `decision` était
         refusée comme une réponse donnée à la place de l'humain."""
         projet = config.Projet.charger(Path(__file__).resolve().parent.parent)
-        for nom in ("answer", "decision", "reviewed"):
+        for nom in ("answer", "decision"):
             for aide in ("--help", "-h"):
                 self.assertIsNone(hooks.refus_bash(projet, f"python3 {LANCEUR} {nom} {aide}"), (nom, aide))
         refus = "répond jamais à la place de l'humain"
         for cmd in (f"python3 {LANCEUR} answer D-0001 valider --help",
                     f"python3 {LANCEUR} decision --help \"Q ?\" oui",
-                    f"python3 {LANCEUR} reviewed -h --by Théo",
+                    f"python3 {LANCEUR} answer -h --by Théo",
                     f"python3 {LANCEUR} answer D-0001 valider"):
             self.assertIn(refus, hooks.refus_bash(projet, cmd) or "", cmd)
         self.assertIn("réservé à l'humain", hooks.refus_bash(projet, f"python3 {LANCEUR} approve --help") or "")
@@ -628,7 +628,7 @@ class TestCorrectifSansTest(Projet):
 
     def test_un_correctif_qui_n_apporte_aucun_test(self):
         from socle import config
-        from tests.test_bascule import git
+        from tests.projet_d_essai import git
 
         racine = self.racine
         (racine / "calc.py").write_text("def double(x):\n    return 2 * int(x)\n")
@@ -647,7 +647,7 @@ class TestCorrectifSansTest(Projet):
         avant les lignes d'attribution, fait du commit un correctif ; le hook
         le dit comme la CI le jugera (ADR-0109)."""
         from socle import config
-        from tests.test_bascule import git
+        from tests.projet_d_essai import git
 
         racine = self.racine
         (racine / "calc.py").write_text("def double(x):\n    return 2 * int(x)\n")
@@ -661,7 +661,7 @@ class TestCorrectifSansTest(Projet):
     def test_un_correctif_amende_se_juge_contre_le_parent_du_commit_amende(self):
         """B-0084 : amendé pour y ajouter une doc, un correctif qui portait
         déjà son test se voyait dire qu'il n'en avait pas."""
-        from tests.test_bascule import git
+        from tests.projet_d_essai import git
 
         racine = self.racine
         (racine / "calc.py").write_text("def double(x):\n    return 2 * int(x)\n")
@@ -1232,6 +1232,28 @@ class TestFinDeTourApresUneMiseAJour(unittest.TestCase):
         self.mettre_a_jour()
         self.assertEqual(config.Projet.charger(self.racine).lock["installed"], installes)
         self.assertEqual(self.fin_de_tour().count(self.COMMUNE), 1)
+
+    def test_un_skill_que_la_mise_a_jour_retire_compte_parmi_ce_qu_elle_a_pose(self):
+        """Revue de L-0118 : la fin de tour disait à l'agent de remettre le
+        skill que l'installeur venait de retirer, et le contrôle des skills
+        le refusait une fois remis. Un skill que le socle a encore, supprimé
+        à la main, garde sa ligne."""
+        retire = ".claude/skills/socle-private-memory/SKILL.md"
+        self.assertEqual(installeur.SKILLS_RETIRES, ("socle-private-memory",))
+        (self.racine / retire).parent.mkdir()
+        (self.racine / retire).write_text("---\nname: socle-private-memory\ndescription: x\n---\n")
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "le skill d'avant", "--no-verify")
+        self.mettre_a_jour()
+        self.assertFalse((self.racine / retire).exists())
+        self.assertIn(retire, self.poses())
+        raison = self.fin_de_tour()
+        self.assertIn("6 fichier(s) protégé(s) qu'elle a posé(s)", raison)
+        self.assertNotIn("git restore", raison)
+        self.assertIn(retire, cli.fichiers_a_approuver(config.Projet.charger(self.racine)))
+        (self.racine / self.SKILL).unlink()
+        self.assertNotIn(self.SKILL, self.poses())
+        self.assertIn(f"git restore --source=HEAD --staged --worktree -- {self.SKILL}", self.fin_de_tour())
 
     def test_un_fichier_que_la_mise_a_jour_n_a_pas_pose_garde_sa_ligne(self):
         # Changé avant l'installeur, qui le fusionne ensuite : il ne compte

@@ -81,7 +81,8 @@ moitié seule verte n'est pas une CI verte.
 **Ce qui change pour l'humain** : la page de la pull request privée ne montre que la
 première moitié. Y faire paraître la seconde demanderait un jeton de GitHub, posé
 dans le dépôt public, qui a le droit d'écrire un statut dans le dépôt privé, et que
-l'humain refait à son échéance.
+l'humain refait à son échéance. Théo n'en veut pas : il ne regarde pas ces pages
+(D-0370).
 
 ## Modèle de menace
 

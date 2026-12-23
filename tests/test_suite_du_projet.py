@@ -814,8 +814,6 @@ class TestDeclencheurs(Projet):
             etape = ci.index(ETAPE_DE_LA_CI)
             # Une étape qui informe : son échec ne fait pas échouer la CI.
             self.assertIn("continue-on-error: true\n        " + ETAPE_DE_LA_CI, ci, lg)
-            # Avant la mémoire privée : rien de privé n'entre dans le résumé.
-            self.assertLess(etape, ci.index("private recover"), lg)
             self.assertLess(etape, ci.index("socle ci --base"), lg)
         # Posée dans le projet, elle écrit la suite, en Markdown, dans le résumé.
         posee = (self.racine / ".github/workflows/socle.yml").read_text(encoding="utf-8")

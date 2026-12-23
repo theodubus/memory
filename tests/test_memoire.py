@@ -67,9 +67,19 @@ class TestAnalyse(unittest.TestCase):
         self.assertTrue(b.archivee)
 
     def test_identifiants_valides_seulement(self):
-        prive = "P" + "B-0002"  # construit : écrit en clair, ce fichier public fuirait
-        texte = f"F-0001, J-2026-10-10-A, {prive}, ADR-0003 ; pas F-12 ni J-0001 ni XF-0001."
-        self.assertEqual([i for i, _ in memoire.mentions(texte)], ["F-0001", "J-2026-10-10-A", prive, "ADR-0003"])
+        texte = "F-0001, J-2026-10-10-A, ADR-0003 ; pas F-12 ni J-0001 ni XF-0001."
+        self.assertEqual([i for i, _ in memoire.mentions(texte)], ["F-0001", "J-2026-10-10-A", "ADR-0003"])
+
+    def test_un_identifiant_se_decoupe_en_son_type_et_son_numero(self):
+        self.assertEqual(memoire.decouper_id("JA-0002"), ("JA", "0002"))
+        self.assertEqual(memoire.decouper_id("J-2026-10-10-A"), ("J", "2026-10-10-A"))
+        for faux in ("F-12", "J-0001", "F-2026-10-10-A", "XF-0001", "note"):
+            with self.subTest(faux):
+                self.assertIsNone(memoire.decouper_id(faux))
+                self.assertIsNone(memoire.type_d_id(faux))
+        self.assertEqual([memoire.type_d_id(i) for i in ("D-0007", "ADR-0001", "C-0003")], ["D", "ADR", "C"])
+        self.assertTrue(memoire.id_valide("J", "2026-10-10-A"))
+        self.assertFalse(memoire.id_valide("F", "2026-10-10-A"))
 
     def test_les_chemins_de_la_memoire(self):
         self.assertTrue(memoire.est_memoire("memory/canonical.md"))
@@ -79,14 +89,10 @@ class TestAnalyse(unittest.TestCase):
         self.assertFalse(memoire.est_reponse("memory/requests/D-0001-essai.md"))
         self.assertEqual(memoire.demande_de_reponse(reponse), "memory/requests/D-0001-essai.md")
         self.assertEqual(demandes.chemin_reponse("memory/requests/D-0001-essai.md"), reponse)
-        self.assertEqual(memoire.hors_zone_privee("memory/private/backlog/PB-0001-x.md"), "backlog/PB-0001-x.md")
-        self.assertEqual(memoire.hors_zone_privee("memory/backlog/B-0001-x.md"), "memory/backlog/B-0001-x.md")
-        self.assertEqual(config.FORMAT_ACTUEL.dans_prive("memory/backlog"), "memory/private/backlog")
-        self.assertEqual(config.FORMAT_ACTUEL.dans_prive("docs/a.md"), "docs/a.md")
 
     def test_couche_imposee_par_l_emplacement(self):
         self.assertEqual(memoire.couche_attendue("memory/journal/2026-10.md"), "journal")
-        self.assertEqual(memoire.couche_attendue("memory/private/canonical.md"), "canonique")
+        self.assertEqual(memoire.couche_attendue("memory/private/canonical.md"), "inconnue")
         self.assertIsNone(memoire.couche_attendue("memory/archives/cadrage.md"))
         self.assertEqual(memoire.couche_attendue("memory/notes.md"), "inconnue")
 
@@ -243,7 +249,7 @@ class TestMargeDuJournal(unittest.TestCase):
         import tempfile
 
         from socle import installer as installeur
-        from tests.test_bascule import git
+        from tests.projet_d_essai import git
 
         cls.dossier = Path(tempfile.mkdtemp(prefix="socle-marge-journal-"))
         cls.addClassCleanup(shutil.rmtree, cls.dossier, ignore_errors=True)

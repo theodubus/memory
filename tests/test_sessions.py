@@ -91,6 +91,16 @@ class TestLeNom(unittest.TestCase):
         self.assertEqual(sessions.sujet_du_lot("L'entrée L-0001"), "L'entrée L-0001")
 
 
+class TestANommer(unittest.TestCase):
+    """B-0520 : le démarrage d'une session cloud la fait nommer."""
+
+    def test_sans_son_identifiant_la_ligne_dit_ou_le_prendre(self):
+        ligne, = sessions.a_nommer("startup", {"CLAUDE_CODE_REMOTE": "true"})
+        self.assertIn("(`session_id` : son identifiant, que donne `get_session`)", ligne)
+        self.assertEqual(sessions.a_nommer("startup", {}), [])
+        self.assertEqual(sessions.a_nommer("", {"CLAUDE_CODE_REMOTE": "true"}), [])
+
+
 class TestLeDepart(unittest.TestCase):
     """Le départ de la session : le premier enregistrement daté de sa
     transcription, celle que nomme `CLAUDE_CODE_SESSION_ID`, sinon la plus

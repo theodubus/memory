@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0379 — Retirer du moteur, du guide et des skills les deux modes de mémoire privée, et garder le contrôle des termes privés
 
-> statut : ouvert · origine : J-2026-12-23-AI · besoin : B-0519 · ref : D-0369 · lu : backlog@90fd186f
+> statut : fait · origine : J-2026-12-23-AI · besoin : B-0519 · ref : D-0369, ce commit · lu : backlog@90fd186f
 
 La mesure est dans B-0519, l'accord de Théo dans D-0369, pour les deux modes : le second dépôt et la
 mémoire chiffrée. Part de `main`, la pull request 206 fusionnée.
@@ -15,7 +15,7 @@ valide avant la fusion : il l'attend.
 
 ## Fait quand
 
-- [ ] Plus aucune commande, aucun contrôle, aucun skill ni aucune page du guide ne propose les deux modes
-- [ ] Un projet sans mémoire privée passe ses contrôles et sa mise à jour sans rien voir changer
-- [ ] Un projet dont la politique nomme un mode retiré reçoit un message qui dit quoi faire
-- [ ] Le contrôle des termes privés garde ses tests
+- [x] Plus aucune commande, aucun contrôle, aucun skill ni aucune page du guide ne propose les deux modes
+- [x] Un projet sans mémoire privée passe ses contrôles et sa mise à jour sans rien voir changer
+- [x] Un projet dont la politique nomme un mode retiré reçoit un message qui dit quoi faire
+- [x] Le contrôle des termes privés garde ses tests

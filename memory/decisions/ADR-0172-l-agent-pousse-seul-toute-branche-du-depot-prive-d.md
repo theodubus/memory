@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0172 — L'agent pousse seul toute branche du dépôt privé de la mémoire, sans la forcer, et sa branche principale suit la fusion de la branche publique
 
-> statut : acceptée · date : 2026-12-23 · source : D-0358@842368eb, B-0513@fc793536, ADR-0170@dfb3cbe8, ADR-0098@3081a5ed · lu : decisions@69058d92
+> statut : remplacée · date : 2026-12-23 · source : D-0358@842368eb, B-0513@fc793536, ADR-0170@dfb3cbe8, ADR-0098@3081a5ed · lu : decisions@69058d92 · remplacée-par : ADR-0178
 
 ## Contexte
 
