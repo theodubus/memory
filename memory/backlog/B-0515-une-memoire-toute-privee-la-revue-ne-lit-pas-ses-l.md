@@ -19,6 +19,15 @@ répétition d'Alarme :
 
 Aucun n'arrête Alarme : ils suivent B-0512, B-0513 et B-0514.
 
+Ce besoin entre dans la 0.3.3 (J-2026-12-23-H). Depuis ADR-0173, `socle private convert`
+laisse `canonical.md` et `active.md` en public avec leur seul titre, sans rien à remplir :
+le troisième critère reste à prouver sur un projet neuf tout privé.
+
+Question posée à Théo le 23 décembre, pas encore répondue, qui n'arrête pas les critères
+ci-dessous : l'agent peut-il faire toute la mise en place de la mémoire privée d'un
+projet (`socle private install`, réservé à l'humain), sauf la clé d'accès, qui resterait à
+lui ? Si c'est non, rien ne change.
+
 ## Satisfait quand
 
 - [ ] Un lot privé se relit avec ses critères
