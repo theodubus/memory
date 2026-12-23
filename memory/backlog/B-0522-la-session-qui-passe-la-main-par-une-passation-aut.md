@@ -17,6 +17,12 @@ brouillon supprimé suffit donc à le laisser vrai pour toujours.
 Or la passation que la garde accepte est la preuve cherchée : `socle-handoff` la fait commiter en dernier, tout le
 travail rangé et poussé avant elle.
 
+Second cas, déjà vu par Théo (J-2026-12-23-AU) : la session d'avant a fini, sa passation est prête, elle dit à l'humain
+qu'il peut continuer dans la suivante, mais elle attend encore un travail (une CI, une commande, un réveil). Elle passe
+alors pour une session qui travaille, ou qu'une tâche programmée vise, et reste dans la liste. Cette attente n'est
+plus la sienne : la passation dit ce qui attend, et la session qui reprend le relit elle-même.
+
 ## Satisfait quand
 
 - [ ] Après une passation automatique, au milieu d'un lot ou non, la session qui l'a écrite n'est plus dans la liste de l'humain une fois la suivante partie, sans qu'il le demande
+- [ ] De même quand celle qui a passé la main attendait encore un travail : la suivante reprend cette attente, et rien de ce qui n'était pas poussé ne se perd
