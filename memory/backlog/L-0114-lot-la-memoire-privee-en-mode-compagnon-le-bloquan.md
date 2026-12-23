@@ -9,3 +9,9 @@ d'abord. Les quatre tâches lisent la même zone privée à une révision
 qu'il est prêt, un projet étant bloqué (D-0353). T-0369 peut passer au lot suivant si
 la fenêtre ne le tient pas ; la conversion d'une mémoire existante, B-0514, y ira
 aussi, une fois spécifiée.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : cd47ac05..4da28ffa
