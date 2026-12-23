@@ -158,7 +158,7 @@ def installer_hooks_git(racine: Path) -> bool:
 
 
 def session_start(projet: config.Projet, entree: dict) -> int:
-    from socle import state as etat
+    from socle import sessions, state as etat
 
     tracer(projet.racine, "SessionStart", entree.get("session_id", ""), entree.get("source", ""))
     git_ok = installer_hooks_git(projet.racine)
@@ -168,7 +168,8 @@ def session_start(projet: config.Projet, entree: dict) -> int:
     # L'historique, puis les outils, sous un seul délai : les outils ont ce
     # que l'historique leur laisse (ADR-0105).
     fin = time.monotonic() + DELAI_DEMARRAGE
-    supplement = completer_historique(projet.racine, fin) + installer_outils(projet, fin)
+    supplement = sessions.a_nommer(entree.get("source", "")) + completer_historique(projet.racine, fin)
+    supplement += installer_outils(projet, fin)
     if not git_ok and (projet.racine / config.GIT_HOOKS).is_dir():
         supplement.append(trad("\n!! hooks git non branchés : `git config core.hooksPath .socle/git-hooks`"))
     etat.retenir_demarrage(projet, supplement)

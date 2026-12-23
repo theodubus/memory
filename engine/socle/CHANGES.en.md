@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-l — A cloud session that opens is named with the agent's first action
+
+The name of a session (status, time, repository, subject) was only set if the agent loaded the
+`socle-resume` skill: some sessions worked for a long time without it, or until the end. The
+start-up state now asks for it at the top, with the command and the identifier of the session.
+
+To do: nothing.
+
 ## 2026-12-23-k — The private memory, in a second repository or encrypted, is removed from the socle
 
 The two private memory modes (`[private] mode` of the policy) are gone: their commands, their

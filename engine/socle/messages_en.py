@@ -2392,6 +2392,14 @@ MESSAGES: dict[str, str] = {
     "commits que la mémoire cite manquent":
         "!! shallow clone: `{commande}` exceeds the start-up time limit; run it again before committing, or the "
         "commits the memory cites are missing",
+    "son identifiant, que donne `get_session`":
+        "its identifier, which `get_session` gives",
+    "!! session à nommer avec ta première action, avant toute lecture : `python3 .socle/socle session-title running "
+    "\"<sujet>\"`, puis `set_session_title` avec la ligne imprimée (`session_id` : {ident}) ; le sujet vient du message "
+    "reçu, même provisoire":
+        "!! session to name with your first action, before any reading: `python3 .socle/socle session-title running "
+        "\"<subject>\"`, then `set_session_title` with the printed line (`session_id`: {ident}); the subject comes from "
+        "the message received, even if provisional",
     "historique du clone complété (session cloud) : `{commande}`":
         "clone history completed (cloud session): `{commande}`",
     "!! clone superficiel : `{commande}` a rendu {code} ; le relancer avant de commiter, sans quoi les commits que la "

@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-l — Une session cloud qui s'ouvre se nomme avec la première action de l'agent
+
+Le nom d'une session (statut, heure, dépôt, sujet) ne se posait que si l'agent chargeait le skill
+`socle-resume` : certaines sessions travaillaient longtemps sans lui, ou jusqu'au bout. L'état du
+démarrage le demande maintenant en tête, avec la commande et l'identifiant de la session.
+
+À faire : rien.
+
 ## 2026-12-23-k — La mémoire privée, en second dépôt ou chiffrée, est retirée du socle
 
 Les deux modes de mémoire privée (`[private] mode` de la politique) ne sont plus là : leurs

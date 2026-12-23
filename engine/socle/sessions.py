@@ -145,6 +145,24 @@ def du_commit(racine: Path, sha: str, environnement: dict | None = None) -> str 
     return m.group(0)
 
 
+def a_nommer(source: str, environnement: dict | None = None) -> list[str]:
+    """La ligne qui fait nommer une session cloud avec sa première action,
+    que le hook de démarrage met en tête de l'état (B-0520, ADR-0180) : écrite
+    dans un skill seul, la règle ne valait qu'une fois ce skill chargé. À
+    l'ouverture de la session seulement (`source` à `startup`) : reprise ou
+    compactée, elle a son nom. Vide hors du cloud."""
+    from socle import hooks
+
+    environnement = os.environ if environnement is None else environnement
+    if source != "startup" or environnement.get(hooks.SESSION_CLOUD) != "true":
+        return []
+    suffixe = environnement.get("CLAUDE_CODE_REMOTE_SESSION_ID", "").rpartition("_")[2]
+    ident = f"session_{suffixe}" if suffixe else trad("son identifiant, que donne `get_session`")
+    return [trad("!! session à nommer avec ta première action, avant toute lecture : `python3 .socle/socle session-title "
+                 "running \"<sujet>\"`, puis `set_session_title` avec la ligne imprimée (`session_id` : {ident}) ; le "
+                 "sujet vient du message reçu, même provisoire", ident=ident)]
+
+
 def depot(projet: config.Projet) -> str:
     """Le nom du dépôt : le dernier morceau de son adresse web, sinon le nom
     du dossier du projet."""

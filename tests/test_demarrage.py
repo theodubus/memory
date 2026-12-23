@@ -367,6 +367,34 @@ class Demarrage(unittest.TestCase):
         self.assertLess(echec, next(k for k, l in enumerate(lignes) if l.startswith("backlog  :")))
         self.assertIn("- Étape 40 du chantier en cours, dite sur une ligne entière.", lignes)
 
+    def test_une_session_cloud_qui_s_ouvre_se_fait_nommer_en_tete_de_l_etat(self):
+        """B-0520 : la règle ne vivait que dans un skill, et une session qui
+        ne le chargeait pas travaillait sans nom."""
+        projet = self.projet()
+
+        def demarrer(source, cloud="true"):
+            env = {hooks.SESSION_CLOUD: cloud, "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Abc"}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(hooks, "completer_historique", return_value=["historique complété"]), \
+                    mock.patch.object(hooks, "installer_outils", return_value=[]), \
+                    mock.patch.object(hooks, "installer_hooks_git", return_value=True), \
+                    contextlib.redirect_stdout(io.StringIO()) as flux:
+                self.assertEqual(hooks.session_start(projet, {"source": source}), 0)
+            return flux.getvalue().splitlines()
+
+        lignes = demarrer("startup")
+        dites = [k for k, l in enumerate(lignes) if l.startswith("!! session à nommer avec ta première action")]
+        self.assertEqual(len(dites), 1)
+        self.assertIn("socle session-title running", lignes[dites[0]])
+        self.assertIn("(`session_id` : session_01Abc)", lignes[dites[0]])
+        self.assertLess(dites[0], lignes.index("historique complété"))
+        self.assertLess(dites[0], next(k for k, l in enumerate(lignes) if l.startswith("commit   :")))
+        # Reprise ou compactée, la session a son nom ; hors du cloud, elle
+        # n'en a pas à recevoir.
+        for source, cloud in (("resume", "true"), ("compact", "true"), ("startup", "")):
+            with self.subTest(source=source, cloud=cloud):
+                self.assertFalse(any("session à nommer" in l for l in demarrer(source, cloud)))
+
     def test_la_coupe_de_l_etat_atteint_les_lignes_du_hook_en_dernier_et_dit_ou_les_lire(self):
         """Quarante échecs des outils, chacun de plusieurs Ko : la coupe de
         l'état retire d'abord ce qui se relit ailleurs (les commits, le
