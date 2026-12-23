@@ -328,6 +328,19 @@ class TestCeQuiPart(Base):
         self.assertIn("couvre `memory/canonical.md`, qui ne part jamais", sortie)
 
 
+    def test_files_dit_quels_tests_aucun_controle_ne_verrait_manquer(self):
+        """Revue de cap 27 : un test C++ que la liste oublie, sous
+        l'adaptateur Python, n'est signalé par rien ; l'humain et l'agent le
+        cherchent dans la liste avant de l'approuver."""
+        self.ecrire("test/test_reveil/test_main.cpp", "int main() { return 1; }\n")
+        self.commit()
+        code, sortie = self.socle("public-copy", "files")
+        self.assertEqual(code, 0, sortie)
+        self.assertNotIn("test_main.cpp", sortie)
+        self.assertIn("Les adaptateurs désignent 1 fichier(s) de tests, qui doivent tous partir.", sortie)
+        self.assertIn("chercher dans cette liste chaque test que la CI doit lancer", sortie)
+
+
 class TestPerimetre(Base):
     """`copie.perimetre` : une section que la copie peut suivre."""
 

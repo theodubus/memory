@@ -234,7 +234,8 @@ def _ce_qui_part(projet: config.Projet) -> int:
     qu'il ne l'approuve. Ce qui l'empêcherait de partir se dit à la suite."""
     from socle import public_copy as copie
 
-    fautes = copie.fautes(projet, outils.fichiers_courants(projet.racine))
+    courants = outils.fichiers_courants(projet.racine)
+    fautes = copie.fautes(projet, courants)
     tous = copie.partent(projet)
     siens = [c for c in tous if not copie.accompagne(projet, c)]
     print(trad("{n} fichier(s) du projet partent dans {depot}, avec le moteur du socle et les adaptateurs :",
@@ -243,6 +244,12 @@ def _ce_qui_part(projet: config.Projet) -> int:
     for motif in copie.motifs(projet):
         if not outils.filtrer(siens, [motif]):
             print("\n" + trad("Le motif « {motif} » ne désigne aucun fichier.", motif=motif))
+    # Un test que nul adaptateur ne désigne (du C++ sous l'adaptateur Python)
+    # manquerait à la copie, et sa CI serait verte sans lui.
+    print("\n" + trad("Les adaptateurs désignent {n} fichier(s) de tests, qui doivent tous partir. Un test qu'ils ne "
+                      "connaissent pas, d'un autre langage par exemple, manquerait ici sans qu'aucun contrôle ne le "
+                      "dise : chercher dans cette liste chaque test que la CI doit lancer.",
+                      n=len(projet.fichiers_de_tests(projet.hors_tiers(courants)))))
     maux = [*fautes, *(f"{c} : {f}" for c, f in copie.fuites(projet))]
     if maux:
         print("\n" + trad("Rien ne partirait tant que :") + "\n" + "\n".join(f"  !! {m}" for m in maux))

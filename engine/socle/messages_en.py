@@ -5227,6 +5227,11 @@ MESSAGES: dict[str, str] = {
         "the pattern “{motif}” covers `{chemin}`, which never leaves: name the code folders",
     "la CI pousse une copie publique que la politique ne déclare plus : relancer l'installeur":
         "the CI pushes a public copy the policy no longer declares: run the installer again",
+    "Les adaptateurs désignent {n} fichier(s) de tests, qui doivent tous partir. Un test qu'ils ne connaissent pas, d'un "
+    "autre langage par exemple, manquerait ici sans qu'aucun contrôle ne le dise : chercher dans cette liste chaque test "
+    "que la CI doit lancer.":
+        "The adapters name {n} test file(s), which must all leave. A test they do not know, of another language for "
+        "example, would be missing here without any check saying so: look in this list for each test the CI must run.",
     "Le motif « {motif} » ne désigne aucun fichier.":
         "The pattern “{motif}” designates no file.",
     "copie publique : les tests de ce contenu y tournent déjà ({arbre})":
