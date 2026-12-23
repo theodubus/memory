@@ -296,15 +296,10 @@ def cmd_new(args) -> int:
     for nom in zone_privee.couches_inconnues(projet):
         print(trad("`[private] layers` : « {nom} » n'est pas une couche ({liste})",
                    nom=nom, liste=', '.join(zone_privee.COUCHES_PRIVABLES)), file=sys.stderr)
-    defaut = memoire.TYPES[type_] in zone_privee.couches_privees(projet)
-    prive = getattr(args, "private", False) or (defaut and not getattr(args, "public", False))
-    acces = zone_privee.acces(projet, mem.illisibles) if prive else None
-    if acces is not None and not acces.disponible:
-        # Sans elle, l'identifiant se devinerait, et le texte clair
-        # s'accolerait à un fichier chiffré.
-        print(trad("refus : mémoire privée indisponible ({raison}) ; une entrée privée ne s'écrit pas à "
-                   "l'aveugle. `--public` si elle peut être publique, sinon attendre l'accès.",
-                   raison=acces.raison), file=sys.stderr)
+    prive, refus = zone_privee.zone_d_ecriture(projet, type_, getattr(args, "private", False),
+                                               getattr(args, "public", False), mem.illisibles)
+    if refus:
+        print(refus, file=sys.stderr)
         return 2
     if cible_jalon is not None and prive and not cible_jalon.prive:
         print(trad("`--milestone {jalon}` : un jalon public ne nomme pas un besoin privé ; `--public` si le besoin "
@@ -584,16 +579,9 @@ def cmd_prive(args) -> int:
                        n=len(modifies)),
                   file=sys.stderr)
             return 1
-        injoignable = prive.verrou_injoignable(racine)
-        if injoignable:
-            print(injoignable, file=sys.stderr)
-            return 1
-        if prive.en_retard_sur_le_verrou(racine):
-            print(trad("refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a "
-                       "désigné ({verrou}) ; l'y mettre, `python3 .socle/socle private extract`, au lieu de faire reculer le "
-                       "verrou, qui perdrait ce qui s'y est écrit depuis", sha=sha[:10],
-                       verrou=prive.dernier_verrou_connu(racine, prive.depot_compagnon(racine))[:10]),
-                  file=sys.stderr)
+        refus = prive.refus_du_verrou(racine)
+        if refus:
+            print(refus, file=sys.stderr)
             return 1
         prive.ecrire_verrou(racine, sha)
         print(trad("verrou : {sha} — à commiter avec le reste (`{fichier_verrou}`)",
@@ -796,8 +784,10 @@ def cmd_decision(args) -> int:
     mot pour mot (`--relayed`), ou l'humain le fait lui-même. `--about` nomme
     ce qu'elle approuve. Avec `--unprompted`, une décision que l'humain a
     donnée de lui-même : son texte exact, sans question ni réponse à
-    choisir (B-0185)."""
-    from socle import requests as demandes
+    choisir (B-0185). Elle s'écrit dans la zone privée quand la politique rend
+    privées les demandes ; `--protected` y nomme les fichiers protégés qu'elle
+    approuve."""
+    from socle import private as zone_privee, requests as demandes
 
     projet = _projet(args)
     citation = args.quote or ""
@@ -818,6 +808,13 @@ def cmd_decision(args) -> int:
             return 2
         sujet = chemin
     canal = "conversation" if args.relayed else "terminal"
+    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D", args.private, args.public)
+    if refus:
+        print(refus, file=sys.stderr)
+        return 2
+    # Ce que la décision approuve sans que l'agent recopie une empreinte
+    # (B-0434) ; un dépôt sans commit n'a encore rien à approuver.
+    empreintes = lignes_d_empreinte(projet) if args.protected else []
     if getattr(args, "unprompted", False):
         if args.answer or args.question_file:
             print(trad("refus : une décision donnée sans question n'a ni réponse à choisir ni question posée ; "
@@ -825,7 +822,8 @@ def cmd_decision(args) -> int:
             return 2
         try:
             chemin, reponse = demandes.ecrire_decision_donnee(projet, args.question, citation, par,
-                                                              date.today().isoformat(), canal, sujet)
+                                                              date.today().isoformat(), canal, sujet, en_prive,
+                                                              empreintes)
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
@@ -839,7 +837,8 @@ def cmd_decision(args) -> int:
     question = Path(args.question_file).read_text(encoding="utf-8") if args.question_file else ""
     try:
         chemin, reponse = demandes.ecrire_seance(projet, args.question, question, args.answer,
-                                                 par, date.today().isoformat(), canal, citation, sujet)
+                                                 par, date.today().isoformat(), canal, citation, sujet, en_prive,
+                                                 empreintes)
     except ValueError as e:
         print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
         return 2
@@ -962,13 +961,17 @@ REFUS_SANS_NOM = a_traduire("refus : une réponse relayée nomme l'humain qui l'
 def cmd_approve(args) -> int:
     """Réservé à l'humain : valide d'un coup un changement qu'il fait lui-même
     (fichier protégé, clé de garde-fou), en écrivant la demande et sa réponse."""
-    from socle import requests as demandes, fingerprint as empreinte, memory as memoire
+    from socle import requests as demandes, fingerprint as empreinte, memory as memoire, private as zone_privee
     from socle.templates import gabarit
 
     if hooks.sous_un_agent("`socle approve`"):
         return 2
     projet = _projet(args)
     racine = projet.racine
+    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D")
+    if refus:
+        print(refus, file=sys.stderr)
+        return 2
     if not args.files and not getattr(args, "keys", None):
         # Sans liste : les fichiers protégés que l'humain vient de changer,
         # montrés avant d'être approuvés.
@@ -987,7 +990,7 @@ def cmd_approve(args) -> int:
                 print(trad("rien n'est approuvé"))
                 return 1
     mem = memoire.Memoire.charger(racine)
-    ident = mem.prochain_id("D")
+    ident = mem.prochain_id("D", prive=en_prive)
     jour = date.today().isoformat()
     # La raison peut citer des entrées : elles se citent avec leur empreinte,
     # comme dans toute demande nouvelle. Une entrée qui n'existe
@@ -1028,8 +1031,10 @@ def cmd_approve(args) -> int:
         return 2
     texte = gabarit("approval.md", lg).format(id=ident, date=jour, raison=raison, elements="\n".join(cites),
                                                  moteur=projet.dossier_moteur)
-    chemin = racine / projet.chemins.demandes / f"{ident}-approbation-humaine.md"
-    chemin.write_text(texte, encoding="utf-8")
+    if en_prive:
+        texte = demandes.rendre_privee(texte, lg)
+    chemin = racine / demandes.dossier(projet, en_prive) / f"{ident}-approbation-humaine.md"
+    outils.ecrire(chemin, texte)
     d = demandes.charger(racine, None, str(chemin.relative_to(racine)), texte)
     demandes.ecrire_reponse(racine, d, langue.mot(langue.REPONSES, "valider", lg), args.text, _auteur(projet), jour)
     print(trad("{ident} écrite et validée : {chemin}", ident=ident, chemin=chemin.relative_to(racine)))
@@ -1610,6 +1615,14 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                    help=trad("une décision que l'humain a donnée de lui-même, sans question : son texte exact "
                              "(--quote ou --quote-file), sans réponse à choisir"))
     s.add_argument("--about", help=trad("ce que la décision approuve (le chemin du document)"))
+    s.add_argument("--protected", action="store_true",
+                   help=trad("y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte "
+                             "nouvelle"))
+    zone = s.add_mutually_exclusive_group()
+    zone.add_argument("--private", action="store_true", help=trad("dans la mémoire privée (défaut quand la politique "
+                                                                  "y met les demandes)"))
+    zone.add_argument("--public", action="store_true", help=trad("dans la mémoire publique, comme le demande "
+                                                                 "`private convert`"))
     s.add_argument("--by")
     s.add_argument("--relayed", action="store_true", help=trad("réponse donnée par l'humain dans la "
                                                                "conversation"))

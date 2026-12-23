@@ -15,7 +15,8 @@ ne conclut pas sur ce qui en dépend.
 - Le contenu nouveau va dans la zone privée pour les couches que la
   politique rend privées : `socle new` le fait par défaut.
 - Une consigne de l'humain sur une entrée précise se suit par
-  `socle new … --private` ou `--public`.
+  `socle new … --private` ou `--public`. Toutes les couches privées, rien de
+  nouveau ne s'écrit en public : un contrôle le refuse.
 - Un nom privé nouveau (une idée, un client) s'ajoute à la liste des termes
   privés ; seul l'humain en retire :
 
@@ -35,7 +36,7 @@ L'historique public garde l'ancien texte : le dire à l'humain.
 
 Une seule fois, avant d'écrire en privé : la politique rend privées toutes
 les couches (`[private] layers`), et une demande que l'humain a validée,
-posée en public, nomme la commande.
+posée en public (`--public`), nomme la commande.
 
 ```sh
 python3 .socle/socle private convert
@@ -130,26 +131,43 @@ conversation.
 
 ## La mettre en place
 
-L'agent fait tout, sauf la clé d'accès de la CI, sous une seule demande
-validée.
+L'agent fait tout, sauf la clé d'accès de la CI, sous un seul accord.
 
-1. L'installeur écrit le mode et les couches dans la politique, sans rien
-   commiter : `python3 .socle/socle install --target . --private compagnon
-   --private-layers all` (`all`, ou les couches voulues).
-2. La demande, en public (`socle new request "…" --public --protected`) :
-   le dépôt privé à créer et son nom, les couches, les fichiers protégés
-   changés, et `socle private convert` si le projet a déjà une mémoire.
-3. Une fois validée, le dépôt privé, vide, sur le compte de l'humain : `gh
-   api user/repos -f name=<nom> -F private=true` ; refusé, le lui demander.
-   En session cloud, l'attacher à la session, avec le droit d'y pousser.
-4. Sa mise en place, puis la conversion (plus haut) :
+1. **L'accord, dans la conversation, avant de rien changer** : aucune
+   demande ne se commite tant que la mise en place n'est pas finie. Dire le
+   dépôt privé à créer et son nom, les couches qui deviennent privées, que
+   la politique l'écrira, et, si le projet a une mémoire à rendre privée,
+   `socle private convert`, nommée. Garder la question et la réponse, mot
+   pour mot, chacune dans un fichier hors du dépôt.
+2. L'accord donné, le dépôt privé, vide, sur le compte de l'humain : `gh api
+   user/repos -f name=<nom> -F private=true` ; refusé, le lui demander, et
+   attendre. En session cloud, l'attacher à la session, avec le droit d'y
+   pousser.
+3. Le reste d'un trait, sur la branche de travail. L'installeur écrit d'abord
+   le mode et les couches dans la politique : `python3 .socle/socle install
+   --target . --private compagnon --private-layers all`. Puis ces commandes,
+   sans `--public` ni `private convert` si rien n'est à convertir :
 
 ```sh
 python3 .socle/socle private setup --repo <adresse>
+python3 .socle/socle decision "<la décision>" valider --question-file <question> \
+  --protected --public --relayed --by <nom> --quote-file <citation>
+python3 .socle/socle private convert
+git -C memory/private add -A
+git -C memory/private commit -m "<message>"
+python3 .socle/socle private lock
+git -C memory/private push origin HEAD:refs/heads/<branche>
+git add -A
+git commit -m "<message>"
+git push -u origin <branche>
 ```
 
-5. Commiter et pousser, le dépôt privé d'abord. Donner à l'humain, tels
-   quels, les gestes que la commande imprime : la clé, qu'il crée et range
-   seul, et l'adresse à donner à ses sessions.
+4. Donner à l'humain, tels quels, les gestes que `private setup` a
+   imprimés : la clé, qu'il crée et range seul, et l'adresse à donner à ses
+   sessions. Sans la clé, la CI ne lit pas sa réponse, et refuse la branche.
+
+À la place de `all`, les couches voulues, séparées par des virgules ; la
+conversion les veut toutes. Une couche ajoutée plus tard s'écrit de même :
+l'installeur, puis une demande.
 
 `socle private install`, qui crée aussi la clé, est réservé à l'humain.

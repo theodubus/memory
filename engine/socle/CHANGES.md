@@ -23,12 +23,26 @@ avant elles.
 
 # 0.3.3 — 2026-12-23
 
+## 2026-12-23-h — Tout privé, les mots de l'humain ne s'écrivent plus en public
+
+Dans un projet dont la politique rend privées les demandes, `socle decision` écrivait
+encore la question et la réponse exacte de l'humain en public ; `socle approve` et
+`socle init` aussi. Ils suivent maintenant la politique, comme `socle new`, avec
+`--private` et `--public` pour une décision précise. Et quand les six couches sont
+privées, un contrôle nouveau, `prive.couches`, refuse une entrée nouvelle en public, à
+la fin du tour, au commit et en CI, sauf la demande qui autorise `socle private
+convert`. Une entrée déjà poussée se bascule, ou, si c'est une demande ou une consigne,
+se dit sans rien bloquer : l'historique public la garde.
+
+À faire : rien.
+
 ## 2026-12-23-g — L'agent met en place la mémoire privée d'un projet, sauf la clé d'accès
 
 Toute la mise en place était réservée à l'humain, et demandait un ordinateur. L'agent
-la mène maintenant sous une seule demande : l'installeur écrit le mode et les couches
-(`--private-layers all`), et `socle private setup --repo <adresse>` clone le dépôt
-privé, y pose son premier commit, le pousse et écrit le verrou. La clé qui donne à la
+la mène maintenant avec son accord, pris dans la conversation : l'installeur écrit le
+mode et les couches (`--private-layers all`), dans une politique qui a déjà sa section
+aussi, et `socle private setup --repo <adresse>` clone le dépôt privé, y pose son
+premier commit, le pousse et écrit le verrou. La clé qui donne à la
 CI l'accès au dépôt privé reste à l'humain : la commande en dit les gestes, et l'agent
 ne la voit jamais. `socle private install`, qui la crée aussi, reste à l'humain.
 

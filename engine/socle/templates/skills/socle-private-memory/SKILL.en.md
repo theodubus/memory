@@ -15,7 +15,8 @@ depends on it.
 - New content goes into the private zone for the layers the policy makes
   private: `socle new` does it by default.
 - An instruction from the human about a given entry is followed with
-  `socle new … --private` or `--public`.
+  `socle new … --private` or `--public`. Every layer private, nothing new is
+  written in public: a check refuses it.
 - A new private name (an idea, a client) is added to the list of private
   terms; only the human removes one:
 
@@ -132,26 +133,43 @@ conversation.
 
 ## Setting it up
 
-The agent does everything, except the CI access key, under a single approved
-request.
+The agent does everything, except the CI access key, under a single agreement.
 
-1. The installer writes the mode and the layers in the policy, committing
-   nothing: `python3 .socle/socle install --target . --private compagnon
-   --private-layers all` (`all`, or the layers wanted).
-2. The request, in public (`socle new request "…" --public --protected`): the
-   private repository to create and its name, the layers, the protected files
-   changed, and `socle private convert` if the project already has a memory.
-3. Once approved, the private repository, empty, on the human's account: `gh
-   api user/repos -f name=<name> -F private=true`; if refused, ask them for it.
-   In a cloud session, attach it to the session, with the right to push to it.
-4. Its setup, then the conversion (above):
+1. **The agreement, in the conversation, before changing anything**: no
+   request can be committed until the setup is finished. Say the private
+   repository to create and its name, the layers that become private, that the
+   policy will say so, and, if the project has a memory to make private,
+   `socle private convert`, by name. Keep the question and the answer, word
+   for word, each in a file outside the repository.
+2. Once agreed, the private repository, empty, on the human's account: `gh api
+   user/repos -f name=<name> -F private=true`; if refused, ask them for it,
+   and wait. In a cloud session, attach it to the session, with the right to
+   push to it.
+3. The rest in one go, on the working branch. The installer first writes the
+   mode and the layers in the policy: `python3 .socle/socle install --target .
+   --private compagnon --private-layers all`. Then these commands, without
+   `--public` or `private convert` if there is nothing to convert:
 
 ```sh
 python3 .socle/socle private setup --repo <address>
+python3 .socle/socle decision "<the decision>" approve --question-file <question> \
+  --protected --public --relayed --by <name> --quote-file <quote>
+python3 .socle/socle private convert
+git -C memory/private add -A
+git -C memory/private commit -m "<message>"
+python3 .socle/socle private lock
+git -C memory/private push origin HEAD:refs/heads/<branch>
+git add -A
+git commit -m "<message>"
+git push -u origin <branch>
 ```
 
-5. Commit and push, the private repository first. Give the human, as they are,
-   the steps the command prints: the key, which they create and store alone, and
-   the address to give their sessions.
+4. Give the human, as they are, the steps `private setup` printed: the key,
+   which they create and store alone, and the address to give their sessions.
+   Without the key, the CI cannot read their answer, and refuses the branch.
+
+In place of `all`, the layers wanted, separated by commas; the conversion wants
+them all. A layer added later is written the same way: the installer, then a
+request.
 
 `socle private install`, which also creates the key, is for the human only.

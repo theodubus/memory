@@ -11,7 +11,7 @@ from pathlib import Path
 from socle import config, language as langue, utils as outils
 from socle.messages import trad
 from socle.private import (adresse_ssh, commit_compagnon, depot_compagnon, dossier, ecrire_verrou, fichier_verrou,
-                           lire_verrou, mode, tout_prive)
+                           lire_verrou, mode, refus_du_verrou, tout_prive)
 from socle.templates import gabarit
 
 # Le nom des deux fichiers de la clé, que l'humain crée où il veut.
@@ -37,7 +37,7 @@ def _premiers_fichiers(projet: config.Projet, zone: Path) -> dict[str, str]:
 def mettre_en_place(projet: config.Projet, adresse: str, env: dict[str, str] | None = None) -> tuple[int, list[str]]:
     """Le dépôt privé cloné, son premier commit posé et poussé, le verrou
     écrit. `env` : ce que git reçoit en plus. Relancée, elle ne refait rien de
-    ce qui est fait."""
+    ce qui est fait, et refuse un dépôt privé d'avant le verrou."""
     env = {**os.environ, **(env or {})}
     racine = projet.racine
     if mode(projet) != "compagnon":
@@ -57,6 +57,9 @@ def mettre_en_place(projet: config.Projet, adresse: str, env: dict[str, str] | N
         res.append(trad("dépôt privé cloné dans {rel}/", rel=rel))
     else:
         res.append(trad("dépôt privé déjà cloné dans {rel}/", rel=rel))
+    refus = refus_du_verrou(racine) if lire_verrou(racine) and commit_compagnon(racine) else None
+    if refus:
+        return 1, [refus]
     if outils.ajouter_lignes(racine / ".gitignore", [f"{rel}/"], trad("# Le clone du dépôt privé (mémoire "
                                                                       "privée)")):
         res.append(trad("{rel}/ ignoré par le dépôt public (.gitignore)", rel=rel))
@@ -171,9 +174,11 @@ def gestes_github(adresse: str, web_public: str | None, cle: Path) -> list[str]:
            f"     SOCLE_PRIVE_DEPOT = {ssh}",
            trad("     SOCLE_PRIVE_CLE   = le contenu de {cle}", cle=cle)]
     if github:
+        # Le dépôt se nomme dans chacune : la clé se crée hors de tout clone.
         depot = web_prive.removeprefix("https://github.com/")
+        public = web_public.removeprefix("https://github.com/") if web_public else trad("<le dépôt public>")
         res += [trad("  Ou, avec gh :"),
                 f"     gh repo deploy-key add {cle}.pub --repo {depot} --title \"socle CI\"",
-                f"     gh secret set SOCLE_PRIVE_DEPOT --body \"{ssh}\"",
-                f"     gh secret set SOCLE_PRIVE_CLE < {cle}"]
+                f"     gh secret set SOCLE_PRIVE_DEPOT --repo {public} --body \"{ssh}\"",
+                f"     gh secret set SOCLE_PRIVE_CLE --repo {public} < {cle}"]
     return res

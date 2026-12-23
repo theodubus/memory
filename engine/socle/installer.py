@@ -484,6 +484,17 @@ def politique_privee(texte: str, mode: str, relecture: str | None, demandes: boo
     return texte[:debut] + bloc + texte[fin:]
 
 
+def couches_de_la_politique(texte: str, couches: list[str]) -> str:
+    """La politique, dont la section `[private]` déjà écrite nomme ces
+    couches, à la place de celles qu'elle avait ; rien d'autre n'y change."""
+    debut = re.search(r"(?m)^\[private\][ \t]*$", texte).end()
+    suivante = re.search(r"(?m)^\[", texte[debut:])
+    fin = debut + suivante.start() if suivante else len(texte)
+    ligne, section = f"layers = {json.dumps(couches)}", texte[debut:fin]
+    neuve, n = re.subn(r"(?ms)^layers[ \t]*=[ \t]*\[.*?\]", ligne, section, count=1)
+    return texte[:debut] + (neuve if n else f"\n{ligne}{section}") + texte[fin:]
+
+
 def _balayage_planifie(cible: Path, texte_adaptateur: str, autres: list[str] = ()) -> tuple[bool, str]:
     """(poser, ce qu'en dit le journal) : le workflow de mutation se pose
     quand un adaptateur déclare un balayage, sauf si un workflow du projet
@@ -1051,6 +1062,8 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
     validée (ADR-0127). `connus` : à la
     mise à jour, ce que le projet a porté des adaptateurs maintenus ; une copie
     qu'il n'a pas adaptée s'en rafraîchit (ADR-0052)."""
+    from socle.private import couches_privees
+
     journal = []
     neuf = not (cible / ch.politique).is_file()
     politique = gabarit("policy.toml", langue_memoire if langue_memoire and neuf else "fr")
@@ -1067,7 +1080,8 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
     # Une mémoire privée demandée sur un projet déjà installé : la politique
     # existe et se garde, mais c'est l'humain qui lance la commande, et sans
     # sa section la mémoire privée resterait « non configurée ».
-    # Une section déjà là est un choix fait : elle ne se réécrit pas.
+    # Une section déjà là est un choix fait : seules les couches, que
+    # `--private-layers` nomme, s'y écrivent.
     p_pol = cible / ch.politique
     if prive and p_pol.is_file():
         texte_pol = p_pol.read_text(encoding="utf-8")
@@ -1080,6 +1094,10 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
             p_pol.write_text(texte_pol, encoding="utf-8")
             journal.append(trad("mémoire privée ajoutée à la politique ({prive}) : un changement protégé, à "
                                 "approuver", prive=prive))
+        elif couches and set(couches) != couches_privees(config.Projet.charger(cible)):
+            p_pol.write_text(couches_de_la_politique(texte_pol, couches), encoding="utf-8")
+            journal.append(trad("couches privées de la politique : {couches} ; un changement protégé, à approuver",
+                                couches=", ".join(couches)))
     if ancien and (cible / ch.politique).is_file():
         ecart = diff_politique(cible)
         # Un écart que la mise à jour précédente a déjà montré, les lignes
@@ -1448,13 +1466,18 @@ def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", 
     lg = langue.du_projet(config.Projet.charger(cible)) if existant else (langue_memoire or "fr")
     with messages.dans(lg):
         # Les plafonds déjà mesurés se lisent avant que rien ne s'écrive.
-        from socle.private import lire_couches
+        from socle.private import lire_couches, mode as mode_prive
 
+        deja = mode_prive(config.Projet.charger(cible)) if existant else None
         try:
             caps = lire_plafonds(plafonds) if plafonds else None
             privees = lire_couches(couches) if couches else None
             if privees and not prive:
                 raise ValueError(trad("`--private-layers` sans `--private` : dire aussi le mode"))
+            if prive and deja and prive != deja:
+                raise ValueError(trad("la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private "
+                                      "{prive}` n'en change pas ; c'est à l'humain de le changer, dans la politique",
+                                      deja=deja, prive=prive))
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
@@ -2155,7 +2178,10 @@ def _prive(cible: Path, mode: str, filtre: str) -> list[str]:
     if mode == "compagnon":
         outils.ajouter_lignes(cible / ".gitignore", [f"{zone}/"], trad("# Le clone du dépôt privé (mémoire privée)"))
         sha = prive.commit_compagnon(cible)
-        if sha:
+        refus = prive.refus_du_verrou(cible) if sha else None
+        if refus:
+            res.append("!! " + refus)
+        elif sha:
             prive.ecrire_verrou(cible, sha)
             res.append(trad("mémoire privée (compagnon) : dépôt privé trouvé, verrou à {sha}", sha=sha[:10]))
         else:

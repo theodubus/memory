@@ -868,7 +868,7 @@ def _convertir(a: "Atelier", autorisee: bool = True) -> tuple[Path, str]:
     if autorisee:
         (c / "question.txt").write_text("L'agent lance `socle private convert`, une seule fois ?\n")
         r = a.socle(c, "decision", "Convertir la mémoire en mémoire privée", "valider", "--question-file", "question.txt",
-                    "--relayed", "--by", "Théo", "--quote", "oui, convertis")
+                    "--public", "--relayed", "--by", "Théo", "--quote", "oui, convertis")
         (c / "question.txt").unlink()
         if r.returncode:
             raise RuntimeError(r.stdout + r.stderr)
@@ -2146,6 +2146,16 @@ def _cas() -> list[Cas]:
         remplacer(c, "calc.py", "return FACTEUR * x", "return x * FACTEUR")
         remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nmême")
         return etage_stop(a, c)
+
+    @defaut("tout-prive-entree-publique", "projet tout privé : la parole de l'humain écrite en public", "git",
+            "prive.couches")
+    def _(a, c):
+        c = _tout_prive(a)
+        r = a.socle(c, "decision", "Le client se nomme Orion ?", "valider", "--public", "--relayed", "--by", "Théo",
+                    "--quote", "oui, Orion")
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+        return etage_git(a, c)
 
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
@@ -5022,6 +5032,19 @@ def _temoins() -> list[tuple[str, Callable]]:
         _noter_en_prive(c, "A", "Le facteur d'abord")
         _verrouiller_le_prive(a, c, "Le facteur d'abord")
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : la parole de l'humain, écrite en privé sans qu'on le demande, passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-entree-publique`.
+        c = _tout_prive(a)
+        r = a.socle(c, "decision", "Le client se nomme Orion ?", "valider", "--relayed", "--by", "Théo", "--quote",
+                    "oui, Orion")
+        if r.returncode:
+            return r.stdout + r.stderr
+        if a.run(c, "git", "status", "--porcelain").stdout.strip():
+            return "la décision a changé le dépôt public"
+        _verrouiller_le_prive(a, c, "La parole de Théo")
+        return etage_git(a, c) or etage_ci(a, c)
 
     @temoin("projet tout privé : deux sessions parties du même commit, chacune son numéro, passent")
     def _(a, c):

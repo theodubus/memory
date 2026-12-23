@@ -233,6 +233,21 @@ def en_retard_sur_le_verrou(racine: Path, rev: str | None = None) -> bool:
     return connu not in (None, sha) and outils.git_reussit(depot, "merge-base", "--is-ancestor", sha, connu)
 
 
+def refus_du_verrou(racine: Path) -> str | None:
+    """Pourquoi le verrou ne prend pas le commit présent du dépôt privé, ou
+    `None` : il ne recule jamais, que `private lock` ou `private setup`
+    l'écrive."""
+    injoignable = verrou_injoignable(racine)
+    if injoignable:
+        return injoignable
+    if not en_retard_sur_le_verrou(racine):
+        return None
+    return trad("refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a "
+                "désigné ({verrou}) ; l'y mettre, `python3 .socle/socle private extract`, au lieu de faire reculer le "
+                "verrou, qui perdrait ce qui s'y est écrit depuis", sha=commit_compagnon(racine)[:10],
+                verrou=dernier_verrou_connu(racine, depot_compagnon(racine))[:10])
+
+
 # Le clone du démarrage, ou de `socle private recover`, ne s'attend pas plus.
 DELAI_DU_CLONE = 60
 
@@ -895,6 +910,72 @@ def tout_prive(projet: config.Projet) -> bool:
     """La politique rend-elle privées toutes les couches ? Rien de la mémoire
     n'est alors dû en public (B-0515)."""
     return couches_privees(projet) == set(COUCHES_PRIVABLES)
+
+
+def zone_d_ecriture(projet: config.Projet, type_: str, prive: bool = False, public: bool = False,
+                    illisibles: list[str] | None = None) -> tuple[bool, str | None]:
+    """Une entrée nouvelle de ce type s'écrit-elle dans la zone privée ? Celle
+    que l'on demande (`--private`, `--public`), sinon celle de sa couche selon
+    la politique. Et le refus, ou `None`, quand la mémoire privée ne se lit pas
+    ici : l'identifiant se devinerait, et le texte clair s'accolerait à un
+    fichier chiffré."""
+    if not prive and (public or memoire.TYPES[type_] not in couches_privees(projet)):
+        return False, None
+    a = acces(projet, illisibles)
+    return True, None if a.disponible else trad(
+        "refus : mémoire privée indisponible ({raison}) ; une entrée privée ne s'écrit pas à l'aveugle. `--public` si "
+        "elle peut être publique, sinon attendre l'accès.", raison=a.raison)
+
+
+@controle("prive.couches")
+def controle_couches(ctx, r):
+    """Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors
+    la demande qui autorise `socle private convert` (ADR-0176). Une entrée que
+    la base a déjà, celle qui en archive une et celle qu'une bascule a vidée
+    n'en sont pas. Une demande ou une consigne déjà poussée ne peut plus se
+    retirer, et l'historique public la garde : c'est dit, pas refusé."""
+    from socle import conversion, links as liens, move as bascule
+
+    if not tout_prive(ctx.projet):
+        return
+    publiques = [e for e in ctx.memoire.entrees() if not e.prive]
+    if ctx.base is None:
+        # Un dépôt neuf qui reprend une mémoire : elle se convertit avant le
+        # premier commit, que la fin de tour n'attend pas.
+        if ctx.etage != "git" or outils.a_des_commits(ctx.racine):
+            r.indisponible("prive.couches", trad("aucune révision de base : contrôle non exécuté"))
+        elif publiques:
+            r.erreur("prive.couches", trad(
+                "{n} entrée(s) en public dans un dépôt sans commit, quand la politique rend privée toute la mémoire : "
+                "les convertir avant, `python3 .socle/socle private convert`, et rien n'en aura été public",
+                n=len(publiques)), publiques[0].fichier, publiques[0].ligne)
+        return
+    base = ctx.memoire_base
+    connues = set(base.definitions()) | set(base.anciens())
+    archivent = {e.parent for e in publiques if e.parent and e.id in connues}
+    poussees = None
+    for e in publiques:
+        if e.parent or e.basculee or e.id in connues | archivent or connues.intersection(e.anciens) \
+                or e.type == "D" and conversion.COMMANDE in e.texte:
+            continue
+        if e.type in bascule.BASCULABLES:
+            r.erreur("prive.couches", trad(
+                "entrée nouvelle `{id}` en public, quand la politique rend privée toute la mémoire : la retirer, et "
+                "l'écrire en privé (`socle new`, sans `--public`) ; déjà poussée, `python3 .socle/socle private move "
+                "{id}`", id=e.id), e.fichier, e.ligne)
+            continue
+        if poussees is None:
+            sha = liens.commit_pousse(ctx.racine)
+            poussees = set(memoire.Memoire.charger(ctx.racine, sha).definitions()) if sha else set()
+        if ctx.etage == "ci" or e.id in poussees:
+            r.avertir("prive.couches", trad(
+                "`{id}` est en public, et déjà poussée, quand la politique rend privée toute la mémoire : l'historique "
+                "public la garde. Le dire à l'humain, et écrire la suite en privé", id=e.id), e.fichier, e.ligne)
+        else:
+            r.erreur("prive.couches", trad(
+                "`{id}` est en public, quand la politique rend privée toute la mémoire : la retirer (`git restore "
+                "--staged`, puis `rm`, la demande et sa réponse) et l'écrire en privé, par la même commande sans "
+                "`--public`", id=e.id), e.fichier, e.ligne)
 
 
 def chantier_actif(projet: config.Projet) -> tuple[Path, str] | None:

@@ -21,12 +21,25 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # 0.3.3 — 2026-12-23
 
+## 2026-12-23-h — All private, the human's words are no longer written in public
+
+In a project whose policy makes the requests private, `socle decision` still wrote the
+question and the human's exact answer in public; so did `socle approve` and `socle
+init`. They now follow the policy, like `socle new`, with `--private` and `--public` for
+a given decision. And when the six layers are private, a new check, `prive.couches`,
+refuses a new entry in public, at the end of the turn, at the commit and in the CI,
+except the request that authorizes `socle private convert`. An entry already pushed is
+moved, or, if it is a request or a directive, is reported without blocking anything: the
+public history keeps it.
+
+To do: nothing.
+
 ## 2026-12-23-g — The agent sets up a project's private memory, except the access key
 
 The whole setup was for the human only, and needed a computer. The agent now carries it
-out under a single request: the installer writes the mode and the layers
-(`--private-layers all`), and `socle private setup --repo <address>` clones the private
-repository, makes its first commit, pushes it and writes the lock. The key that gives the
+out with their agreement, given in the conversation: the installer writes the mode and the
+layers (`--private-layers all`), also in a policy that already has its section, and
+`socle private setup --repo <address>` clones the private repository, makes its first commit, pushes it and writes the lock. The key that gives the
 CI access to the private repository stays with the human: the command tells its steps,
 and the agent never sees it. `socle private install`, which also creates it, stays with
 the human.

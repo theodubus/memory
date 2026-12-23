@@ -519,7 +519,8 @@ def convertir_le_projet(projet: config.Projet, jour: str) -> list[str]:
     if demande is None:
         raise ValueError(trad("aucune demande validée ne nomme `{commande}` : l'agent convertit une seule fois, sous "
                               "l'accord de l'humain. La poser en public (`python3 .socle/socle new request \"…\" "
-                              "--public`, ou `socle decision` sur ce qu'il vient de dire), et y écrire la commande",
+                              "--public`, ou `socle decision … --public` sur ce qu'il vient de dire), et y écrire la "
+                              "commande",
                               commande=COMMANDE))
 
     binaires, fichiers = {}, {}

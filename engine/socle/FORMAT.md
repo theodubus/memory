@@ -671,7 +671,9 @@ avec sa réponse, d'un seul geste, par `socle decision "<question>"
 <réponse> --relayed --by <nom> --quote-file <fichier>` : un titre, la
 métadonnée `forme : séance`, une section `Question posée` qui garde la
 question telle qu'il l'a lue, et sa réponse citée mot pour mot. `sujet :
-<chemin>` nomme le document qu'elle approuve (`--about`). Elle ne passe pas
+<chemin>` nomme le document qu'elle approuve (`--about`) ; `--protected`
+ajoute une section `Éléments cités`, qui nomme chaque fichier protégé changé
+qu'elle approuve, avec son empreinte. Elle ne passe pas
 par le contrat des huit sections ; sans réponse, elle est hors contrat. Sa
 question, transcription de la conversation, n'a pas à prouver ses lectures
 par des empreintes, ni son titre ce que la question cite ; un identifiant
@@ -750,12 +752,16 @@ choisi (`[private] requests = true`), car il doit pouvoir les lire là où il
 lit ; en mode chiffré, GitHub n'en montre que le chiffré, et l'agent les
 donne en entier dans la conversation. Entrée par entrée, `--private` ou
 `--public` l'emporte sur la couche : c'est ainsi qu'une consigne de
-l'humain (« celle-ci en privé ») s'applique.
+l'humain (« celle-ci en privé ») s'applique. `socle decision`, `socle
+approve` et `socle init` suivent la même règle.
 
 **Tout privé.** Quand la politique nomme les six couches, `canonical.md` et
 `active.md` sont dus dans la zone privée, et rien de la mémoire ne l'est en
 public ; seule la passation (`memory/handoff.md`) y reste, que chaque clone
-lit. Un numéro privé se prend en regardant les branches distantes du dépôt
+lit. Une entrée nouvelle qui s'y écrirait est refusée, sauf la demande qui
+autorise `socle private convert` ; déjà poussée, elle se bascule, ou, si c'est
+une demande ou une consigne, se dit à l'humain, l'historique public la
+gardant. Un numéro privé se prend en regardant les branches distantes du dépôt
 privé, comme un public celles du dépôt public.
 
 **Une entrée publique se bascule** dans la mémoire privée

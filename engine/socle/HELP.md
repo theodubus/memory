@@ -744,23 +744,24 @@ n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux gestes.
 Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se remplace
 autrement : vous la retirez, puis l'agent relance l'installeur.
 
-**Mettre en place la mémoire privée** (mode compagnon). Demandez-la à
-l'agent, en disant si toute la mémoire doit être privée. Il pose une demande,
-et, une fois validée, crée le dépôt privé et met tout en place, sauf la clé
-qui donne à la CI l'accès à ce dépôt : il vous en dit les gestes, à faire sur
-votre ordinateur, et ne la voit jamais. Pour tout faire vous-même : un dépôt
-privé vide sur GitHub, puis `python3 .socle/socle private install --repo
-<adresse>`, qui termine par les deux réglages à faire sur GitHub. Pour vos
-sessions cloud, dont le conteneur est neuf à chaque fois, donnez aussi
-l'adresse du dépôt privé, dans la variable `SOCLE_PRIVE_DEPOT` de leur
-environnement, et attachez ce dépôt à chaque session : elle le retrouve alors
-à son démarrage. `[private] repo` de la politique donne la même adresse, mais
-la rend publique ; il l'emporte, et s'impose si le même environnement sert un
-autre projet à mémoire privée. L'agent pousse seul ce dépôt, branche
-principale comprise, sans jamais la forcer : elle suit chaque fusion dans le
-dépôt public, et c'est là que vous lisez la mémoire.
+**Mettre en place la mémoire privée** (mode compagnon). Demandez-la à l'agent,
+en disant si toute la mémoire doit être privée. Il vous dit, dans la
+conversation, ce qu'il va créer et changer, et, avec votre accord, crée le
+dépôt privé et met tout en place, sauf la clé qui donne à la CI l'accès à ce
+dépôt : il vous en dit les gestes, à faire sur votre ordinateur, et ne la voit
+jamais. Pour tout faire vous-même : un dépôt privé vide sur GitHub, puis
+`python3 .socle/socle private install --repo <adresse>`, qui termine par les
+deux réglages à faire sur GitHub. Pour vos sessions cloud, dont le conteneur
+est neuf à chaque fois, donnez aussi l'adresse du dépôt privé, dans la variable
+`SOCLE_PRIVE_DEPOT` de leur environnement, et attachez ce dépôt à chaque
+session : elle le retrouve alors à son démarrage. `[private] repo` de la
+politique donne la même adresse, mais la rend publique ; il l'emporte, et
+s'impose si le même environnement sert un autre projet à mémoire privée.
+L'agent pousse seul ce dépôt, branche principale comprise, sans jamais la
+forcer : elle suit chaque fusion dans le dépôt public, et c'est là que vous
+lisez la mémoire.
 
-**Rendre privée une mémoire qui existe.** C'est la même demande : la
+**Rendre privée une mémoire qui existe.** C'est le même accord : la
 politique y rend toutes les couches privées (`[private] layers`), et l'agent
 lance `socle private convert`, une seule fois. Il n'en reste en public
 que deux fichiers d'une ligne, qui disent où elle est. Vos réponses et vos consignes

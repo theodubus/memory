@@ -726,22 +726,22 @@ replaced another way: you remove it, then the agent runs the installer
 again.
 
 **Setting up the private memory** (companion mode). Ask the agent for it,
-saying whether the whole memory must be private. It makes a request and, once
-approved, creates the private repository and sets everything up, except the key
-that gives the CI access to that repository: it tells you its steps, to do on
-your computer, and never sees it. To do it all yourself: an empty private
-repository on GitHub, then `python3 .socle/socle private install --repo
-<address>`, which ends with the two settings to make on GitHub. For your cloud
-sessions, whose container is new each time, also give the address of the
-private repository, in the variable `SOCLE_PRIVE_DEPOT` of their environment,
-and attach that repository to each session: it then finds it again at its
-start. `[private] repo` of the policy gives the same address, but makes it
-public; it prevails, and is needed if the same environment serves another
-project with a private memory. The agent pushes that repository on its own,
-main branch included, never forcing it: it follows each merge in the public
-repository, and that is where you read the memory.
+saying whether the whole memory must be private. It tells you, in the
+conversation, what it will create and change and, once you agree, creates the
+private repository and sets everything up, except the key that gives the CI
+access to that repository: it tells you its steps, to do on your computer, and
+never sees it. To do it all yourself: an empty private repository on GitHub,
+then `python3 .socle/socle private install --repo <address>`, which ends with
+the two settings to make on GitHub. For your cloud sessions, whose container is
+new each time, also give the address of the private repository, in the variable
+`SOCLE_PRIVE_DEPOT` of their environment, and attach that repository to each
+session: it then finds it again at its start. `[private] repo` of the policy
+gives the same address, but makes it public; it prevails, and is needed if the
+same environment serves another project with a private memory. The agent pushes
+that repository on its own, main branch included, never forcing it: it follows
+each merge in the public repository, and that is where you read the memory.
 
-**Making an existing memory private.** It is the same request: the policy
+**Making an existing memory private.** It is the same agreement: the policy
 makes every layer private there (`[private] layers`), and the agent runs
 `socle private convert`, only once. Only two one-line files stay in public,
 which say where it is. Your answers

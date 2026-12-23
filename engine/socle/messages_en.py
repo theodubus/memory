@@ -48,11 +48,55 @@ MESSAGES: dict[str, str] = {
         "and is done before writing there. First remove what was written there, then write it again after it;"
         " the request for the conversion is made in public (`--public`)",
     "aucune demande validée ne nomme `{commande}` : l'agent convertit une seule fois, sous l'accord de "
-    "l'humain. La poser en public (`python3 .socle/socle new request \"…\" --public`, ou `socle decision` sur "
-    "ce qu'il vient de dire), et y écrire la commande":
+    "l'humain. La poser en public (`python3 .socle/socle new request \"…\" --public`, ou `socle decision … "
+    "--public` sur ce qu'il vient de dire), et y écrire la commande":
         "no approved request names `{commande}`: the agent converts only once, with the human's agreement. "
-        "Make it in public (`python3 .socle/socle new request \"…\" --public`, or `socle decision` on what they"
-        " just said), and write the command in it",
+        "Make it in public (`python3 .socle/socle new request \"…\" --public`, or `socle decision … --public` on "
+        "what they just said), and write the command in it",
+    "projet tout privé : la parole de l'humain écrite en public":
+        "all-private project: the human's words written in public",
+    "projet tout privé : la parole de l'humain, écrite en privé sans qu'on le demande, passe le commit et la CI":
+        "all-private project: the human's words, written in private without asking, pass the commit and the CI",
+    "Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors la demande qui autorise `socle private "
+    "convert` (ADR-0176).":
+        "All private, nothing new is written in the public memory, except the request that authorizes `socle private "
+        "convert` (ADR-0176).",
+    "{n} entrée(s) en public dans un dépôt sans commit, quand la politique rend privée toute la mémoire : les "
+    "convertir avant, `python3 .socle/socle private convert`, et rien n'en aura été public":
+        "{n} entry(ies) in public in a repository without a commit, while the policy makes the whole memory private: "
+        "convert them first, `python3 .socle/socle private convert`, and none of it will have been public",
+    "entrée nouvelle `{id}` en public, quand la politique rend privée toute la mémoire : la retirer, et l'écrire en "
+    "privé (`socle new`, sans `--public`) ; déjà poussée, `python3 .socle/socle private move {id}`":
+        "new entry `{id}` in public, while the policy makes the whole memory private: remove it, and write it in "
+        "private (`socle new`, without `--public`); already pushed, `python3 .socle/socle private move {id}`",
+    "`{id}` est en public, et déjà poussée, quand la politique rend privée toute la mémoire : l'historique public la "
+    "garde. Le dire à l'humain, et écrire la suite en privé":
+        "`{id}` is in public, and already pushed, while the policy makes the whole memory private: the public history "
+        "keeps it. Tell the human, and write what follows in private",
+    "`{id}` est en public, quand la politique rend privée toute la mémoire : la retirer (`git restore --staged`, puis "
+    "`rm`, la demande et sa réponse) et l'écrire en privé, par la même commande sans `--public`":
+        "`{id}` is in public, while the policy makes the whole memory private: remove it (`git restore --staged`, then "
+        "`rm`, the request and its answer) and write it in private, with the same command without `--public`",
+    "y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte nouvelle":
+        "names in it each changed protected file it approves, its path and its new fingerprint",
+    "dans la mémoire privée (défaut quand la politique y met les demandes)":
+        "in the private memory (the default when the policy puts the requests there)",
+    "dans la mémoire publique, comme le demande `private convert`":
+        "in the public memory, as `private convert` requires",
+    "refus : la mémoire que ce projet garde en privé est indisponible ici ({raison}) ; la mettre en place d'abord":
+        "refused: the memory this project keeps private is unavailable here ({raison}); set it up first",
+    "commiter puis pousser le dépôt privé : `git -C {dossier} add -A && git -C {dossier} commit -m \"Initialiser la "
+    "mémoire\" && python3 .socle/socle private lock`, qui dit la commande du push":
+        "commit then push the private repository: `git -C {dossier} add -A && git -C {dossier} commit -m \"Initialize "
+        "the memory\" && python3 .socle/socle private lock`, which says the push command",
+    "couches privées de la politique : {couches} ; un changement protégé, à approuver":
+        "private layers of the policy: {couches}; a protected change, to approve",
+    "la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private {prive}` n'en change pas ; c'est à "
+    "l'humain de le changer, dans la politique":
+        "the policy already chooses the mode `{deja}` for the private memory: `--private {prive}` does not change it; "
+        "it is for the human to change it, in the policy",
+    "<le dépôt public>":
+        "<the public repository>",
     "{n} entrée(s) et {m} réponse(s) de l'humain dans {dossier}/, sous {ident} : chaque identifiant y prend "
     "un P, sauf dans une ligne citée (`>`), un bloc de code ou des guillemets":
         "{n} entry(ies) and {m} answer(s) from the human in {dossier}/, under {ident}: each identifier takes "
