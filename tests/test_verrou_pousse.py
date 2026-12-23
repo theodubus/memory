@@ -129,6 +129,9 @@ class TestVerrouPousse(unittest.TestCase):
         code, sortie = self.pousser()
         self.assertEqual(code, 1, sortie)
         self.assertIn("(le dépôt distant, injoignable d'ici, n'a pas pu être relu)", sortie)
+        self.assertFalse(prive.relire_les_distants(self.prive))
+        shutil.move(self.dossier / "ailleurs.git", self.dossier / "prive.git")
+        self.assertTrue(prive.relire_les_distants(self.prive))
 
     def test_sans_le_clone_ou_sans_distant_le_push_part_et_le_dit(self):
         """Ce qui ne se vérifie pas ne se refuse pas, et ne se tait pas."""
