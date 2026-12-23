@@ -23,6 +23,18 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-o — La session qui a passé la main ne reste plus dans la liste, et la garde ne prend plus ses commits pour ceux d'une autre
+
+Deux défauts de la passation, vus par un humain. La session qui avait écrit la passation restait dans sa liste quand la
+plateforme lui prêtait à tort du travail non poussé, ou quand elle attendait encore une CI ou un rappel : la suivante
+reprend maintenant cette attente et l'archive. Seuls la retiennent un tour ou un calcul qui y tourne encore, le temps
+qu'il finisse, et une tâche récurrente que l'humain lui a donnée.
+
+Et une demande de reprendre pouvait être refusée comme si une autre session avait travaillé : il suffisait que la session
+d'avant ait commité entre l'écriture de sa passation et son commit, sa branche une fois fusionnée et supprimée.
+
+À faire : rien.
+
 ## 2026-12-23-n — La CI d'un projet privé peut tourner dans une copie publique de son code
 
 GitHub compte les minutes de CI d'un dépôt privé, pas celles d'un dépôt public. Un projet peut

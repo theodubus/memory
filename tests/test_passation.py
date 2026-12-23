@@ -528,6 +528,69 @@ class TestTrouver(Depots):
                       f"memory/ (le dernier : {sha[:10]} une autre session) : une autre session a travaillé sur le "
                       "projet depuis la passation", refus[0])
 
+    def passer_apres_un_commit(self, session: str | None = None):
+        """La session écrit sa passation, commite encore sa mémoire, puis
+        commite la passation et la pousse : le cas de turtle_survival
+        (B-0523). `session` : celle que nomment ses commits."""
+        suite = f"\n\nClaude-Session: https://claude.ai/code/{session}" if session else ""
+        passation.ecrire(self.projet(self.partante), attente="la CI du commit de tête", maintenant=HEURE)
+        ecrire(self.partante, "memory/active.md", "# Chantier actif\n\nLe lot, fini.\n")
+        git(self.partante, "add", "memory/active.md")
+        git(self.partante, "commit", "-q", "-m", "la fin du lot" + suite, date=HEURE + timedelta(seconds=15))
+        self.tete = commiter(self.partante, "la passation" + suite, {}, date=PASSEE)
+        git(self.partante, "push", "-q", "origin", "travail")
+
+    def rejouer(self, *avant: str):
+        """La pull request fusionnée par un rebase, comme GitHub, les
+        branches `avant` fusionnées juste avant elle ; toutes supprimées."""
+        github = self.clone("github")
+        for branche in avant:
+            git(github, "merge", "-q", "--no-ff", "-m", f"Merge {branche}", f"origin/{branche}", date=APRES)
+        git(github, "checkout", "-q", "-b", "rejoue", "origin/travail")
+        git(github, "rebase", "-q", "--force-rebase", "main", commite=APRES)
+        git(github, "push", "-q", "origin", "rejoue:main", ":travail", *(f":{b}" for b in avant))
+
+    def test_un_commit_entre_l_ecriture_et_celui_de_la_passation_se_reprend_apres_la_fusion(self):
+        """B-0523 : fusionnée par un commit de fusion, sa branche supprimée,
+        la passation était refusée pour le commit que sa propre session avait
+        fait entre `handoff write` et le commit de la passation."""
+        self.passer_apres_un_commit()
+        self.assertEqual(self.trouver().verdict.refus, [])
+        self.fusionner(supprimer=True)
+        trouvee = self.trouver()
+        self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place), ([], "origin/main"))
+
+    def test_de_meme_apres_un_rebase_quand_les_commits_nomment_leur_session(self):
+        """Rejoués sur la branche par défaut, les commits de la session y
+        voisinent ceux des autres : seule la session qu'ils nomment les
+        distingue, y compris quand c'est elle qui relit sa passation."""
+        self.passer_apres_un_commit("session_01Avant")
+        self.rejouer()
+        for courante in ("cse_01Neuve", "cse_01Avant"):
+            with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE_SESSION_ID": courante}):
+                trouvee = self.trouver()
+                self.assertEqual((trouvee.verdict.refus, trouvee.verdict.place), ([], "origin/main"), courante)
+                self.assertEqual(sessions.nommee_par(self.dossier / "neuve", trouvee.verdict.sha), "session_01Avant")
+        self.assertIsNone(sessions.nommee_par(self.dossier / "neuve", "origin/main~2"))
+
+    def test_rebase_apres_la_memoire_d_une_autre_session_est_refuse(self):
+        """La mémoire d'une autre session, fusionnée avant le rebase, fait
+        toujours refuser, qu'elle nomme sa session ou non."""
+        for suite in ("", "\n\nClaude-Session: https://claude.ai/code/session_01Autre"):
+            with self.subTest(suite=suite):
+                self.setUp()
+                self.passer_apres_un_commit("session_01Avant")
+                autre = self.clone("autre")
+                git(autre, "checkout", "-q", "-b", "autre-session", "origin/main")
+                sha = commiter(autre, "une autre session" + suite, {"memory/journal/2026-11-24.md": "# Journal\n"},
+                               date=APRES)
+                git(autre, "push", "-q", "origin", "autre-session")
+                self.rejouer("autre-session")
+                refus = self.trouver().verdict.refus
+                self.assertEqual(len(refus), 1, refus)
+                self.assertIn(f"porte parmi ses ancêtres 1 commit(s) écrit(s) après 2026-11-24T10:05:00Z qui touche(nt) "
+                              f"memory/ (le dernier : {sha[:10]} une autre session)", refus[0])
+
     def test_une_tete_en_retard_sur_la_passation_le_dit_en_tete_de_l_etat(self):
         """B-0374 : la session neuve part de `main` quand la passation porte
         des instructions et un skill plus récents ; l'état le dit avant tout,
@@ -1432,6 +1495,39 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
             for morceau in morceaux:
                 with self.subTest(langue=langue, morceau=morceau):
                     self.assertIn(morceau, texte)
+
+    def test_la_session_qui_a_ecrit_la_passation_s_archive_meme_en_attente(self):
+        """T-0387 (B-0522, ADR-0184) : Théo a vu deux fois une session qui
+        avait passé la main rester dans sa liste, retenue par un
+        `unpushed_work` périmé ou par une CI qu'elle attendait. Les deux
+        étapes l'archivent ; les autres sessions gardent leurs conditions."""
+        for langue, chaine, limite, avant in (
+                ("fr", ("Ces conditions ne valent pas pour la première, qui a écrit la passation",
+                        "`unpushed_work` se relit en retard",
+                        "ce qu'elle attend encore (une CI, un rappel, un réveil) revient à la session",
+                        "un tour qui tourne (`session_status` à `SESSION_STATUS_RUNNING`), un calcul lancé dans son "
+                        "conteneur et pas fini", "se relit à la fin du premier tour, sans rien demander à l'humain"),
+                 "Ces conditions ne valent pas",
+                 ("ce que l'étape d'avant dit de la première", "`working` pour une simple attente", " ; puis, de créatrice",
+                  "chacune aux conditions des autres : `completed`, sans travail non poussé (`unpushed_work`)")),
+                ("en", ("These conditions do not hold for the first one, which wrote the handoff",
+                        "`unpushed_work` is refreshed late",
+                        "what it still waits for (a CI, a reminder, a wake-up) falls to the session",
+                        "a turn that is running (`session_status` at `SESSION_STATUS_RUNNING`), a computation started in "
+                        "its container and not finished", "read again at the end of the first turn, without asking the "
+                        "human anything"),
+                 "These conditions do not hold",
+                 ("which the previous step says of the first one", "`working` for a mere wait", "; then, from creator",
+                  "each on the conditions of the others: `completed`, with no unpushed work (`unpushed_work`)"))):
+            textes = passation.textes_des_etapes(langue)
+            for cle, morceaux in (("chaine", chaine), ("chaine-d-avant", avant)):
+                for morceau in morceaux:
+                    with self.subTest(langue=langue, cle=cle, morceau=morceau):
+                        self.assertIn(morceau, textes[cle])
+            # La condition reste, pour les autres : avant l'exception dans la
+            # première étape, après « puis » dans la seconde.
+            self.assertIn("(`unpushed_work`)", textes["chaine"].split(limite)[0])
+            self.assertNotIn("unpushed_work", textes["chaine-d-avant"].split(avant[2])[0])
 
     def test_le_texte_d_une_etape_change_dans_le_gabarit_les_tests_de_la_garde_passent_sans_changer(self):
         """B-0428 : le texte de chaque étape changé dans le gabarit, en

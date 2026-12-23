@@ -420,7 +420,10 @@ Une session réveillée par sa passation programmée archive les sessions
 terminées qui l'ont précédée dans la chaîne : votre liste garde la
 session finie juste avant une session programmée. Quand vous demandez
 vous-même la reprise (« reprends »), la session neuve archive la chaîne
-qui a écrit la passation, celle qui attendait votre geste comprise. Dans
+qui a écrit la passation, celle qui attendait votre geste comprise. La
+session qui a passé la main s'archive aussi quand elle attend encore une
+CI ou un rappel, que la suivante reprend ; un tour ou un calcul qui y
+tourne encore la garde jusqu'à sa fin. Dans
 les deux cas, elle archive ensuite les autres sessions finies du projet,
 même si une question vous y attendait : la session qui reprend vous la
 redonne. Une session que vous ouvrez sans passation à reprendre, en y

@@ -1051,6 +1051,15 @@ class TestLaPassation(unittest.TestCase):
                 with self.subTest(gabarit=gabarit, phrase=phrase):
                     self.assertIn(phrase, plat)
 
+    def test_la_session_qui_part_range_avant_d_ecrire_sa_passation(self):
+        """T-0387 (B-0522) : des branches de brouillon supprimées après la
+        passation faisaient passer la session pour une session au travail non
+        poussé ; ce qu'elle attend encore, la suivante le reprend."""
+        self.lire({"fr": ["les réveils et les branches locales de brouillon retirés ; aucun calcul laissé dans le "
+                          "conteneur, qui s'archive ; l'attente dite dans `--waiting`. Puis, avec `--scheduled`"],
+                   "en": ["the wake-ups and the local draft branches removed; no computation left in the container, which "
+                          "is archived; every wait stated in `--waiting`. Then, with `--scheduled`"]})
+
     def test_la_passation_se_prepare_avant_d_attendre_la_reponse_de_l_humain(self):
         """T-0328 (B-0479) : une session qui finit son tour en attendant la
         réponse de l'humain lui prépare d'abord sa passation, sans heure de

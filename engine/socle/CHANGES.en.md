@@ -21,6 +21,18 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-o — The session that handed over no longer stays in the list, and the guard no longer takes its commits for another's
+
+Two defects of the handoff, seen by a human. The session that had written the handoff stayed in their list when the
+platform wrongly credited it with unpushed work, or when it still waited for a CI or a reminder: the next one now takes
+over that wait and archives it. Only a turn or a computation still running there keeps it, until it finishes, and a
+recurring task the human gave it.
+
+And a request to resume could be refused as if another session had worked: it was enough that the previous session had
+committed between writing its handoff and committing it, once its branch was merged and deleted.
+
+To do: nothing.
+
 ## 2026-12-23-n — The CI of a private project can run in a public copy of its code
 
 GitHub counts the CI minutes of a private repository, not those of a public one. A project can now

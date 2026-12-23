@@ -76,18 +76,30 @@ créatrice (`parent_session_id` de `get_session`), jusqu'à la première
 archivée ou sans créatrice, chacune dont `status_bucket` est `completed`,
 sans travail non poussé (`unpushed_work`), qu'archiver perdrait avec son
 conteneur, et qu'aucune tâche programmée ne vise (`list_triggers`) ; la
-session se garde, et le récap nomme celles qu'elle a archivées.
+session se garde, et le récap nomme celles qu'elle a archivées. Ces
+conditions ne valent pas pour la première, qui a écrit la passation :
+elle a tout poussé avant elle, `unpushed_work` se relit en retard, et ce
+qu'elle attend encore (une CI, un rappel, un réveil) revient à la
+session, qui le reprend à son compte. L'archiver, même à `working`, puis
+désactiver les rappels et réveils à une fois qui la visent
+(`update_trigger`, `enabled: false`). Seuls la retiennent un tour qui
+tourne (`session_status` à `SESSION_STATUS_RUNNING`), un calcul lancé
+dans son conteneur et pas fini, que dit la passation ou son dernier
+message, et une tâche récurrente que l'humain lui a donnée. Le tour ou
+le calcul se relit à la fin du premier tour, sans rien demander à
+l'humain ; fini, elle s'archive.
 
 ## chaine-d-avant
 
 Demandée par l'humain, la reprise archive (`archive_session`) la chaîne
 qui a écrit la passation : d'abord sa session, {session}, si elle ne
-travaille pas (`status_bucket` `completed`, ou `blocked`, puisqu'elle
-attendait cette reprise), sans travail non poussé (`unpushed_work`), et
-qu'aucune tâche programmée ne vise (`list_triggers`) ; puis, de
-créatrice en créatrice (`parent_session_id` de `get_session`), jusqu'à
-la première archivée ou sans créatrice, chacune aux conditions de
-l'étape d'avant ; le récap nomme celles qu'elle a archivées.
+travaille pas, ce que l'étape d'avant dit de la première (`status_bucket`
+à `completed`, ou `blocked`, puisqu'elle attendait cette reprise, ou
+`working` pour une simple attente) ; puis, de créatrice en créatrice
+(`parent_session_id` de `get_session`), jusqu'à la première archivée ou
+sans créatrice, chacune aux conditions des autres : `completed`, sans
+travail non poussé (`unpushed_work`), et qu'aucune tâche programmée ne
+vise (`list_triggers`) ; le récap nomme celles qu'elle a archivées.
 
 ## renommer
 

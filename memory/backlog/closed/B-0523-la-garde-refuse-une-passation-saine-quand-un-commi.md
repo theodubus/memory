@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0523 — La garde refuse une passation saine quand un commit de la même session suit de quelques secondes son écriture, une fois sa branche fusionnée et supprimée
 
-> statut : ouvert · origine : J-2026-12-23-AW · lu : backlog@d788ab6a
+> statut : fait · origine : J-2026-12-23-AW · lu : backlog@d788ab6a · ref : ce commit
 
 Vu sur turtle_survival le 23 décembre, rapporté par Théo (J-2026-12-23-AW) : `handoff check` refuse la passation de la
 session d'avant, comme si une autre avait travaillé depuis. Sa passation est datée de 20 h 54 min 33 s ; le dernier commit
@@ -15,5 +15,5 @@ commit de la passation. Tant que la branche existe, rien ne le dit : la session 
 
 ## Satisfait quand
 
-- [ ] Une passation dont la session a commité après l'avoir écrite, puis fusionné, se reprend par « reprends »
-- [ ] La mémoire d'une autre session, fusionnée avant un squash ou un rebase, fait toujours refuser
+- [x] Une passation dont la session a commité après l'avoir écrite, puis fusionné, se reprend par « reprends »
+- [x] La mémoire d'une autre session, fusionnée avant un squash ou un rebase, fait toujours refuser

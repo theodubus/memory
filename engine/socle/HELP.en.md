@@ -405,7 +405,10 @@ session-title`). A session woken by its scheduled handoff archives the
 finished sessions that preceded it in the chain: your list keeps the
 finished session just before a scheduled one. When you ask for the
 resumption yourself (“reprends”), the new session archives the chain
-that wrote the handoff, including the one that was waiting for you. In
+that wrote the handoff, including the one that was waiting for you. The
+session that handed over is also archived when it still waits for a CI or
+a reminder, which the next one takes over; a turn or a computation still
+running there keeps it until its end. In
 both cases, it then archives the other finished sessions of the project,
 even if a question was waiting for you there: the session that resumes
 gives it to you again. A session you open with no handoff to take over, by
