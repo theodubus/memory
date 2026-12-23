@@ -10,6 +10,8 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -484,24 +486,36 @@ class TestEnvoi(Base):
 
     def test_l_adoption_ne_laisse_rien_partir(self):
         """Un constat toléré n'est plus une erreur du rapport : l'envoi rejuge."""
-        self.assertEqual(self.retient(), [])
         self.ecrire("lib/cle.py", f"JETON = '{JETON}'\n")
         self.commit()
-        self.assertEqual(self.retient(), ["copie.fuites en échec"])
+        self.assertEqual(copie.ce_qui_retient(self.projet, Rapport()), ["copie.fuites"])
         self.politique('"lib/**"', '"**"')
-        approuver(self.racine, POLITIQUE)
-        self.commit()
-        self.assertEqual(self.retient()[0], "copie.perimetre en échec")
+        self.assertEqual(copie.ce_qui_retient(self.projet, Rapport()), ["copie.perimetre"])
 
     def retient(self) -> list[str]:
         """Ce qui retient la copie, aucun contrôle de la plage n'ayant rien dit."""
-        return copie.ce_qui_retient(self.projet, Rapport())
+        return copie.ce_qui_retient(self.projet, Rapport()) + copie.preuves_manquantes(self.projet)
 
     def test_un_moteur_altere_la_retient_meme_tolere(self):
         with (self.racine / f"{config.DOSSIER}/engine/socle/utils.py").open("a") as f:
             f.write("# altéré\n")
         self.commit()
-        self.assertEqual(self.retient(), ["moteur.empreinte en échec"])
+        self.assertEqual(self.retient(), ["moteur.empreinte"])
+
+    def test_un_moteur_altere_puis_reinstalle_du_projet_la_retient(self):
+        """L'installeur du projet prend l'empreinte du moteur qu'il trouve :
+        `moteur.empreinte` passe, et le fichier partirait sans être relu."""
+        installer = [sys.executable, f"{config.DOSSIER}/socle", "install", "--target", "."]
+        lancer = lambda: subprocess.run(installer, cwd=self.racine, capture_output=True, stdin=subprocess.DEVNULL)
+        lancer()
+        self.assertEqual(git(self.racine, "status", "--porcelain"), "")
+        self.assertEqual(self.retient(), [])
+        self.ecrire(f"{config.DOSSIER}/engine/socle/notes.md", f"Mistral {JETON}\n")
+        lancer()
+        self.commit("Une note rangée avec le moteur")
+        self.assertEqual(copie.ce_qui_retient(self.projet, Rapport()), [])
+        self.assertIn("a changé depuis sa copie", self.ci()[1])
+        self.assertEqual(self.branches(), {})
 
     def origine_a(self, commit: str, branche: str = "main"):
         """L'origine, sa branche `branche` remise à ce commit."""
@@ -621,6 +635,42 @@ class TestEnvoi(Base):
         code, sortie = self.ci()
         self.assertEqual(code, 0, sortie)
 
+    def test_un_accord_ne_vaut_pas_pour_un_terme_venu_apres(self):
+        """La liste approuvée au retrait de Mistral ne porte pas Sirocco, qui
+        n'existait pas : elle n'en approuve pas le retrait."""
+        chemin = self.racine / config.FORMAT_ACTUEL.termes
+        retirer = lambda terme: chemin.write_text(chemin.read_text().replace(terme + "\n", ""))
+        for terme in ("Mistral", "Zephyr"):
+            prive.ajouter_terme(self.racine, terme)
+        self.commit("Deux termes")
+        self.origine_a("HEAD")
+        retirer("Mistral")
+        approuver(self.racine, config.FORMAT_ACTUEL.termes)
+        self.commit("Un retrait approuvé")
+        self.origine_a("HEAD")
+        prive.ajouter_terme(self.racine, "Sirocco")
+        self.commit("Un terme de plus")
+        self.origine_a("HEAD")
+        self.assertEqual(prive.retires_sans_accord(self.racine), 0)
+        retirer("Sirocco")
+        self.commit("Un retrait sans accord")
+        for fusionne in (False, True):
+            with self.subTest(fusionne=fusionne):
+                self.assertEqual(prive.retires_sans_accord(self.racine), 1)
+                sortie = self.ci()[1]
+                self.assertEqual("prive.termes en échec" in sortie, not fusionne, sortie)
+                self.assertEqual(self.branches(), {})
+                self.origine_a("HEAD")
+
+    def test_sans_ancetre_commun_la_liste_est_celle_de_la_branche_par_defaut(self):
+        prive.ajouter_terme(self.racine, "Mistral")
+        self.commit("Un terme")
+        self.origine_a("HEAD")
+        (self.racine / config.FORMAT_ACTUEL.termes).unlink()
+        self.commit("Sans la liste")
+        git(self.racine, "reset", "-q", "--hard", self.nu())
+        self.assertEqual(prive.retires_sans_accord(self.racine), 1)
+
     def test_un_terme_ajoute_puis_repris_dans_sa_branche_est_libre(self):
         """Il n'a jamais été dans la branche par défaut : `prive.termes` le
         laisse reprendre, la copie aussi."""
@@ -649,8 +699,7 @@ class TestEnvoi(Base):
 
         with unittest.mock.patch.object(contexte, "executer", executer):
             self.ci()
-        # Ceux de la CI, puis ceux que l'envoi rejoue.
-        self.assertEqual(vues, [None, None])
+        self.assertEqual(vues, [None])
 
     def test_la_cle_s_ecrit_le_temps_d_un_push(self):
         with copie._acces("ligne 1\r\nligne 2") as env:

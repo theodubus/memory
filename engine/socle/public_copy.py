@@ -31,7 +31,7 @@ from pathlib import Path
 from socle import config, context as contexte, fingerprint as empreinte, private as prive, utils as outils
 from socle.context import controle
 from socle.messages import trad
-from socle.report import AVERTISSEMENT
+from socle.report import AVERTISSEMENT, Rapport
 
 SECTION = "public_copy"
 # Le secret du dépôt privé : la moitié privée d'une clé de déploiement du
@@ -312,7 +312,7 @@ def fautes(projet: config.Projet, fichiers: list[str]) -> list[str]:
     oublies = [t for t in projet.fichiers_de_tests(projet.hors_tiers(fichiers)) if not part(projet, t)]
     if oublies:
         res.append(trad("{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à "
-                        "`paths`", n=len(oublies), liste=_liste(oublies)))
+                        "`paths` ; celui d'un outil tiers se déclare dans `[thirdparty]` des garde-fous", n=len(oublies), liste=_liste(oublies)))
     return res
 
 
@@ -392,23 +392,41 @@ def accord_manquant(projet: config.Projet, rev: str | None = "HEAD") -> str | No
 
 
 def ce_qui_retient(projet: config.Projet, rapport) -> list[str]:
-    """Ce qui retient la copie du dernier commit ; vide si elle peut partir.
-    Un fichier publié ne se reprend pas : elle ne part que sur la preuve que
-    l'humain a approuvé sa liste (ADR-0183), et les contrôles de `RETIENNENT` se rejouent
-    ici, sans l'adoption, quoi que le rapport de la CI en ait dit."""
-    projet = config.Projet.charger(projet.racine, "HEAD")
-    seuls = contexte.executer(contexte.Contexte(projet, tete="HEAD"), list(RETIENNENT), adoption=False)
-    echecs = [c.controle for c in rapport.erreurs("protege.fichiers") if c.chemin == projet.chemins.politique]
-    raisons = [trad("{controle} en échec", controle=c) for c in dict.fromkeys(echecs + seuls.controles_en_echec())]
-    accord, retires = accord_manquant(projet), prive.retires_sans_accord(projet.racine)
-    if accord:
-        raisons.append(accord)
+    """Les contrôles en échec qui retiennent la copie. Ceux de `RETIENNENT`
+    se rejouent ici sur le dernier commit, sans l'adoption, quoi que le
+    rapport de la CI en ait dit ; s'y ajoutent ceux qu'elle a joués contre sa
+    base, un terme privé retiré et la politique changée sans validation. Sous
+    un périmètre fautif, les fuites ne se disent pas : ce qui part n'est pas
+    ce qu'on croit."""
+    contexte.charger_controles()
+    seuls, ctx = Rapport(), contexte.Contexte(projet, tete="HEAD")
+    for ident in RETIENNENT:
+        if ident != "copie.fuites" or not seuls.erreurs("copie.perimetre"):
+            contexte._lancer(contexte.REGISTRE[ident], ctx, seuls)
+    retenue = [c.controle for c in rapport.erreurs() if c.controle in ("config", "prive.termes")
+               or (c.controle == "protege.fichiers" and c.chemin == projet.chemins.politique)]
+    return list(dict.fromkeys(retenue + seuls.controles_en_echec()))
+
+
+def preuves_manquantes(projet: config.Projet) -> list[str]:
+    """Ce qui manque au dernier commit pour que la copie parte, que ses
+    contrôles passent ou non : un fichier publié ne se reprend pas (ADR-0183).
+    L'accord de l'humain sur la politique et sur chaque terme privé retiré ;
+    un moteur que l'installeur a copié : relancé depuis le projet, il prend
+    l'empreinte de ce qu'il y trouve, altéré ou non, et le verrou ne dit plus
+    ce moteur copié (ADR-0077)."""
+    accord, retires, verrou = accord_manquant(projet), prive.retires_sans_accord(projet.racine), projet.lock
+    res = [accord] if accord else []
     if retires:
         chemin = config.FORMAT_ACTUEL.termes
         cite = empreinte.courte("sha256:" + outils.sha256(outils.lire_a(projet.racine, "HEAD", chemin) or ""))
-        raisons.append(trad("{n} terme(s) retiré(s) de la liste privée sans qu'une demande validée l'approuve ; celle à "
-                            "poser porte la ligne « - `{chemin}` {empreinte} »", n=retires, chemin=chemin, empreinte=cite))
-    return raisons
+        res.append(trad("{n} terme(s) retiré(s) de la liste privée sans qu'une demande validée l'approuve ; celle à "
+                        "poser porte la ligne « - `{chemin}` {empreinte} »", n=retires, chemin=chemin, empreinte=cite))
+    if projet.mode != config.MODE_AMONT and verrou.get("copied") != verrou.get("fingerprint"):
+        res.append(trad("le moteur du projet a changé depuis sa copie, et l'installeur, relancé depuis le projet, en a "
+                        "pris l'empreinte telle quelle (`{verrou}`) : le reposer depuis un clone neuf du dépôt du socle, "
+                        "comme une mise à jour", verrou=projet.chemins.lock))
+    return res
 
 
 @contextmanager
@@ -461,7 +479,8 @@ def envoi_en_ci(projet: config.Projet, rapport, cle: str, principale: bool) -> N
     if not declaree(projet):
         rapport.erreur("copie.envoi", trad("la politique ne déclare pas de copie publique (`[public_copy]`)"))
         return
-    retenue = ce_qui_retient(projet, rapport)
+    retenue = [trad("{controle} en échec", controle=c) for c in ce_qui_retient(projet, rapport)]
+    retenue += preuves_manquantes(projet)
     if retenue:
         rapport.erreur("copie.envoi", trad("rien n'est parti dans la copie publique : {raisons}",
                                            raisons=" ; ".join(retenue)))
@@ -494,7 +513,6 @@ def eprouver(projet: config.Projet, note: Path) -> int:
     import sys
 
     from socle import VERSION, selftest as autotest, verification
-    from socle.report import Rapport
 
     rapport, marque = Rapport(), moteur_eprouve(projet)
     jouer = not references(projet.racine, "origin", marque)

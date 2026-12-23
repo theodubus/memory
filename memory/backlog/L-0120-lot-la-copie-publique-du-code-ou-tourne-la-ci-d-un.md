@@ -18,3 +18,11 @@ Commits : 340c1cb8..73898b57
 - Bloquant : la moitié privée ne lit que l'exécution la plus récente du commit
 - Bloquant : un test du lot échoue au hasard (corrigé)
 - Ouvre : rien
+
+### Passe 2 — 2026-12-23
+
+Commits : 94415723..0251d158
+- Bloquant : un terme privé retiré sans accord part encore, une version approuvée avant son arrivée passant pour l'accord (corrigé)
+- Bloquant : un moteur altéré part sans être relu, une fois l'installeur relancé depuis le projet (corrigé)
+- Bloquant : un test du lot se fige quand l'entrée standard reste ouverte (corrigé)
+- Ouvre : rien

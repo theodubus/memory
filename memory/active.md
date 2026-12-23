@@ -5,14 +5,14 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0120, la copie publique du code, où tourne la CI d'un projet privé (B-0518, ADR-0181), pour Alarme. Les quatre
-bloquants de sa première revue sont corrigés sur la branche : la copie ne part plus que sur une demande validée qui
-cite la politique telle qu'elle est (ADR-0183). Sa seconde passe de revue porte sur cette correction seule ; rien ne se fusionne
-avant. Dans cette session, la limite hebdomadaire ne compte pas (J-2026-12-23-AR).
+L-0120, la copie publique du code, où tourne la CI d'un projet privé (B-0518, ADR-0181, ADR-0183), pour Alarme. Les
+bloquants de ses deux revues sont corrigés sur la branche, sans pull request encore ; il reste à relire la dernière
+correction, de quelques lignes, et à livrer.
 
 ## Prochaines étapes
 
-1. La seconde passe de revue de L-0120, ses constats traités ; le clore, fusionner.
+1. Relire soi-même la correction de la passe 2, sans troisième passe ; cocher les cases de T-0381 à T-0384, les clore,
+   puis L-0120.
 2. La 0.3.3, dans la même pull request (D-0373) : le numéro, les deux README, les notes sous « À venir ». Puis Théo
    écrit « mets à jour le socle » dans chaque projet ; l'essai de la copie sur Alarme suit (T-0386).
 3. En usage : B-0520, le nom des sessions, à regarder dans les projets mis à jour ; B-0506 et B-0507 aux comptes

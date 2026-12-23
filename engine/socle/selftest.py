@@ -1949,6 +1949,16 @@ def _cas() -> list[Cas]:
         sortie, branches = etage_copie(a, c)
         return "" if branches else sortie
 
+    @defaut("copie-d-un-moteur-altere", "fichier rangé dans le moteur du projet, dont l'installeur relancé depuis le projet a "
+            "pris l'empreinte, parti sans relecture dans la copie publique", "ci", "copie.envoi")
+    def _(a, c):
+        c = a.clone_a_copie()
+        ajouter(c, ".socle/engine/socle/notes.md", "gh" + "p_" + "a1B2" * 9 + "\n")
+        a.socle(c, "install", "--target", ".")
+        a.commit(c, "Une note rangée avec le moteur")
+        sortie, branches = etage_copie(a, c)
+        return "" if branches else sortie
+
     @defaut("copie-d-un-nom-illisible", "fichier au nom qui n'est pas en UTF-8, que la relecture de la copie publique ne "
             "sait pas lire", "ci", "copie.fuites")
     def _(a, c):

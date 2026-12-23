@@ -5192,8 +5192,14 @@ MESSAGES: dict[str, str] = {
         "a name that is not in UTF-8, and cannot be read over",
     "un contenu que git ne rend pas, et qui ne se relit pas":
         "a content that git does not give back, and cannot be read over",
-    "{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à `paths`":
-        "{n} test file(s) do not leave, and no CI would run them: {liste}. Add them to `paths`",
+    "{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à `paths` ; celui "
+    "d'un outil tiers se déclare dans `[thirdparty]` des garde-fous":
+        "{n} test file(s) do not leave, and no CI would run them: {liste}. Add them to `paths`; that of a third-party "
+        "tool is declared in `[thirdparty]` of the guardrails",
+    "le moteur du projet a changé depuis sa copie, et l'installeur, relancé depuis le projet, en a pris l'empreinte telle "
+    "quelle (`{verrou}`) : le reposer depuis un clone neuf du dépôt du socle, comme une mise à jour":
+        "the project's engine changed since it was copied, and the installer, run again from the project, took its "
+        "fingerprint as it is (`{verrou}`): install it again from a fresh clone of the socle's repository, like an update",
     "aucun test n'a tourné, et le projet en a : {liste}":
         "no test ran, and the project has some: {liste}",
     "dépôt privé : la CI de ce commit a été annulée, {lien} ; la relancer, ou lire celle du dernier commit poussé":
@@ -5276,6 +5282,10 @@ MESSAGES: dict[str, str] = {
         "file with a name that is not in UTF-8, which the reading of the public copy cannot read",
     "copie publique d'où manquent les tests du projet, qu'aucune CI ne lancerait":
         "public copy without the project's tests, which no CI would run",
+    "fichier rangé dans le moteur du projet, dont l'installeur relancé depuis le projet a pris l'empreinte, parti sans "
+    "relecture dans la copie publique":
+        "file placed in the project's engine, whose fingerprint the installer run again from the project took, gone "
+        "unread into the public copy",
     "copie publique dont l'outil de test ne trouve aucun test, alors que le projet en a":
         "public copy whose test tool finds no test, while the project has some",
     "la CI d'une copie publique dont les tests tournent":
