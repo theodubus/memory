@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0371-supprimer-les-tests-qui-ne-verifiaient-que-la-memo.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Valider D0371 D0372"
+empreinte = "sha256:c610ca50fd94e1d9c5a80ee9c2ca0059ecc8840f988a4d8838ba197ff9ba0fa3"
