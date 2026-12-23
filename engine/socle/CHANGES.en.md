@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.3.3 — 2026-12-24
 
 ## 2026-12-23-o — The session that handed over no longer stays in the list, and the guard no longer takes its commits for another's
 
@@ -39,9 +39,9 @@ GitHub counts the CI minutes of a private repository, not those of a public one.
 stay private, memory and history included, and push its code alone to a public repository, where
 its tests and the socle's self-test run; the private repository only runs the checks, one to two
 minutes per push. The human says what may leave, in the policy, and nothing leaves without their
-approval; everything else stays, and what leaves is read again before it does. The agent reads the verdict of both halves with `socle
-public-copy result --wait`. The guide says when to choose this way and its steps, “A public copy
-for the CI of a private project”.
+approval; everything else stays, and what leaves is read again before it does. The agent reads the
+verdict of both halves with `socle public-copy result --wait`. The guide says when to choose this
+way and its steps, “A public copy for the CI of a private project”.
 
 The CI of a project whose default branch is named neither `main` nor `master` now recognises it too:
 it judges the first push of a branch from there, instead of without a base.

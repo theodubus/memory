@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.3.3 — 2026-12-24
 
 ## 2026-12-23-o — La session qui a passé la main ne reste plus dans la liste, et la garde ne prend plus ses commits pour ceux d'une autre
 
@@ -41,9 +41,9 @@ GitHub compte les minutes de CI d'un dépôt privé, pas celles d'un dépôt pub
 maintenant rester privé, mémoire et historique compris, et pousser son code seul dans un dépôt
 public, où tournent ses tests et l'auto-test du socle ; le dépôt privé ne joue que les contrôles,
 une à deux minutes par push. L'humain dit ce qui a le droit de partir, dans la politique, et rien
-ne part sans son accord ; tout le reste reste, et ce qui part est relu avant de partir. L'agent lit le verdict des deux moitiés par
-`socle public-copy result --wait`. Le guide dit quand choisir cette voie et ses gestes, « Une copie
-publique pour la CI d'un projet privé ».
+ne part sans son accord ; tout le reste reste, et ce qui part est relu avant de partir. L'agent lit
+le verdict des deux moitiés par `socle public-copy result --wait`. Le guide dit quand choisir cette
+voie et ses gestes, « Une copie publique pour la CI d'un projet privé ».
 
 La CI d'un projet dont la branche par défaut ne s'appelle ni `main` ni `master` la reconnaît aussi :
 elle y juge le premier push d'une branche depuis elle, au lieu de le juger sans base.
