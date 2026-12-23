@@ -1,0 +1,20 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0522 — La session qui passe la main par une passation automatique n'est pas archivée par la suivante, un signe de travail non poussé la retenant à tort
+
+> statut : ouvert · origine : J-2026-12-23-AT · lu : backlog@02573b67
+
+Théo l'a vu lui-même (J-2026-12-23-AT) : la session qui avait écrit la passation, terminée et passée à ✅, n'a pas été
+archivée par celle qu'elle avait programmée. L'étape de la garde écarte une session dont la plateforme dit
+`unpushed_work`, et ne l'archive quand même que si le lot remis est clos. Une passation au milieu d'un lot, le cas
+courant, n'y répond jamais.
+
+Le signe était faux, ou périmé. La branche de la session était propre et entièrement poussée ; il n'y restait que des
+brouillons sur trois branches locales, supprimées dans son dernier geste, après la passation. Supposé : la plateforme le
+pose tant qu'un commit local n'est pas sur l'origine, et ne le relit pas ensuite.
+
+Or la passation que la garde accepte est la preuve cherchée : `socle-handoff` la fait commiter en dernier, tout le
+travail rangé et poussé avant elle.
+
+## Satisfait quand
+
+- [ ] Après une passation automatique, au milieu d'un lot ou non, la session qui l'a écrite n'est plus dans la liste de l'humain une fois la suivante partie, sans qu'il le demande
