@@ -18,3 +18,7 @@ Commits : f2a9c307..d9fd073b
 - Bloquant : `private setup` relancé fait reculer le verrou, ce que `private lock` refuse
 - Bloquant : deux commandes données à l'humain pour la clé échouent hors d'un dépôt
 - Ouvre : rien
+
+### Passe 2 — 2026-12-23
+
+Commits : d9fd073b..6abb6de8
