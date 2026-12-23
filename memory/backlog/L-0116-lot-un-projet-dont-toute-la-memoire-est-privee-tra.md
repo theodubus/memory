@@ -22,3 +22,8 @@ Commits : f2a9c307..d9fd073b
 ### Passe 2 — 2026-12-23
 
 Commits : d9fd073b..6abb6de8
+- Bloquant : `socle decision --protected` consigne comme approuvé tout fichier protégé changé, même dont la question ne parle pas
+- Bloquant : l'issue que donne `prive.couches`, `private move`, est refusée par `memoire.lectures` pour un besoin ou une décision
+- Bloquant : en mode chiffré, `decision`, `approve` et `init` refusent dès qu'une réponse privée existe, et conseillent `--public`
+- Bloquant : tout privé, le chantier actif écrit en public passe partout, et satisfait même `memoire.retard`
+- Ouvre : rien

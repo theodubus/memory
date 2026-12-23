@@ -5,8 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0116, pour Alarme : T-0372 à T-0375 écrites, relues, pas fusionnées. Cinq bloquants à
-corriger, dont une fuite, leurs cas et leurs remèdes dans J-2026-12-23-Q. L-0115 est clos.
+L-0116, pour Alarme : les cinq bloquants de la passe 1 corrigés (ADR-0176), quatre de la
+passe 2 à corriger, leurs cas et leurs remèdes dans J-2026-12-23-T. L-0115 est clos.
 
 ## Prochaines étapes
 
