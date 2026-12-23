@@ -314,7 +314,10 @@ publication…), and its recap says whether they succeeded. It merges
 through its session's GitHub tool, or, without it, with `gh api -X PUT
 repos/<owner>/<repo>/pulls/<n>/merge -f sha=<its head>`: the origin's
 repository, written out, and its head commit, which it has pushed;
-GitHub then merges only the pull request whose head it is.
+GitHub then merges only the pull request whose head it is. In a cloud
+session, the hook also lets it arm GitHub's auto-merge, at the same head,
+with `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/ccr/auto_merge`, and
+disarm it with `-X DELETE`.
 `gh pr merge`, any other `PUT`, `PATCH` or `DELETE` through `gh api`,
 force push and push to the default branch stay refused, except correcting
 the title and description of one of the repository's pull requests,

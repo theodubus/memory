@@ -2198,6 +2198,10 @@ def irreversible(racine: Path, c: commandes.Commande, environnement: dict | None
 FUSION_OUTIL = "mcp__github__merge_pull_request"
 # La fusion d'une pull request par l'API de GitHub (ADR-0126).
 FUSION_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/\d+/merge")
+# Sa fusion automatique, que cette route de la session cloud arme en `PUT` et
+# désarme en `DELETE` (ADR-0177).
+FUSION_AUTO_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/(\d+)/ccr/auto_merge")
+METHODES_DE_FUSION = {f"merge_method={m}" for m in ("merge", "squash", "rebase")}
 # Une pull request elle-même, et les seuls champs que l'agent y corrige
 # (ADR-0160) : `state` la fermerait, `base` changerait où elle fusionne.
 PULL_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/\d+")
@@ -2256,6 +2260,15 @@ def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
     return _proprietaire_et_depot(outils.git(racine, "remote", "get-url", "origin", check=False).strip())
 
 
+def _autre_depot(racine: Path, chemin: re.Match) -> str:
+    """La condition qui manque quand le dépôt du chemin d'une commande
+    `gh api` n'est pas celui de l'origine du clone ; `""` s'il l'est."""
+    if (chemin.group(1).lower(), chemin.group(2).lower()) == _depot_de_l_origine(racine):
+        return ""
+    return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
+                "(`git remote get-url origin`)")
+
+
 def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None:
     """La correction du titre ou de la description d'une pull request par
     `gh api` en `PATCH` (ADR-0160) : `""` si elle passe, la condition qui
@@ -2270,9 +2283,8 @@ def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | 
     chemin = PULL_API.fullmatch(args[0])
     if not chemin:
         return None
-    if (chemin.group(1).lower(), chemin.group(2).lower()) != _depot_de_l_origine(projet.racine):
-        return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
-                    "(`git remote get-url origin`)")
+    if autre := _autre_depot(projet.racine, chemin):
+        return autre
     if entree or not champs or any("=" not in x or x.split("=", 1)[0] not in CHAMPS_CORRIGES for x in champs):
         return trad("les seuls champs `title` et `body`, chacun par `-f` ou `-F` (`-F body=@<fichier>` pour un texte "
                     "long), sans corps lu d'un fichier (`--input`)")
@@ -2293,10 +2305,8 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if not chemin or not fusion_permise(projet):
         return None
     racine = projet.racine
-    origine = _depot_de_l_origine(racine)
-    if origine is None or (chemin.group(1).lower(), chemin.group(2).lower()) != origine:
-        return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
-                    "(`git remote get-url origin`)")
+    if autre := _autre_depot(racine, chemin):
+        return autre
     shas = [ch.split("=", 1)[1] for ch in champs if ch.split("=", 1)[0] == "sha" and "=" in ch]
     if entree or len(shas) != 1:
         return trad("un seul champ `sha`, en toutes lettres (`-f sha=<tête>`), sans corps lu d'un fichier "
@@ -2308,6 +2318,47 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if tete not in {s.lower() for s in _lire_pousses(racine).values()}:
         return trad("le commit de tête n'est pas un de ceux que ce clone a poussés : le pousser d'abord, et "
                     "attendre sa CI")
+    return ""
+
+
+def fusion_automatique_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None:
+    """La fusion automatique d'une pull request par `gh api`, sous une
+    politique qui permet la fusion (ADR-0177) : `""` si elle passe, la
+    condition qui manque sinon, `None` pour toute autre commande. L'armer
+    (`PUT`) ne donne aucun commit de tête à GitHub : le hook lit celui de la
+    pull request, qui doit être le commit local que ce clone a poussé. La
+    désarmer (`DELETE`) ne demande que le dépôt de l'origine."""
+    if c.programme != "gh" or c.argv[1:2] != ["api"]:
+        return None
+    methode, args, champs, entree = _gh_api(c.argv)
+    if methode not in ("PUT", "DELETE") or len(args) != 1:
+        return None
+    chemin = FUSION_AUTO_API.fullmatch(args[0])
+    if not chemin or not fusion_permise(projet):
+        return None
+    racine = projet.racine
+    if autre := _autre_depot(racine, chemin):
+        return autre
+    if methode == "DELETE":
+        return ""
+    if entree or len(champs) > 1 or not METHODES_DE_FUSION.issuperset(champs):
+        return trad("le seul champ `merge_method` (`merge`, `squash` ou `rebase`), sans corps lu d'un fichier "
+                    "(`--input`)")
+    tete = outils.git(racine, "rev-parse", "HEAD", check=False).strip().lower()
+    if not tete or tete not in {s.lower() for s in _lire_pousses(racine).values()}:
+        return trad("le commit de tête du projet n'est pas un de ceux que ce clone a poussés : le pousser d'abord, "
+                    "par une commande à part")
+    from socle import state as etat
+
+    pr = etat._gh_json(racine, "repos/{}/{}/pulls/{}".format(*chemin.groups()))
+    lue = pr.get("head") if isinstance(pr, dict) else None
+    lue = lue.get("sha") if isinstance(lue, dict) else None
+    if not lue:
+        return trad("GitHub n'a pas donné le commit de tête de la pull request, que le hook compare à celui du "
+                    "projet : réessayer")
+    if str(lue).lower() != tete:
+        return trad("la tête de la pull request ({lue}) n'est pas le commit de tête du projet ({tete}) : l'agent "
+                    "n'arme que la sienne, à jour de son dernier commit", lue=str(lue)[:12], tete=tete[:12])
     return ""
 
 
@@ -2539,6 +2590,13 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
             return trad("fusion par `gh api` refusée (politique, point 4) : {condition}. La politique permet la fusion de sa propre pull "
                         "request, par `gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<tête>` ; "
                         "`gh pr merge` reste refusé.", condition=fusion)
+        # Sa fusion automatique, armée ou désarmée (ADR-0177).
+        automatique = fusion_automatique_par_l_api(projet, c) if action else None
+        if automatique:
+            return trad("fusion automatique par `gh api` refusée (politique, point 4) : {condition}. La politique "
+                        "permet à l'agent d'armer celle de sa propre pull request, par `gh api -X PUT "
+                        "repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge -f merge_method=<méthode>`, et de la "
+                        "désarmer, par `-X DELETE` sur le même chemin.", condition=automatique)
         # Le titre et la description d'une pull request, que l'agent a le
         # droit d'écrire en l'ouvrant (ADR-0160).
         correction = correction_par_l_api(projet, c) if action else None
@@ -2547,7 +2605,7 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
                         "en corrige le titre et la description, par `gh api -X PATCH "
                         "repos/<propriétaire>/<dépôt>/pulls/<n> -f title=<titre> -F body=@<fichier>` ; la fermer, "
                         "la rouvrir ou changer sa base revient à l'humain.", condition=correction)
-        if "" in (fusion, correction):
+        if "" in (fusion, automatique, correction):
             action = None
         action = action or next(
             (" ".join(c.argv)[:120] for m in en_plus if re.search(m, " ".join(c.argv))), None)

@@ -293,6 +293,23 @@ MESSAGES: dict[str, str] = {
     "origin`)":
         "the owner and repository of the path, written out, are those of the clone's origin (`git remote get-url "
         "origin`)",
+    "le seul champ `merge_method` (`merge`, `squash` ou `rebase`), sans corps lu d'un fichier (`--input`)":
+        "only the `merge_method` field (`merge`, `squash` or `rebase`), with no body read from a file (`--input`)",
+    "le commit de tête du projet n'est pas un de ceux que ce clone a poussés : le pousser d'abord, par une commande à "
+    "part":
+        "the project's head commit is not one of those this clone pushed: push it first, in a separate command",
+    "GitHub n'a pas donné le commit de tête de la pull request, que le hook compare à celui du projet : réessayer":
+        "GitHub did not give the head commit of the pull request, which the hook compares with the project's: try again",
+    "la tête de la pull request ({lue}) n'est pas le commit de tête du projet ({tete}) : l'agent n'arme que la sienne, à "
+    "jour de son dernier commit":
+        "the head of the pull request ({lue}) is not the project's head commit ({tete}): the agent arms only its own, up "
+        "to date with its last commit",
+    "fusion automatique par `gh api` refusée (politique, point 4) : {condition}. La politique permet à l'agent d'armer "
+    "celle de sa propre pull request, par `gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge -f "
+    "merge_method=<méthode>`, et de la désarmer, par `-X DELETE` sur le même chemin.":
+        "auto-merge by `gh api` refused (policy, rule 4): {condition}. The policy allows the agent to arm that of its own "
+        "pull request, with `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/ccr/auto_merge -f merge_method=<method>`, and "
+        "to disarm it, with `-X DELETE` on the same path.",
     "`gh api -X PATCH` sur une pull request refusé (politique, point 4) : {condition}. L'agent en corrige le titre et la "
     "description, par `gh api -X PATCH repos/<propriétaire>/<dépôt>/pulls/<n> -f title=<titre> -F body=@<fichier>` ; la "
     "fermer, la rouvrir ou changer sa base revient à l'humain.":
@@ -3368,6 +3385,14 @@ MESSAGES: dict[str, str] = {
     "de l'origine, passe le hook de l'agent (ADR-0126)":
         "under a policy that allows the merge, merging by `gh api` the head this clone pushed, in the origin's "
         "repository, passes the agent's hook (ADR-0126)",
+    "fusion automatique armée par `gh api`, sous une politique qui la permet, sur une pull request dont la tête n'est pas "
+    "le commit local poussé par ce clone, que GitHub ne donne pas, ou dans un autre dépôt":
+        "auto-merge armed by `gh api`, under a policy that allows it, on a pull request whose head is not the local "
+        "commit this clone pushed, that GitHub does not give, or in another repository",
+    "sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que ce clone "
+    "a poussée s'arme et se désarme sans refus du hook de l'agent (ADR-0177)":
+        "under a policy that allows the merge, the auto-merge of the pull request whose head is the one this clone pushed "
+        "is armed and disarmed without the agent's hook refusing it (ADR-0177)",
     "fichier protégé écrit par une redirection du shell":
         "protected file written by a shell redirection",
     "dossier qui contient des fichiers protégés déplacé par le shell":

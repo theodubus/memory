@@ -19,7 +19,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# 0.3.3 — 2026-12-23
+# Unreleased
+
+## 2026-12-23-j — The agent can arm GitHub's auto-merge, where it is allowed to merge
+
+Under a policy that allows the agent to merge, the hook lets through, in a cloud session, the
+request for the auto-merge of its pull request, and its cancellation: GitHub then merges by
+itself once the checks it requires are green. The hook reads the head of the pull request from
+GitHub, and refuses if it is not the last commit the agent pushed. The direct merge stays, and
+nothing changes under another policy.
+
+To do: nothing.
 
 ## 2026-12-23-i — A private memory in a second repository works on a computer, not in a cloud session
 

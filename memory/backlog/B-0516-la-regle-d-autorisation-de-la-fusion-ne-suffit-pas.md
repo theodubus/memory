@@ -40,6 +40,21 @@ un dépôt public ; un dépôt privé demande GitHub Pro. À vérifier : que les
 partent après une telle fusion, la distribution surtout. L'autorisation dans l'environnement
 cloud ne reste qu'en secours, pour les dépôts privés.
 
+## Modèle de menace
+
+La porte est celle d'ADR-0126, étendue à la fusion automatique (ADR-0177), sous une politique qui
+permet la fusion à l'agent.
+
+Ce qu'elle arrête : armer la pull request d'une autre session, ou la sienne à un commit qu'il n'a pas
+poussé (le hook lit la tête auprès de GitHub et la compare au commit local) ; armer dans un autre
+dépôt ; glisser un autre champ dans la commande ; armer quand GitHub ne répond pas.
+
+Ce qu'elle laisse passer : un commit poussé après l'armement, par l'agent ou par quelqu'un qui a le
+droit d'écrire, part avec la fusion si la CI exigée est verte ; l'agent désarme avant de pousser, sa
+consigne le lui dit. Ni la revue faite ni l'absence de demande en attente ne se jugent ici, comme pour
+la fusion directe. Désarmer la pull request d'une autre session passe : rien ne fusionne, et cela se
+réarme.
+
 ## Satisfait quand
 
 - [ ] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début

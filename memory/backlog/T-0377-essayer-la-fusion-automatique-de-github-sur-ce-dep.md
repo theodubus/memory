@@ -27,6 +27,6 @@ skill du produit s'il réussit.
 
 ## Fait quand
 
-- [ ] Le hook laisse armer et désarmer la fusion automatique de la pull request de l'agent, et la refuse pour un autre dépôt ou sous une politique qui ne permet pas la fusion
+- [x] Le hook laisse armer et désarmer la fusion automatique de la pull request de l'agent, et la refuse pour un autre dépôt ou sous une politique qui ne permet pas la fusion
 - [ ] Une session réveillée sans Théo l'arme sans refus du mode automatique, et GitHub fusionne sur CI verte
 - [ ] Les workflows de `main` partent après cette fusion, la distribution comprise

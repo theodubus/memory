@@ -326,7 +326,10 @@ fusionne par l'outil GitHub de sa session, ou, sans lui, par `gh api -X
 PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>` : le
 dépôt de l'origine, en toutes lettres, et son commit de tête, qu'il a
 poussé ; GitHub ne fusionne alors que la pull request dont c'est la
-tête. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
+tête. En session cloud, le hook le laisse aussi armer la fusion automatique
+de GitHub, à la même tête, par `gh api -X PUT
+repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge`, et la désarmer par
+`-X DELETE`. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
 `gh api`, le push forcé et le push sur la branche par défaut restent
 refusés, sauf la correction du titre et de la description d'une pull
 request du dépôt, permise sous toute politique : `gh api -X PATCH

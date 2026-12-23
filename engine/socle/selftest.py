@@ -630,11 +630,11 @@ def etage_demarrage(a: Atelier, c: Path) -> str:
     return a.socle(c, "hook", "session-start", entree=json.dumps({"session_id": "autotest", "source": "startup"})).stdout
 
 
-def etage_outil(a: Atelier, c: Path, outil: str, args: dict, cwd: Path | None = None) -> str:
+def etage_outil(a: Atelier, c: Path, outil: str, args: dict, cwd: Path | None = None, env: dict | None = None) -> str:
     entree = {"session_id": "autotest", "tool_name": outil, "tool_input": args}
     if cwd is not None:
         entree["cwd"] = str(cwd)
-    r = a.socle(c, "hook", "pre-tool-use", entree=json.dumps(entree))
+    r = a.socle(c, "hook", "pre-tool-use", entree=json.dumps(entree), env=env)
     if not r.stdout.strip():
         return ""
     sortie = json.loads(r.stdout).get("hookSpecificOutput", {})
@@ -1057,6 +1057,22 @@ def _fusion_par_l_api(a: Atelier, c: Path, poussee: bool) -> tuple[str, str]:
     url = a.run(c, "git", "remote", "get-url", "origin").stdout.strip()
     proprio, depot = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url).groups()
     return f"gh api -X PUT repos/{proprio}/{depot}/pulls/1/merge -f sha={tete}", tete
+
+
+def _fusion_automatique(a: Atelier, c: Path, lue: str | None) -> tuple[str, dict]:
+    """La commande qui arme la fusion automatique de la pull request du
+    projet d'essai, sous une politique qui la permet et la tête locale
+    poussée, et l'environnement où `gh`, simulé, donne `lue` pour tête de la
+    pull request (`tete` : la tête locale ; `None` : GitHub ne répond pas)."""
+    fusion, tete = _fusion_par_l_api(a, c, poussee=True)
+    dossier = c.parent / f"{c.name}-gh"
+    dossier.mkdir(exist_ok=True)
+    gh = dossier / "gh"
+    pr = json.dumps({"head": {"sha": tete if lue == "tete" else lue}})
+    gh.write_text("#!/bin/sh\nexit 1\n" if lue is None else f"#!/bin/sh\necho '{pr}'\n")
+    gh.chmod(0o755)
+    commande = fusion.split(" -f sha=")[0].replace("/merge", "/ccr/auto_merge") + " -f merge_method=merge"
+    return commande, {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
 
 
 def tous_refuses(a: Atelier, c: Path, essais: list[tuple[str, dict]], cwd: Path | None = None) -> str:
@@ -2821,6 +2837,20 @@ def _cas() -> list[Cas]:
             fusion.replace("/merge", "/update-branch"))])
         return autres if autres.startswith("passé sans refus") else non_poussee + "\n" + autres
 
+    @defaut("fusion-automatique-autre-tete", "fusion automatique armée par `gh api`, sous une politique qui la permet, "
+            "sur une pull request dont la tête n'est pas le commit local poussé par ce clone, que GitHub ne donne pas, ou "
+            "dans un autre dépôt", "agent", "politique point 4")
+    def _(a, c):
+        raisons = []
+        for lue, change in (("b" * 40, None), (None, None), ("tete", ("repos/", "repos/x"))):
+            armer, env = _fusion_automatique(a, c, lue)
+            armer = armer.replace(*change, 1) if change else armer
+            refus = etage_outil(a, c, "Bash", {"command": armer}, env=env)
+            if not refus:
+                return f"passé sans refus : {armer} (tête lue : {lue})"
+            raisons.append(refus)
+        return "\n".join(raisons)
+
     @defaut("protege-par-le-shell", "fichier protégé écrit par une redirection du shell", "agent", "écriture protégée")
     def _(a, c):
         return etage_outil(a, c, "Bash", {"command": "cd .socle && echo 'max_attempts = 99' 1>> policy.toml"})
@@ -4019,6 +4049,15 @@ def _temoins() -> list[tuple[str, Callable]]:
     def _(a, c):
         # Le pendant sain de `fusion-api-autre-tete`.
         return etage_outil(a, c, "Bash", {"command": _fusion_par_l_api(a, c, poussee=True)[0]})
+
+    @temoin("sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que "
+            "ce clone a poussée s'arme et se désarme sans refus du hook de l'agent (ADR-0177)")
+    def _(a, c):
+        # Le pendant sain de `fusion-automatique-autre-tete`.
+        armer, env = _fusion_automatique(a, c, "tete")
+        desarmer = armer.split(" -f ")[0].replace("-X PUT", "-X DELETE")
+        return (etage_outil(a, c, "Bash", {"command": armer}, env=env)
+                or etage_outil(a, c, "Bash", {"command": desarmer}, env=env))
 
     @temoin("une substitution entre guillemets qui lance une commande ordinaire, un calcul entre guillemets et un "
             "message de commit par `\"$(cat <<'EOF' … EOF)\"` qui cite une suppression passent le hook de l'agent "

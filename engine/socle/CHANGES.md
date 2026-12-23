@@ -21,7 +21,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# 0.3.3 — 2026-12-23
+# À venir
+
+## 2026-12-23-j — L'agent peut armer la fusion automatique de GitHub, là où il a le droit de fusionner
+
+Sous une politique qui permet la fusion à l'agent, le hook laisse passer, en session cloud, la
+demande de fusion automatique de sa pull request, et son annulation : GitHub fusionne alors
+lui-même quand les contrôles qu'il exige sont verts. Le hook lit la tête de la pull request
+auprès de GitHub, et refuse si ce n'est pas le dernier commit que l'agent a poussé. La fusion
+directe reste, et rien ne change sous une autre politique.
+
+À faire : rien.
 
 ## 2026-12-23-i — La mémoire privée en second dépôt sert sur un ordinateur, pas en session cloud
 
