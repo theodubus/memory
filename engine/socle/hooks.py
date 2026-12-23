@@ -58,7 +58,8 @@ REGLAGES_AGENT = re.compile(r"(^|/)\.claude/settings(\.local)?\.json$")
 # Ce qui part hors du dépôt par le shell : un message de commit, un tag, une
 # pull request ou un commentaire par `gh`. Ce qui vise le dépôt privé n'est
 # pas une publication.
-PUBLIE_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|tag)\b|\bgh\s+(?:pr|issue|release|api)\b")
+GH_PUBLIE = re.compile(r"\bgh\s+(?:pr|issue|release|api)\b")
+PUBLIE_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|tag)\b|" + GH_PUBLIE.pattern)
 PUSH_BASH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?push\b")
 
 
@@ -1970,6 +1971,12 @@ def _change_de_branche(c: commandes.Commande) -> bool:
     return sous == "symbolic-ref" and (len(args) > 1 or commandes.drapeau(options, "d", ("--delete",)))
 
 
+def _autre_depot(c: commandes.Commande, environnement: dict) -> bool:
+    """Une variable (`GIT_DIR`…) désigne-t-elle à cette commande un autre
+    dépôt que celui de son dossier ?"""
+    return any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement))
+
+
 def branche_substituee(depart: str, avant: list[commandes.Commande], c: commandes.Commande,
                        environnement: dict) -> str | None:
     """La branche courante, en quoi se développent les substitutions qui la
@@ -1986,8 +1993,7 @@ def branche_substituee(depart: str, avant: list[commandes.Commande], c: commande
             BRANCHE_COURANTE.search(x or "") for x in c.argv + [v for _, v in c.affectations]):
         return None
     base, i = _git_global(c.argv)
-    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) \
-            or any(GIT_AUTRE_DEPOT.match(x) for x in c.prefixe + [n for n, _ in c.affectations] + list(environnement)):
+    if any(x.startswith(("--git-dir", "--work-tree")) for x in c.argv[1:i]) or _autre_depot(c, environnement):
         return None
     ici = posixpath.normpath(depart)
 
@@ -2067,8 +2073,46 @@ SUPPRESSION_DISTANTE = a_traduire("suppression d'une branche distante ; une bran
                                   "ailleurs se supprime par `python3 .socle/socle prune-branches`")
 
 
-def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
-    """L'action irréversible ou externe d'un `git`, sur son argv développé."""
+def _depots_ou_pousse(clone: Path, distants: list[str]) -> set[tuple[str, str] | None]:
+    """Les dépôts où poussent ces dépôts distants d'un clone ; `None` parmi
+    eux pour une adresse qui ne se lit pas."""
+    return {_proprietaire_et_depot(url.strip()) for nom in distants for url in
+            outils.git(clone, "remote", "get-url", "--push", "--all", nom, check=False).splitlines() or [""]}
+
+
+def pousse_au_prive(racine: Path, c: commandes.Commande, argv: list[str], depart: str,
+                    environnement: dict | None = None) -> bool:
+    """Ce `git push`, d'argv développé `argv`, part-il du clone du dépôt privé
+    de la mémoire vers un dépôt distant de ce clone, qui n'est pas celui du
+    dépôt public ? L'agent y pousse seul la branche principale (D-0358).
+    `depart` : le dossier où part la commande. Une forme qui désigne un autre
+    dépôt que par `-C` ou `cd` (`--git-dir`, `-c`, `GIT_DIR`, une adresse à
+    la place d'un nom, `--repo`) se juge comme un push public."""
+    clone = prive.depot_compagnon(racine)
+    base, i = _git_global(argv)
+    if clone is None or any(x != "-C" for x in argv[1:i:2]) or _autre_depot(c, environnement or {}):
+        return False
+    lieu = posixpath.join(c.lieu or posixpath.join(depart, c.dossier), base)
+    if commandes.INCONNU in lieu:
+        return False
+    haut = outils.git(racine, "-C", posixpath.join(depart, lieu), "rev-parse", "--show-toplevel", check=False).strip()
+    if not haut or os.path.realpath(haut) != os.path.realpath(clone):
+        return False
+    options, args = commandes.options_et_arguments(argv[i + 1:])
+    distants = outils.git(clone, "remote", check=False).split()
+    vises = args[:1] or distants
+    if not vises or any(o.startswith("--repo") for o in options) or not set(vises) <= set(distants):
+        return False
+    depots = _depots_ou_pousse(clone, vises)
+    return None not in depots and not depots & _depots_ou_pousse(
+        racine, outils.git(racine, "remote", check=False).split())
+
+
+def _git_irreversible(racine: Path, argv: list[str], au_prive: bool = False) -> str | None:
+    """L'action irréversible ou externe d'un `git`, sur son argv développé.
+    `au_prive` (`pousse_au_prive`) : aucune branche du dépôt privé de la
+    mémoire n'est réservée à l'humain ; forcer, supprimer ou tout pousser y
+    reste refusé (D-0358)."""
     sous, reste = commandes.git_sous_commande(argv)
     options, args = commandes.options_et_arguments(reste)
     if sous == "push":
@@ -2083,6 +2127,8 @@ def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
             return trad("push forcé (+)")
         if any(r.startswith(":") for r in refs):
             return trad(SUPPRESSION_DISTANTE)
+        if au_prive:
+            return None
         cibles = [r.split(":", 1)[-1].removeprefix("refs/heads/") for r in refs] or \
             [outils.git(racine, "rev-parse", "--abbrev-ref", "HEAD", check=False).strip()]
         protegee = next((x for x in cibles if x in _branches_protegees(racine)), None)
@@ -2100,17 +2146,21 @@ def _git_irreversible(racine: Path, argv: list[str]) -> str | None:
 
 
 def irreversible(racine: Path, c: commandes.Commande, environnement: dict | None = None,
-                 branche: str | None = None) -> str | None:
+                 branche: str | None = None, depart: str | None = None) -> str | None:
     """L'action irréversible ou externe qu'une commande simple lance
     (politique, point 4), dite en clair ; `None` sinon. Un `git` se juge sur
     son argv développé avec les variables connues (`environnement`, celles
     du shell de l'agent) : `F=--force; git push $F …` est un push forcé
     (B-0254), sous ses deux formes ; avec `branche` (`branche_substituee`),
-    `$(git branch --show-current)` y vaut la branche courante (ADR-0097)."""
+    `$(git branch --show-current)` y vaut la branche courante (ADR-0097).
+    `depart`, le dossier où part la commande, n'est donné qu'en mode
+    compagnon : le push du dépôt privé s'y reconnaît (`pousse_au_prive`)."""
     nom, argv = c.programme, c.argv
     if nom == "git":
         argvs = _argvs_developpes(_avec_la_branche(c, branche), environnement, racine)
-        return next(filter(None, (_git_irreversible(racine, a) for a in argvs)), None)
+        return next(filter(None, (
+            _git_irreversible(racine, a, depart is not None and commandes.git_sous_commande(a)[0] == "push"
+                              and pousse_au_prive(racine, c, a, depart, environnement)) for a in argvs)), None)
     if nom in ("npm", "cargo", "poetry", "uv", "pnpm", "yarn") and "publish" in argv[1:3]:
         return f"{nom} publish"
     if (nom, argv[1:2]) in (("twine", ["upload"]), ("gem", ["push"])):
@@ -2148,6 +2198,10 @@ def irreversible(racine: Path, c: commandes.Commande, environnement: dict | None
 FUSION_OUTIL = "mcp__github__merge_pull_request"
 # La fusion d'une pull request par l'API de GitHub (ADR-0126).
 FUSION_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/\d+/merge")
+# Sa fusion automatique, que cette route de la session cloud arme en `PUT` et
+# désarme en `DELETE` (ADR-0177).
+FUSION_AUTO_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/(\d+)/ccr/auto_merge")
+METHODES_DE_FUSION = {f"merge_method={m}" for m in ("merge", "squash", "rebase")}
 # Une pull request elle-même, et les seuls champs que l'agent y corrige
 # (ADR-0160) : `state` la fermerait, `base` changerait où elle fusionne.
 PULL_API = re.compile(r"/?repos/([^/\s]+)/([^/\s]+)/pulls/\d+")
@@ -2195,11 +2249,24 @@ def _gh_api(argv: list[str]) -> tuple[str, list[str], list[str], bool]:
     return methode, args, champs, entree
 
 
-def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
-    """Le propriétaire et le dépôt de l'origine du clone, en minuscules."""
-    url = outils.git(racine, "remote", "get-url", "origin", check=False).strip()
+def _proprietaire_et_depot(url: str) -> tuple[str, str] | None:
+    """Le propriétaire et le dépôt d'une adresse git, en minuscules."""
     m = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
     return (m.group(1).lower(), m.group(2).lower()) if m else None
+
+
+def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
+    """Le propriétaire et le dépôt de l'origine du clone, en minuscules."""
+    return _proprietaire_et_depot(outils.git(racine, "remote", "get-url", "origin", check=False).strip())
+
+
+def _depot_etranger(racine: Path, chemin: re.Match) -> str:
+    """La condition qui manque quand le dépôt du chemin d'une commande
+    `gh api` n'est pas celui de l'origine du clone ; `""` s'il l'est."""
+    if (chemin.group(1).lower(), chemin.group(2).lower()) == _depot_de_l_origine(racine):
+        return ""
+    return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
+                "(`git remote get-url origin`)")
 
 
 def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None:
@@ -2216,9 +2283,8 @@ def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | 
     chemin = PULL_API.fullmatch(args[0])
     if not chemin:
         return None
-    if (chemin.group(1).lower(), chemin.group(2).lower()) != _depot_de_l_origine(projet.racine):
-        return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
-                    "(`git remote get-url origin`)")
+    if autre := _depot_etranger(projet.racine, chemin):
+        return autre
     if entree or not champs or any("=" not in x or x.split("=", 1)[0] not in CHAMPS_CORRIGES for x in champs):
         return trad("les seuls champs `title` et `body`, chacun par `-f` ou `-F` (`-F body=@<fichier>` pour un texte "
                     "long), sans corps lu d'un fichier (`--input`)")
@@ -2239,10 +2305,8 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if not chemin or not fusion_permise(projet):
         return None
     racine = projet.racine
-    origine = _depot_de_l_origine(racine)
-    if origine is None or (chemin.group(1).lower(), chemin.group(2).lower()) != origine:
-        return trad("le propriétaire et le dépôt du chemin, en toutes lettres, sont ceux de l'origine du clone "
-                    "(`git remote get-url origin`)")
+    if autre := _depot_etranger(racine, chemin):
+        return autre
     shas = [ch.split("=", 1)[1] for ch in champs if ch.split("=", 1)[0] == "sha" and "=" in ch]
     if entree or len(shas) != 1:
         return trad("un seul champ `sha`, en toutes lettres (`-f sha=<tête>`), sans corps lu d'un fichier "
@@ -2254,6 +2318,47 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if tete not in {s.lower() for s in _lire_pousses(racine).values()}:
         return trad("le commit de tête n'est pas un de ceux que ce clone a poussés : le pousser d'abord, et "
                     "attendre sa CI")
+    return ""
+
+
+def fusion_automatique_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None:
+    """La fusion automatique d'une pull request par `gh api`, sous une
+    politique qui permet la fusion (ADR-0177) : `""` si elle passe, la
+    condition qui manque sinon, `None` pour toute autre commande. L'armer
+    (`PUT`) ne donne aucun commit de tête à GitHub : le hook lit celui de la
+    pull request, qui doit être le commit local que ce clone a poussé. La
+    désarmer (`DELETE`) ne demande que le dépôt de l'origine."""
+    if c.programme != "gh" or c.argv[1:2] != ["api"]:
+        return None
+    methode, args, champs, entree = _gh_api(c.argv)
+    if methode not in ("PUT", "DELETE") or len(args) != 1:
+        return None
+    chemin = FUSION_AUTO_API.fullmatch(args[0])
+    if not chemin or not fusion_permise(projet):
+        return None
+    racine = projet.racine
+    if autre := _depot_etranger(racine, chemin):
+        return autre
+    if methode == "DELETE":
+        return ""
+    if entree or len(champs) > 1 or not METHODES_DE_FUSION.issuperset(champs):
+        return trad("le seul champ `merge_method` (`merge`, `squash` ou `rebase`), sans corps lu d'un fichier "
+                    "(`--input`)")
+    tete = outils.git(racine, "rev-parse", "HEAD", check=False).strip().lower()
+    if not tete or tete not in {s.lower() for s in _lire_pousses(racine).values()}:
+        return trad("le commit de tête du projet n'est pas un de ceux que ce clone a poussés : le pousser d'abord, "
+                    "par une commande à part")
+    from socle import state as etat
+
+    pr = etat._gh_json(racine, "repos/{}/{}/pulls/{}".format(*chemin.groups()))
+    lue = pr.get("head") if isinstance(pr, dict) else None
+    lue = lue.get("sha") if isinstance(lue, dict) else None
+    if not lue:
+        return trad("GitHub n'a pas donné le commit de tête de la pull request, que le hook compare à celui du "
+                    "projet : réessayer")
+    if str(lue).lower() != tete:
+        return trad("la tête de la pull request ({lue}) n'est pas le commit de tête du projet ({tete}) : l'agent "
+                    "n'arme que la sienne, à jour de son dernier commit", lue=str(lue)[:12], tete=tete[:12])
     return ""
 
 
@@ -2476,7 +2581,8 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
         # `$(git branch --show-current)` d'un push : la branche courante,
         # quand rien ne la change avant lui (B-0254, ADR-0097).
         branche = branche_substituee(depart_de(racine, cwd), simples[:k], c, environnement)
-        action = irreversible(racine, c, environnement, branche)
+        action = irreversible(racine, c, environnement, branche,
+                              depart_de(racine, cwd) if prive.mode(projet) == "compagnon" else None)
         # Sous une politique qui la permet, la fusion de sa pull request par
         # `gh api`, à ses conditions (ADR-0126).
         fusion = fusion_par_l_api(projet, c) if action else None
@@ -2484,6 +2590,13 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
             return trad("fusion par `gh api` refusée (politique, point 4) : {condition}. La politique permet la fusion de sa propre pull "
                         "request, par `gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<tête>` ; "
                         "`gh pr merge` reste refusé.", condition=fusion)
+        # Sa fusion automatique, armée ou désarmée (ADR-0177).
+        automatique = fusion_automatique_par_l_api(projet, c) if action else None
+        if automatique:
+            return trad("fusion automatique par `gh api` refusée (politique, point 4) : {condition}. La politique "
+                        "permet à l'agent d'armer celle de sa propre pull request, par `gh api -X PUT "
+                        "repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge -f merge_method=<méthode>`, et de la "
+                        "désarmer, par `-X DELETE` sur le même chemin.", condition=automatique)
         # Le titre et la description d'une pull request, que l'agent a le
         # droit d'écrire en l'ouvrant (ADR-0160).
         correction = correction_par_l_api(projet, c) if action else None
@@ -2492,7 +2605,7 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
                         "en corrige le titre et la description, par `gh api -X PATCH "
                         "repos/<propriétaire>/<dépôt>/pulls/<n> -f title=<titre> -F body=@<fichier>` ; la fermer, "
                         "la rouvrir ou changer sa base revient à l'humain.", condition=correction)
-        if "" in (fusion, correction):
+        if "" in (fusion, automatique, correction):
             action = None
         action = action or next(
             (" ".join(c.argv)[:120] for m in en_plus if re.search(m, " ".join(c.argv))), None)
@@ -2535,8 +2648,8 @@ def refus_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str |
         h = commande_humaine(c)
         if h and h[0] == "private install":
             return trad("`socle private install` est réservé à l'humain : il pousse vers le dépôt privé "
-                        "et crée une clé de déploiement (politique, point 4). L'inscrire au backlog avec "
-                        "`pour : humain`.")
+                        "et crée une clé de déploiement (politique, point 4). L'agent met en place tout le reste "
+                        "par `socle private setup`, qui dit les gestes de la clé à donner à l'humain.")
         if h and h[0] == "approve":
             return trad("`socle approve` est réservé à l'humain : il valide ses propres changements "
                         "protégés.")
@@ -2838,8 +2951,17 @@ def _raison_avant_outil(projet: config.Projet, entree: dict, autre: config.Proje
 # --------------------------------------------------------------------------
 
 
-def _vers_le_prive(racine: Path, cmd: str) -> bool:
-    return bool(re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd))
+def _vers_le_prive(racine: Path, cmd: str, cwd: str | None = None) -> bool:
+    """La commande vise-t-elle le dépôt privé de la mémoire : elle y va, ou
+    part de lui (`cwd`) sans en sortir ? Aucun `git` n'y est une publication ;
+    `gh`, lui, écrit sur GitHub, où qu'il parte."""
+    if GH_PUBLIE.search(cmd) and any(c.programme == "gh" for c in commandes.analyser(cmd)):
+        return False
+    if re.search(r"(?:-C|cd)\s+(?:\S*/)?" + re.escape(memoire.DOSSIER_PRIVE), cmd):
+        return True
+    clone = prive.depot_compagnon(racine)
+    return clone is not None and Path(os.path.realpath(depart_de(racine, cwd))).is_relative_to(clone.resolve()) \
+        and not re.search(r"-C|\b(?:cd|pushd|popd)\b|--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE", cmd)
 
 
 def _fuites_dans(projet: config.Projet, texte: str) -> str | None:
@@ -2907,7 +3029,7 @@ def _noms_publies(racine: Path, simples: list) -> list[str]:
 
 
 def _fuite_bash(projet: config.Projet, cmd: str, cwd: str | None = None) -> str | None:
-    if prive.mode(projet) is None or _vers_le_prive(projet.racine, cmd):
+    if prive.mode(projet) is None or _vers_le_prive(projet.racine, cmd, cwd):
         return None
     if PUSH_BASH.search(cmd):
         tete = outils.git(projet.racine, "rev-parse", "HEAD", check=False).strip()

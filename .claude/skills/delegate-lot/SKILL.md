@@ -5,9 +5,7 @@ description: Mener un lot du backlog dans ce dépôt, en orchestrateur : ce qui 
 
 # Mener un lot dans ce dépôt
 
-La procédure est celle du produit, le skill `socle-batch` : lire
-`engine/socle/templates/skills/socle-batch/SKILL.md` à ce chemin tant que
-sa copie protégée n'est pas posée dans `.claude/skills/`. Ce skill ne dit
+La procédure est celle du produit, le skill `socle-batch`. Ce skill ne dit
 que ce qui s'y ajoute ici. Ses raisons : D-0096, J-2026-11-11-G,
 ADR-0079.
 
@@ -15,13 +13,10 @@ ADR-0079.
 
 À l'annonce d'un lot, puis à sa clôture, lancer
 `python3 .socle/socle roadmap` et en coller la sortie dans la réponse,
-dans un bloc de code :
-où le lot se place parmi les jalons et les lots, puis ce qui vient après
-lui (B-0274). La commande se lance au moment de la donner, avec
-`--format markdown`, que la fin de tour exige, et sa sortie se colle
-entière, sans une ligne retouchée ni réécrite de mémoire (C-0032). Après la clôture du cinquième lot depuis la dernière revue
-de cap, ou d'un jalon, la revue de cap passe avant le lot suivant : le
-skill `direction-review` (D-0145).
+dans un bloc de code : avec `--format markdown`, au moment de la donner,
+entière, sans une ligne retouchée ni réécrite de mémoire (B-0274, C-0032). Après la clôture du cinquième lot
+depuis la dernière revue de cap, ou d'un jalon, la revue de cap passe avant
+le lot suivant : le skill `direction-review` (D-0145).
 
 La question d'intention d'un besoin qui agit sur l'origine (pousser,
 supprimer, étiqueter) dit ce que la session cloud permet : elle ne pousse
@@ -95,9 +90,14 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   commit fait pendant l'attente déplace (J-2026-11-24-AS). Sans `gh`
   authentifié, l'état le dit : un réveil à l'heure probable de la fin,
   revérifié à chaque tour.
+- **Une fusion que Claude Code refuse revient à Théo** (B-0516,
+  J-2026-12-23-AG), avec le lien de la pull request : aucune autre commande
+  ne la tente. Vu deux fois dans une session programmée : la 203, directe,
+  et la 206, automatique. L'annonce du lot y dit que la fusion peut lui
+  revenir, et la suite se prépare sans elle.
 - Avant la fusion comme après, l'attente laisse de côté le travail
-  « Socle sous Python 3.14 » de `python-versions.yml`, le plus lent
-  (C-0033, ADR-0124) : de ce workflow, elle attend le travail sous 3.11
+  « Socle sous Python 3.14 » de `python-versions.yml` (C-0033,
+  ADR-0124) : de ce workflow, elle attend le travail sous 3.11
   (`gh run view <id> --json jobs`). Un échec déjà connu sous 3.14 arrête
   la fusion. Son verdict se lit à l'annonce du lot suivant, sur le commit
   de fusion ; encore en cours, il se relit avant la fusion suivante. Un
@@ -108,12 +108,9 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   mené un lot sur la version d'avant (D-0353). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
   remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
-  dernier chiffre monte pour des corrections qui ne demandent rien ; le
-  deuxième dès qu'une note demande un geste, ou que la mise à jour vaut la
-  peine : chaque projet en retard le dira à Théo.
+  chiffre qui monte : l'en-tête des notes.
 - Après la fusion, vérifier que la distribution a tourné
-  (`.github/workflows/distribution.yml`) ; sans numéro nouveau, elle dit
-  n'avoir rien publié.
+  (`.github/workflows/distribution.yml`), sans rien publier à numéro égal.
 - Un pilote se met à jour par « mets à jour le socle », que Théo écrit
   dans une de ses sessions : le skill `socle-update` qu'il a reçu mène
   tout, sans prompt de l'atelier (D-0337). Le compte rendu que Théo
@@ -144,15 +141,13 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   la moitié de son budget, poussée, son lien donné (J-2026-11-12-F). Sauf un changement mécanique de valeurs
   attendues, des tests qui lisent un format que Théo a validé : une
   question dans la conversation qui nomme chaque test, avec sa valeur
-  avant et après, et sa réponse consignée en séance (proposition 2 de
-  `docs/fabrication/allegements.md`).
+  avant et après, et sa réponse consignée en séance.
 
 ## Les mesures de l'atelier
 
-Ce qui pèse est mesuré dans `docs/fabrication/consommation.md` (B-0173).
-Le 13 novembre (J-2026-11-13-E), un sous-agent qui implémente lisait
-environ 320 000 jetons, un relecteur 240 000, soit 3 à 4 points de la
-semaine chacun : d'où les seuils du skill du produit.
+Ce qui pèse est mesuré dans `docs/fabrication/consommation.md` (B-0173) :
+un sous-agent qui implémente lit environ 320 000 jetons, un relecteur
+240 000 (J-2026-11-13-E), d'où les seuils du skill du produit.
 
 ## Changer de session
 

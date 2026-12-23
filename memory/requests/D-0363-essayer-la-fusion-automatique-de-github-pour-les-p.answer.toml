@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0363-essayer-la-fusion-automatique-de-github-pour-les-p.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Ok on essaye le truc des fusions"
+empreinte = "sha256:41ed83e977bd8e6fc7eef052ba0a645afaf16affd44c0ed008c3dfdec21d81a8"

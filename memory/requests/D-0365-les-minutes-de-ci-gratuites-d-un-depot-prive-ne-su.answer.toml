@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0365-les-minutes-de-ci-gratuites-d-un-depot-prive-ne-su.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Considère que les minutes gratuites du privé ne suffiront pas"
+empreinte = "sha256:fd6a7fad49cc899e13bcfc8e7fbd662825928b005edafb9450510b8d7cf231e6"

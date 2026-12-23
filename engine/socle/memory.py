@@ -133,6 +133,16 @@ def hors_zone_privee(chemin: str) -> str:
     return chemin[len(DOSSIER_PRIVE) + 1:] if est_prive(chemin) else chemin
 
 
+def taille(chemin: str, texte: str) -> int:
+    """Les octets d'un fichier de mémoire que son budget compte. Dans la zone
+    privée, aux mêmes budgets que la publique, le P de chaque identifiant et le
+    dossier de chaque chemin de la mémoire ne comptent pas : une mémoire
+    convertie en privé, gelée, n'y dépasserait pas un budget qu'elle tenait."""
+    if est_prive(chemin):
+        texte = ID_RE.sub(lambda m: m.group(0).removeprefix("P"), texte).replace(DOSSIER_PRIVE + "/", DOSSIER + "/")
+    return len(texte.encode("utf-8"))
+
+
 def lisible(texte: str | None) -> bool:
     """Un fichier de mémoire se lit en clair quand sa première ligne non vide
     porte l'en-tête du socle ; chiffré, il ne se lit pas. La liste des termes
@@ -638,6 +648,12 @@ class Memoire:
     def anciens(self) -> dict[str, Entree]:
         """{ancien numéro : l'entrée qui le porte désormais} (ADR-0083)."""
         return {a: e for e in self.entrees(BACKLOG) for a in e.anciens}
+
+    def en_prive(self, ident: str) -> Entree | None:
+        """L'entrée privée du même numéro qu'un identifiant public sans
+        entrée, que citent des mots gardés tels quels dans une mémoire
+        convertie (ADR-0173) ; sous son ancien numéro aussi."""
+        return None if ident.startswith("P") else self.resoudre(f"P{ident}")
 
     def resoudre(self, ident: str) -> Entree | None:
         """L'entrée d'un identifiant, ou celle qu'un ancien numéro désigne

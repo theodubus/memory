@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0360-l-agent-fait-toute-la-mise-en-place-de-la-memoire.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Pourquoi ça demande un ordinateur ?\nOk pour tout sauf la clé"
+empreinte = "sha256:87aeb7f2b8b0662f3f80fa3ad7a10f10c9827d14a24fc5102e5fb71d7dbd14db"

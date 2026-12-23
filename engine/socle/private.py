@@ -23,7 +23,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import config, memory as memoire, utils as outils
+from socle import config, language as langue, memory as memoire, utils as outils
 from socle.messages import trad
 from socle.context import controle
 
@@ -181,6 +181,22 @@ def verrou_non_pousse(projet: config.Projet, lignes: list[str]) -> tuple[str | N
     return None, None
 
 
+def principale_a_avancer(racine: Path) -> str | None:
+    """La commande qui avance la branche principale du dépôt privé distant au
+    commit que désigne le verrou de la branche par défaut publique, une fois
+    une branche fusionnée (D-0358) : c'est là que l'humain lit sa mémoire.
+    `None` quand elle le contient déjà, ou qu'elle a divergé, autant que ces
+    clones le sachent."""
+    depot, publique = depot_compagnon(racine), outils.branche_par_defaut(racine)
+    verrou = lire_verrou(racine, publique) if depot is not None and publique else None
+    principale = outils.branche_par_defaut(depot) if verrou else None
+    if not principale or "/" not in principale or not outils.objet_existe(depot, verrou) \
+            or outils.resoudre(depot, principale) == verrou \
+            or not outils.git_reussit(depot, "merge-base", "--is-ancestor", principale, verrou):
+        return None
+    return commande_de_push(racine, verrou, principale.split("/", 1)[1])
+
+
 def ecrire_verrou(racine: Path, sha: str):
     (racine / fichier_verrou(racine)).write_text(
         trad("# Le commit du dépôt privé qui correspond à ce commit public (mode compagnon).\n"
@@ -217,6 +233,21 @@ def en_retard_sur_le_verrou(racine: Path, rev: str | None = None) -> bool:
     return connu not in (None, sha) and outils.git_reussit(depot, "merge-base", "--is-ancestor", sha, connu)
 
 
+def refus_du_verrou(racine: Path) -> str | None:
+    """Pourquoi le verrou ne prend pas le commit présent du dépôt privé, ou
+    `None` : il ne recule jamais, que `private lock` ou `private setup`
+    l'écrive."""
+    injoignable = verrou_injoignable(racine)
+    if injoignable:
+        return injoignable
+    if not en_retard_sur_le_verrou(racine):
+        return None
+    return trad("refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a "
+                "désigné ({verrou}) ; l'y mettre, `python3 .socle/socle private extract`, au lieu de faire reculer le "
+                "verrou, qui perdrait ce qui s'y est écrit depuis", sha=commit_compagnon(racine)[:10],
+                verrou=dernier_verrou_connu(racine, depot_compagnon(racine))[:10])
+
+
 # Le clone du démarrage, ou de `socle private recover`, ne s'attend pas plus.
 DELAI_DU_CLONE = 60
 
@@ -232,8 +263,8 @@ def adresse_connue(projet: config.Projet) -> str:
 def comment_recuperer(projet: config.Projet) -> str:
     """Ce qui rend la mémoire privée d'un clone qui ne l'a pas."""
     if adresse_connue(projet):
-        return trad("la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit "
-                    "être attaché à la session")
+        return trad("la récupérer : `python3 .socle/socle private recover` ; en session cloud, ne pas attacher le "
+                    "dépôt privé à la session, qui à plusieurs dépôts ne charge plus les hooks du projet")
     return trad("son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle "
                 "private extract`", dossier=dossier(projet.racine))
 
@@ -269,9 +300,10 @@ def cloner_au_verrou(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> tu
 
     try:
         if not git("clone", "-q", "--no-checkout", "--", adresse_connue(projet), "clone"):
-            return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher "
-                               "à la session avec le droit d'y pousser, ou demander à l'humain de le faire, puis "
-                               "`python3 .socle/socle private recover`")
+            return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner. En session cloud, ne pas "
+                               "l'attacher à la session, qui à plusieurs dépôts ne charge plus les hooks du projet : "
+                               "le dire à l'humain, dont l'ordinateur a accès à ce dépôt. Ailleurs, une fois l'accès "
+                               "rétabli : `python3 .socle/socle private recover`")
         connu, branche = dernier_verrou_connu(racine, provisoire / "clone"), outils.branche_courante(racine)
         if connu is None or not git("-C", "clone", "checkout", "-q", *(("-B", branche) if branche else ("--detach",)),
                                     connu):
@@ -532,8 +564,11 @@ def acces(projet: config.Projet, illisibles: list[str] | None = None) -> Acces:
         return Acces(True, trad("disponible, au commit {sha}", sha=sha[:10]))
     if m == "chiffre":
         if illisibles is None:
-            illisibles = [c for c in outils.fichiers_courants(racine)
-                          if est_prive(c) and not lisible(outils.lire_a(racine, None, c))]
+            # Une réponse ou une archive n'a pas d'en-tête : en clair, elle
+            # passerait pour chiffrée.
+            illisibles = [c for c in outils.fichiers_courants(racine) if est_prive(c)
+                          and (memoire.couche_attendue(c) is not None or c == fichier_termes(racine))
+                          and not lisible(outils.lire_a(racine, None, c))]
         if illisibles:
             return Acces(False, trad("{n} fichier(s) privé(s) illisible(s) : chiffrés, la clé manque ici",
                                      n=len(illisibles)))
@@ -549,7 +584,10 @@ def ligne_etat(projet: config.Projet) -> str:
         return trad("mémoire privée : mode « {m} » inconnu (attendu : {liste})", m=m, liste=', '.join(MODES))
     a = acces(projet)
     if a.disponible:
-        return trad("mémoire privée : {raison} (mode {m})", raison=a.raison, m=m)
+        avance = principale_a_avancer(projet.racine) if m == "compagnon" else None
+        return trad("mémoire privée : {raison} (mode {m})", raison=a.raison, m=m) + ("\n  " + trad(
+            "la branche principale du dépôt privé est en retard sur celle du dépôt public ; l'avancer : `{commande}`",
+            commande=avance) if avance else "")
     return (trad("mémoire privée : INDISPONIBLE (mode {m}) — {raison} ; les contrôles qui l'exigent le "
                  "signalent ; ne pas conclure sur ce qui en dépend", m=m, raison=a.raison)
             + ("\n  " + comment_recuperer(projet) if m == "compagnon" else ""))
@@ -628,23 +666,60 @@ def parent_de_l_ajout(projet: config.Projet, rev: str, chemin: str) -> str | Non
     """Le dépôt public tel qu'il était juste avant de recevoir le fichier
     `chemin`, public ou privé, dans l'historique de `rev`. En mode compagnon,
     un fichier privé arrive avec le premier commit public dont le verrou
-    désigne un commit privé qui le porte. `None` sans cet historique."""
+    désigne un commit privé qui le porte. Celui que `socle private convert` a
+    rendu privé date de son ajout en public, avant elle ; ce que l'humain
+    avait sous les yeux en y répondant n'est pas le dépôt d'avant la
+    conversion. `None` sans cet historique."""
+    from socle import conversion
+
     racine = projet.racine
-    if not est_prive(chemin) or mode(projet) != "compagnon":
+    if not est_prive(chemin):
         return outils.parent_de_l_ajout(racine, rev, chemin)
+    trouve = _ajout_prive(projet, rev, chemin)
+    if trouve is None:
+        return None
+    sha, nom = trouve
+    en_public = outils.ajout(racine, sha, conversion.chemin_d_origine(nom))
+    if en_public:
+        return outils.premier_parent(racine, en_public[0])
+    parent = outils.premier_parent(racine, sha)
+    return parent if parent and not _apporte_une_conversion(projet, parent, sha) else None
+
+
+def _ajout_prive(projet: config.Projet, rev: str, chemin: str) -> tuple[str, str] | None:
+    """Le commit public avec lequel un fichier privé est arrivé, et le nom
+    qu'il avait alors."""
+    racine = projet.racine
+    if mode(projet) != "compagnon":
+        return outils.ajout(racine, rev, chemin)
     depot, verrou = depot_compagnon(racine), lire_verrou(racine, rev)
-    if depot is None or not verrou:
-        return None
-    ajouts = outils.git(depot, "log", "--follow", "--diff-filter=A", "--format=%H", verrou, "--",
-                        memoire.hors_zone_privee(chemin), check=False).split()
-    if not ajouts:
-        return None
+    trouve = outils.ajout(depot, verrou, memoire.hors_zone_privee(chemin)) if depot is not None and verrou else None
+    sha = commit_public(racine, trouve[0], rev) if trouve else None
+    return (sha, f"{memoire.DOSSIER_PRIVE}/{trouve[1]}") if sha else None
+
+
+def commit_public(racine: Path, du_prive: str, rev: str = "HEAD") -> str | None:
+    """Mode compagnon : le premier commit public, dans l'historique de `rev`,
+    dont le verrou désigne le commit `du_prive` du dépôt privé, ou un qui le
+    contient ; `None` sans lui."""
+    depot = depot_compagnon(racine)
     for sha in outils.git(racine, "log", "--reverse", "--format=%H", rev, "--", fichier_verrou(racine, rev),
-                          check=False).split():
+                          check=False).split() if depot is not None else ():
         vise = lire_verrou(racine, sha)
-        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", ajouts[0], vise):
-            return outils.git(racine, "rev-parse", "--verify", "-q", f"{sha}^1", check=False).strip() or None
+        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", du_prive, vise):
+            return sha
     return None
+
+
+def _apporte_une_conversion(projet: config.Projet, parent: str, sha: str) -> bool:
+    """La mémoire publique est-elle devenue privée (`socle private convert`)
+    entre ces deux commits publics ? Oui aussi quand rien ne le dit ici."""
+    def conversions(rev: str) -> set[str] | None:
+        mem = memoire_privee_a(projet, rev)
+        return None if mem is None else {e.id for e in mem.entrees("J") if e.refs("conversion")}
+
+    apres = conversions(sha)
+    return apres is None or bool(apres) and not apres <= (conversions(parent) or set())
 
 
 def arbre_commite(ctx) -> str | None:
@@ -708,10 +783,11 @@ def controle_verrou(ctx, r):
     verrou = lire_verrou(ctx.racine, ctx.tete)
     if verrou is None:
         if commit_compagnon(ctx.racine) is None:
-            # Rien n'est encore en place : c'est à l'humain.
-            r.erreur("prive.verrou", trad("mode compagnon sans dépôt privé ni verrou : sa mise en place "
-                                          "revient à l'humain, `private install --repo <adresse du dépôt "
-                                          "privé>`"), fichier_verrou(ctx.racine))
+            # Rien n'est encore en place.
+            r.erreur("prive.verrou", trad("mode compagnon sans dépôt privé ni verrou : sa mise en place revient à "
+                                          "l'humain, `private install --repo <adresse du dépôt privé>`, ou à "
+                                          "l'agent sauf la clé de la CI, `private setup --repo <la même>`"),
+                     fichier_verrou(ctx.racine))
         else:
             r.erreur("prive.verrou", trad("mode compagnon sans verrou : `socle private lock`"),
                      fichier_verrou(ctx.racine))
@@ -832,6 +908,146 @@ def couches_privees(projet: config.Projet) -> set[str]:
         return set(COUCHES_PRIVABLES) - set(COUCHES_PUBLIQUES_PAR_DEFAUT) | (
             {"demandes"} if projet.pol("private", "requests", defaut=False) else set())
     return {outils.cle(c) for c in choix} & set(COUCHES_PRIVABLES)
+
+
+def tout_prive(projet: config.Projet) -> bool:
+    """La politique rend-elle privées toutes les couches ? Rien de la mémoire
+    n'est alors dû en public (B-0515)."""
+    return couches_privees(projet) == set(COUCHES_PRIVABLES)
+
+
+def zone_d_ecriture(projet: config.Projet, type_: str, prive: bool = False, public: bool = False,
+                    illisibles: list[str] | None = None) -> tuple[bool, str | None]:
+    """Une entrée nouvelle de ce type s'écrit-elle dans la zone privée ? Celle
+    que l'on demande (`--private`, `--public`), sinon celle de sa couche selon
+    la politique. Et le refus, ou `None`, quand la mémoire privée ne se lit pas
+    ici : l'identifiant se devinerait, et le texte clair s'accolerait à un
+    fichier chiffré."""
+    if not prive and (public or memoire.TYPES[type_] not in couches_privees(projet)):
+        return False, None
+    a = acces(projet, illisibles)
+    return True, None if a.disponible else trad(
+        "refus : mémoire privée indisponible ({raison}) ; une entrée privée ne s'écrit pas à l'aveugle. `--public` si "
+        "elle peut être publique, sinon attendre l'accès.", raison=a.raison)
+
+
+def _hors_des_entrees(f: memoire.FichierMemoire) -> set[str]:
+    """Ce qu'un fichier de mémoire dit hors de ses entrées, son en-tête et son
+    titre à part."""
+    texte = f.texte
+    for e in f.entrees:
+        texte = texte.replace(e.texte, "")
+    return {l.strip() for l in texte.splitlines()
+            if l.strip() and not l.startswith("# ") and not memoire.ENTETE_FICHIER.search(l)}
+
+
+def sans_place_en_public(ctx) -> set[str]:
+    """Tout privé, le chantier actif et la mémoire canonique publics que la
+    base n'a plus, ou qui n'y disent que où est la mémoire : rien ne s'y écrit
+    plus. Vide ailleurs, et là où la mémoire n'est pas encore convertie."""
+    if not tout_prive(ctx.projet) or ctx.base is None:
+        return set()
+    ch, avant, convertie = ctx.projet.chemins, ctx.memoire_base.fichiers, langue.textes("texte-convertie")
+    return {c for c in (ch.canonique, ch.actif) if c not in avant or set() < _hors_des_entrees(avant[c]) <= convertie}
+
+
+@controle("prive.couches")
+def controle_couches(ctx, r):
+    """Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors
+    la demande qui autorise `socle private convert` (ADR-0176). Une entrée que
+    la base a déjà, celle qui en archive une et celle qu'une bascule a vidée
+    n'en sont pas. Une demande ou une consigne déjà poussée ne peut plus se
+    retirer, et l'historique public la garde : c'est dit, pas refusé. Le
+    chantier actif, sans entrée, se juge par son texte, comme ce que la
+    mémoire canonique dit hors des siennes."""
+    from socle import conversion, links as liens, move as bascule
+
+    if not tout_prive(ctx.projet):
+        return
+    publiques = [e for e in ctx.memoire.entrees() if not e.prive]
+    if ctx.base is None:
+        # Un dépôt neuf qui reprend une mémoire : elle se convertit avant le
+        # premier commit, que la fin de tour n'attend pas.
+        if ctx.etage != "git" or outils.a_des_commits(ctx.racine):
+            r.indisponible("prive.couches", trad("aucune révision de base : contrôle non exécuté"))
+        elif publiques:
+            r.erreur("prive.couches", trad(
+                "{n} entrée(s) en public dans un dépôt sans commit, quand la politique rend privée toute la mémoire : "
+                "les convertir avant, `python3 .socle/socle private convert`, et rien n'en aura été public",
+                n=len(publiques)), publiques[0].fichier, publiques[0].ligne)
+        return
+    for c in sorted(sans_place_en_public(ctx) & set(ctx.memoire.fichiers)):
+        if not _hors_des_entrees(ctx.memoire.fichiers[c]) <= langue.textes("texte-convertie"):
+            r.erreur("prive.couches", trad(
+                "`{chemin}` est écrit en public, quand la politique rend privée toute la mémoire : l'écrire dans "
+                "`{prive}`, puis le retirer d'ici, ou n'y laisser que « {texte} »", chemin=c,
+                prive=ctx.projet.chemins.dans_prive(c),
+                texte=langue.mot(langue.TEXTES, "texte-convertie", langue.du_projet(ctx.projet))), c)
+    base = ctx.memoire_base
+    connues = set(base.definitions()) | set(base.anciens())
+    archivent = {e.parent for e in publiques if e.parent and e.id in connues}
+    poussees = None
+    for e in publiques:
+        if e.parent or e.basculee or e.id in connues | archivent or connues.intersection(e.anciens) \
+                or e.type == "D" and conversion.COMMANDE in e.texte:
+            continue
+        if e.type in bascule.BASCULABLES:
+            r.erreur("prive.couches", trad(
+                "entrée nouvelle `{id}` en public, quand la politique rend privée toute la mémoire : la retirer, et "
+                "l'écrire en privé (`socle new`, sans `--public`) ; déjà poussée, `python3 .socle/socle private move "
+                "{id}`", id=e.id), e.fichier, e.ligne)
+            continue
+        if poussees is None:
+            sha = liens.commit_pousse(ctx.racine)
+            poussees = set(memoire.Memoire.charger(ctx.racine, sha).definitions()) if sha else set()
+        if ctx.etage == "ci" or e.id in poussees:
+            r.avertir("prive.couches", trad(
+                "`{id}` est en public, et déjà poussée, quand la politique rend privée toute la mémoire : l'historique "
+                "public la garde. Le dire à l'humain, et écrire la suite en privé", id=e.id), e.fichier, e.ligne)
+        else:
+            r.erreur("prive.couches", trad(
+                "`{id}` est en public, quand la politique rend privée toute la mémoire : la retirer (`git restore "
+                "--staged`, puis `rm`, la demande et sa réponse) et l'écrire en privé, par la même commande sans "
+                "`--public`", id=e.id), e.fichier, e.ligne)
+
+
+def chantier_actif(projet: config.Projet) -> tuple[Path, str] | None:
+    """Où vit le chantier actif : le dépôt qui le suit et son chemin dans ce
+    dépôt, le public d'abord, sauf dans un projet tout privé, où il ne dit que
+    où est la mémoire ; `None` s'il n'est nulle part, ou ne se lit pas ici."""
+    racine, ch = projet.racine, projet.chemins
+    if (racine / ch.actif).is_file() and not tout_prive(projet):
+        return racine, ch.actif
+    chemin = ch.dans_prive(ch.actif)
+    if not (racine / chemin).is_file() or not lisible(outils.lire_a(racine, None, chemin)):
+        return None
+    depot = depot_compagnon(racine)
+    return (depot, memoire.hors_zone_privee(chemin)) if depot is not None else (racine, chemin)
+
+
+def privee_changee(projet: config.Projet, base: str) -> bool | None:
+    """Mode compagnon : la mémoire du dépôt privé a-t-elle changé depuis le
+    commit public `base`, commitée ou non ? Le dépôt public ne la voit pas
+    changer. `None` quand ce dépôt n'est pas cloné ici."""
+    if mode(projet) != "compagnon":
+        return False
+    sha = commit_compagnon(projet.racine)
+    if sha is None:
+        return None
+    return bool(compagnon_modifie(projet.racine)) or sha != lire_verrou(projet.racine, base)
+
+
+def lire_couches(choix: str) -> list[str]:
+    """Les couches que nomme `--private-layers`, séparées par des virgules, ou
+    toutes (`all`) ; `ValueError` pour un nom inconnu."""
+    noms = [outils.cle(c) for c in choix.split(",") if c.strip()]
+    if noms == ["all"]:
+        return list(COUCHES_PRIVABLES)
+    inconnus = [c for c in noms if c not in COUCHES_PRIVABLES]
+    if inconnus or not noms:
+        raise ValueError(trad("`--private-layers {choix}` : attendu `all`, ou des couches parmi {liste}", choix=choix,
+                              liste=", ".join(COUCHES_PRIVABLES)))
+    return [c for c in COUCHES_PRIVABLES if c in noms]
 
 
 def couches_inconnues(projet: config.Projet) -> list[str]:

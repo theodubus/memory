@@ -120,7 +120,8 @@ class Contexte:
         cle = ("b", chemin)
         if cle not in self._cache:
             privee = memoire.est_prive(chemin) and prive.mode(self.projet) is not None
-            self._cache[cle] = prive.lire_prive(self.projet, self.base, chemin) if privee else \
+            self._cache[cle] = self.conversion[chemin] if chemin in self.conversion else \
+                prive.lire_prive(self.projet, self.base, chemin) if privee else \
                 outils.lire_a(self.racine, self.base, chemin)
         return self._cache[cle]
 
@@ -129,15 +130,44 @@ class Contexte:
         return memoire.Memoire.charger(self.racine, self.tete)
 
     @cached_property
-    def _base_entiere(self) -> tuple[memoire.Memoire | None, bool]:
+    def _base_telle_quelle(self) -> tuple[memoire.Memoire | None, bool]:
         from socle import private as prive
 
         return prive.memoire_entiere(self.projet, self.base) if self.base else (None, True)
 
+    @cached_property
+    def conversion(self) -> dict[str, str]:
+        """Quand la tête a converti la mémoire publique de la base en mémoire
+        privée (`socle private convert`), cette mémoire telle que la conversion
+        la rend, par son chemin privé ; vide sinon (ADR-0173)."""
+        from socle import conversion, private as prive
+
+        if not self.base or prive.mode(self.projet) is None:
+            return {}
+        base, lue = self._base_telle_quelle
+        if not lue:
+            return {}
+        mem = self.memoire if self.tete is None else prive.memoire_entiere(self.projet, self.tete)[0]
+        return conversion.base_convertie(self.projet, self.tete, mem, self.base, base)
+
+    @cached_property
+    def _base_entiere(self) -> tuple[memoire.Memoire | None, bool]:
+        from socle import conversion
+
+        base, lue = self._base_telle_quelle
+        if not self.conversion:
+            return base, lue
+        res = memoire.Memoire(racine=self.racine, rev=self.base)
+        res.fichiers = {c: f for c, f in base.fichiers.items() if not conversion.a_convertir(c)}
+        res.fichiers.update((c, memoire.analyser(c, t)) for c, t in self.conversion.items()
+                            if memoire.couche_attendue(c) is not None)
+        res.repondues = {memoire.demande_de_reponse(c) for c in self.conversion if memoire.est_reponse(c)}
+        return res, lue
+
     @property
     def memoire_base(self) -> memoire.Memoire | None:
         """La mémoire de la base, privée comprise, comme celle de l'arbre de
-        travail (ADR-0169)."""
+        travail (ADR-0169) ; convertie, si la tête l'a convertie."""
         return self._base_entiere[0]
 
     @property
@@ -263,7 +293,7 @@ class Contexte:
             return []
         from socle import private as prive
 
-        mem = self.memoire_base if self.base == self.depart else \
+        mem = self._base_telle_quelle[0] if self.base == self.depart else \
             prive.memoire_entiere(self.projet, self.depart)[0]
         citees: set[str] = set()
         for e in mem.entrees("T"):

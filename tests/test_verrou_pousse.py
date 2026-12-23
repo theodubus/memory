@@ -215,6 +215,33 @@ class TestVerrouPousse(unittest.TestCase):
         self.assertEqual(prive.verrou_non_pousse(config.Projet.charger(self.racine),
                                                  [f"refs/heads/x {tete} refs/heads/x {zeros}"]), (None, None))
 
+    def test_l_etat_dit_d_avancer_la_branche_principale_du_prive(self):
+        """T-0370 (D-0358) : une fois la branche publique fusionnée, la branche
+        principale du dépôt privé la suit, par la commande que l'état donne."""
+        projet = config.Projet.charger(self.racine)
+        git(self.prive, "push", "-q", "origin", "HEAD:refs/heads/main")
+        self.assertIsNone(prive.principale_a_avancer(self.racine))
+        sha = self.noter("Deux.")
+        self.commit("la mémoire avancée")
+        git(self.prive, "push", "-q", "origin", "HEAD:refs/heads/travail")
+        # Pas encore fusionnée : rien à avancer.
+        self.assertIsNone(prive.principale_a_avancer(self.racine))
+        git(self.racine, "push", "-q", "origin", "HEAD:refs/heads/main")
+        commande = f"git -C memory/private push origin {sha[:12]}:refs/heads/main"
+        self.assertEqual(prive.principale_a_avancer(self.racine), commande)
+        self.assertIn(f"l'avancer : `{commande}`", prive.ligne_etat(projet))
+        self.assertIsNone(hooks.refus_bash(projet, commande))
+        git(self.racine, *commande.split()[1:])
+        self.assertNotIn("l'avancer", prive.ligne_etat(projet))
+        # Divergée, elle ne s'avance pas sans la forcer.
+        ailleurs = self.dossier / "ailleurs"
+        git(self.dossier, "clone", "-q", str(self.dossier / "prive.git"), str(ailleurs))
+        git(ailleurs, "reset", "-q", "--hard", "HEAD^")
+        git(ailleurs, "commit", "-q", "--allow-empty", "-m", "divergé")
+        git(ailleurs, "push", "-q", "--force", "origin", "HEAD:refs/heads/main")
+        git(self.prive, "fetch", "-q", "origin")
+        self.assertIsNone(prive.principale_a_avancer(self.racine))
+
     def test_avancer_le_verrou_dit_quoi_pousser(self):
         def verrouiller() -> str:
             with contextlib.redirect_stdout(io.StringIO()) as flux:

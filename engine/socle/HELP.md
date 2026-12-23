@@ -326,7 +326,10 @@ fusionne par l'outil GitHub de sa session, ou, sans lui, par `gh api -X
 PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>` : le
 dépôt de l'origine, en toutes lettres, et son commit de tête, qu'il a
 poussé ; GitHub ne fusionne alors que la pull request dont c'est la
-tête. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
+tête. En session cloud, le hook le laisse aussi armer la fusion automatique
+de GitHub, à la même tête, par `gh api -X PUT
+repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge`, et la désarmer par
+`-X DELETE`. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
 `gh api`, le push forcé et le push sur la branche par défaut restent
 refusés, sauf la correction du titre et de la description d'une pull
 request du dépôt, permise sous toute politique : `gh api -X PATCH
@@ -744,16 +747,32 @@ n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux gestes.
 Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se remplace
 autrement : vous la retirez, puis l'agent relance l'installeur.
 
-**Mettre en place la mémoire privée** (mode compagnon). Créer un dépôt
-privé vide sur GitHub, puis
-`python3 .socle/socle private install --repo <adresse>`. La commande
-termine par les deux réglages à faire sur GitHub, avec leurs liens. Pour vos
-sessions cloud, dont le conteneur est neuf à chaque fois, donnez aussi
-l'adresse du dépôt privé, dans la variable `SOCLE_PRIVE_DEPOT` de leur
-environnement, et attachez ce dépôt à chaque session : elle le retrouve alors
-à son démarrage. `[private] repo` de la politique donne la même adresse, mais
-la rend publique ; il l'emporte, et s'impose si le même environnement sert un
-autre projet à mémoire privée.
+**Mettre en place la mémoire privée** (mode compagnon). Demandez-la à l'agent,
+en disant si toute la mémoire doit être privée. Il vous dit, dans la
+conversation, ce qu'il va créer et changer, et, avec votre accord, crée le
+dépôt privé et met tout en place, sauf la clé qui donne à la CI l'accès à ce
+dépôt : il vous en dit les gestes, à faire sur votre ordinateur, et ne la voit
+jamais. Pour tout faire vous-même : un dépôt privé vide sur GitHub, puis
+`python3 .socle/socle private install --repo <adresse>`, qui termine par les
+deux réglages à faire sur GitHub. **Ce mode sert sur un ordinateur, pas en
+session cloud** : une session de Claude Code à laquelle vous attachez un second
+dépôt ne charge plus les hooks du projet, donc plus aucun de ses garde-fous, et
+celui que vous ne lui attachez pas lui reste fermé. Pour qu'un clone neuf
+retrouve la mémoire à son démarrage, donnez l'adresse du dépôt privé dans la
+variable d'environnement `SOCLE_PRIVE_DEPOT`. `[private] repo` de la
+politique donne la même adresse, mais la rend publique ; il l'emporte, et
+s'impose si la même variable sert un autre projet à mémoire privée.
+L'agent pousse seul ce dépôt, branche principale comprise, sans jamais la
+forcer : elle suit chaque fusion dans le dépôt public, et c'est là que vous
+lisez la mémoire.
+
+**Rendre privée une mémoire qui existe.** C'est le même accord : la
+politique y rend toutes les couches privées (`[private] layers`), et l'agent
+lance `socle private convert`, une seule fois. Il n'en reste en public
+que deux fichiers d'une ligne, qui disent où elle est. Vos réponses et vos consignes
+ne changent pas ; ailleurs, ce que la mémoire cite de vous garde ses
+identifiants. Si le dépôt a déjà été public, son historique garde l'ancien
+texte.
 
 ## Quand un contrôle refuse
 
@@ -802,7 +821,7 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `consumption` | ce qu'une session de Claude Code a coûté, et ce qui l'a fait coûter |
 | `answer`, `decision`, `reviewed` | répondre à une demande, consigner une décision en séance, une relecture |
 | `approve` | approuver ses propres changements protégés |
-| `private install` | mettre en place la mémoire privée |
+| `private install` | mettre en place la mémoire privée, clé comprise ; l'agent fait le reste par `private setup` |
 
 Les autres commandes servent à l'agent et aux hooks ; `python3 .socle/socle
 --help` les liste toutes, et `python3 .socle/socle checks` liste les

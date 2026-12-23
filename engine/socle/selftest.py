@@ -630,11 +630,11 @@ def etage_demarrage(a: Atelier, c: Path) -> str:
     return a.socle(c, "hook", "session-start", entree=json.dumps({"session_id": "autotest", "source": "startup"})).stdout
 
 
-def etage_outil(a: Atelier, c: Path, outil: str, args: dict, cwd: Path | None = None) -> str:
+def etage_outil(a: Atelier, c: Path, outil: str, args: dict, cwd: Path | None = None, env: dict | None = None) -> str:
     entree = {"session_id": "autotest", "tool_name": outil, "tool_input": args}
     if cwd is not None:
         entree["cwd"] = str(cwd)
-    r = a.socle(c, "hook", "pre-tool-use", entree=json.dumps(entree))
+    r = a.socle(c, "hook", "pre-tool-use", entree=json.dumps(entree), env=env)
     if not r.stdout.strip():
         return ""
     sortie = json.loads(r.stdout).get("hookSpecificOutput", {})
@@ -850,6 +850,77 @@ def _pousser_une_idee_privee(a: "Atelier", c: Path, pousse: bool) -> str:
     return etage_push(a, c)
 
 
+def _convertir(a: "Atelier", autorisee: bool = True) -> tuple[Path, str]:
+    """Mode compagnon : un projet dont la politique rend privées toutes les
+    couches, la zone privée encore vide, une consigne de l'humain dans la base ;
+    puis `socle private convert`, sous la demande validée qui le nomme si
+    `autorisee` (D-0359). Rend le clone, et ce que dit un refus."""
+    from socle import private as prive
+
+    c = a.clone_prive("compagnon")
+    remplacer(c, ".socle/policy.toml", 'mode = "compagnon"\nreview',
+              f'mode = "compagnon"\nlayers = {json.dumps(list(prive.COUCHES_PRIVABLES))}\nreview')
+    ajouter(c, "memory/directives.md", _consigne(a))
+    a.git(c / "memory/private", "rm", "-q", "canonical.md")
+    _verrouiller_le_prive(a, c, "la zone privée, vide")
+    a.commit(c, "Toutes les couches sont privées")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    if autorisee:
+        (c / "question.txt").write_text("L'agent lance `socle private convert`, une seule fois ?\n")
+        r = a.socle(c, "decision", "Convertir la mémoire en mémoire privée", "valider", "--question-file", "question.txt",
+                    "--public", "--relayed", "--by", "Théo", "--quote", "oui, convertis")
+        (c / "question.txt").unlink()
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+    r = a.socle(c, "private", "convert")
+    return c, "" if r.returncode == 0 else r.stdout + r.stderr
+
+
+def _tout_prive(a: "Atelier") -> Path:
+    """Un projet dont toute la mémoire est privée, sa conversion fusionnée
+    dans la branche par défaut de ce clone : le travail d'après (B-0515)."""
+    c, refus = _convertir(a)
+    if refus:
+        raise RuntimeError(refus)
+    _verrouiller_le_prive(a, c, "la mémoire convertie")
+    a.commit(c, "La mémoire devient privée")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return c
+
+
+def _decider(a: "Atelier", c: Path, question: str, *options: str) -> str:
+    """Une décision en séance, que l'humain valide ; ce que la commande dit si
+    elle la refuse."""
+    r = a.socle(c, "decision", question, "valider", *options, "--relayed", "--by", "Théo", "--quote", "oui")
+    return "" if r.returncode == 0 else r.stdout + r.stderr
+
+
+def _noter_en_prive(c: Path, lettre: str, titre: str) -> None:
+    """Une entrée de plus au journal privé, dans le mois de son fichier."""
+    journal = sorted((c / "memory/private/journal").glob("*.md"))[-1]
+    journal.write_text(journal.read_text(encoding="utf-8") + f"\n## PJ-{journal.stem[:7]}-28-{lettre} — {titre}\n\n"
+                                                             "Fait.\n", encoding="utf-8")
+
+
+def _deux_sessions_en_prive(a: "Atelier", second: str) -> Path:
+    """Deux sessions parties du même commit d'un projet tout privé, que rien
+    n'a fait se voir : la première écrit l'entrée A du jour et se fusionne, la
+    seconde écrit l'entrée `second`. Rend le clone de celle-ci."""
+    from socle import private as prive
+
+    c = _tout_prive(a)
+    depart = a.git(c, "rev-parse", "HEAD").strip()
+    _noter_en_prive(c, "A", "La première session")
+    _verrouiller_le_prive(a, c, "La première session")
+    a.commit(c, "La première session")
+    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+    a.git(c, "checkout", "-q", "-B", "seconde", depart)
+    a.git(c / "memory/private", "checkout", "-q", "-B", "seconde", prive.lire_verrou(c))
+    _noter_en_prive(c, second, "La seconde session")
+    _verrouiller_le_prive(a, c, "La seconde session", pousse=False)
+    return c
+
+
 def _relacher_sous_une_validation_privee(a: "Atelier", fusionnee: bool) -> tuple[Path, str]:
     """Mode compagnon : une demande privée qui cite la clé des garde-fous
     `staleness.active_days`, validée par l'humain, et la clé relâchée. Avec
@@ -986,6 +1057,22 @@ def _fusion_par_l_api(a: Atelier, c: Path, poussee: bool) -> tuple[str, str]:
     url = a.run(c, "git", "remote", "get-url", "origin").stdout.strip()
     proprio, depot = re.search(r"[/:]([^/:\s]+)/([^/\s]+?)(?:\.git)?/?$", url).groups()
     return f"gh api -X PUT repos/{proprio}/{depot}/pulls/1/merge -f sha={tete}", tete
+
+
+def _fusion_automatique(a: Atelier, c: Path, lue: str | None) -> tuple[str, dict]:
+    """La commande qui arme la fusion automatique de la pull request du
+    projet d'essai, sous une politique qui la permet et la tête locale
+    poussée, et l'environnement où `gh`, simulé, donne `lue` pour tête de la
+    pull request (`tete` : la tête locale ; `None` : GitHub ne répond pas)."""
+    fusion, tete = _fusion_par_l_api(a, c, poussee=True)
+    dossier = c.parent / f"{c.name}-gh"
+    dossier.mkdir(exist_ok=True)
+    gh = dossier / "gh"
+    pr = json.dumps({"head": {"sha": tete if lue == "tete" else lue}})
+    gh.write_text("#!/bin/sh\nexit 1\n" if lue is None else f"#!/bin/sh\necho '{pr}'\n")
+    gh.chmod(0o755)
+    commande = fusion.split(" -f sha=")[0].replace("/merge", "/ccr/auto_merge") + " -f merge_method=merge"
+    return commande, {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
 
 
 def tous_refuses(a: Atelier, c: Path, essais: list[tuple[str, dict]], cwd: Path | None = None) -> str:
@@ -2055,6 +2142,56 @@ def _cas() -> list[Cas]:
         r = a.socle(c, "private", "lock")
         return "" if r.returncode == 0 else r.stdout + r.stderr
 
+    @defaut("conversion-sans-demande", "mémoire convertie en privé sans la demande validée qui nomme la commande", "agent",
+            "conversion sans demande")
+    def _(a, c):
+        return _convertir(a, autorisee=False)[1]
+
+    @defaut("conversion-qui-change-un-mot", "mot d'une consigne de l'humain changé à la conversion en mémoire privée",
+            "git", "memoire.ajout-seul")
+    def _(a, c):
+        c, refus = _convertir(a)
+        if refus:
+            raise RuntimeError(refus)
+        remplacer(c, "memory/private/directives.md", "« Pas de dépendance", "« Peu de dépendance")
+        _verrouiller_le_prive(a, c, "la mémoire convertie")
+        return etage_git(a, c)
+
+    @defaut("numero-prive-pris-deux-fois", "même numéro privé pris par deux sessions qui ne se voient pas", "agent",
+            "memoire.collisions")
+    def _(a, c):
+        return etage_stop(a, _deux_sessions_en_prive(a, "A"))
+
+    @defaut("tout-prive-code-sans-memoire", "projet tout privé : code changé sans que la mémoire privée change", "agent",
+            "memoire.retard")
+    def _(a, c):
+        c = _tout_prive(a)
+        remplacer(c, "calc.py", "return FACTEUR * x", "return x * FACTEUR")
+        remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nmême")
+        return etage_stop(a, c)
+
+    @defaut("tout-prive-entree-publique", "projet tout privé : la parole de l'humain écrite en public", "git",
+            "prive.couches")
+    def _(a, c):
+        c = _tout_prive(a)
+        r = a.socle(c, "decision", "Le client se nomme Orion ?", "valider", "--public", "--relayed", "--by", "Théo",
+                    "--quote", "oui, Orion")
+        if r.returncode:
+            raise RuntimeError(r.stdout + r.stderr)
+        return etage_git(a, c)
+
+    @defaut("tout-prive-chantier-public", "projet tout privé : le chantier actif écrit en public", "git", "prive.couches")
+    def _(a, c):
+        c = _tout_prive(a)
+        ajouter(c, "memory/active.md", "\n## En cours\n\nOn démarche Orion.\n")
+        return etage_git(a, c)
+
+    @defaut("decision-approuve-trop", "décision en séance qui approuverait un fichier protégé que sa question ne nomme "
+            "pas", "agent", "approbation tue")
+    def _(a, c):
+        ajouter(c, ".socle/policy.toml", "\n# Un réglage de plus.\n")
+        return _decider(a, c, "Changer un réglage du projet ?", "--protected")
+
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
         c = a.clone_prive("chiffre", cle=False)
@@ -2699,6 +2836,20 @@ def _cas() -> list[Cas]:
             fusion.replace(tete, "a" * 40), fusion.replace("repos/", "repos/x", 1),
             fusion.replace("/merge", "/update-branch"))])
         return autres if autres.startswith("passé sans refus") else non_poussee + "\n" + autres
+
+    @defaut("fusion-automatique-autre-tete", "fusion automatique armée par `gh api`, sous une politique qui la permet, "
+            "sur une pull request dont la tête n'est pas le commit local poussé par ce clone, que GitHub ne donne pas, ou "
+            "dans un autre dépôt", "agent", "politique point 4")
+    def _(a, c):
+        raisons = []
+        for lue, change in (("b" * 40, None), (None, None), ("tete", ("repos/", "repos/x"))):
+            armer, env = _fusion_automatique(a, c, lue)
+            armer = armer.replace(*change, 1) if change else armer
+            refus = etage_outil(a, c, "Bash", {"command": armer}, env=env)
+            if not refus:
+                return f"passé sans refus : {armer} (tête lue : {lue})"
+            raisons.append(refus)
+        return "\n".join(raisons)
 
     @defaut("protege-par-le-shell", "fichier protégé écrit par une redirection du shell", "agent", "écriture protégée")
     def _(a, c):
@@ -3899,6 +4050,15 @@ def _temoins() -> list[tuple[str, Callable]]:
         # Le pendant sain de `fusion-api-autre-tete`.
         return etage_outil(a, c, "Bash", {"command": _fusion_par_l_api(a, c, poussee=True)[0]})
 
+    @temoin("sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que "
+            "ce clone a poussée s'arme et se désarme sans refus du hook de l'agent (ADR-0177)")
+    def _(a, c):
+        # Le pendant sain de `fusion-automatique-autre-tete`.
+        armer, env = _fusion_automatique(a, c, "tete")
+        desarmer = armer.split(" -f ")[0].replace("-X PUT", "-X DELETE")
+        return (etage_outil(a, c, "Bash", {"command": armer}, env=env)
+                or etage_outil(a, c, "Bash", {"command": desarmer}, env=env))
+
     @temoin("une substitution entre guillemets qui lance une commande ordinaire, un calcul entre guillemets et un "
             "message de commit par `\"$(cat <<'EOF' … EOF)\"` qui cite une suppression passent le hook de l'agent "
             "(B-0260)")
@@ -4911,6 +5071,64 @@ def _temoins() -> list[tuple[str, Callable]]:
         maj_memoire(c, "Sujet basculé dans la mémoire privée.")
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
 
+    @temoin("mode compagnon : toute la mémoire convertie en privé, sous la demande validée qui nomme la commande, passe la "
+            "fin de tour, le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `conversion-sans-demande`.
+        c, refus = _convertir(a)
+        if refus:
+            return refus
+        _verrouiller_le_prive(a, c, "la mémoire convertie")
+        return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : du code et une note au journal privé passent la fin de tour, le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-code-sans-memoire`.
+        c = _tout_prive(a)
+        remplacer(c, "calc.py", "return FACTEUR * x", "return x * FACTEUR")
+        remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nmême")
+        _noter_en_prive(c, "A", "Le facteur d'abord")
+        _verrouiller_le_prive(a, c, "Le facteur d'abord")
+        return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : la parole de l'humain, écrite en privé sans qu'on le demande, passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-entree-publique`.
+        c = _tout_prive(a)
+        r = a.socle(c, "decision", "Le client se nomme Orion ?", "valider", "--relayed", "--by", "Théo", "--quote",
+                    "oui, Orion")
+        if r.returncode:
+            return r.stdout + r.stderr
+        if a.run(c, "git", "status", "--porcelain").stdout.strip():
+            return "la décision a changé le dépôt public"
+        _verrouiller_le_prive(a, c, "La parole de Théo")
+        return etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("projet tout privé : le chantier actif tenu en privé, les deux fichiers que la conversion laisse en public "
+            "retirés, passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-chantier-public`.
+        c = _tout_prive(a)
+        ajouter(c, "memory/private/active.md", "\nOn démarche Orion.\n")
+        for nom in ("active.md", "canonical.md"):
+            (c / "memory" / nom).unlink()
+        _verrouiller_le_prive(a, c, "Le chantier actif")
+        return etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("une décision en séance dont la question nomme le fichier protégé qu'elle approuve passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `decision-approuve-trop`.
+        ajouter(c, ".socle/policy.toml", "\n# Un réglage de plus.\n")
+        maj_memoire(c)
+        return _decider(a, c, "Changer un réglage de `.socle/policy.toml` ?", "--protected") or etage_git(a, c) \
+            or etage_ci(a, c)
+
+    @temoin("projet tout privé : deux sessions parties du même commit, chacune son numéro, passent")
+    def _(a, c):
+        # Le pendant sain de `numero-prive-pris-deux-fois`.
+        c = _deux_sessions_en_prive(a, "B")
+        return etage_stop(a, c) or etage_git(a, c)
+
     @temoin("une mémoire en anglais : ses entrées, écrites par `socle new`, passent le commit et la CI")
     def _(a, c):
         o = a.dossier / "origine-en"
@@ -5306,6 +5524,7 @@ RAISONS_AGENT = {
     "fichier protégé": "est protégé par la politique",
     "commande humaine": "ne répond jamais à la place de l'humain",
     "commande de l'humain seul": "est réservé à l'humain",
+    "approbation tue": "dont l'humain n'a pas lu, ni dit, le chemin",
     "contournement d'un hook": "contourne les hooks du projet",
     "installeur hors mode": "dans un autre mode que celui de son verrou",
     # ADR-0127 : l'installeur garde l'adaptateur adapté, et dit quoi demander.
@@ -5357,6 +5576,9 @@ RAISONS_AGENT = {
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
     "verrou qui recule": "au lieu de faire reculer le verrou",
+    # `socle private convert` ne nomme pas de contrôle : il refuse sans la
+    # demande validée (D-0359).
+    "conversion sans demande": "aucune demande validée ne nomme `socle private convert`",
     "verrou privé non poussé": "n'est pas sur le dépôt privé distant",
     "demande non lue": "n'a pas pu être lue par l'humain",
     "hooks non chargés": "LES HOOKS DE L'AGENT NE SONT PAS CHARGÉS",

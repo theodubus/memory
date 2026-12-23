@@ -671,7 +671,10 @@ avec sa réponse, d'un seul geste, par `socle decision "<question>"
 <réponse> --relayed --by <nom> --quote-file <fichier>` : un titre, la
 métadonnée `forme : séance`, une section `Question posée` qui garde la
 question telle qu'il l'a lue, et sa réponse citée mot pour mot. `sujet :
-<chemin>` nomme le document qu'elle approuve (`--about`). Elle ne passe pas
+<chemin>` nomme le document qu'elle approuve (`--about`) ; `--protected`
+ajoute une section `Éléments cités`, qui nomme chaque fichier protégé changé
+qu'elle approuve, avec son empreinte, et refuse si la question, ou le texte
+de l'humain, n'en nomme pas un par son chemin. Elle ne passe pas
 par le contrat des huit sections ; sans réponse, elle est hors contrat. Sa
 question, transcription de la conversation, n'a pas à prouver ses lectures
 par des empreintes, ni son titre ce que la question cite ; un identifiant
@@ -750,7 +753,17 @@ choisi (`[private] requests = true`), car il doit pouvoir les lire là où il
 lit ; en mode chiffré, GitHub n'en montre que le chiffré, et l'agent les
 donne en entier dans la conversation. Entrée par entrée, `--private` ou
 `--public` l'emporte sur la couche : c'est ainsi qu'une consigne de
-l'humain (« celle-ci en privé ») s'applique.
+l'humain (« celle-ci en privé ») s'applique. `socle decision`, `socle
+approve` et `socle init` suivent la même règle.
+
+**Tout privé.** Quand la politique nomme les six couches, `canonical.md` et
+`active.md` sont dus dans la zone privée, et rien de la mémoire ne l'est en
+public ; seule la passation (`memory/handoff.md`) y reste, que chaque clone
+lit. Une entrée nouvelle qui s'y écrirait est refusée, sauf la demande qui
+autorise `socle private convert` ; déjà poussée, elle se bascule, ou, si c'est
+une demande ou une consigne, se dit à l'humain, l'historique public la
+gardant. Un numéro privé se prend en regardant les branches distantes du dépôt
+privé, comme un public celles du dépôt public.
 
 **Une entrée publique se bascule** dans la mémoire privée
 (`socle private move <ID>`) : un fait, une entrée du backlog, une entrée de
@@ -774,6 +787,28 @@ l'ajout seul la refuse. Une demande ne se bascule pas : elle se retire et se
 pose à nouveau en privé ; une entrée de journal qui archive des faits non
 plus. L'historique public garde l'ancien texte : seule une réécriture de
 l'historique l'efface, et c'est à l'humain de la faire.
+
+**Toute la mémoire publique se convertit** d'un coup
+(`socle private convert`) : chaque fichier passe dans la zone privée, à la
+même place, un `P` devant chaque identifiant, son numéro gardé, dans les
+titres, les citations, les chemins et les noms de fichier. L'agent la lance
+une seule fois, sous une demande validée qui nomme la commande, dans un
+projet dont la politique rend privées toutes les couches, avant d'écrire en
+privé ; sinon elle n'écrit rien, et dit pourquoi. Une citation de la version
+présente reçoit son empreinte nouvelle, une citation d'une version passée
+perd la sienne. Une ligne citée (`>`), un bloc de code et ce qui est entre
+guillemets gardent leurs identifiants, le texte d'une consigne et une
+décision donnée ne changent en rien, et une réponse humaine ne change que de
+ligne `empreinte`. Un commit, un fichier ou un lien que ce dépôt n'a pas
+devient du texte. Une entrée du journal privé garde la trace de la
+conversion, sous le champ `conversion : PD-NNNN`, sa demande ; les contrôles
+comparent alors la zone privée à la mémoire publique de la base, convertie de
+même. Une validation d'avant la conversion ne revaut pas par elle : elle date
+toujours du jour où sa demande fut posée en public.
+
+Dans la zone privée, un identifiant public sans entrée désigne l'entrée
+privée du même numéro. Un budget n'y compte ni le `P` des identifiants, ni
+le dossier `private/` des chemins.
 
 **La liste des termes privés** (`memory/private/terms.txt`) nomme ce qui ne
 doit jamais paraître en public : un terme par ligne, `#` pour un
@@ -862,6 +897,7 @@ interne, que `socle show` dit dans la langue du projet.
 | champ `reserve` | réserve | reserve |
 | champ `trie` | trié | sorted |
 | champ `revue-de-cap` | revue-de-cap | direction-review |
+| champ `conversion` | conversion | conversion |
 | champ `ecrite` | écrite | written |
 | champ `branche` | branche | branch |
 | champ `chaine` | chaîne | chain |

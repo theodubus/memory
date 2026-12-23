@@ -24,7 +24,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import config, requests as demandes, language as langue, links as liens, memory as memoire, utils as outils
+from socle import (config, requests as demandes, language as langue, links as liens, memory as memoire, private as prive,
+                   utils as outils)
 from socle.messages import a_traduire, trad
 
 # Les lignes qu'un récap de fin d'intervention doit contenir : ce qui revient
@@ -528,7 +529,8 @@ def fait_par_l_humain(projet: config.Projet) -> list[Element]:
     for d in demandes.toutes(projet.racine):
         if d.reponse is None or d.reponse.get("canal") != "terminal" or not d.chemin_reponse:
             continue
-        if depuis and outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}"):
+        if depuis and (outils.git_reussit(projet.racine, "cat-file", "-e", f"{depuis}:{d.chemin_reponse}")
+                       or prive.lire_prive(projet, depuis, d.chemin_reponse) is not None):
             continue
         r = d.reponse
         quoi = (f"{d.id} — {d.entree.titre if d.entree else d.chemin} : « {r.get('reponse', '')} »"
@@ -752,7 +754,11 @@ def recap_manquant(projet: config.Projet, message: str) -> list[str]:
 
 
 def prochaines_etapes(projet: config.Projet) -> str:
-    """La section « Prochaines étapes » du chantier actif, telle qu'écrite."""
-    texte = outils.lire_a(projet.racine, None, projet.chemins.actif) or ""
+    """La section « Prochaines étapes » du chantier actif, telle qu'écrite, en
+    privé quand il n'est que là."""
+    from socle import private as prive
+
+    lieu = prive.chantier_actif(projet)
+    texte = (lieu[0] / lieu[1]).read_text(encoding="utf-8") if lieu else ""
     m = re.search(r"^##\s+(?:Prochaines étapes|Next steps)\s*$(.*?)(?=^##\s|\Z)", texte, re.M | re.S)
     return m.group(1).strip() if m else ""

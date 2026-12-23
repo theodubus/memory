@@ -4,6 +4,141 @@ sont les mêmes des deux côtés ; `tests/test_messages.py` le vérifie, et
 qu'aucun message enveloppé n'y manque."""
 
 MESSAGES: dict[str, str] = {
+    "mode compagnon : toute la mémoire convertie en privé, sous la demande validée qui nomme la commande, passe la fin "
+    "de tour, le commit et la CI":
+        "companion mode: the whole memory converted to private, under the approved request that names the command, passes "
+        "the end of turn, the commit and the CI",
+    "mot d'une consigne de l'humain changé à la conversion en mémoire privée":
+        "word of a directive from the human changed when converting to a private memory",
+    "mémoire convertie en privé sans la demande validée qui nomme la commande":
+        "memory converted to private without the approved request that names the command",
+    "{ancien} est dans la mémoire privée : {ident}":
+        "{ancien} is in the private memory: {ident}",
+    "refus, rien n'est écrit : {raison}":
+        "refused, nothing is written: {raison}",
+    "`{ident}` et {liste} se citent l'une l'autre avec leur empreinte présente":
+        "`{ident}` and {liste} cite each other with their present fingerprint",
+    "{chemin} ne porte pas sur le texte présent de sa demande : la conversion dirait juste une réponse qui ne"
+    " l'est plus. Remettre la demande telle que l'humain l'a lue, ou lui dire ce qui a changé":
+        "{chemin} does not bear on the present text of its request: the conversion would call valid an answer"
+        " that no longer is. Put the request back as the human read it, or tell them what changed",
+    "{chemin} : sa réponse, sa citation, sa date ou son auteur sortiraient changés de la conversion":
+        "{chemin}: its answer, its quote, its date or its author would come out of the conversion changed",
+    "aucune mémoire privée dans la politique (`[private] mode`) : rien où convertir":
+        "no private memory in the policy (`[private] mode`): nowhere to convert to",
+    "la politique garde en public {couches} : la mémoire convertie est toute privée, et la suivante doit "
+    "l'être aussi, le public ne citant jamais le privé. L'humain les nomme toutes dans `[private] layers` : "
+    "{toutes}":
+        "the policy keeps {couches} public: the converted memory is all private, and what follows must be "
+        "too, as the public never cites the private. The human names them all in `[private] layers`: {toutes}",
+    "le dépôt privé a des changements sans commit : les commiter d'abord, que la conversion soit un commit à "
+    "elle seule":
+        "the private repository has uncommitted changes: commit them first, so that the conversion is a "
+        "commit of its own",
+    "une passation attend ({chemin}), et elle cite la mémoire publique : la reprendre d'abord":
+        "a handoff is waiting ({chemin}), and it cites the public memory: pick it up first",
+    "la mémoire publique n'a aucune entrée : rien à convertir":
+        "the public memory has no entry: nothing to convert",
+    "défini(s) plusieurs fois : {liste} ; `python3 .socle/socle renumber` d'abord":
+        "defined several times: {liste}; `python3 .socle/socle renumber` first",
+    "la zone privée a déjà {liste} : la conversion garde chaque numéro et chaque fichier à sa place, et se "
+    "fait avant d'y écrire. Retirer d'abord ce qui y a été écrit, puis le récrire après elle ; la demande de "
+    "la conversion se pose en public (`--public`)":
+        "the private area already has {liste}: the conversion keeps each number and each file in its place, "
+        "and is done before writing there. First remove what was written there, then write it again after it;"
+        " the request for the conversion is made in public (`--public`)",
+    "aucune demande validée ne nomme `{commande}` : l'agent convertit une seule fois, sous l'accord de "
+    "l'humain. La poser en public (`python3 .socle/socle new request \"…\" --public`, ou `socle decision … "
+    "--public` sur ce qu'il vient de dire), et y écrire la commande":
+        "no approved request names `{commande}`: the agent converts only once, with the human's agreement. "
+        "Make it in public (`python3 .socle/socle new request \"…\" --public`, or `socle decision … --public` on "
+        "what they just said), and write the command in it",
+    "projet tout privé : la parole de l'humain écrite en public":
+        "all-private project: the human's words written in public",
+    "projet tout privé : la parole de l'humain, écrite en privé sans qu'on le demande, passe le commit et la CI":
+        "all-private project: the human's words, written in private without asking, pass the commit and the CI",
+    "projet tout privé : le chantier actif écrit en public":
+        "all-private project: the active work written in public",
+    "projet tout privé : le chantier actif tenu en privé, les deux fichiers que la conversion laisse en public retirés, "
+    "passe le commit et la CI":
+        "all-private project: the active work kept in private, the two files the conversion leaves in public removed, "
+        "passes the commit and the CI",
+    "décision en séance qui approuverait un fichier protégé que sa question ne nomme pas":
+        "in-session decision that would approve a protected file its question does not name",
+    "une décision en séance dont la question nomme le fichier protégé qu'elle approuve passe le commit et la CI":
+        "an in-session decision whose question names the protected file it approves passes the commit and the CI",
+    "Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors la demande qui autorise `socle private "
+    "convert` (ADR-0176).":
+        "All private, nothing new is written in the public memory, except the request that authorizes `socle private "
+        "convert` (ADR-0176).",
+    "{n} entrée(s) en public dans un dépôt sans commit, quand la politique rend privée toute la mémoire : les "
+    "convertir avant, `python3 .socle/socle private convert`, et rien n'en aura été public":
+        "{n} entry(ies) in public in a repository without a commit, while the policy makes the whole memory private: "
+        "convert them first, `python3 .socle/socle private convert`, and none of it will have been public",
+    "entrée nouvelle `{id}` en public, quand la politique rend privée toute la mémoire : la retirer, et l'écrire en "
+    "privé (`socle new`, sans `--public`) ; déjà poussée, `python3 .socle/socle private move {id}`":
+        "new entry `{id}` in public, while the policy makes the whole memory private: remove it, and write it in "
+        "private (`socle new`, without `--public`); already pushed, `python3 .socle/socle private move {id}`",
+    "`{id}` est en public, et déjà poussée, quand la politique rend privée toute la mémoire : l'historique public la "
+    "garde. Le dire à l'humain, et écrire la suite en privé":
+        "`{id}` is in public, and already pushed, while the policy makes the whole memory private: the public history "
+        "keeps it. Tell the human, and write what follows in private",
+    "`{id}` est en public, quand la politique rend privée toute la mémoire : la retirer (`git restore --staged`, puis "
+    "`rm`, la demande et sa réponse) et l'écrire en privé, par la même commande sans `--public`":
+        "`{id}` is in public, while the policy makes the whole memory private: remove it (`git restore --staged`, then "
+        "`rm`, the request and its answer) and write it in private, with the same command without `--public`",
+    "`{chemin}` est écrit en public, quand la politique rend privée toute la mémoire : l'écrire dans `{prive}`, puis le "
+    "retirer d'ici, ou n'y laisser que « {texte} »":
+        "`{chemin}` is written in public, while the policy makes the whole memory private: write it in `{prive}`, then "
+        "remove it from here, or leave only “{texte}” in it",
+    "refus : `--protected` approuverait aussi {liste}, dont l'humain n'a pas lu, ni dit, le chemin. Si sa réponse les "
+    "couvre, lui reposer la question en les nommant ; sinon, leur propre demande d'abord":
+        "refused: `--protected` would also approve {liste}, whose path the human has neither read nor said. If their "
+        "answer covers them, ask the question again, naming them; otherwise, their own request first",
+    "y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte nouvelle ; la question, ou le "
+    "texte de l'humain, nomme chacun":
+        "names in it each changed protected file it approves, its path and its new fingerprint; the question, or the "
+        "human's text, names each one",
+    "dans la mémoire privée (défaut quand la politique y met les demandes)":
+        "in the private memory (the default when the policy puts the requests there)",
+    "dans la mémoire publique, comme le demande `private convert`":
+        "in the public memory, as `private convert` requires",
+    "refus : la mémoire que ce projet garde en privé est indisponible ici ({raison}) ; la mettre en place d'abord":
+        "refused: the memory this project keeps private is unavailable here ({raison}); set it up first",
+    "commiter puis pousser le dépôt privé : `git -C {dossier} add -A && git -C {dossier} commit -m \"Initialiser la "
+    "mémoire\" && python3 .socle/socle private lock`, qui dit la commande du push":
+        "commit then push the private repository: `git -C {dossier} add -A && git -C {dossier} commit -m \"Initialize "
+        "the memory\" && python3 .socle/socle private lock`, which says the push command",
+    "couches privées de la politique : {couches} ; un changement protégé, à approuver":
+        "private layers of the policy: {couches}; a protected change, to approve",
+    "!! la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private {prive}` n'en change pas ; c'est à "
+    "l'humain de le changer, dans la politique":
+        "!! the policy already chooses the mode `{deja}` for the private memory: `--private {prive}` does not change it; "
+        "it is for the human to change it, in the policy",
+    "<le dépôt public>":
+        "<the public repository>",
+    "{n} entrée(s) et {m} réponse(s) de l'humain dans {dossier}/, sous {ident} : chaque identifiant y prend "
+    "un P, sauf dans une ligne citée (`>`), un bloc de code ou des guillemets":
+        "{n} entry(ies) and {m} answer(s) from the human in {dossier}/, under {ident}: each identifier takes "
+        "a P there, except in a quoted line (`>`), a code block or quotation marks",
+    "{n} référence(s) que ce dépôt n'a pas (commit, fichier ou lien de l'ancien) devenues du texte":
+        "{n} reference(s) this repository does not have (a commit, file or link of the previous one) turned "
+        "into text",
+    "Ensuite : commiter dans le dépôt privé, `python3 .socle/socle private lock`, puis commiter ici, et "
+    "`python3 .socle/socle verify --fast`":
+        "Next: commit in the private repository, `python3 .socle/socle private lock`, then commit here, and "
+        "`python3 .socle/socle verify --fast`",
+    "Ensuite : commiter, puis `python3 .socle/socle verify --fast`":
+        "Next: commit, then `python3 .socle/socle verify --fast`",
+    "la mémoire convertie ne redit pas la mémoire publique : {liste} ; c'est un défaut du socle, à signaler":
+        "the converted memory does not say again what the public memory says: {liste}; this is a defect of "
+        "the socle, to report",
+    "  … et {n} autre(s)":
+        "  … and {n} more",
+    "{n} fichier(s) public(s) citent une entrée devenue privée : y dire la chose en clair, sans son "
+    "identifiant ; les contrôles refusent ceux de la documentation :":
+        "{n} public file(s) cite an entry that became private: say the thing plainly there, without its "
+        "identifier; the checks refuse those of the documentation:",
     "socle — commit refusé : un second commit dans la même commande que le précédent. Le filtre de l'agent ne "
     "passe qu'une fois par commande, et chaque commit d'agent doit le passer : lancer ce commit dans une commande "
     "à part.":
@@ -158,6 +293,23 @@ MESSAGES: dict[str, str] = {
     "origin`)":
         "the owner and repository of the path, written out, are those of the clone's origin (`git remote get-url "
         "origin`)",
+    "le seul champ `merge_method` (`merge`, `squash` ou `rebase`), sans corps lu d'un fichier (`--input`)":
+        "only the `merge_method` field (`merge`, `squash` or `rebase`), with no body read from a file (`--input`)",
+    "le commit de tête du projet n'est pas un de ceux que ce clone a poussés : le pousser d'abord, par une commande à "
+    "part":
+        "the project's head commit is not one of those this clone pushed: push it first, in a separate command",
+    "GitHub n'a pas donné le commit de tête de la pull request, que le hook compare à celui du projet : réessayer":
+        "GitHub did not give the head commit of the pull request, which the hook compares with the project's: try again",
+    "la tête de la pull request ({lue}) n'est pas le commit de tête du projet ({tete}) : l'agent n'arme que la sienne, à "
+    "jour de son dernier commit":
+        "the head of the pull request ({lue}) is not the project's head commit ({tete}): the agent arms only its own, up "
+        "to date with its last commit",
+    "fusion automatique par `gh api` refusée (politique, point 4) : {condition}. La politique permet à l'agent d'armer "
+    "celle de sa propre pull request, par `gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge -f "
+    "merge_method=<méthode>`, et de la désarmer, par `-X DELETE` sur le même chemin.":
+        "auto-merge by `gh api` refused (policy, rule 4): {condition}. The policy allows the agent to arm that of its own "
+        "pull request, with `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/ccr/auto_merge -f merge_method=<method>`, and "
+        "to disarm it, with `-X DELETE` on the same path.",
     "`gh api -X PATCH` sur une pull request refusé (politique, point 4) : {condition}. L'agent en corrige le titre et la "
     "description, par `gh api -X PATCH repos/<propriétaire>/<dépôt>/pulls/<n> -f title=<titre> -F body=@<fichier>` ; la "
     "fermer, la rouvrir ou changer sa base revient à l'humain.":
@@ -189,9 +341,11 @@ MESSAGES: dict[str, str] = {
         "`{saut}` bypasses the project's hooks: the CI runs everything, and nothing bypasses it. Fix what the hook "
         "refuses; if it refuses wrongly, add it to the backlog and tell the human.",
     "`socle private install` est réservé à l'humain : il pousse vers le dépôt privé et crée une clé de déploiement "
-    "(politique, point 4). L'inscrire au backlog avec `pour : humain`.":
+    "(politique, point 4). L'agent met en place tout le reste par `socle private setup`, qui dit les gestes de la "
+    "clé à donner à l'humain.":
         "`socle private install` is reserved for the human: it pushes to the private repository and creates a deploy "
-        "key (policy, rule 4). Add it to the backlog with `for : human`.",
+        "key (policy, rule 4). The agent sets up all the rest with `socle private setup`, which says the steps of "
+        "the key to give the human.",
     "l'installeur visé sur un projet équipé ({cible}) en mode « {demande} », dans un autre mode que celui de son "
     "verrou (« {attendu} ») : il en réécrirait le verrou, les hooks, la CI et CODEOWNERS. La mise à jour se relance "
     "dans le mode du verrou (`--mode {attendu}`) ; pour éprouver l'installeur, viser un dossier temporaire créé hors "
@@ -840,9 +994,11 @@ MESSAGES: dict[str, str] = {
     "mémoire privée (compagnon) : dépôt privé trouvé, verrou à {sha}":
         "private memory (compagnon): private repository found, lock at {sha}",
     "!! mémoire privée (compagnon) : dépôt privé absent — le mettre en place : `python3 .socle/socle private install "
-    "--repo <adresse du dépôt privé>`":
+    "--repo <adresse du dépôt privé>`, ou par l'agent, la clé de la CI à part : `python3 .socle/socle private setup "
+    "--repo <la même>`":
         "!! private memory (compagnon): private repository missing — set it up: `python3 .socle/socle private "
-        "install --repo <address of the private repository>`",
+        "install --repo <address of the private repository>`, or by the agent, the CI key aside: `python3 "
+        ".socle/socle private setup --repo <the same>`",
     "mémoire privée (chiffrée) : filtre « {filtre} » configuré":
         "private memory (encrypted): filter “{filtre}” configured",
     "!! mémoire privée (chiffrée) : filtre « {filtre} » non configuré ici — l'initialiser (`{filtre} init`, ou "
@@ -1015,10 +1171,12 @@ MESSAGES: dict[str, str] = {
         "turns them into warnings on the existing code",
     "mettre en place le dépôt privé (créé vide sur GitHub, privé) : clone, premier commit, verrou (ce qui règle "
     "`prive.verrou`), clé de déploiement, puis les deux gestes sur GitHub, avec leurs liens : `python3 .socle/socle "
-    "private install --repo <adresse du dépôt privé>`":
+    "private install --repo <adresse du dépôt privé>` ; ou demander à l'agent de le faire, sauf la clé (le skill "
+    "`socle-private-memory`)":
         "set up the private repository (created empty on GitHub, private): clone, first commit, lock (which settles "
         "`prive.verrou`), deploy key, then the two steps on GitHub, with their links: `python3 .socle/socle private "
-        "install --repo <address of the private repository>`",
+        "install --repo <address of the private repository>`; or ask the agent to do it, except the key (the skill "
+        "`socle-private-memory`)",
     "initialiser le filtre de chiffrement « {filtre} » (`{filtre} init`, ou l'équivalent de l'outil) avant d'écrire "
     "du privé":
         "initialize the encryption filter “{filtre}” (`{filtre} init`, or the tool's equivalent) before writing "
@@ -1812,6 +1970,9 @@ MESSAGES: dict[str, str] = {
     "`socle private lock` pour l'avancer)":
         "available, but at commit {sha} and not at lock {verrou} (`socle private extract` to go back to the lock, "
         "`socle private lock` to move it forward)",
+    "la branche principale du dépôt privé est en retard sur celle du dépôt public ; l'avancer : `{commande}`":
+        "the main branch of the private repository is behind that of the public repository; move it forward: "
+        "`{commande}`",
     "disponible, au commit {sha}":
         "available, at commit {sha}",
     "{n} fichier(s) privé(s) illisible(s) : chiffrés, la clé manque ici":
@@ -1847,9 +2008,10 @@ MESSAGES: dict[str, str] = {
         "private file committed in the public repository: it belongs to the private repository, which `{dossier}/` "
         "clones (remove it from the index)",
     "mode compagnon sans dépôt privé ni verrou : sa mise en place revient à l'humain, `private install --repo "
-    "<adresse du dépôt privé>`":
+    "<adresse du dépôt privé>`, ou à l'agent sauf la clé de la CI, `private setup --repo <la même>`":
         "companion mode without a private repository or a lock: setting it up falls to the human, `private install "
-        "--repo <address of the private repository>`",
+        "--repo <address of the private repository>`, or to the agent except the CI key, `private setup --repo "
+        "<the same>`",
     "mode compagnon sans verrou : `socle private lock`":
         "companion mode without a lock: `socle private lock`",
     "dépôt privé non cloné : verrou non vérifiable":
@@ -2264,16 +2426,40 @@ MESSAGES: dict[str, str] = {
         "show a memory entry, with its fingerprint, or an index",
     "l'index des décisions ou du backlog ouvert":
         "the index of the decisions or of the open backlog",
-    "mémoire privée : état, verrou du dépôt compagnon, termes, bascule ; `install` (humain seul) met en place le "
-    "dépôt compagnon":
-        "private memory: status, companion repository lock, terms, move; `install` (human only) sets up the "
-        "companion repository",
+    "mémoire privée : état, verrou du dépôt compagnon, termes, bascule d'une entrée (`move`) ou de toute la mémoire "
+    "(`convert`) ; `setup` met en place le dépôt compagnon, sauf la clé de la CI ; `install` (humain seul), la clé "
+    "comprise":
+        "private memory: status, companion repository lock, terms, move of one entry (`move`) or of the whole memory "
+        "(`convert`); `setup` sets up the companion repository, except the CI key; `install` (human only), the key "
+        "included",
     "avec `term` : le terme à ajouter à la liste privée ; avec `move` : l'identifiant de l'entrée publique à "
     "basculer dans la mémoire privée":
         "with `term`: the term to add to the private list; with `move`: the identifier of the public entry to move "
         "into the private memory",
-    "avec `install` (humain seul) : l'adresse du dépôt privé, cloné et mis en place":
-        "with `install` (human only): the address of the private repository, cloned and set up",
+    "avec `setup` ou `install` : l'adresse du dépôt privé, cloné et mis en place":
+        "with `setup` or `install`: the address of the private repository, cloned and set up",
+    "avec `--private` : les couches dont le contenu nouveau est privé, toutes (`all`) ou nommées":
+        "with `--private`: the layers whose new content is private, all of them (`all`) or named",
+    "`--private-layers {choix}` : attendu `all`, ou des couches parmi {liste}":
+        "`--private-layers {choix}`: expected `all`, or layers among {liste}",
+    "`--private-layers` sans `--private` : dire aussi le mode":
+        "`--private-layers` without `--private`: say the mode too",
+    "refus : ce projet a déjà son dépôt privé, que désigne {verrou} ; le retrouver : `python3 .socle/socle private "
+    "recover`":
+        "refused: this project already has its private repository, which {verrou} names; get it back: `python3 "
+        ".socle/socle private recover`",
+    "À l'humain, la clé d'accès de la CI, que l'agent ne voit jamais. Sur son ordinateur, dans un dossier vide :":
+        "For the human, the CI access key, which the agent never sees. On their computer, in an empty folder:",
+    "  Puis effacer les deux fichiers : rm {cle} {cle}.pub":
+        "  Then delete the two files: rm {cle} {cle}.pub",
+    "À l'agent, ensuite :":
+        "For the agent, next:",
+    "  - rendre privée la mémoire qui existe : `python3 .socle/socle private convert`, sous la demande validée qui "
+    "nomme la commande":
+        "  - make the existing memory private: `python3 .socle/socle private convert`, under the approved request "
+        "that names the command",
+    "  - commiter {verrou} et .gitignore, puis pousser":
+        "  - commit {verrou} and .gitignore, then push",
     "tu as relu ce qui part vers le dépôt public ; l'agent y relaie ton accord (--relayed)":
         "you reviewed what leaves for the public repository; the agent relays your agreement (--relayed)",
     "accord donné par l'humain dans la conversation":
@@ -3199,6 +3385,14 @@ MESSAGES: dict[str, str] = {
     "de l'origine, passe le hook de l'agent (ADR-0126)":
         "under a policy that allows the merge, merging by `gh api` the head this clone pushed, in the origin's "
         "repository, passes the agent's hook (ADR-0126)",
+    "fusion automatique armée par `gh api`, sous une politique qui la permet, sur une pull request dont la tête n'est pas "
+    "le commit local poussé par ce clone, que GitHub ne donne pas, ou dans un autre dépôt":
+        "auto-merge armed by `gh api`, under a policy that allows it, on a pull request whose head is not the local "
+        "commit this clone pushed, that GitHub does not give, or in another repository",
+    "sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que ce clone "
+    "a poussée s'arme et se désarme sans refus du hook de l'agent (ADR-0177)":
+        "under a policy that allows the merge, the auto-merge of the pull request whose head is the one this clone pushed "
+        "is armed and disarmed without the agent's hook refusing it (ADR-0177)",
     "fichier protégé écrit par une redirection du shell":
         "protected file written by a shell redirection",
     "dossier qui contient des fichiers protégés déplacé par le shell":
@@ -4390,8 +4584,38 @@ MESSAGES: dict[str, str] = {
     "l'arbre de travail ; son dossier se redonne, rien ne s'écrit)":
         '(pass {n} of batch {lot}: nothing has changed outside the memory since what it reviewed, its commit and '
         'the working tree; its brief is given again, nothing is written)',
-    "--batch {nom} : aucun lot de ce nom au backlog public ; rien n'est relu":
-        '--batch {nom}: no batch of that name in the public backlog; nothing is reviewed',
+    "--batch {nom} : aucun lot de ce nom au backlog ; rien n'est relu":
+        '--batch {nom}: no batch of that name in the backlog; nothing is reviewed',
+    "la mémoire privée d'où se mesure le lot, à {debut}, ne se lit pas ici : `python3 .socle/socle private "
+    "recover`, ou la clé de son chiffrement ; rien n'est relu":
+        "the private memory the batch is measured from, at {debut}, cannot be read here: `python3 .socle/socle "
+        "private recover`, or its encryption key; nothing is reviewed",
+    "**Ce lot est privé** : ce dossier porte de la mémoire privée du projet, et le dépôt que tu lis aussi. "
+    "Rien n'en sort, ni son contenu ni un identifiant en `P…` : ni commit, ni pull request, ni commentaire, "
+    "ni service extérieur. Ton compte rendu ne va qu'à l'agent qui t'a lancé.":
+        "**This batch is private**: this brief carries some of the project's private memory, and so does the "
+        "repository you read. Nothing of it leaves, neither its content nor a `P…` identifier: no commit, no "
+        "pull request, no comment, no outside service. Your report goes only to the agent that launched you.",
+    "mémoire privée illisible ici, à la tête, à la base ou à leur point de divergence : ses numéros ne sont pas "
+    "comparés":
+        "private memory unreadable here, at the head, at the base or where they diverged: its numbers are not "
+        "compared",
+    "la mémoire privée du commit {rev} ne se lit pas ici : rien ne dit laquelle des deux entrées `{ident}` la "
+    "branche ajoute":
+        "the private memory of commit {rev} cannot be read here: nothing says which of the two entries `{ident}` "
+        "the branch adds",
+    "mémoire privée indisponible : rien ne dit si elle a changé avec le code":
+        "private memory unavailable: nothing says whether it changed with the code",
+    "même numéro privé pris par deux sessions qui ne se voient pas":
+        "same private number taken by two sessions that do not see each other",
+    "projet tout privé : code changé sans que la mémoire privée change":
+        "all-private project: code changed without the private memory changing",
+    "projet tout privé : du code et une note au journal privé passent la fin de tour, le commit et la CI":
+        "all-private project: code and a note in the private journal pass the end of turn, the commit and the CI",
+    "projet tout privé : deux sessions parties du même commit, chacune son numéro, passent":
+        "all-private project: two sessions started from the same commit, each with its number, pass",
+    "La mémoire privée de ce commit ne se lit pas ici : chaque entrée privée y paraît ouverte depuis, à tort.":
+        "The private memory of that commit cannot be read here: each private entry seems opened since, wrongly.",
     "--batch {nom} : le lot est clos (« {statut} ») ; une passe s'écrit dans un lot ouvert ; rien n'est relu":
         '--batch {nom}: the batch is closed ("{statut}"); a pass is written in an open batch; nothing is reviewed',
     "dossier court de revue pour un lot qui touche un garde-fou":
@@ -5381,12 +5605,13 @@ MESSAGES: dict[str, str] = {
     "Une preuve peut citer une entrée propre au projet par son titre.":
         "A piece of evidence may cite one of the project's own inputs by its title.",
     # B-0512, B-0513 : la mémoire privée d'un projet public.
-    "Pour qu'une session neuve la retrouve (en session cloud, le conteneur est neuf à chaque fois) :":
-        "So that a new session finds it again (in a cloud session, the container is new each time):",
-    "  dans les variables de l'environnement des sessions, le dépôt privé attaché à chacune ; ou `[private] repo` de la "
-    "politique, qui rend son nom public":
-        "  in the variables of the sessions' environment, the private repository attached to each; or `[private] repo` "
-        "of the policy, which makes its name public",
+    "Pour qu'un clone neuf la retrouve à son démarrage :":
+        "So that a new clone finds it again at its start:",
+    "  dans les variables d'environnement de l'ordinateur ; ou `[private] repo` de la politique, qui rend son nom "
+    "public":
+        "  in the computer's environment variables; or `[private] repo` of the policy, which makes its name public",
+    "  Pas en session cloud : à plusieurs dépôts attachés, elle ne charge plus les hooks du projet":
+        "  Not in a cloud session: with several repositories attached, it no longer loads the project's hooks",
     " (le dépôt distant, injoignable d'ici, n'a pas pu être relu)":
         " (the remote repository, unreachable from here, could not be read again)",
     "donner l'adresse du dépôt privé de la mémoire, que ce clone n'a pas et que rien n'écrit : la variable "
@@ -5394,10 +5619,10 @@ MESSAGES: dict[str, str] = {
         "give the address of the memory's private repository, which this clone does not have and nothing writes down: "
         "the variable `SOCLE_PRIVE_DEPOT` of the sessions' environment, or `[private] repo` of the policy, which makes "
         "its name public",
-    "la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit être attaché à la "
-    "session":
-        "recover it: `python3 .socle/socle private recover`; in a cloud session, the private repository must be "
-        "attached to the session",
+    "la récupérer : `python3 .socle/socle private recover` ; en session cloud, ne pas attacher le dépôt privé à la "
+    "session, qui à plusieurs dépôts ne charge plus les hooks du projet":
+        "recover it: `python3 .socle/socle private recover`; in a cloud session, do not attach the private repository "
+        "to the session, which with several repositories no longer loads the project's hooks",
     "son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle private extract`":
         "its address is written nowhere: `git clone <address> {dossier}`, then `python3 .socle/socle private extract`",
     "le commit {sha} de la mémoire privée, que désigne {verrou}, n'est pas sur le dépôt privé distant{injoignable} : la "
@@ -5433,10 +5658,12 @@ MESSAGES: dict[str, str] = {
     "de ce projet, et il n'est pas gardé. Le dire à l'humain, qui en donne l'adresse":
         "private memory: the cloned repository has no commit the lock ever pointed to; it is probably not this "
         "project's, and it is not kept. Tell the human, who gives its address",
-    "mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher à la session avec le droit "
-    "d'y pousser, ou demander à l'humain de le faire, puis `python3 .socle/socle private recover`":
-        "private memory: its repository could not be cloned; in a cloud session, attach it to the session with the "
-        "right to push to it, or ask the human to do so, then `python3 .socle/socle private recover`",
+    "mémoire privée : son dépôt ne s'est pas laissé cloner. En session cloud, ne pas l'attacher à la session, qui à "
+    "plusieurs dépôts ne charge plus les hooks du projet : le dire à l'humain, dont l'ordinateur a accès à ce dépôt. "
+    "Ailleurs, une fois l'accès rétabli : `python3 .socle/socle private recover`":
+        "private memory: its repository could not be cloned. In a cloud session, do not attach it to the session, "
+        "which with several repositories no longer loads the project's hooks: tell the human, whose computer has "
+        "access to that repository. Elsewhere, once access is restored: `python3 .socle/socle private recover`",
     "mémoire privée : {raison} ; rien ne vérifie que le commit privé que désigne {verrou} est sur le dépôt privé "
     "distant, où la CI et les autres clones le cherchent":
         "private memory: {raison}; nothing checks that the private commit {verrou} points to is on the remote private "

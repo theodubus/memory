@@ -5,18 +5,17 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Rien. L-0114 est fusionné (040b578f), et la 0.3.2 part avec lui.
+L-0117 : le code et sa revue sont faits, la pull request 206 poussée ; elle ne publie rien. La fusion
+automatique, refusée par Claude Code sans Théo (J-2026-12-23-AG), est redemandée sur sa parole
+(J-2026-12-23-AI). Le lot se clôt une fois la 206 fusionnée.
 
 ## Prochaines étapes
 
-1. T-0370 et T-0371, en un lot : la branche principale du dépôt privé, que l'agent
-   pousse seul (D-0358), et la conversion d'une mémoire existante (D-0359). C'est ce
-   qui manque encore à Alarme ; publiées dès que prêtes (D-0353). B-0515 ensuite.
-2. La première session cloud d'Alarme à mémoire privée dira si le dépôt privé s'y
-   clone seul (B-0513).
-3. B-0516, une gêne de Théo : établir si Claude Code lit les autorisations d'un
-   projet en session cloud, avant tout code.
-4. Les comptes rendus de mise à jour jugent B-0506 et B-0507 ; la prochaine session
-   que Théo ouvre sans « reprends », B-0493 ; la première version qui vaut la
-   peine, B-0500.
+1. La 206 : fusionnée, vérifier `main`, Python 3.11 compris, puis clore T-0377 et L-0117.
+2. T-0379 (B-0519), retirer les deux modes de mémoire privée, D-0369 : un lot, puis la demande qui nomme
+   les tests supprimés. B-0513 et B-0517 se closent avec lui.
+3. B-0518, la copie publique pour Alarme : spécifiée ; la réponse de Théo sur le jeton, puis ses quatre
+   tâches.
+4. En usage : B-0506 et B-0507 aux comptes rendus de mise à jour ; B-0500 à la première version qui
+   vaut la peine.
 5. JA-0006 clos : la question du socle stable (C-0035@3e1f2526).

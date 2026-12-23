@@ -39,11 +39,23 @@ est_prive = memoire.est_prive
 @controle("memoire.format")
 def format_memoire(ctx, r):
     """En-têtes, couches, identifiants, statuts : la mémoire se lit par script."""
+    from socle import private as prive
+
     ch = ctx.projet.chemins
-    # Le backlog est un dossier, qu'aucun sujet ne rend requis.
-    for requis in (ch.canonique, ch.actif):
-        if requis not in ctx.fichiers:
-            r.erreur("memoire.format", trad("fichier de mémoire requis absent"), requis)
+    # Le backlog est un dossier, qu'aucun sujet ne rend requis. Dans un projet
+    # tout privé, les deux sont dus dans la zone privée, là où elle se lit, dès
+    # qu'elle porte une mémoire ; avant, la publique attend d'être convertie.
+    requis, presents = [ch.canonique, ch.actif], set(ctx.fichiers)
+    if (not presents.issuperset(requis) or any(map(est_prive, ctx.memoire.fichiers))) and prive.tout_prive(ctx.projet):
+        zone = prive.memoire_privee(ctx)
+        privees = {c for c in zone.fichiers if est_prive(c)} if zone is not None else set()
+        if zone is None:
+            requis = []  # illisible ici : `prive.acces` le dit
+        elif privees:
+            requis, presents = [ch.dans_prive(c) for c in requis], privees
+    for c in requis:
+        if c not in presents:
+            r.erreur("memoire.format", trad("fichier de mémoire requis absent"), c)
     for chemin, f in sorted(ctx.memoire.fichiers.items()):
         attendue = memoire.couche_attendue(chemin)
         if attendue == "inconnue":
@@ -206,9 +218,18 @@ def _existe(ctx, chemin: str, historique: bool = False) -> bool:
     pas), un chemin qui a existé dans l'historique du dépôt vaut aussi : la
     mémoire ne suit pas un renommage."""
     chemin = chemin.strip("/")
-    if _existe_tel_quel(ctx, chemin) or historique and _a_existe(ctx, chemin):
+    if _existe_tel_quel(ctx, chemin) or historique and _a_existe(ctx, chemin) or _lieu_d_une_couche(ctx, chemin):
         return True
     return _basculee(ctx, chemin) is not None or _dans_une_rustine(ctx, chemin)
+
+
+def _lieu_d_une_couche(ctx, chemin: str) -> bool:
+    """Avec une mémoire privée, le lieu d'une couche se cite même si toutes ses
+    entrées sont privées : la section du socle d'`AGENTS.md` nomme chacun, et la
+    zone privée reprend la même arborescence (ADR-0173)."""
+    ch = ctx.projet.chemins
+    return chemin in (ch.canonique, ch.actif, ch.consignes, ch.decisions, ch.journal, ch.backlog, ch.demandes) \
+        and bool(ctx.projet.pol("private", "mode"))
 
 
 RUSTINE = re.compile(r"^\+\+\+ b/(\S+)", re.M)
@@ -402,7 +423,11 @@ def references(ctx, r):
             if ident.startswith("P"):
                 if not est_prive(chemin) or not prive_dispo:
                     continue  # fuite : `memoire.prive` ; indisponible : signalé à part
-            if ident not in defs and ident not in anciens:
+            # Dans la zone privée, un identifiant que citent des mots que la
+            # conversion laisse tels quels désigne l'entrée privée du même
+            # numéro (ADR-0173).
+            if ident not in defs and ident not in anciens \
+                    and not (est_prive(chemin) and (f"P{ident}" in defs or f"P{ident}" in anciens)):
                 signaler(trad("`{ident}` ne désigne aucune entrée de la mémoire", ident=ident), chemin, ligne, ident)
         for i, ligne, code in memoire.lignes_hors_code(texte):
             if code:
@@ -737,7 +762,7 @@ def lectures(ctx, r):
     # Ce que les entrées nouvelles doivent prouver avoir lu.
     for ident in sorted(nouveaux):
         e = defs[ident][0]
-        if e.archivee or (e.prive and not privee_lue):
+        if e.archivee or e.basculee or (e.prive and not privee_lue):
             continue
         if e.depuis and all(d in defs and defs[d][0].basculee for d in e.depuis):
             continue  # la copie privée d'une entrée basculée : ce n'est pas une entrée nouvelle
@@ -890,11 +915,16 @@ def preuves(ctx, r):
 def collisions(ctx, r):
     """Un identifiant que la branche définit et que la branche par défaut a
     pris aussi depuis leur divergence, pour une autre entrée, serait défini
-    deux fois à la fusion : dit avant, avec la commande qui répare."""
+    deux fois à la fusion : dit avant, avec la commande qui répare. Un
+    identifiant privé de même, au verrou de chacune."""
     from socle import identifiers as identifiants
 
     bases = identifiants.bases_a_comparer(ctx.racine, ctx.base)
-    for ident, ici, la_bas in identifiants.collisions(ctx.racine, ctx.tete, ctx.memoire, bases):
+    trouvees, privee_comparee = identifiants.collisions_du_projet(ctx.projet, ctx.tete, ctx.memoire, bases)
+    if not privee_comparee:
+        r.indisponible("memoire.collisions", trad("mémoire privée illisible ici, à la tête, à la base ou à leur point de "
+                                                  "divergence : ses numéros ne sont pas comparés"))
+    for ident, ici, la_bas in trouvees:
         r.erreur("memoire.collisions", trad("`{ident}` est pris aussi sur la branche par défaut, depuis que "
                                             "cette branche s'en est séparée, pour « {titre} » : à la fusion, "
                                             "il serait défini deux fois. `python3 .socle/socle renumber "
@@ -1253,7 +1283,7 @@ def budgets(ctx, r):
             demande = miroirs.get(chemin, chemin).startswith(ch.demandes + "/") and not memoire.est_reponse(chemin)
             if demande:
                 texte = demandes.hors_empreintes(texte, ctx.projet)
-            octets = len(texte.encode("utf-8"))
+            octets = memoire.taille(chemin, texte)
             lignes = texte.count("\n") + (0 if texte.endswith("\n") or not texte else 1)
             # Rien ne s'archive d'un fichier d'instructions, et la section du
             # socle s'y régénère à chaque mise à jour (B-0129).
@@ -1287,7 +1317,7 @@ def budgets(ctx, r):
     budget = ctx.projet.budget_octets(actif)
     if budget is not None and actif in ctx.fichiers and actif_prive in ctx.fichiers:
         public, prive = ctx.lire(actif) or "", ctx.lire(actif_prive) or ""
-        tailles = [len(public.encode("utf-8")), len(prive.encode("utf-8"))]
+        tailles = [memoire.taille(actif, public), memoire.taille(actif_prive, prive)]
         # Seul au-delà, chacun l'a déjà dit ; chiffré, le privé ne se mesure pas.
         if memoire.lisible(prive) and max(tailles) <= budget < sum(tailles):
             r.erreur("memoire.budgets", trad("{public} + {prive} octets pour le chantier actif public et privé, qui "
@@ -1317,6 +1347,12 @@ def date_derniere_modif(ctx, chemin: str) -> float | None:
     return float(sortie) if sortie else None
 
 
+def derniere_date(depot: Path, chemin: str) -> float | None:
+    """La date du dernier commit qui a changé ce fichier dans ce dépôt."""
+    sortie = outils.git(depot, "log", "-1", "--format=%ct", "--", chemin, check=False).strip()
+    return float(sortie) if sortie else None
+
+
 def _sales(ctx) -> set[str]:
     if not outils.a_des_commits(ctx.racine):
         return set(ctx.fichiers)
@@ -1327,11 +1363,18 @@ def _sales(ctx) -> set[str]:
 @controle("memoire.peremption")
 def peremption(ctx, r):
     """Un chantier actif qui ne bouge plus est signalé — un avertissement, pas un échec."""
+    from socle import private as prive
+
     jours = ctx.projet.gf("staleness", "active_days", defaut=7)
     chemin = ctx.projet.chemins.actif
-    if chemin not in ctx.fichiers:
-        return
-    t = date_derniere_modif(ctx, chemin)
+    if chemin in ctx.fichiers and not prive.tout_prive(ctx.projet):
+        t = date_derniere_modif(ctx, chemin)
+    else:
+        lieu = prive.chantier_actif(ctx.projet)
+        if lieu is None or lieu[0] != ctx.racine and prive.compagnon_modifie(ctx.racine):
+            return
+        chemin = ctx.projet.chemins.dans_prive(chemin)
+        t = derniere_date(*lieu)
     if t is None:
         return
     age = (time.time() - t) / 86400
@@ -1342,11 +1385,23 @@ def peremption(ctx, r):
 
 @controle("memoire.retard", etages=("agent",), base=True)
 def retard(ctx, r):
-    """Du code a changé et la mémoire non : la fin de tour attend sa mise à jour."""
+    """Du code a changé et la mémoire non : la fin de tour attend sa mise à jour.
+
+    Publique ou privée. Tout privé, les deux fichiers publics qui disent où
+    elle est ne comptent pas ; et un dépôt privé absent d'ici ne peut pas la
+    recevoir : c'est dit, et rien n'est refusé."""
+    from socle import private as prive
+
     if not ctx.projet.gf("memory", "require_update_on_code_change", defaut=True):
         return
     code = outils.filtrer(ctx.changes, ctx.projet.chemins_code())
-    if code and not any(memoire.est_memoire(c) for c in ctx.changes):
+    if code and not any(memoire.est_memoire(c) for c in set(ctx.changes) - prive.sans_place_en_public(ctx)):
+        privee = prive.mode(ctx.projet) is not None and prive.privee_changee(ctx.projet, ctx.base)
+        if privee:
+            return
+        if privee is None and prive.tout_prive(ctx.projet):
+            r.indisponible("memoire.retard", trad("mémoire privée indisponible : rien ne dit si elle a changé avec le code"))
+            return
         r.erreur("memoire.retard", trad("{n} fichier(s) de code changé(s) depuis la base et aucun de "
                                         "`{memoire}/` : mettre à jour le chantier actif ou le journal avant de "
                                         "conclure", n=len(code), memoire=ctx.projet.chemins.memoire))
@@ -1384,14 +1439,16 @@ def _titres_a_plat(t: str) -> str:
 def ajout_seul(ctx, r):
     """Journal et décisions en ajout seul ; un fait ne disparaît pas, ne change
     qu'avec une nouvelle preuve, et se barre quand il est réfuté. La mémoire
-    privée aussi, relue à la base."""
-    from socle import private as prive
+    privée aussi, relue à la base ; celle que la branche a convertie, telle que
+    la conversion la rend (ADR-0173)."""
+    from socle import conversion, private as prive
 
     avec_privee, avant = prive.mode(ctx.projet) is not None, ctx.memoire_base.definitions()
     _comparer(ctx, r, {i: d for i, d in avant.items() if not (avec_privee and d[0].prive)}, ctx.memoire.definitions())
     apres = prive.memoire_privee(ctx) if avec_privee and ctx.base_privee_lue else None
     if apres is not None:
-        _comparer(ctx, r, {i: d for i, d in avant.items() if d[0].prive}, apres.definitions())
+        privees = {i: d for i, d in avant.items() if d[0].prive}, apres.definitions()
+        _comparer(ctx, r, *(map(conversion.sans_empreintes, privees) if ctx.conversion else privees))
     elif avec_privee:
         r.indisponible("memoire.ajout-seul", trad("mémoire privée illisible ici : son ajout seul n'est pas "
                                                   "vérifié"))
@@ -1399,15 +1456,17 @@ def ajout_seul(ctx, r):
     # Une réponse privée aussi, contre la zone privée de la base (ADR-0169) ;
     # illisible d'un côté, c'est dit plus haut.
     if apres is not None:
-        zone_base = prive.zone_a(ctx.projet, ctx.base) or {}
+        zone_base = {**(prive.zone_a(ctx.projet, ctx.base) or {}), **ctx.conversion}
         zone_tete = prive.zone_a(ctx.projet, ctx.tete) or {} if ctx.tete else \
-            {c: outils.lire_a(ctx.racine, None, c) for c in zone_base if memoire.est_reponse(c)}
+            {c: outils.lire_a(ctx.racine, None, c) for r_ in zone_base if memoire.est_reponse(r_)
+             for c in (r_, memoire.demande_de_reponse(r_))}
     else:
         zone_base = zone_tete = {}
-    publiques = (c for c in ctx.fichiers_base if not (avec_privee and est_prive(c)))
+    publiques = (c for c in ctx.fichiers_base if not (avec_privee and est_prive(c))
+                 and not (ctx.conversion and conversion.a_convertir(c)))
     for c in sorted({c for c in (*publiques, *zone_base) if memoire.est_reponse(c)}):
         avant_, apres_ = (zone_base[c], zone_tete.get(c)) if c in zone_base else (ctx.lire_base(c), ctx.lire(c))
-        if avant_ != apres_:
+        if avant_ != apres_ and not (c in ctx.conversion and conversion.meme_reponse(c, ctx.conversion, zone_tete)):
             r.erreur("memoire.ajout-seul", trad("réponse humaine modifiée ou supprimée : elle est définitive"), c)
 
 

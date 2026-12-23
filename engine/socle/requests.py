@@ -17,6 +17,7 @@ from __future__ import annotations
 import functools
 import re
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -643,10 +644,12 @@ def titre_sans_preuve(question: str, texte: str = "") -> list[str]:
 
 
 def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str, par: str, jour: str,
-                  canal: str, citation: str = "", sujet: str = "") -> tuple[str, str]:
+                  canal: str, citation: str = "", sujet: str = "", prive: bool = False,
+                  elements: Sequence[str] = ()) -> tuple[str, str]:
     """Une décision prise en séance : la question que l'humain a
     lue dans la conversation, avec sa réponse, d'un seul geste, dans le
-    registre des demandes. Rend les chemins de la demande et de sa
+    registre des demandes, privé avec `prive`. `elements` : les fichiers
+    protégés qu'elle approuve. Rend les chemins de la demande et de sa
     réponse."""
     if len(question.strip()) < 10:
         raise ValueError(trad("la question doit énoncer la décision en une phrase"))
@@ -664,11 +667,12 @@ def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str
                               "empreinte (`ID@…`, que donne `socle show`), ou le nommer dans la question",
                               ids=", ".join(seuls)))
     return _consigner(projet, question, "question-posee", texte or question, reponse, par, jour, canal, citation,
-                      sujet)
+                      sujet, prive, elements)
 
 
 def ecrire_decision_donnee(projet: config.Projet, titre: str, texte: str, par: str, jour: str, canal: str,
-                           sujet: str = "") -> tuple[str, str]:
+                           sujet: str = "", prive: bool = False,
+                           elements: Sequence[str] = ()) -> tuple[str, str]:
     """Une décision que l'humain donne de lui-même, en séance, sans qu'on la
     lui ait demandée (B-0185) : son texte exact sous « Décision donnée »,
     sans question posée ni réponse à choisir ; le moteur la consigne sous la
@@ -687,26 +691,41 @@ def ecrire_decision_donnee(projet: config.Projet, titre: str, texte: str, par: s
                               ids=", ".join(seuls)))
     lg = langue.du_projet(projet)
     return _consigner(projet, titre, "decision-donnee", texte, langue.mot(langue.REPONSES, REPONSE_POSITIVE, lg),
-                      par, jour, canal, texte if canal == "conversation" else "", sujet)
+                      par, jour, canal, texte if canal == "conversation" else "", sujet, prive, elements)
+
+
+def dossier(projet: config.Projet, prive: bool) -> str:
+    """Où s'écrit une demande nouvelle, dans l'une ou l'autre zone."""
+    ch = projet.chemins
+    return ch.dans_prive(ch.demandes) if prive else ch.demandes
+
+
+def rendre_privee(texte: str, lg: str) -> str:
+    """Une demande tirée d'un gabarit, écrite pour la zone privée : son
+    en-tête, et ses liens relatifs, partis d'un dossier plus bas."""
+    return (langue.entete_fichier("demandes", "privee", lg) + "\n" + texte.split("\n", 1)[1]).replace(
+        "](../../", "](../../../")
 
 
 def _consigner(projet: config.Projet, titre: str, section: str, corps: str, reponse: str, par: str, jour: str,
-               canal: str, citation: str, sujet: str) -> tuple[str, str]:
+               canal: str, citation: str, sujet: str, prive: bool, elements: Sequence[str]) -> tuple[str, str]:
     """Une décision de séance et sa réponse, d'un seul geste : la demande,
     puis la réponse ; la réponse refusée, la demande se retire."""
     from socle import identifiers as identifiants
 
     racine = projet.racine
     mem = memoire.Memoire.charger(racine)
-    ident = mem.prochain_id("D", date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, "D"))
+    ident = mem.prochain_id("D", prive=prive, date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, "D"))
     lg = langue.du_projet(projet)
     champs = {"date": jour, "forme": langue.mot(langue.VALEURS, "seance", lg)}
     if sujet:
         champs["sujet"] = sujet
-    chemin = f"{projet.chemins.demandes}/{ident}-{memoire.nom_de_fichier(titre)}.md"
-    contenu = (f"{langue.entete_fichier('demandes', 'publique', lg)}\n# {ident} — {titre.strip()}\n\n"
-               f"{langue.meta(lg, **champs)}\n\n"
+    chemin = f"{dossier(projet, prive)}/{ident}-{memoire.nom_de_fichier(titre)}.md"
+    contenu = (f"{langue.entete_fichier('demandes', 'privee' if prive else 'publique', lg)}\n# {ident} — "
+               f"{titre.strip()}\n\n{langue.meta(lg, **champs)}\n\n"
                f"## {langue.mot(langue.SECTIONS_SEANCE, section, lg)}\n\n{corps.strip()}\n")
+    if elements:
+        contenu += f"\n## {langue.mot(langue.SECTIONS, 'elements-cites', lg)}\n\n" + "\n".join(elements) + "\n"
     outils.ecrire(racine / chemin, contenu)
     d = charger(racine, None, chemin, contenu)
     try:
@@ -737,8 +756,12 @@ def validations_ajoutees(racine: Path, base: str | None, tete: str | None) -> li
     (ADR-0169)."""
     avant, privee_lue = _toutes(racine, base) if base else ([], True)
     deja = {identite(d) for d in avant if d.reponse is not None}
+    presentes = toutes(racine, tete)
+    # Une validation publique que la branche a convertie en privé (`socle
+    # private convert`) garde son numéro, un P devant : elle n'est pas ajoutée.
+    deja |= {f"P{i}" for i in deja - {identite(d) for d in presentes}}
     return [
-        d for d in toutes(racine, tete)
+        d for d in presentes
         if d.validee and identite(d) not in deja and (privee_lue or not memoire.est_prive(d.chemin))
         and not verifier_reponse(d)
     ]

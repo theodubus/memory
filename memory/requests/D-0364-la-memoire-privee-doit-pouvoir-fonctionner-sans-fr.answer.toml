@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0364-la-memoire-privee-doit-pouvoir-fonctionner-sans-fr.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Et pour les voies alternatives de memoire privée, ça doit pouvoir fonctionner sans frais sur un compte gratuit"
+empreinte = "sha256:d29f726f2847e0b5502de280b2fa1385bf24919f6b191293ec6e9b2fae992328"

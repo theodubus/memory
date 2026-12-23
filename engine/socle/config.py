@@ -324,7 +324,8 @@ class Projet:
     def exclusions_docs(self) -> list[str]:
         """Ce qui n'est pas de la documentation du projet : les archives
         (gardées telles quelles) et le moteur (ses gabarits et son format)."""
-        return [self.chemins.archives + "/**", self.dossier_moteur.rstrip("/") + "/**"] + list(
+        archives = self.chemins.archives
+        return [archives + "/**", self.chemins.dans_prive(archives) + "/**", self.dossier_moteur.rstrip("/") + "/**"] + list(
             self.gf("references", "exclude", defaut=[])
         )
 

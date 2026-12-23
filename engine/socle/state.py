@@ -19,7 +19,7 @@ from itertools import accumulate
 from pathlib import Path
 from typing import Callable
 
-from socle import config, requests as demandes, memory as memoire, utils as outils
+from socle import config, requests as demandes, memory as memoire, private as prive, utils as outils
 from socle.messages import a_traduire, trad
 
 
@@ -382,7 +382,7 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
         blocs.extend((rang, b) for b in groupes if b)
 
     plafond = ELEMENTS_MONTRES if contenus else None
-    from socle import hooks, human as humain, private as prive
+    from socle import hooks, human as humain
     from socle.checks_ratchet import REMEDE_HOOKS
 
     def erreur_(e: Exception) -> str:
@@ -939,7 +939,8 @@ def _git(racine, projet, borne: bool = False) -> list[tuple[int, list[str]]]:
             mem = [c for c in changes if memoire.est_memoire(c)]
             res.append((INFO, [trad("depuis la base : {code} fichier(s) de code, {docs} de doc, {memoire} de mémoire",
                                     code=len(code), docs=len(docs), memoire=len(mem))]))
-            if code and not mem:
+            privee = prive.privee_changee(projet, base)
+            if code and not mem and not privee and not (privee is None and prive.tout_prive(projet)):
                 res.append((INFO, [trad("  ^ du code a changé et la mémoire non : la fin de tour le refusera")]))
     else:
         res.append((INFO, [trad("base     : aucune branche par défaut connue")]))
@@ -965,8 +966,9 @@ def _memoire(mem: memoire.Memoire, projet) -> list[str]:
     # entier : les dix dernières suivent les faits, et l'index se lit par
     # `socle show --index decisions`, qui en donne l'empreinte (ADR-0071).
     jours = projet.gf("staleness", "active_days", defaut=7)
-    t = outils.git(mem.racine, "log", "-1", "--format=%ct", "--", config.FORMAT_ACTUEL.actif, check=False).strip() \
-        if outils.a_des_commits(mem.racine) else ""
+    lieu = prive.chantier_actif(projet)
+    t = outils.git(lieu[0], "log", "-1", "--format=%ct", "--", lieu[1], check=False).strip() \
+        if lieu and outils.a_des_commits(lieu[0]) else ""
     if t:
         age = (time.time() - float(t)) / 86400
         if age > jours:

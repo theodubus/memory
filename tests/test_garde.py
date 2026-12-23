@@ -1925,13 +1925,87 @@ class TestLaFusionParLApi(unittest.TestCase):
                 self.assertIn("fusion par `gh api` refusée", raison)
                 self.assertIn(condition, raison)
         for cmd in (f"gh api -X PUT repos/Proprio/Depot/pulls/7/update-branch -f sha={t}",
-                    f"gh api -X PUT repos/Proprio/Depot/pulls/7/ccr/auto_merge -f merge_method=squash",
                     f"gh api -X PATCH repos/Proprio/Depot/pulls/7/merge -f sha={t}",
                     f"gh api -X DELETE repos/Proprio/Depot/git/refs/heads/travail",
                     "gh pr merge 7 --squash"):
             with self.subTest(cmd):
                 raison = self.raison(cmd, self.permise)
                 self.assertIn("commande irréversible ou externe", raison)
+
+    @contextlib.contextmanager
+    def github(self, **tetes: str):
+        """`gh`, simulé : la tête de chaque pull request (`pr7=<sha>`) ; une
+        autre lui est inconnue. Rend la liste des chemins demandés."""
+        demandes = []
+
+        def repondre(racine, chemin):
+            demandes.append(chemin)
+            tete = tetes.get("pr" + chemin.rsplit("/", 1)[-1])
+            return {"head": {"sha": tete}} if tete else None
+
+        with unittest.mock.patch("socle.state._gh_json", side_effect=repondre):
+            yield demandes
+
+    def test_fusion_automatique_par_l_api_ne_juge_que_sa_route_sous_une_politique_qui_la_permet(self):
+        """T-0377 (ADR-0177). `""` : elle passe ; une raison : elle est
+        refusée ; `None` : ce n'est pas elle, le refus des actions externes
+        s'applique, sans un appel à GitHub."""
+        def juge(cmd: str, projet: config.Projet):
+            c, = commandes.analyser(cmd)
+            return hooks.fusion_automatique_par_l_api(projet, c)
+
+        armer = "gh api -X PUT repos/Proprio/Depot/pulls/7/ccr/auto_merge -f merge_method=merge"
+        with self.github(pr7=self.tete) as demandes:
+            self.assertEqual(juge(armer, self.permise), "")
+            self.assertEqual(demandes, ["repos/Proprio/Depot/pulls/7"])
+            self.assertIsNone(juge(armer, self.defaut))
+            for cmd in (armer.replace("PUT", "POST"), armer.replace("PUT", "PATCH"), armer.replace("auto_merge", "autre"),
+                        armer.replace("/ccr", ""), "gh api repos/Proprio/Depot/pulls/7/ccr/auto_merge",
+                        "gh pr merge 7 --auto", f"{G} status"):
+                with self.subTest(cmd):
+                    self.assertIsNone(juge(cmd, self.permise))
+            self.assertEqual(demandes, ["repos/Proprio/Depot/pulls/7"])
+
+    def test_la_fusion_automatique_de_sa_pull_request_s_arme_et_se_desarme(self):
+        route = "repos/Proprio/Depot/pulls/7/ccr/auto_merge"
+        with self.github(pr7=self.tete.upper()):
+            for cmd in (f"gh api -X PUT {route}", f"gh api -X PUT {route} -f merge_method=squash",
+                        f"gh api --method=PUT /{route.lower()} --raw-field=merge_method=rebase -q .enabled",
+                        f"gh api -X DELETE {route}"):
+                with self.subTest(cmd):
+                    self.assertEqual(self.raison(cmd, self.permise), "")
+                    self.assertIn("commande irréversible ou externe", self.raison(cmd, self.defaut))
+
+    def test_la_fusion_automatique_refusee_dit_la_condition_qui_manque(self):
+        armer = "gh api -X PUT repos/Proprio/Depot/pulls/7/ccr/auto_merge"
+        with self.github(pr7=self.tete, pr8="b" * 40):
+            for cmd, condition in (
+                    (armer.replace("/7/", "/8/"), "la tête de la pull request (bbbbbbbbbbbb)"),
+                    (armer.replace("/7/", "/9/"), "GitHub n'a pas donné le commit de tête"),
+                    (armer.replace("Proprio", "Autre"), "ceux de l'origine du clone"),
+                    (armer.replace("Proprio/Depot", "{owner}/{repo}"), "ceux de l'origine du clone"),
+                    (armer.replace("PUT", "DELETE").replace("Proprio", "Autre"), "ceux de l'origine du clone"),
+                    (f"{armer} -f merge_method=force", "le seul champ `merge_method`"),
+                    (f"{armer} -f merge_method=merge -f sha={self.tete}", "le seul champ `merge_method`"),
+                    (f"{armer} --input corps.json", "le seul champ `merge_method`")):
+                with self.subTest(cmd):
+                    raison = self.raison(cmd, self.permise)
+                    self.assertIn("fusion automatique par `gh api` refusée", raison)
+                    self.assertIn(condition, raison)
+
+    def test_la_fusion_automatique_d_une_tete_pas_poussee_est_refusee_et_se_desarme_encore(self):
+        """L'agent qui a commité depuis l'armement doit pouvoir désarmer
+        avant de pousser."""
+        (self.racine / "calc.py").write_text("x = 3\n")
+        self.git("commit", "-qam", "pas encore poussé", "--no-verify")
+        try:
+            armer = "gh api -X PUT repos/Proprio/Depot/pulls/7/ccr/auto_merge"
+            with self.github(pr7=self.tete) as demandes:
+                self.assertIn("que ce clone a poussés", self.raison(armer, self.permise))
+                self.assertEqual(self.raison(armer.replace("PUT", "DELETE"), self.permise), "")
+                self.assertEqual(demandes, [])
+        finally:
+            self.git("reset", "-q", "--keep", self.tete)
 
     def test_correction_par_l_api_ne_juge_que_le_patch_d_une_pull_request(self):
         """`""` : elle passe ; une raison : elle est refusée ; `None` : ce

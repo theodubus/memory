@@ -384,6 +384,17 @@ class TestReponseAvantLeLot(unittest.TestCase):
                          racine)
         self.assertIsNone(outils.parent_de_l_ajout(self.racine, "HEAD", "calc.py"))
         self.assertIsNone(outils.parent_de_l_ajout(self.racine, "HEAD", "absent.py"))
+        # Le commit lui-même, avec le nom d'alors, même du fichier disparu.
+        ajoute = self.sha("HEAD^")
+        self.assertEqual(outils.premier_parent(self.racine, ajoute), racine)
+        self.assertIsNone(outils.premier_parent(self.racine, racine))
+        self.assertEqual(outils.ajout(self.racine, "HEAD", "memory/requests/D-0001-le-facteur.md"),
+                         (ajoute, "memory/requests/D-0001-facteur.md"))
+        git(self.racine, "rm", "-q", "memory/requests/D-0001-le-facteur.md")
+        self.commit("La demande partie")
+        self.assertEqual(outils.ajout(self.racine, "HEAD", "memory/requests/D-0001-le-facteur.md"),
+                         (ajoute, "memory/requests/D-0001-facteur.md"))
+        self.assertIsNone(outils.ajout(self.racine, "HEAD", "absent.py"))
 
     def test_une_cle_intacte_se_compare_par_sa_valeur_citable(self):
         """`valeurs_citables` nomme les clés comme le cliquet ; `cle_intacte`
