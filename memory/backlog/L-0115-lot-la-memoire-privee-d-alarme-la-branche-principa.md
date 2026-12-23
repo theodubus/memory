@@ -8,3 +8,9 @@ publié : l'agent pousse seul la branche principale du dépôt privé (D-0358), 
 commande convertit la mémoire qui existe (D-0359). Les deux touchent la mémoire privée
 (`engine/socle/private.py`) et son skill : une seule relecture les juge. Le lot se
 publie dès qu'il est prêt (D-0353).
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : e68ecdcb..966cf085
