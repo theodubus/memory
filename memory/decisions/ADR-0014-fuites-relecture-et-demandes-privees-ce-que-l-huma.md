@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0014 — Fuites, relecture et demandes privées : ce que l'humain a tranché
 
-> statut : acceptée · date : 2026-10-10 · source : J-2026-10-10-AA@d477e3ac · lu : decisions@b083d84f
+> statut : remplacée · date : 2026-10-10 · source : J-2026-10-10-AA@d477e3ac · lu : decisions@b083d84f · remplacée-par : ADR-0178
 
 ## Contexte
 

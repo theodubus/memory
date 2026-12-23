@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0173 — La conversion rend privée toute la mémoire d'un coup, un P devant chaque numéro ; les contrôles relisent la base telle qu'elle la rend
 
-> statut : acceptée · date : 2026-12-23 · source : B-0514@28bb467c, D-0359@e33b3844, ADR-0169@b8261fa5, B-0515@ad0104f0 · lu : decisions@33b82922
+> statut : remplacée · date : 2026-12-23 · source : B-0514@28bb467c, D-0359@e33b3844, ADR-0169@b8261fa5, B-0515@ad0104f0 · lu : decisions@33b82922 · remplacée-par : ADR-0178
 
 ## Contexte
 

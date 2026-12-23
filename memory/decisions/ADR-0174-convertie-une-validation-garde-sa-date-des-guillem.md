@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0174 — Convertie, une validation garde sa date ; des guillemets gardent leurs identifiants ; `gh` publie d'où qu'il parte
 
-> statut : acceptée · date : 2026-12-23 · source : J-2026-12-23-I@899f6f0b, D-0189@95adb0f5, ADR-0172@595a633a, ADR-0173@2117918e, ADR-0098@3081a5ed · lu : decisions@a3f13e3b
+> statut : remplacée · date : 2026-12-23 · source : J-2026-12-23-I@899f6f0b, D-0189@95adb0f5, ADR-0172@595a633a, ADR-0173@2117918e, ADR-0098@3081a5ed · lu : decisions@a3f13e3b · remplacée-par : ADR-0178
 
 ## Contexte
 

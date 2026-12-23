@@ -48,6 +48,11 @@ seul, comme avant. La règle ne change donc pas : l'agent fusionne, en son absen
 fusion que Claude Code refuse lui revient, et l'agent ne la tente pas autrement. L'autoriser d'avance dans
 son environnement cloud (`autoMode.allow`) reste possible : seul lui peut l'écrire.
 
+**L'issue, le même jour** (J-2026-12-23-AK) : armée après la parole de Théo, la 206 s'est fusionnée seule.
+Vu deux fois, sur la 203 puis la 206 : Claude Code refuse dans une session où Théo n'a rien écrit, et
+laisse passer la même demande après un message de lui. Un lot qui attend déjà sa réponse se fusionne donc
+ensuite sans geste de sa part ; un lot qui n'attend rien de lui se heurte encore au refus.
+
 ## Modèle de menace
 
 La porte est celle d'ADR-0126, étendue à la fusion automatique (ADR-0177), sous une politique qui

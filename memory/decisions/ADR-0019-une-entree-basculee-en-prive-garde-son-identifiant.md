@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0019 — Une entrée basculée en privé garde son identifiant en public
 
-> statut : acceptée · date : 2026-10-11 · source : J-2026-10-11-O@9cd059f6 · lu : decisions@6d1e0f62
+> statut : remplacée · date : 2026-10-11 · source : J-2026-10-11-O@9cd059f6 · lu : decisions@6d1e0f62 · remplacée-par : ADR-0178
 
 ## Contexte
 
