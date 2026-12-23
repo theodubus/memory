@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0177 — La fusion automatique de GitHub, armée par l'agent sous les conditions de la fusion directe, la tête de la pull request lue par le hook
 
-> statut : acceptée · date : 2026-12-23 · validation : D-0367@01df7fb4 · source : T-0377@3af7c788, B-0516@25ce45a6, D-0363@f883188e, ADR-0126@5547db05, ADR-0098@3081a5ed · lu : decisions@cf96c57f
+> statut : acceptée · date : 2026-12-23 · validation : D-0367@01df7fb4 · source : T-0377@3af7c788, B-0516@25ce45a6, D-0363@f883188e, ADR-0126@5547db05, ADR-0098@3081a5ed, ADR-0124@2dc00192 · lu : decisions@cf96c57f
 
 ## Contexte
 
@@ -16,7 +16,7 @@ effet aucun commit de tête.
 
 ## Décision
 
-ADR-0126@5547db05 est amendée sur ce seul point. Sous une politique qui permet la fusion :
+ADR-0126@5547db05 est amendée sur la fusion automatique. Sous une politique qui permet la fusion :
 
 1. **Armer** (`gh api -X PUT` sur cette route) passe quand le dépôt est celui de l'origine, en toutes
    lettres ; quand le seul champ donné, s'il y en a un, est `merge_method` ; et quand la tête de la
@@ -26,6 +26,12 @@ ADR-0126@5547db05 est amendée sur ce seul point. Sous une politique qui permet 
    déjà un commit de plus doit pouvoir désarmer avant de le pousser, et désarmer ne fusionne rien.
 3. `gh pr merge --auto`, l'outil `mcp__github__enable_pr_auto_merge` et toute autre écriture par
    l'API restent refusés comme avant. La fusion directe reste.
+4. **Dans ce dépôt, pendant l'essai**, ADR-0124@2dc00192 est amendée : une fusion armée n'attend pas
+   le travail sous Python 3.11, que l'ensemble de règles de `main` n'exige pas, et que GitHub ne
+   connaît donc pas. Son verdict se lit après la fusion, comme celui sous 3.14, et un échec devient un
+   correctif ; connu avant la fusion, il fait désarmer. Une fusion qui publie une version reste
+   directe, le travail sous 3.11 attendu. Exiger ce travail dans les règles de `main` lèverait
+   l'exception : un réglage de Théo, à lui proposer si l'essai marche.
 
 Le modèle de menace est dans B-0516, sa section de ce nom.
 

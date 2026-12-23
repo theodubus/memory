@@ -94,13 +94,13 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   poussé, rien n'attendant Théo, l'agent l'arme pendant que « Socle » tourne
   encore, par une commande à part : `gh api -X PUT
   repos/theodubus/memory/pulls/<n>/ccr/auto_merge -f merge_method=merge`.
-  GitHub n'attend que « Socle » : le travail sous 3.11 se lit avant d'armer
-  s'il est fini, sinon après la fusion. Avant un autre push, ou si une
-  demande se pose, il désarme : `-X DELETE`, même chemin. Refusée, la fusion
-  directe reste, et le journal cite le refus.
-- Avant la fusion comme après, l'attente laisse de côté le travail
-  « Socle sous Python 3.14 » de `python-versions.yml`, le plus lent
-  (C-0033, ADR-0124) : de ce workflow, elle attend le travail sous 3.11
+  GitHub n'attend pas le travail sous 3.11 : il se lit après, et publier une
+  version garde la fusion directe. Avant un autre push, sur une demande posée
+  ou un échec sous 3.11, il désarme : `-X DELETE`, même chemin. Refusée, la
+  fusion directe reste, et le journal cite le refus.
+- Avant la fusion directe comme après, l'attente laisse de côté le travail
+  « Socle sous Python 3.14 » de `python-versions.yml` (C-0033,
+  ADR-0124) : de ce workflow, elle attend le travail sous 3.11
   (`gh run view <id> --json jobs`). Un échec déjà connu sous 3.14 arrête
   la fusion. Son verdict se lit à l'annonce du lot suivant, sur le commit
   de fusion ; encore en cours, il se relit avant la fusion suivante. Un

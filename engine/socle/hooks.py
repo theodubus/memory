@@ -2260,7 +2260,7 @@ def _depot_de_l_origine(racine: Path) -> tuple[str, str] | None:
     return _proprietaire_et_depot(outils.git(racine, "remote", "get-url", "origin", check=False).strip())
 
 
-def _autre_depot(racine: Path, chemin: re.Match) -> str:
+def _depot_etranger(racine: Path, chemin: re.Match) -> str:
     """La condition qui manque quand le dépôt du chemin d'une commande
     `gh api` n'est pas celui de l'origine du clone ; `""` s'il l'est."""
     if (chemin.group(1).lower(), chemin.group(2).lower()) == _depot_de_l_origine(racine):
@@ -2283,7 +2283,7 @@ def correction_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | 
     chemin = PULL_API.fullmatch(args[0])
     if not chemin:
         return None
-    if autre := _autre_depot(projet.racine, chemin):
+    if autre := _depot_etranger(projet.racine, chemin):
         return autre
     if entree or not champs or any("=" not in x or x.split("=", 1)[0] not in CHAMPS_CORRIGES for x in champs):
         return trad("les seuls champs `title` et `body`, chacun par `-f` ou `-F` (`-F body=@<fichier>` pour un texte "
@@ -2305,7 +2305,7 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if not chemin or not fusion_permise(projet):
         return None
     racine = projet.racine
-    if autre := _autre_depot(racine, chemin):
+    if autre := _depot_etranger(racine, chemin):
         return autre
     shas = [ch.split("=", 1)[1] for ch in champs if ch.split("=", 1)[0] == "sha" and "=" in ch]
     if entree or len(shas) != 1:
@@ -2337,7 +2337,7 @@ def fusion_automatique_par_l_api(projet: config.Projet, c: commandes.Commande) -
     if not chemin or not fusion_permise(projet):
         return None
     racine = projet.racine
-    if autre := _autre_depot(racine, chemin):
+    if autre := _depot_etranger(racine, chemin):
         return autre
     if methode == "DELETE":
         return ""
