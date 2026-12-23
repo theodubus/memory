@@ -21,6 +21,21 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-m — A fix is judged before it leaves, and an approved request always admits it
+
+A fix delivers a test that fails on the commit before, which only the CI checked. Refused there, it
+was already pushed, with no way out: one more commit changes nothing, redoing it takes a forced
+push, and an approved request admitted it in two cases only. JustCook had to publish its branch
+again, with the human's agreement, to get out of it.
+
+The hook before the push now replays the tests of the fixes about to leave, three minutes at most,
+and refuses the one the CI would refuse, while the commit can still be redone. Each commit is
+judged only once: pushed again as it is, it leaves, and the CI decides. Once pushed, a request that
+the human approves and that names the commit admits it, whatever the fault. The refusal says which
+of the two ways out applies. A pull request already blocked by `tests.regression` is freed that way.
+
+To do: nothing.
+
 ## 2026-12-23-l — A cloud session that opens is named with the agent's first action
 
 The name of a session (status, time, repository, subject) was only set if the agent loaded the

@@ -23,6 +23,21 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-m — Un correctif se juge avant de partir, et une demande validée l'admet toujours
+
+Un correctif livre un test qui échoue sur le commit d'avant, ce que seule la CI vérifiait. Refusé
+là, il était déjà poussé, et sans issue : un commit de plus n'y change rien, le refaire demande un
+push forcé, et une demande validée ne l'admettait que dans deux cas. JustCook a dû republier sa
+branche, avec l'accord de l'humain, pour en sortir.
+
+Le hook avant envoi rejoue maintenant les tests des correctifs qui partent, trois minutes au plus,
+et refuse celui que la CI refuserait, quand le commit se refait encore. Chaque commit n'est jugé
+qu'une fois : repoussé tel quel, il part, et la CI tranche. Une fois poussé, une demande que
+l'humain valide et qui nomme le commit l'admet, quelle que soit la faute. Le refus dit laquelle
+des deux issues vaut. Une pull request déjà bloquée par `tests.regression` se débloque ainsi.
+
+À faire : rien.
+
 ## 2026-12-23-l — Une session cloud qui s'ouvre se nomme avec la première action de l'agent
 
 Le nom d'une session (statut, heure, dépôt, sujet) ne se posait que si l'agent chargeait le skill

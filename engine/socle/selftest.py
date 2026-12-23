@@ -767,6 +767,19 @@ def _pousser_la_reponse(a: "Atelier", c: Path, avec_le_test: bool, cle: bool = F
     return r.returncode, r.stdout + r.stderr
 
 
+def _correctif_qui_ne_se_charge_pas(a: "Atelier", c: Path) -> str:
+    """Un correctif de `double`, commité, dont le test emploie aussi une
+    fonction qu'il ajoute : sur le commit d'avant, il ne se charge pas."""
+    remplacer(c, "calc.py", "return FACTEUR * x", "return FACTEUR * int(x)")
+    ajouter(c, "calc.py", "\n\ndef triple(x):\n    return 3 * x\n")
+    remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nentière")
+    (c / "tests/test_regression.py").write_text(TEST_REGRESSION.replace("from calc import double",
+                                                                        "from calc import double, triple"))
+    maj_memoire(c, "Correctif de `double` sur les chaînes.")
+    a.commit(c, "fix: double accepte une chaîne")
+    return a.git(c, "rev-parse", "HEAD").strip()
+
+
 def _changer_sous_une_validation_fusionnee(a: "Atelier", c: Path, tache: str | None, avec_le_test: bool = False,
                                            bouge: bool = False) -> str:
     """La demande qui nomme `test_double`, poussée, sa réponse `valider`,
@@ -1597,6 +1610,13 @@ def _cas() -> list[Cas]:
                                                                              "from calc import double, triple"))
         maj_memoire(c, "Correctif de `double` sur les chaînes.")
         return etage_ci(a, c, "fix: double accepte une chaîne")
+
+    @defaut("correctif-pousse-sans-preuve", "correctif dont le test ne se charge pas sur le parent, sur le point de "
+            "partir", "git", "tests.regression")
+    def _(a, c):
+        # B-0521 : vu en CI seulement, il était déjà poussé, et sans issue.
+        _correctif_qui_ne_se_charge_pas(a, c)
+        return etage_push(a, c)
 
     @defaut("correctif-de-la-doc-et-d-un-autre-fichier", "correctif de la documentation qui touche aussi un "
             "fichier qu'aucun adaptateur ne juge, sans test", "ci", "tests.regression")
@@ -3501,6 +3521,31 @@ def _temoins() -> list[tuple[str, Callable]]:
         (c / "tests/test_regression.py").write_text(TEST_REGRESSION)
         maj_memoire(c, "Correctif de `double` sur les chaînes, avec son test.")
         return etage_ci(a, c, "fix: double accepte une chaîne")
+
+    @temoin("un correctif que son test prouve part au premier push")
+    def _(a, c):
+        remplacer(c, "calc.py", "return FACTEUR * x", "return FACTEUR * int(x)")
+        remplacer(c, "docs/calc.md", "la\nconstante", "la constante\nentière")
+        (c / "tests/test_regression.py").write_text(TEST_REGRESSION)
+        maj_memoire(c, "Correctif de `double` sur les chaînes, avec son test.")
+        a.commit(c, "fix: double accepte une chaîne")
+        return etage_push(a, c)
+
+    @temoin("un correctif refusé avant l'envoi part au second push, et la CI l'admet sur une demande validée qui le "
+            "nomme")
+    def _(a, c):
+        sha = _correctif_qui_ne_se_charge_pas(a, c)
+        if not etage_push(a, c):
+            return "le premier push devait être refusé"
+        sortie = etage_push(a, c)
+        if sortie:
+            return sortie
+        demande = demande_bonne(a, c).replace(
+            "- B-0001@", f"- {sha[:10]} — le correctif de double, dont un test emploie une fonction neuve.\n- B-0001@", 1)
+        (c / "memory/requests/D-0001-refactor.md").write_text(demande)
+        pousser(a, c)
+        r = a.socle(c, "answer", "D-0001", "valider", "--by", "Théo")
+        return r.stdout + r.stderr if r.returncode else etage_ci(a, c, "D-0001 validée")
 
     @temoin("un correctif de la seule documentation, avec la mémoire, passe la CI sans test")
     def _(a, c):
