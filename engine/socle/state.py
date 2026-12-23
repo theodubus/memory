@@ -577,7 +577,7 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
         ajouter(INFO, _blocs(contexte.bilan_adoption(projet)))
     except Exception as e:
         ajouter(INFO, [[trad("adoption : illisible ({erreur})", erreur=erreur_(e))]])
-    ajouter(INFO, [[prive.ligne_etat(projet)]])
+    ajouter(INFO, [prive.ligne_etat(projet).splitlines()])
     blocs.extend(backlog)
     ajouter(INFO, [[trad("vérifier : `python3 .socle/socle verify --fast` (tout : sans `--fast`)")]])
     if not contenus:

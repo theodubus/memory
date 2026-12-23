@@ -53,6 +53,11 @@ vont dans le texte des réveils.
 
 ## La revue
 
+Avant elle, un contrôle ou un refus nouveau s'essaie, par un test, sur un
+projet dont la branche porte déjà ce qu'il refuse, poussé, pas encore
+fusionné : l'agent doit pouvoir en repartir, ce que la CI ne voit pas (D-0356,
+B-0501).
+
 Une revue adversariale quand le lot la justifie (`socle-review`,
 « Quand ») ; sinon, l'orchestrateur relit lui-même son diff, et le récap
 le dit. Le dossier du lot se produit sur la branche d'intégration, jamais dans le
@@ -98,8 +103,9 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   de fusion ; encore en cours, il se relit avant la fusion suivante. Un
   échec devient un correctif, que le lot annoncé prend.
 - Publier une version se décide à la clôture du lot (ADR-0164) : tout de
-  suite pour un défaut qui arrête un projet, sinon quand ce qui attend sous
-  « À venir » sert à un projet. Dans la pull request : le numéro de
+  suite pour un défaut qui arrête un projet. Sinon, après la 0.3.2, une fois
+  traités les retours connus des projets, et quand deux projets au moins ont
+  mené un lot sur la version d'avant (D-0353). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
   remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
   dernier chiffre monte pour des corrections qui ne demandent rien ; le
@@ -159,7 +165,6 @@ sous `docs/fabrication/`. À l'intégration d'une passation, après
 l'application de ses correctifs (`git am`), la branche de passation se
 fusionne dans la branche de travail (`git merge --no-edit`), puis son
 dossier se retire : l'état la donne alors à supprimer après la fusion de
-la pull request (B-0293). Ici, le mode est le prompt à copier (D-0173) :
-la passation écrite, commitée et poussée (skill `socle-handoff`), le
-récap dit à Théo d'écrire « reprends » dans une session neuve, où le lot
-se mène selon ce skill (D-0190).
+la pull request (B-0293). Ici, l'agent programme lui-même la session
+suivante, le mode par défaut du skill `socle-handoff` (C-0042@50b4127c) : le lot s'y
+mène selon ce skill (D-0190).

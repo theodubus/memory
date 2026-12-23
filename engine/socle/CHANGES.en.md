@@ -19,7 +19,73 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.3.2 — 2026-12-23
+
+## 2026-12-23-c — A new session finds the project's private memory again, or says how
+
+In companion mode, a new container only had the public repository: the state said
+the private memory was unavailable, with neither address nor command, and that
+nothing was up to the human. The start of a session now clones the private
+repository at the commit of the lock, at the address the human gave; otherwise the
+state says the command, and what is up to the human. `socle private recover` does
+the same on request. Resuming a handoff moves the private memory to the lock of its
+branch, with `socle private extract`, which fetches a commit the clone does not have
+yet.
+
+The address comes from `[private] repo` of the policy, which makes this name public,
+otherwise from the variable `SOCLE_PRIVE_DEPOT` of the sessions' environment.
+
+To do: nothing; without an address, the state itself asks the human for it, in a
+clone that lacks the private repository.
+
+## 2026-12-23-b — A public push waits until the private commit of its lock is on the remote private repository
+
+In companion mode, nothing required pushing the private repository: the public push
+went through, the CI failed, and a recycled container took the memory away. The
+pre-push hook now refuses, and gives the command that pushes the private commit, on
+a branch named like that of the public repository; `socle private lock` gives it
+too, and refuses to move the lock back. A branch already pushed with a lost lock gets
+out of it: the refusal says how.
+
+To do: nothing; push the private repository before the public one, as the skill
+`socle-private-memory` says.
+
+## 2026-12-23-a — The private memory is judged against its own base, and a private approval counts only once
+
+With a private memory, the engine only read it in its present state. A private
+approval already merged covered a loosened guardrail again, without asking the
+human anything; the pre-push hook refused a protected file that the human had
+approved in private; a private citation already committed was refused as soon as
+the cited entry changed; and the index of an all-private backlog always had the
+same fingerprint. At a commit of the public repository, the private memory is now
+that of the commit its lock points to, or what the filter decrypts. A private
+approval covers what the same one would cover in public, no more and no less, and
+a private answer can no longer be changed.
+
+To do: nothing; with a private memory, an index fingerprint cited on a branch not
+merged yet may be refused once, and the refusal says how to read it again.
+
+## 2026-12-22-s — A more recent push cancels the CI runs of the previous one
+
+Pushes close together piled up their runs of the socle's workflow, and the merge
+waited for all of them to end. A more recent push now cancels those of the
+previous one, on the same branch or the same pull request. A cancelled run is
+not a failure: only that of the last commit counts. On the default branch, none
+is cancelled.
+
+To do: nothing; the workflow is a protected file, which the request of the
+update already cites.
+
+## 2026-12-22-r — A project's CI no longer runs the socle's self-test on every push
+
+The CI ran the socle's self-test again on every push, for the branch and for the
+pull request, four minutes each time, although its verdict does not depend on
+the project. `socle ci` now runs it only if the engine, its lock or the socle's
+workflow changed since the base, and on the default branch; otherwise, it says
+so in one line. An update of the socle therefore runs it before its merge. The
+job keeps its name, which the branch protection requires.
+
+To do: nothing.
 
 ## 2026-12-22-q — Resuming no longer asks to delete branches when the policy turns that off
 

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0356-ajouter-aux-regles-de-l-atelier-la-seconde-verific.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Ok pour ajouter la seconde vérification aux règles de l'atelier"
+empreinte = "sha256:aef9d8ed63256b75b32666dfb730a1ccdb2e00780d7d2583089128e69fb06258"

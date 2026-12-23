@@ -21,7 +21,72 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.3.2 — 2026-12-23
+
+## 2026-12-23-c — Une session neuve retrouve la mémoire privée du projet, ou dit comment
+
+En mode compagnon, un conteneur neuf n'avait que le dépôt public : l'état disait
+la mémoire privée indisponible, sans adresse ni commande, et que rien ne revenait
+à l'humain. Le démarrage d'une session clone maintenant le dépôt privé au commit
+du verrou, à l'adresse que l'humain a donnée ; sinon l'état dit la commande, et ce
+qui revient à l'humain. `socle private recover` fait de même à la demande. La
+reprise d'une passation met la mémoire privée au verrou de sa branche, par `socle
+private extract`, qui va chercher un commit que le clone n'a pas encore.
+
+L'adresse vient de `[private] repo` de la politique, qui rend ce nom public, sinon de
+la variable `SOCLE_PRIVE_DEPOT` de l'environnement des sessions.
+
+À faire : rien ; sans adresse, l'état la demande lui-même à l'humain, dans un clone à
+qui le dépôt privé manque.
+
+## 2026-12-23-b — Un push public attend que le commit privé de son verrou soit sur le dépôt privé distant
+
+En mode compagnon, rien n'exigeait de pousser le dépôt privé : le push public
+passait, la CI échouait, et un conteneur recyclé emportait la mémoire. Le hook avant
+push refuse maintenant, et donne la commande qui pousse le commit privé, sur une
+branche du nom de celle du dépôt public ; `socle private lock` la donne aussi, et
+refuse de faire reculer le verrou. Une branche déjà poussée avec un verrou perdu en
+repart : le refus dit comment.
+
+À faire : rien ; pousser le dépôt privé avant le public, comme le dit le skill
+`socle-private-memory`.
+
+## 2026-12-23-a — La mémoire privée se juge contre sa propre base, et une validation privée ne vaut qu'une fois
+
+Avec une mémoire privée, le moteur ne la lisait qu'à son état présent. Une
+validation privée déjà fusionnée couvrait de nouveau un garde-fou assoupli, sans
+rien demander à l'humain ; le hook avant push refusait un fichier protégé que
+l'humain avait validé en privé ; une citation privée déjà commitée était refusée
+dès que l'entrée citée changeait ; et l'index d'un backlog tout privé avait
+toujours la même empreinte. À un commit du dépôt public, la mémoire privée est
+maintenant celle du commit que son verrou désigne, ou ce que le filtre déchiffre.
+Une validation privée couvre ce que couvrirait la même en public, ni plus ni
+moins, et une réponse privée ne se modifie plus.
+
+À faire : rien ; avec une mémoire privée, une empreinte d'index citée sur une branche
+pas encore fusionnée peut être refusée une fois, et le refus dit comment la relire.
+
+## 2026-12-22-s — Un push plus récent annule les exécutions de la CI du précédent
+
+Des push rapprochés empilaient leurs exécutions du workflow du socle, et la
+fusion attendait la fin de toutes. Un push plus récent annule maintenant celles
+du précédent, sur la même branche ou la même pull request. Une exécution annulée
+n'est pas un échec : seule compte celle du dernier commit. Sur la branche par
+défaut, aucune n'est annulée.
+
+À faire : rien ; le workflow est un fichier protégé, que la demande de la mise à
+jour cite déjà.
+
+## 2026-12-22-r — La CI d'un projet ne joue plus l'auto-test du socle à chaque push
+
+La CI rejouait l'auto-test du socle à chaque push, pour la branche et pour la
+pull request, quatre minutes à chaque fois, alors que son verdict ne dépend pas
+du projet. `socle ci` ne le joue plus que si le moteur, son verrou ou le
+workflow du socle a changé depuis la base, et sur la branche par défaut ; sinon,
+il le dit en une ligne. Une mise à jour du socle le rejoue donc avant sa fusion.
+Le travail garde son nom, que la protection de la branche exige.
+
+À faire : rien.
 
 ## 2026-12-22-q — La reprise ne demande plus de supprimer les branches quand la politique le coupe
 

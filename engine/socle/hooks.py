@@ -170,10 +170,12 @@ def session_start(projet: config.Projet, entree: dict) -> int:
     # Ses lignes entrent dans l'état, en tête avec les autres lignes d'action :
     # toute la sortie du hook tient sous la borne du démarrage (ADR-0071).
     # Gardées, `socle state --short` les redit, où la ligne de coupe renvoie.
-    # L'historique, puis les outils, sous un seul délai : les outils ont ce
-    # que l'historique leur laisse (ADR-0105).
+    # L'historique, la mémoire privée, puis les outils, sous un seul délai :
+    # les outils ont ce que les autres leur laissent (ADR-0105).
     fin = time.monotonic() + DELAI_DEMARRAGE
-    supplement = completer_historique(projet.racine, fin) + installer_outils(projet, fin)
+    supplement = completer_historique(projet.racine, fin)
+    supplement += prive.recuperer_au_demarrage(projet, min(prive.DELAI_DU_CLONE, fin - time.monotonic()))
+    supplement += installer_outils(projet, fin)
     if not git_ok and (projet.racine / config.GIT_HOOKS).is_dir():
         supplement.append(trad("\n!! hooks git non branchés : `git config core.hooksPath .socle/git-hooks`"))
     etat.retenir_demarrage(projet, supplement)
@@ -189,7 +191,8 @@ SESSION_CLOUD = "CLAUDE_CODE_REMOTE"
 # 300 secondes) en laissant à l'état ses trente secondes (ADR-0105).
 DELAI_DEMARRAGE = 270
 # L'historique en prend au plus cette part, son arrêt en plus ; les outils
-# ont le reste, au moins 140 secondes.
+# ont le reste, au moins 140 secondes, moins le clone de la mémoire privée
+# quand il manque (`private.DELAI_DU_CLONE`).
 DELAI_HISTORIQUE = 120
 # Après un échec dans le même conteneur, l'historique ne se retente que sous
 # ce délai, son arrêt en plus : un fetch qui pend ne repaie pas ses 120
@@ -438,21 +441,23 @@ def references_refusees(projet: config.Projet, rel: str, avant: str | None,
     # donne pas la bonne empreinte : elle s'obtient en relisant.
     base = outils.base_de_travail(projet.racine)
     commits = outils.git(projet.racine, "rev-list", "--reverse", f"{base}..HEAD", check=False).split() if base else []
-    plage = lp.Plage(projet.racine, memoire.Memoire.charger(projet.racine, base) if base else None, mem, commits)
+    mem_base, privee_lue = prive.memoire_entiere(projet, base) if base else (None, True)
+    plage = lp.Plage(projet.racine, mem_base, mem, commits, privee_lue)
     # Un ancien numéro (ADR-0083) se résout : son empreinte se juge contre
     # l'entrée qui le porte désormais.
     anciens = mem.anciens()
     for ident, h, ligne in memoire.citations(apres):
         soi = lp.entree_englobante(mem, rel, ligne)
         if (ident in defs or ident in anciens) and not lp.deja_citee(soi, f"{ident}@{h}", mem_avant, avant or "") \
-                and not lp.entree_lue(plage, rel, soi, ident, h):
+                and not lp.entree_lue(plage, rel, soi, ident, h) \
+                and (plage.privee_lue or not memoire.est_prive(rel)):
             fautes.append(trad("`{ident}@{h}` (ligne {ligne}) n'est pas l'empreinte de la version actuelle de "
                                "{ident} : la relire, `python3 .socle/socle show {ident}`",
                                ident=ident, h=h, ligne=ligne))
     for index, h, ligne in memoire.citations_index(apres):
         soi = lp.entree_englobante(mem, rel, ligne)
         if not lp.deja_citee(soi, f"{index}@{h}", mem_avant, avant or "") \
-                and not lp.index_lu(plage, rel, soi, index, h):
+                and not lp.index_lu(plage, rel, soi, index, h) and plage.privee_lue:
             fautes.append(trad("`{index}@{h}` (ligne {ligne}) n'est l'empreinte d'aucune version récente de "
                                "l'index : le relire, `python3 .socle/socle show --index {index}`",
                                index=index, h=h, ligne=ligne))
@@ -4248,6 +4253,14 @@ def git_pre_push(projet: config.Projet) -> int:
         tracer_refus(projet.racine, "git-pre-push", "relecture")
         print(trad("socle — push refusé : {refus}", refus=refus), file=sys.stderr)
         return 1
+    refus, non_verifie = prive.verrou_non_pousse(projet, lignes)
+    if refus:
+        tracer_refus(projet.racine, "git-pre-push", "prive.verrou")
+        print(trad("socle — push refusé : {refus}", refus=refus), file=sys.stderr)
+        return 1
+    if non_verifie:
+        print(trad("socle — avertissement ({controle}) : {constat}", controle="prive.verrou", constat=non_verifie),
+              file=sys.stderr)
     base = outils.base_de_travail(projet.racine)
     # On juge ce qui part : le dernier commit, et non l'arbre, dont un
     # changement non commité ne part pas. Une mise à jour en session cloud y
