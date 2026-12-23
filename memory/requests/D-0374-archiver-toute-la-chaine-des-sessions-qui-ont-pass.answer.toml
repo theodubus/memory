@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0374-archiver-toute-la-chaine-des-sessions-qui-ont-pass.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "ok je retiens l'archivage de toute la chaîne"
+empreinte = "sha256:26948cbc7f088f999a355e4bbfc691d32667bbcfb109ab7ddf1cb810503b36aa"

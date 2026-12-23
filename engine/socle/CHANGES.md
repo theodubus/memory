@@ -35,8 +35,9 @@ maintenant une branche qui existe.
 
 Deux défauts de la passation, vus par un humain. La session qui avait écrit la passation restait dans sa liste quand la
 plateforme lui prêtait à tort du travail non poussé, ou quand elle attendait encore une CI ou un rappel : la suivante
-reprend maintenant cette attente et l'archive. Seuls la retiennent un tour ou un calcul qui y tourne encore, le temps
-qu'il finisse, et une tâche récurrente que l'humain lui a donnée.
+reprend maintenant cette attente et l'archive, elle et toutes celles d'avant qui ont passé la main. Seuls les retiennent un
+tour ou un calcul qui y tourne encore, le temps qu'il finisse, une tâche récurrente que l'humain leur a donnée, ou un travail
+qu'il leur a demandé depuis.
 
 Et une demande de reprendre pouvait être refusée comme si une autre session avait travaillé : il suffisait que la session
 d'avant ait commité entre l'écriture de sa passation et son commit, sa branche une fois fusionnée et supprimée.

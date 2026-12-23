@@ -6,8 +6,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 ## En cours
 
 Aucun lot. L-0120, la copie publique pour Alarme, et L-0122, les deux défauts de la passation, sont clos dans la
-pull request 210, qui publie la 0.3.3 à sa fusion (D-0373). La revue de cap 27 est tenue (J-2026-12-23-AZ) ; ses
-suggestions 1 et 3 attendent la réponse de Théo.
+pull request 210, qui publie la 0.3.3 à sa fusion (D-0373). La revue de cap 27 est tenue (J-2026-12-23-AZ), sa
+suggestion 3 retenue et faite dans la même pull request (D-0374, T-0389).
 
 ## Prochaines étapes
 

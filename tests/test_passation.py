@@ -1529,6 +1529,48 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
             self.assertIn("(`unpushed_work`)", textes["chaine"].split(limite)[0])
             self.assertNotIn("unpushed_work", textes["chaine-d-avant"].split(avant[2])[0])
 
+    def test_toute_session_qui_a_passe_la_main_s_archive_comme_la_derniere(self):
+        """T-0389 (D-0374, ADR-0185) : une session plus ancienne que la
+        dernière restait dans la liste de Théo, la plateforme lui prêtant à
+        tort du travail non poussé. Les trois étapes l'archivent ; celle que
+        rien n'a reprise garde ses conditions."""
+        commande = "`git log --name-status --format='%h %(trailers:key=Claude-Session,valueonly)' -- '*handoff.md'`"
+        for langue, attendus in (
+                ("fr", {"chaine": (f"ni pour aucune autre qui a passé la main, sa passation retirée par une autre session "
+                                   f"({commande})", "un travail qu'il lui a demandé depuis sa passation, pas encore poussé"),
+                        "chaine-d-avant": ("sauf celle qui a passé la main, archivée comme la première",),
+                        "renommer": ("Une session qui a passé la main s'archive sans regarder `unpushed_work`, comme le dit "
+                                     "l'étape de la chaîne.",)}),
+                ("en", {"chaine": (f"nor for any other that handed over, its handoff removed by another session "
+                                   f"({commande})", "work they asked of it since its handoff, not pushed yet"),
+                        "chaine-d-avant": ("except one that handed over, archived like the first",),
+                        "renommer": ("A session that handed over is archived without looking at `unpushed_work`, as the "
+                                     "step of the chain says.",)})):
+            textes = passation.textes_des_etapes(langue)
+            for cle, morceaux in attendus.items():
+                for morceau in morceaux:
+                    with self.subTest(langue=langue, cle=cle, morceau=morceau):
+                        self.assertIn(morceau, textes[cle])
+
+    def test_la_commande_de_l_etape_nomme_qui_a_ecrit_et_qui_a_retire_une_passation(self):
+        """La commande que donne l'étape, jouée telle quelle sur un dépôt."""
+        texte = passation.textes_des_etapes("fr")["chaine"]
+        commande = re.search(r"\(`(git log [^`]+)`\)", texte).group(1)
+        dossier = Path(tempfile.mkdtemp(prefix="socle-passe-main-"))
+        self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
+        git(dossier, "init", "-q", "-b", "main")
+        commiter(dossier, "le projet", {"app.py": "print('ok')\n"})
+        for geste, session in (("écrite", "session_01Avant"), ("retirée", "session_01Neuve")):
+            suite = f"\n\nClaude-Session: https://claude.ai/code/{session}"
+            if geste == "écrite":
+                commiter(dossier, "la passation" + suite, {"memory/handoff.md": PASSATION})
+            else:
+                (dossier / "memory/handoff.md").unlink()
+                commiter(dossier, "la passation retirée" + suite, {})
+        sortie = subprocess.run(commande, shell=True, cwd=dossier, capture_output=True, text=True).stdout
+        self.assertEqual(re.findall(r"session_\w+|^[AMD]\t.*$", sortie, re.M),
+                         ["session_01Neuve", "D\tmemory/handoff.md", "session_01Avant", "A\tmemory/handoff.md"])
+
     def test_le_texte_d_une_etape_change_dans_le_gabarit_les_tests_de_la_garde_passent_sans_changer(self):
         """B-0428 : le texte de chaque étape changé dans le gabarit, en
         français et en anglais, la garde imprime le texte changé, et ses

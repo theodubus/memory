@@ -33,8 +33,8 @@ To do: nothing.
 
 Two defects of the handoff, seen by a human. The session that had written the handoff stayed in their list when the
 platform wrongly credited it with unpushed work, or when it still waited for a CI or a reminder: the next one now takes
-over that wait and archives it. Only a turn or a computation still running there keeps it, until it finishes, and a
-recurring task the human gave it.
+over that wait and archives it, with all the earlier ones that handed over. Only a turn or a computation still running there
+keeps them, until it finishes, a recurring task the human gave them, or work they asked of them since.
 
 And a request to resume could be refused as if another session had worked: it was enough that the previous session had
 committed between writing its handoff and committing it, once its branch was merged and deleted.
