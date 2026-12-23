@@ -1,7 +1,9 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0517 — La CI ne lit la mémoire privée qu'avec une clé de déploiement, qui demande un ordinateur : un jeton de GitHub en second choix
 
-> statut : ouvert · origine : J-2026-12-23-K · lu : backlog@bb711f2b
+> statut : bloqué · origine : J-2026-12-23-K · lu : backlog@bb711f2b
+
+**Attend le premier usage de la mémoire privée par Alarme**, sur la réponse de Théo (D-0362).
 
 La CI du dépôt public lit le dépôt privé de la mémoire avec une clé de déploiement, rangée
 dans ses secrets : `ssh-keygen` la crée, ce qui demande un ordinateur. Théo veut garder

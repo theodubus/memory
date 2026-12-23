@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0361 — Essayer pour Alarme une mémoire privée hébergée hors de GitHub, et retenir la version 0.3.3 jusqu'à ce que l'essai parle
 
-> date : 2026-12-23
+> date : 2026-12-23 · retirée : Théo demande d'abord l'étude des voies
 
 ## Décision demandée
 

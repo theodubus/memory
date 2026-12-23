@@ -26,9 +26,19 @@ essais est sa demande ; que ce soit la cause n'est pas établi.
 cloud ne lit pas les règles `allow` du dépôt, faute de dossier de confiance ; celle
 d'ADR-0166@011a5b4e n'y a jamais joué. Le juge du mode automatique laisse passer une action
 que nomme un message de l'humain, ou qu'autorise `autoMode.allow` dans les réglages de
-l'utilisateur, jamais dans ceux du projet. Reste à choisir par Théo : cette autorisation,
-écrite par le script de son environnement cloud, à essayer ; ou l'état, qui dirait dès le
-début que la fusion peut lui revenir.
+l'utilisateur, jamais dans ceux du projet.
+
+**La voie proposée à Théo : la fusion automatique de GitHub** (J-2026-12-23-Y). La règle
+du juge, « Merge Without Review » (`claude auto-mode defaults`), refuse par défaut une fusion
+qu'aucun humain n'a approuvée. Elle excepte `gh pr merge --auto` sur un dépôt protégé, où
+GitHub attend lui-même les contrôles, mais son texte nomme les revues obligatoires, et ce
+dépôt n'exige que la CI : à essayer. L'agent l'armerait une fois le lot relu et rien en
+attente, sans rester là pour la CI ; une demande posée ensuite la désarme. En session cloud,
+la commande est `gh api -X PUT repos/<dépôt>/pulls/<n>/ccr/auto_merge`, que le hook refuse
+aujourd'hui ; ici, « Allow auto-merge » est à cocher dans les réglages du dépôt. Gratuite pour
+un dépôt public ; un dépôt privé demande GitHub Pro. À vérifier : que les workflows de `main`
+partent après une telle fusion, la distribution surtout. L'autorisation dans l'environnement
+cloud ne reste qu'en secours, pour les dépôts privés.
 
 ## Satisfait quand
 
