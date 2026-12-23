@@ -38,7 +38,7 @@ joignable d'ici. **Mesuré** : relevé dans ce dépôt.
 | E12 | Un travail qui attend une machine éteinte échoue au bout de 24 heures | extrait, [limites](https://docs.github.com/en/actions/reference/limits) |
 | E13 | GitLab, compte gratuit : un jeton dure 365 jours au plus ; une clé de déploiement en lecture seule existe | extrait, [jetons](https://docs.gitlab.com/user/profile/personal_access_tokens/) et [clés](https://docs.gitlab.com/user/project/deploy_keys/) |
 | E14 | CircleCI, gratuit : 30 000 crédits par mois, soit 3 000 minutes sur la machine Linux moyenne, deux fois moins sur la grande | extrait, [tarifs](https://circleci.com/pricing/) |
-| E15 | Ce dépôt, le plus actif, a reçu 351 push du 30 novembre au 23 décembre, soit environ 460 par mois. Tous les contrôles du socle hors suite de tests y passent en moins d'une minute | mesuré, API des exécutions, et un push de mémoire seule en 44 secondes |
+| E15 | Ce dépôt a reçu 351 push du 30 novembre au 23 décembre, soit environ 460 par mois. Tous les contrôles du socle hors suite de tests y passent en moins d'une minute | mesuré, API des exécutions, et un push de mémoire seule en 44 secondes |
 
 ## Les voies
 
