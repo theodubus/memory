@@ -559,9 +559,10 @@ def cmd_prive(args) -> int:
                        n=len(modifies)),
                   file=sys.stderr)
             return 1
-        ancien = prive.lire_verrou(racine)
-        if ancien and not outils.objet_existe(prive.depot_compagnon(racine), ancien):
-            prive.relire_les_distants(prive.depot_compagnon(racine))
+        injoignable = prive.verrou_injoignable(racine)
+        if injoignable:
+            print(injoignable, file=sys.stderr)
+            return 1
         if prive.en_retard_sur_le_verrou(racine):
             print(trad("refus : la mémoire privée présente ({sha}) est d'avant le dernier commit connu que le verrou a "
                        "désigné ({verrou}) ; l'y mettre, `python3 .socle/socle private extract`, au lieu de faire reculer le "
@@ -582,9 +583,11 @@ def cmd_prive(args) -> int:
         print(trad("pas de verrou à extraire"), file=sys.stderr)
         return 1
     depot = prive.depot_compagnon(racine)
-    if not outils.objet_existe(depot, verrou):
-        # Poussé depuis un autre clone : celui-ci ne l'a pas encore.
-        prive.relire_les_distants(depot)
+    # Poussé depuis un autre clone, celui-ci ne l'a peut-être pas encore.
+    injoignable = prive.verrou_injoignable(racine)
+    if injoignable:
+        print(injoignable, file=sys.stderr)
+        return 1
     if not outils.objet_existe(depot, verrou):
         # Perdu : le dernier verrou que ce dépôt a, sauf si la mémoire privée
         # présente est déjà lui, ou le continue.
@@ -1128,7 +1131,7 @@ def cmd_handoff(args) -> int:
     celle qui part, après son push ; avec `--ref` et `--head`, il juge la
     garde seule. Le moteur ne programme rien : la plateforme de l'agent le
     fait, ou l'humain demande la reprise."""
-    from socle import handoff as passation
+    from socle import handoff as passation, private as prive
 
     projet = _projet(args)
     if args.action == "write":
@@ -1182,6 +1185,11 @@ def cmd_handoff(args) -> int:
                    "message"))
         return 0
     code = _verdict_de_passation(trouvee.verdict)
+    if not code and prive.mode(projet) == "compagnon":
+        # Le démarrage a cloné au verrou de la branche par défaut ; la
+        # branche reprise a le sien (B-0513, ADR-0171).
+        print(trad("mémoire privée : sitôt placée, avant tout commit, `python3 .socle/socle private extract` la met au "
+                   "verrou de la passation, puis `python3 .socle/socle state` donne l'état qu'elle change"))
     if code:
         return code
     depart = passation.depart_a_programmer(p)

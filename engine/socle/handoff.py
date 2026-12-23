@@ -1007,8 +1007,7 @@ def etapes(projet: config.Projet, p: memoire.Passation, verdict: Verdict, fusion
     numérotées, pour que la session neuve les suive sans charger le skill
     `socle-handoff` (T-0267, D-0269) : lire ce qui change des instructions
     chargées au démarrage, quand la tête locale est en retard sur la
-    référence ; ce que devient la pull request ; la mémoire privée mise au
-    verrou de la référence, en mode compagnon (B-0513) ; le premier commit ;
+    référence ; ce que devient la pull request ; le premier commit ;
     `prune-branches`, sauf sous une politique qui coupe la suppression des
     branches (B-0511) ; la chaîne ; l'archivage de la chaîne qui a écrit la
     passation, quand le commit qui l'a écrite nomme sa session (B-0469) ;
@@ -1025,8 +1024,6 @@ def etapes(projet: config.Projet, p: memoire.Passation, verdict: Verdict, fusion
     à l'agent de fusionner sa pull request (ADR-0103). Le module choisit
     chaque étape, par sa clé, et ses paramètres ; leur texte est celui du
     gabarit (`textes_des_etapes`, T-0275)."""
-    from socle import private as prive
-
     racine = projet.racine
     defaut = outils.branche_par_defaut(racine)
     ref = f"{DISTANT}/{p.branche}"
@@ -1055,8 +1052,6 @@ def etapes(projet: config.Projet, p: memoire.Passation, verdict: Verdict, fusion
             choisies.append(("partir-de-la-reference", dict(ref=ref, branche=p.branche)))
         else:
             choisies.append(("autre-branche", dict(ref=ref, branche=p.branche)))
-    if prive.mode(projet) == "compagnon":
-        choisies.append(("memoire-privee", {}))
     choisies.append(("premier-commit", dict(chemin=projet.chemins.passation)))
     # Une politique qui coupe la suppression des branches ne la fait pas
     # demander à la reprise (B-0511).

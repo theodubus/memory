@@ -112,11 +112,23 @@ def relire_les_distants(depot: Path) -> bool:
     env = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes", **os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
         # Chaque branche, même dans un clone qui n'en suit qu'une.
-        return all(subprocess.run(["git", "fetch", "-q", distant, f"+refs/heads/*:refs/remotes/{distant}/*"], cwd=depot,
-                                  env=env, capture_output=True, timeout=30, stdin=subprocess.DEVNULL).returncode == 0
-                   for distant in outils.git(depot, "remote", check=False).split())
+        return all([subprocess.run(["git", "fetch", "-q", distant, f"+refs/heads/*:refs/remotes/{distant}/*"], cwd=depot,
+                                   env=env, capture_output=True, timeout=30, stdin=subprocess.DEVNULL).returncode == 0
+                    for distant in outils.git(depot, "remote", check=False).split()])
     except subprocess.TimeoutExpired:
         return False
+
+
+def verrou_injoignable(racine: Path) -> str | None:
+    """Ce qu'il faut dire quand le clone du dépôt privé n'a pas le commit du
+    verrou et que son dépôt distant ne répond pas : rien ne dit alors qu'il est
+    perdu. `None` quand il l'a, au besoin relu, ou que le distant a répondu."""
+    depot, verrou = depot_compagnon(racine), lire_verrou(racine)
+    if depot is None or not verrou or outils.objet_existe(depot, verrou) or relire_les_distants(depot):
+        return None
+    return trad("le commit {sha} que désigne {verrou} n'est pas dans ce clone du dépôt privé, et son dépôt distant ne "
+                "répond pas : rien ne dit qu'il est perdu, et rien n'est changé ; relancer quand il répondra",
+                sha=verrou[:10], verrou=fichier_verrou(racine))
 
 
 def commande_de_push(racine: Path, sha: str, branche: str) -> str:

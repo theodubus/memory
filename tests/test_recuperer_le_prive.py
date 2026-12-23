@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 import time
+import types
 import unittest
 import unittest.mock
 from datetime import datetime, timezone
@@ -246,15 +247,18 @@ class TestRecuperer(unittest.TestCase):
         prive.ecrire_verrou(self.racine, self.commit(self.origine))
         self.assertEqual(lancer("lock")[0], 1)
 
-    def test_les_etapes_de_la_reprise_le_disent(self):
-        etape = passation.textes_des_etapes()["memoire-privee"]
+    def test_la_garde_d_une_passation_le_dit(self):
+        trouvee = types.SimpleNamespace(
+            passation=memoire.Passation(datetime(2026, 12, 23, tzinfo=timezone.utc), "travail", 0, "Rien."),
+            verdict=passation.Verdict(place="origin/travail", sha="a" * 40))
         for mode, dite in (("compagnon", True), ("chiffre", False)):
             (self.racine / ".socle/policy.toml").write_text(f'[private]\nmode = "{mode}"\n')
-            p = memoire.Passation(datetime(2026, 12, 23, tzinfo=timezone.utc), "travail", 0, "Rien.")
-            etapes = passation.etapes(self.projet(), p, passation.Verdict(place="origin/travail"))
-            self.assertEqual(etape in etapes, dite)
-            if dite:
-                self.assertLess(etapes.index(etape), next(i for i, x in enumerate(etapes) if "Premier commit" in x))
+            with unittest.mock.patch.object(passation, "trouver", return_value=trouvee), \
+                    contextlib.redirect_stdout(io.StringIO()) as flux:
+                self.assertEqual(cli.main(["--root", str(self.racine), "handoff", "check"]), 0)
+            lignes = flux.getvalue().splitlines()
+            place = next(i for i, l in enumerate(lignes) if l.startswith("passation acceptée"))
+            self.assertEqual("`python3 .socle/socle private extract` la met au verrou" in lignes[place + 1], dite)
 
     def test_l_etat_garde_sa_ligne(self):
         lignes = prive.ligne_etat(self.projet()).splitlines()

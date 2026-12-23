@@ -27,9 +27,9 @@ secrets de la CI, que l'agent ne lit pas.
 3. **`socle private recover`** fait de même hors de la CI, sans clé ; en CI, rien ne
    change.
 4. **Sans adresse**, la donner est une action de l'humain, dans l'état.
-5. **La reprise d'une passation** a une étape de plus en mode compagnon :
-   `private extract`, avant le premier commit. Le démarrage a cloné au verrou de la
-   branche par défaut, et la branche reprise a le sien.
+5. **La reprise d'une passation** : en mode compagnon, la garde dit de lancer
+   `private extract` sitôt placé, avant le premier commit. Le démarrage a cloné au
+   verrou de la branche par défaut, et la branche reprise a le sien.
 
 ## Conséquences
 

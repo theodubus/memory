@@ -335,6 +335,7 @@ class TestCitationsPrivees(Lectures):
         soi = mem.entree(f"{P}J-2026-12-22-A")
         self.assertEqual(commits[plage.parution(chemin, cite, soi)], jour1)
         self.assertIsNone(plage.parution(chemin, f"{P}B-0001@0badc0de", soi))
+        self.assertEqual(plage.parution_privee(chemin, cite, soi), (0, True))
         self.assertTrue(plage.privee_lue)
 
     def test_une_citation_neuve_et_fausse_est_refusee(self):

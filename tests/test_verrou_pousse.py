@@ -162,6 +162,31 @@ class TestVerrouPousse(unittest.TestCase):
         shutil.move(self.dossier / "ailleurs.git", self.dossier / "prive.git")
         self.assertTrue(prive.relire_les_distants(self.prive))
 
+    def test_un_depot_prive_injoignable_n_a_rien_perdu(self):
+        """Seconde passe de L-0114 : une autre session a avancé le verrou, et
+        le dépôt privé ne répond pas ; `extract` le disait perdu, et `lock`
+        le reculait sans un mot."""
+        git(self.racine, "clone", "-q", str(self.dossier / "prive.git"), "autre")
+        autre = self.racine / "autre"
+        git(autre, "checkout", "-q", "lot-1")
+        (autre / "canonical.md").write_text(f"{CANONIQUE}\nDeux.\n")
+        git(autre, "commit", "-qam", "Deux.")
+        git(autre, "push", "-q", "origin", "HEAD:refs/heads/lot-2")
+        deux = git(autre, "rev-parse", "HEAD").strip()
+        prive.ecrire_verrou(self.racine, deux)
+        shutil.move(self.dossier / "prive.git", self.dossier / "ailleurs.git")
+        for action in ("extract", "lock"):
+            code, sortie = self.prive_(action)
+            self.assertEqual(code, 1)
+            self.assertEqual(sortie.strip(), prive.verrou_injoignable(self.racine))
+            self.assertIn("rien ne dit qu'il est perdu", sortie)
+        self.assertEqual((prive.lire_verrou(self.racine), prive.commit_compagnon(self.racine)), (deux, self.lot1))
+        shutil.move(self.dossier / "ailleurs.git", self.dossier / "prive.git")
+        self.assertIsNone(prive.verrou_injoignable(self.racine))
+        self.assertEqual(self.prive_("lock")[0], 1)
+        self.assertEqual(self.prive_("extract")[0], 0)
+        self.assertEqual(prive.commit_compagnon(self.racine), deux)
+
     def test_sans_le_clone_ou_sans_distant_le_push_part_et_le_dit(self):
         """Ce qui ne se vérifie pas ne se refuse pas, et ne se tait pas."""
         git(self.prive, "remote", "remove", "origin")

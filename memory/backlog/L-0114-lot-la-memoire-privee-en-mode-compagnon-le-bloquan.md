@@ -23,3 +23,5 @@ Commits : cd47ac05..4da28ffa
 ### Passe 2 — 2026-12-23
 
 Commits : 4da28ffa..d4954ac6
+- Bloquant : aucun
+- Ouvre : rien

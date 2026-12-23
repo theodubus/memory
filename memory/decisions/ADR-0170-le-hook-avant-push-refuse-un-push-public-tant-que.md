@@ -23,7 +23,8 @@ récupérer, et le conteneur recyclé d'une session cloud emportait la mémoire
    ne dit jamais où en est la mémoire.
 3. **Un commit introuvable** des deux côtés n'enferme pas l'agent (D-0356@35c1faea) :
    `private extract` met la mémoire privée au dernier verrou de l'histoire publique
-   que son dépôt a, `private lock` y remet le verrou, et l'humain l'apprend.
+   que son dépôt a, `private lock` y remet le verrou, et l'humain l'apprend. Un dépôt
+   privé qui ne répond pas n'a rien perdu : les deux commandes attendent qu'il réponde.
 4. **Le verrou ne recule pas** : `private lock` refuse quand la mémoire présente est
    d'avant le dernier verrou connu. Elle suit alors le verrou, jamais l'inverse.
 5. **Ce qui ne se vérifie pas ne se refuse pas** : dépôt privé non cloné, ou sans

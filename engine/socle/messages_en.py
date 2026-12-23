@@ -5456,6 +5456,14 @@ MESSAGES: dict[str, str] = {
         "written since",
     "verrou reculé à une mémoire privée d'avant, après une reprise":
         "lock moved back to an earlier private memory, after resuming",
+    "mémoire privée : sitôt placée, avant tout commit, `python3 .socle/socle private extract` la met au verrou de la "
+    "passation, puis `python3 .socle/socle state` donne l'état qu'elle change":
+        "private memory: once in place, before any commit, `python3 .socle/socle private extract` moves it to the lock "
+        "of the handoff, then `python3 .socle/socle state` gives the state it changes",
+    "le commit {sha} que désigne {verrou} n'est pas dans ce clone du dépôt privé, et son dépôt distant ne répond pas : "
+    "rien ne dit qu'il est perdu, et rien n'est changé ; relancer quand il répondra":
+        "the commit {sha} that {verrou} points to is not in this clone of the private repository, and its remote does "
+        "not answer: nothing says it is lost, and nothing is changed; run again when it answers",
     "son dépôt n'a pas de dépôt distant": "its repository has no remote",
     "son dépôt n'est pas cloné ici": "its repository is not cloned here",
     "à pousser avant le dépôt public : `{commande}`": "to push before the public repository: `{commande}`",
