@@ -1348,6 +1348,11 @@ MESSAGES: dict[str, str] = {
     "le journal avant de conclure":
         "{n} code file(s) changed since the base and none of `{memoire}/`: update the active work or the journal "
         "before concluding",
+    "mémoire privée illisible ici, à la base ou à un commit de la plage : {n} citation(s) non jugée(s)":
+        "private memory unreadable here, at the base or at a commit of the range: {n} citation(s) not judged",
+    "(entrée privée)": "(private entry)",
+    "une validation privée, dont rien ne dit si elle est nouvelle : la mémoire privée de la base ne se lit pas ici":
+        "a private approval, which nothing says is new: the private memory of the base cannot be read here",
     "mémoire privée illisible ici : son ajout seul n'est pas vérifié":
         "private memory unreadable here: its append-only rule is not checked",
     "réponse humaine modifiée ou supprimée : elle est définitive":

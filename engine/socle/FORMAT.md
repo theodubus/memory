@@ -718,8 +718,16 @@ fois les changements privés commités dans le dépôt privé ;
 retour à un ancien commit du code. En CI, `socle private recover` la clone au
 verrou avec les secrets `SOCLE_PRIVE_DEPOT` et `SOCLE_PRIVE_CLE`.
 
+**À un commit public**, la mémoire privée est celle du commit que son verrou
+désigne, ou ce que le filtre déchiffre. C'est la base des contrôles : une
+citation privée déjà commitée ne se rejuge pas, une validation privée couvre
+ce que couvrirait la même en public, et une réponse privée est aussi
+définitive. Quand elle ne s'y lit pas, une citation privée n'est pas jugée,
+ce qui se signale, et aucune validation privée ne compte.
+
 **En CI**, le journal d'un dépôt public est public : un constat de la zone
-privée n'y montre ni son texte ni son chemin.
+privée n'y montre ni son texte ni son chemin, et un constat public n'y nomme
+aucune entrée privée.
 
 **Le contenu nouveau est privé par défaut** quand une mémoire privée existe,
 couche par couche : `[private] layers` nomme les couches dont `socle new`
@@ -929,7 +937,8 @@ pour toutes les décisions, `backlog@…` pour le backlog ouvert).
 `socle show --index decisions|backlog` les impriment avec le texte.
 L'empreinte d'index que `socle new` et `socle show --index` font citer
 est celle du dernier commit, sous les lignes de l'arbre : un changement
-pas encore commité, un statut passé à « en cours », ne la périme pas.
+pas encore commité, un statut passé à « en cours », ne la périme pas. Elle
+compte les entrées privées, au commit que le verrou désigne.
 
 Citer `ADR-NNNN@xxxxxxxx`, c'est montrer qu'on a lu cette version-là. Une
 citation ajoutée doit désigner la version actuelle de l'entrée, ou celle du

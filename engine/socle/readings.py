@@ -13,13 +13,18 @@ et le verdict ne dépend plus de la base choisie, sinon pour s'élargir avec
 elle. Une citation déjà présente à la base dans la même
 entrée (ou dans celle dont elle vient) ne se rejuge pas ; hors de toute
 entrée, dans le même fichier.
+
+La mémoire privée d'un commit public est celle que son verrou désigne
+(ADR-0169) : une citation privée paraît avec le premier commit de la plage
+dont la zone privée la porte. Un commit dont la zone privée ne se lit pas
+ici le dit (`Plage.privee_lue`), et ce qu'il aurait prouvé ne se juge pas.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from socle import memory as memoire, utils as outils
+from socle import config, memory as memoire, utils as outils
 
 
 class Plage:
@@ -28,8 +33,10 @@ class Plage:
     besoin seulement."""
 
     def __init__(self, racine: Path, base: memoire.Memoire | None, courante: memoire.Memoire,
-                 commits: list[str]):
+                 commits: list[str], privee_lue: bool = True):
         self.racine, self.base, self.courante, self.commits = racine, base, courante, commits
+        # La zone privée s'est-elle lue à la base et à chaque commit chargé ?
+        self.privee_lue = privee_lue
         self._charges: dict[str, memoire.Memoire] = {}
         self._rang = {sha: k for k, sha in enumerate(commits)}
         self._changeants: dict[str, list[str]] = {}
@@ -46,13 +53,29 @@ class Plage:
 
     def a(self, sha: str) -> memoire.Memoire:
         if sha not in self._charges:
-            self._charges[sha] = memoire.Memoire.charger(self.racine, sha)
+            from socle import private as prive
+
+            self._charges[sha], lue = prive.memoire_entiere(config.Projet.charger(self.racine), sha)
+            self.privee_lue = self.privee_lue and lue
         return self._charges[sha]
+
+    def _qui_avancent_la_zone_privee(self) -> list[str]:
+        """Les commits de la plage qui changent la zone privée : son verrou
+        (mode compagnon), ou ses fichiers chiffrés."""
+        return self._log("--", config.FORMAT_ACTUEL.prive_lock, config.FORMAT_ACTUEL.prive)
 
     def parution(self, chemin: str, citation: str, soi: memoire.Entree | None) -> int | None:
         """Le rang du commit où la citation paraît pour la première fois :
         dans ce fichier, ou dans l'entrée qui la porte, où qu'elle soit alors
         (un sujet créé puis rangé avec les clos sur la même branche)."""
+        if memoire.est_prive(chemin):
+            # Le dépôt public n'a pas l'histoire d'un fichier privé, ou l'a
+            # chiffrée : la zone de chaque commit se lit.
+            for sha in self._qui_avancent_la_zone_privee():
+                f, porteuse = self.a(sha).fichiers.get(chemin), self.a(sha).entree(soi.id) if soi else None
+                if (f and citation in f.texte) or (porteuse and citation in porteuse.texte):
+                    return self._rang[sha]
+            return None
         # `git log -S` trouve les commits où le nombre d'occurrences change,
         # sans charger la mémoire de chacun. Un déplacement renomme le
         # fichier sans suivre son histoire : l'entrée qui porte la citation,
@@ -87,6 +110,8 @@ class Plage:
                         for c, f in m.fichiers.items() if any(e.type in type_ for e in f.entrees)})
         if not lieux:
             return []
+        if any(memoire.est_prive(c) for c in lieux):
+            lieux.append(config.FORMAT_ACTUEL.prive_lock)
         return self._log("--", *lieux)
 
 

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0114 — Lot — la mémoire privée en mode compagnon, le bloquant d'Alarme : ses validations et ses citations jugées contre leur base, le dépôt privé poussé et récupéré
 
-> statut : ouvert · origine : J-2026-12-22-BB · après : T-0366, T-0367, T-0368, T-0369 · lu : backlog@b22cc2e4
+> statut : en cours · origine : J-2026-12-22-BB · après : T-0366, T-0367, T-0368, T-0369 · lu : backlog@b22cc2e4 · utilisation-début : 4 % @ 2026-12-23T07:40:00Z, 77 % @ 2026-12-28T02:00:00Z
 
 Ce qui empêche Alarme de rendre sa mémoire privée (D-0355), le trou des validations
 d'abord. Les quatre tâches lisent la même zone privée à une révision

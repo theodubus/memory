@@ -19,6 +19,25 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-23-a — The private memory is judged against its own base, and a private approval counts only once
+
+With a private memory, the engine only read it in its present state. A private
+approval already merged covered a loosened guardrail again, without asking the
+human anything; the pre-push hook refused a protected file that the human had
+approved in private; a private citation already committed was refused as soon as
+the cited entry changed; and the index of an all-private backlog always had the
+same fingerprint. At a commit of the public repository, the private memory is now
+that of the commit its lock points to, or what the filter decrypts. A private
+approval covers what the same one would cover in public, no more and no less, and
+a private answer can no longer be changed.
+
+To do: nothing, unless there is a private memory and a branch not merged yet: an
+index fingerprint that `memoire.lectures` refuses there is read again with
+`python3 .socle/socle show --index backlog` (or `decisions`), and cited as it is
+displayed.
+
 # 0.3.2 — 2026-12-22
 
 ## 2026-12-22-s — A more recent push cancels the CI runs of the previous one

@@ -1,0 +1,22 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0516 — La règle d'autorisation de la fusion ne suffit pas toujours : le mode automatique de Claude Code a encore refusé une fusion que la politique permet à l'agent
+
+> statut : ouvert · origine : J-2026-12-23-A · ref : B-0502, ADR-0166@011a5b4e · lu : backlog@7546f524
+
+Le blocage de B-0502, clos le 22 décembre, revenu le 23 dans une session cloud
+programmée de l'atelier : le mode automatique a refusé la fusion de la pull
+request 203, motif « Destructive or Unwanted Actions », sans Théo pour répondre. La
+règle d'ADR-0166@011a5b4e était dans `.claude/settings.json` de `main` d'où la session
+est partie, et la commande avait sa forme exacte.
+
+Deux fusions étaient passées avec la règle, la 201 et la 202 : elles ne montraient
+donc pas qu'elle joue en session cloud. Pas établi : si Claude Code y lit les
+autorisations d'un projet, que sa documentation réserve à un dossier de confiance, ou
+si son juge les passe outre. À chercher avant tout code. ADR-0166@011a5b4e garde en
+réserve une autre voie, le hook qui répondrait « autorisé » pour la fusion qu'il vient
+de juger ; elle donne au moteur un droit, et se demande à Théo.
+
+## Satisfait quand
+
+- [ ] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début
+      que la fusion lui reviendra

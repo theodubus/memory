@@ -21,6 +21,25 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-23-a — La mémoire privée se juge contre sa propre base, et une validation privée ne vaut qu'une fois
+
+Avec une mémoire privée, le moteur ne la lisait qu'à son état présent. Une
+validation privée déjà fusionnée couvrait de nouveau un garde-fou assoupli, sans
+rien demander à l'humain ; le hook avant push refusait un fichier protégé que
+l'humain avait validé en privé ; une citation privée déjà commitée était refusée
+dès que l'entrée citée changeait ; et l'index d'un backlog tout privé avait
+toujours la même empreinte. À un commit du dépôt public, la mémoire privée est
+maintenant celle du commit que son verrou désigne, ou ce que le filtre déchiffre.
+Une validation privée couvre ce que couvrirait la même en public, ni plus ni
+moins, et une réponse privée ne se modifie plus.
+
+À faire : rien, sauf avec une mémoire privée et une branche pas encore fusionnée :
+une empreinte d'index que `memoire.lectures` y refuse se relit par
+`python3 .socle/socle show --index backlog` (ou `decisions`), et se cite telle
+qu'elle s'affiche.
+
 # 0.3.2 — 2026-12-22
 
 ## 2026-12-22-s — Un push plus récent annule les exécutions de la CI du précédent

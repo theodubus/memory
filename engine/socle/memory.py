@@ -164,6 +164,13 @@ def id_valide(type_: str, num: str) -> bool:
     return bool(NUM_SIMPLE.match(num))
 
 
+def sans_identifiant_prive(texte: str) -> str:
+    """Un texte destiné à un journal public, chaque identifiant privé remplacé
+    par ce qu'il est."""
+    return ID_RE.sub(lambda m: trad("(entrée privée)") if m["prive"] and id_valide(m["type"], m["num"]) else m.group(0),
+                     texte)
+
+
 def decouper_id(ident: str) -> tuple[bool, str, str] | None:
     m = ID_RE.fullmatch(ident)
     if not m or not id_valide(m["type"], m["num"]):

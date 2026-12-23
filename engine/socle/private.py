@@ -340,60 +340,96 @@ def ligne_etat(projet: config.Projet) -> str:
                  "signalent ; ne pas conclure sur ce qui en dépend", m=m, raison=a.raison))
 
 
+def zone_a(projet: config.Projet, rev: str) -> dict[str, str] | None:
+    """Les fichiers de la zone privée à une révision du dépôt public, un
+    commit ou un arbre, chacun avec son texte en clair (ADR-0169) : ceux du
+    commit privé que son verrou désigne (mode compagnon), ou ceux que le
+    filtre déchiffre (mode chiffré). Vide quand elle n'existait pas encore ;
+    `None` quand elle existait mais ne se lit pas ici : le dépôt privé n'est
+    pas cloné, le clone n'a pas le commit du verrou, ou la clé manque."""
+    racine, m = projet.racine, mode(projet)
+    if m == "compagnon":
+        verrou = lire_verrou(racine, rev)
+        if not verrou:
+            return None if outils.lire_a(racine, rev, fichier_verrou(racine, rev)) else {}
+        depot = depot_compagnon(racine)
+        if depot is None or not outils.git_reussit(depot, "cat-file", "-e", f"{verrou}^{{commit}}"):
+            return None
+        lus = outils.lire_plusieurs(depot, verrou, outils.fichiers_a(depot, verrou))
+        textes = {f"{dossier(racine, rev)}/{c}": t for c, t in lus.items()}
+    elif m == "chiffre":
+        textes = {c: lire_prive(projet, rev, c) for c in outils.fichiers_a(racine, rev) if est_prive(c)}
+    else:
+        return {}
+    if any(memoire.couche_attendue(c) is not None and not lisible(t) for c, t in textes.items()):
+        return None
+    return {c: t for c, t in textes.items() if t is not None}
+
+
 def memoire_privee(ctx) -> memoire.Memoire | None:
     """La mémoire privée telle qu'elle est à la tête jugée : l'arbre de
     travail, ou, à une révision, le dépôt privé au commit du verrou (mode
     compagnon) et les fichiers déchiffrés par le filtre (mode chiffré).
     `None` : elle ne se lit pas ici."""
-    projet, racine = ctx.projet, ctx.racine
+    projet = ctx.projet
     if ctx.tete is None:
         return ctx.memoire if acces(projet, ctx.memoire.illisibles).disponible else None
-    m = mode(projet)
-    if m == "compagnon":
-        depot, verrou = depot_compagnon(racine), lire_verrou(racine, ctx.tete)
-        if depot is None or not verrou:
-            return None
-        noms = outils.git(depot, "ls-tree", "-r", "--name-only", verrou, check=False).splitlines()
-        chemins = [f"{dossier(racine, ctx.tete)}/{n}" for n in noms]
-    elif m == "chiffre":
-        chemins = [c for c in ctx.fichiers if est_prive(c)]
-    else:
+    if mode(projet) == "compagnon" and not lire_verrou(ctx.racine, ctx.tete):
         return None
-    return _lire_zone(projet, ctx.tete, chemins)
+    return memoire_privee_a(projet, ctx.tete)
 
 
 def memoire_privee_a(projet: config.Projet, rev: str) -> memoire.Memoire | None:
     """La mémoire privée à une révision du dépôt public, la base d'une plage :
     vide quand elle n'existait pas encore, `None` quand elle existait mais ne
     se lit pas ici. Sans elle, « ajout seul » ne la protégerait pas."""
-    racine = projet.racine
-    m = mode(projet)
-    if m == "compagnon":
-        verrou = lire_verrou(racine, rev)
-        if not verrou:
-            return memoire.Memoire(racine=racine, rev=rev)
-        depot = depot_compagnon(racine)
-        if depot is None or not outils.git_reussit(depot, "cat-file", "-e", f"{verrou}^{{commit}}"):
-            return None
-        noms = outils.git(depot, "ls-tree", "-r", "--name-only", verrou, check=False).splitlines()
-        chemins = [f"{dossier(racine, rev)}/{n}" for n in noms]
-    elif m == "chiffre":
-        chemins = [c for c in outils.fichiers_a(racine, rev) if est_prive(c)]
-    else:
+    zone = zone_a(projet, rev) if mode(projet) in MODES else None
+    if zone is None:
         return None
-    return _lire_zone(projet, rev, chemins)
-
-
-def _lire_zone(projet: config.Projet, rev: str, chemins: list[str]) -> memoire.Memoire | None:
     res = memoire.Memoire(racine=projet.racine, rev=rev)
-    for c in chemins:
-        if memoire.couche_attendue(c) is None:
-            continue
-        texte = lire_prive(projet, rev, c)
-        if texte is None or not lisible(texte):
-            return None
-        res.fichiers[c] = memoire.analyser(c, texte)
+    res.fichiers = {c: memoire.analyser(c, t) for c, t in zone.items() if memoire.couche_attendue(c) is not None}
+    res.repondues = {memoire.demande_de_reponse(c) for c in zone if memoire.est_reponse(c)}
     return res
+
+
+def memoire_entiere(projet: config.Projet, rev: str) -> tuple[memoire.Memoire, bool]:
+    """La mémoire à une révision du dépôt public, privée comprise, telle que
+    l'arbre de travail la donne d'un seul tenant (ADR-0169) ; et si sa part
+    privée se lit ici : sinon elle y manque, et rien ne s'en conclut. Sans
+    mémoire privée, rien ne manque."""
+    mem = memoire.Memoire.charger(projet.racine, rev)
+    if mode(projet) is None:
+        return mem, True
+    privee = memoire_privee_a(projet, rev)
+    if privee is None:
+        return mem, False
+    mem.fichiers.update(privee.fichiers)
+    mem.repondues |= privee.repondues
+    mem.illisibles = []
+    return mem, True
+
+
+def parent_de_l_ajout(projet: config.Projet, rev: str, chemin: str) -> str | None:
+    """Le dépôt public tel qu'il était juste avant de recevoir le fichier
+    `chemin`, public ou privé, dans l'historique de `rev`. En mode compagnon,
+    un fichier privé arrive avec le premier commit public dont le verrou
+    désigne un commit privé qui le porte. `None` sans cet historique."""
+    racine = projet.racine
+    if not est_prive(chemin) or mode(projet) != "compagnon":
+        return outils.parent_de_l_ajout(racine, rev, chemin)
+    depot, verrou = depot_compagnon(racine), lire_verrou(racine, rev)
+    if depot is None or not verrou:
+        return None
+    ajouts = outils.git(depot, "log", "--follow", "--diff-filter=A", "--format=%H", verrou, "--",
+                        memoire.hors_zone_privee(chemin), check=False).split()
+    if not ajouts:
+        return None
+    for sha in outils.git(racine, "log", "--reverse", "--format=%H", rev, "--", fichier_verrou(racine, rev),
+                          check=False).split():
+        vise = lire_verrou(racine, sha)
+        if vise and outils.git_reussit(depot, "merge-base", "--is-ancestor", ajouts[0], vise):
+            return outils.git(racine, "rev-parse", "--verify", "-q", f"{sha}^1", check=False).strip() or None
+    return None
 
 
 def arbre_commite(ctx) -> str | None:

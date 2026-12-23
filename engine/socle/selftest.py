@@ -822,6 +822,42 @@ def _pousser_la_reponse(a: "Atelier", c: Path, avec_le_test: bool, cle: bool = F
     return r.returncode, r.stdout + r.stderr
 
 
+def _verrouiller_le_prive(a: "Atelier", c: Path, message: str) -> None:
+    """Mode compagnon : la zone privée commitée dans le dépôt privé, et le
+    verrou avancé dans le dépôt public."""
+    a.git(c / "memory/private", "add", "-A")
+    a.git(c / "memory/private", "commit", "-q", "-m", message)
+    r = a.socle(c, "private", "lock")
+    if r.returncode != 0:
+        raise RuntimeError(r.stdout + r.stderr)
+
+
+def _relacher_sous_une_validation_privee(a: "Atelier", fusionnee: bool) -> tuple[Path, str]:
+    """Mode compagnon : une demande privée qui cite la clé des garde-fous
+    `staleness.active_days`, validée par l'humain, et la clé relâchée. Avec
+    `fusionnee`, la réponse était déjà dans la branche par défaut de ce clone,
+    qu'aucune tâche ouverte ne cite (B-0512). Rend le clone, et ce que dit le
+    hook avant commit."""
+    from socle import requests as demandes
+
+    c = a.clone_prive("compagnon")
+    rel = "memory/private/requests/PD-0001-refactor.md"
+    ajouter(c, rel, _demande_nommant_la_cle(a, c).replace("zone=publique", "zone=privee", 1)
+            .replace("# D-0001", "# PD-0001", 1).replace("](../../", "](../../../"))
+    d = demandes.charger(c, None, rel, (c / rel).read_text())
+    demandes.ecrire_reponse(c, d, "valider", "", "Théo", "2026-10-11", canal="conversation", citation="oui, relâche")
+    _verrouiller_le_prive(a, c, "La réponse de Théo")
+    if fusionnee:
+        maj_memoire(c, "Une réponse de l'humain, en privé.")
+        a.commit(c, "La réponse, en privé")
+        a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+        remplacer(c, "memory/active.md", "Une réponse de l'humain, en privé.", "La péremption relâchée.")
+    else:
+        maj_memoire(c, "La péremption relâchée.")
+    remplacer(c, ".socle/guardrails.toml", "active_days = 7", "active_days = 14")
+    return c, etage_git(a, c)
+
+
 def _changer_sous_une_validation_fusionnee(a: "Atelier", c: Path, tache: str | None, avec_le_test: bool = False,
                                            bouge: bool = False) -> str:
     """La demande qui nomme `test_double`, poussée, sa réponse `valider`,
@@ -2517,6 +2553,17 @@ def _cas() -> list[Cas]:
             "depuis dans la branche par défaut", "ci", "tests.attendus")
     def _(a, c):
         return _changer_sous_une_validation_fusionnee(a, c, tache="ouvert", bouge=True)
+
+    @defaut("validation-privee-epuisee", "garde-fou assoupli sous une validation privée déjà fusionnée", "ci",
+            "cliquet.garde-fous")
+    def _(a, c):
+        # B-0512 : la base se lisait sans sa mémoire privée, et toute
+        # validation privée passait pour ajoutée par la plage.
+        c, refus = _relacher_sous_une_validation_privee(a, fusionnee=True)
+        if not refus:
+            return ""
+        a.git(c, "commit", "-q", "--no-verify", "-am", "essai")
+        return etage_ci(a, c)
 
     @defaut("valeur-attendue-decision-donnee-sans-le-test", "valeur attendue changée sous une décision que "
             "l'humain a donnée de lui-même sans nommer le test", "ci", "tests.attendus")
@@ -4749,6 +4796,37 @@ def _temoins() -> list[tuple[str, Callable]]:
             return r.stdout + r.stderr
         maj_memoire(c, "Mémoire privée avancée.")
         return etage_stop(a, c) or etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("mode compagnon : un garde-fou assoupli sous une validation privée de la même branche passe le commit, le "
+            "push et la CI, dont le journal ne la nomme pas (B-0512)")
+    def _(a, c):
+        c, refus = _relacher_sous_une_validation_privee(a, fusionnee=False)
+        if refus:
+            return refus
+        r = a.socle(c, "reviewed", "--relayed", "--by", "Théo", "--quote", "ok, publie")
+        if r.returncode:
+            return r.stdout + r.stderr
+        r = a.socle(c, "check", "--stage", "ci", "--base", "origin/main")
+        if r.returncode or "PD-0001" in r.stdout:
+            return r.stdout + r.stderr
+        return etage_push(a, c)
+
+    @temoin("mode compagnon : une citation privée commitée passe la CI après un changement de l'entrée citée, dans un "
+            "journal en ajout seul (B-0512)")
+    def _(a, c):
+        c = a.clone_prive("compagnon")
+        rel = "memory/private/backlog/PB-0001-un-sujet.md"
+        ajouter(c, rel, "<!-- socle: couche=backlog zone=privee -->\n# PB-0001 — Un sujet privé\n\n> statut : ouvert · "
+                        f"origine : PF-0001 · lu : backlog@{empreinte(a, c, 'backlog')}\n\nPour l'essai.\n\n"
+                        "## Satisfait quand\n\n- [ ] il l'est\n")
+        ajouter(c, "memory/private/journal/2026-10.md", "<!-- socle: couche=journal zone=privee -->\n# Journal privé\n\n"
+                f"## PJ-2026-10-11-A — Le sujet relu\n\nSelon PB-0001@{empreinte(a, c, 'PB-0001')}, rien ne presse.\n")
+        _verrouiller_le_prive(a, c, "jour 1")
+        maj_memoire(c, "Jour 1.")
+        a.commit(c, "jour 1")
+        remplacer(c, rel, "Pour l'essai.", "Pour l'essai, une phrase de plus.")
+        _verrouiller_le_prive(a, c, "jour 2")
+        return etage_ci(a, c)
 
     @temoin("mode chiffré : une entrée privée part chiffrée et passe le commit et la CI")
     def _(a, c):

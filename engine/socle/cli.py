@@ -659,12 +659,13 @@ def memoire_citable(mem):
     la base du travail ou un commit de sa plage, que `memoire.lectures`
     accepte quoi que l'arbre change avant le commit suivant ; sans base de
     travail (sans commit, ou sans branche par défaut), l'arbre, la seule
-    version que le hook de l'agent juge alors."""
-    from socle import memory as memoire
+    version que le hook de l'agent juge alors. Ses entrées privées comptent,
+    au commit que son verrou désigne (ADR-0169)."""
+    from socle import private as prive
 
     if mem.rev is not None or outils.base_de_travail(mem.racine) is None:
         return mem
-    return memoire.Memoire.charger(mem.racine, "HEAD")
+    return prive.memoire_entiere(config.Projet.charger(mem.racine), "HEAD")[0]
 
 
 def _texte_index(mem, index: str, citable=None) -> str:
