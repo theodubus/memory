@@ -6,3 +6,9 @@
 Les quatre tâches de B-0515, sur la même pull request que L-0115 : une seule version, la
 0.3.3, les publie (J-2026-12-23-H). Toutes lisent la mémoire privée par
 `engine/socle/private.py`, et une seule relecture les juge.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : f2a9c307..d9fd073b
