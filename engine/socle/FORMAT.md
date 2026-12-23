@@ -715,8 +715,16 @@ privé chiffré ici compte pour absent : il n'est ni lu ni jugé.
 **Le verrou** (mode compagnon) s'écrit par `socle private lock`, une
 fois les changements privés commités dans le dépôt privé ;
 `socle private extract` remet la mémoire privée au commit du verrou, après un
-retour à un ancien commit du code. En CI, `socle private recover` la clone au
-verrou avec les secrets `SOCLE_PRIVE_DEPOT` et `SOCLE_PRIVE_CLE`.
+retour à un ancien commit du code. Le hook avant push refuse un push public
+dont le verrou désigne un commit que le dépôt privé distant n'a pas : le
+dépôt privé se pousse d'abord.
+
+**La récupérer.** En CI, `socle private recover` la clone au verrou avec les
+secrets `SOCLE_PRIVE_DEPOT` et `SOCLE_PRIVE_CLE`. Ailleurs, le démarrage d'une
+session de Claude Code le fait seul quand elle manque, et la même commande à
+la demande, avec l'accès git de la session, à l'adresse que l'humain a
+donnée : la variable d'environnement `SOCLE_PRIVE_DEPOT`, sinon
+`[private] repo` de la politique, qui rend ce nom public.
 
 **À un commit public**, la mémoire privée est celle du commit que son verrou
 désigne, ou ce que le filtre déchiffre. C'est la base des contrôles : une

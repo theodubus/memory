@@ -97,6 +97,76 @@ def lire_verrou(racine: Path, rev: str | None = None) -> str | None:
         return None
 
 
+def sur_un_distant(depot: Path, sha: str) -> bool:
+    """Le commit `sha` du dépôt privé est-il sur l'un de ses dépôts distants,
+    autant que ce clone le sache ? Un push met à jour ce qu'il en sait."""
+    return bool(outils.git(depot, "for-each-ref", "--count=1", "--contains", sha, "--format=%(refname)",
+                           "refs/remotes", check=False).strip())
+
+
+def relire_les_distants(depot: Path) -> bool:
+    """`git fetch` du dépôt privé, sans jamais rien demander ni attendre plus
+    de trente secondes ; faux s'il ne répond pas."""
+    import subprocess
+
+    env = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes", **os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        return subprocess.run(["git", "fetch", "-q", "--all"], cwd=depot, env=env, capture_output=True, timeout=30,
+                              stdin=subprocess.DEVNULL).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def commande_de_push(racine: Path, sha: str, branche: str) -> str:
+    """La commande qui met le commit privé `sha` sur le dépôt privé distant,
+    sur la branche du même nom que celle du dépôt public."""
+    distant = (outils.git(depot_compagnon(racine), "remote", check=False).split() or ["origin"])[0]
+    return f"git -C {dossier(racine)} push {distant} {sha[:12]}:refs/heads/{branche}"
+
+
+def verrou_non_pousse(projet: config.Projet, lignes: list[str]) -> tuple[str | None, str | None]:
+    """Mode compagnon, au hook avant push (ADR-0170) : pourquoi refuser ce
+    push, ou `None`, quand le commit privé que désigne un commit public qui
+    part n'est pas sur le dépôt privé distant ; et, sinon, ce qui n'a pas pu
+    se vérifier. `lignes` : celles que git donne au hook."""
+    if mode(projet) != "compagnon":
+        return None, None
+    racine = projet.racine
+    vises: dict[str, str] = {}  # le commit privé, et la branche qui l'envoie
+    for morceaux in (l.split() for l in lignes):
+        if len(morceaux) < 4 or set(morceaux[1]) == {"0"}:
+            continue  # une suppression : rien ne part
+        verrou, reference = lire_verrou(racine, morceaux[1]), morceaux[2]
+        if verrou:
+            vises.setdefault(verrou, reference.removeprefix("refs/heads/") if reference.startswith("refs/heads/")
+                             else outils.branche_courante(racine) or "main")
+    if not vises:
+        return None, None
+    depot = depot_compagnon(racine)
+    if depot is None or not outils.git(depot, "remote", check=False).strip():
+        return None, trad("mémoire privée : {raison} ; rien ne vérifie que le commit privé que désigne {verrou} est "
+                          "sur le dépôt privé distant, où la CI et les autres clones le cherchent",
+                          raison=trad("son dépôt n'est pas cloné ici") if depot is None else
+                          trad("son dépôt n'a pas de dépôt distant"), verrou=fichier_verrou(racine))
+    manquants = {v: b for v, b in vises.items() if not sur_un_distant(depot, v)}
+    relu = relire_les_distants(depot) if manquants else True
+    injoignable = "" if relu else trad(" (le dépôt distant, injoignable d'ici, n'a pas pu être relu)")
+    for verrou, branche in manquants.items():
+        if sur_un_distant(depot, verrou):
+            continue
+        if outils.objet_existe(depot, verrou):
+            return (trad("le commit {sha} de la mémoire privée, que désigne {verrou}, n'est pas sur le dépôt privé "
+                         "distant{injoignable} : la CI ne le trouverait pas, et il disparaîtrait avec ce clone. Le "
+                         "pousser d'abord : `{commande}`", sha=verrou[:10], verrou=fichier_verrou(racine),
+                         injoignable=injoignable, commande=commande_de_push(racine, verrou, branche)), None)
+        return (trad("le commit {sha} de la mémoire privée, que désigne {verrou}, n'est ni dans ce clone du dépôt "
+                     "privé ni sur son dépôt distant{injoignable} : il est resté dans un autre clone, ou perdu. S'il "
+                     "ne se retrouve pas, remettre le verrou sur la mémoire privée présente, `python3 .socle/socle "
+                     "private lock`, le commiter, et dire à l'humain que ce qu'il désignait manque",
+                     sha=verrou[:10], verrou=fichier_verrou(racine), injoignable=injoignable), None)
+    return None, None
+
+
 def ecrire_verrou(racine: Path, sha: str):
     (racine / fichier_verrou(racine)).write_text(
         trad("# Le commit du dépôt privé qui correspond à ce commit public (mode compagnon).\n"
@@ -104,12 +174,97 @@ def ecrire_verrou(racine: Path, sha: str):
         f'commit = "{sha}"\n', encoding="utf-8")
 
 
+# Le clone du démarrage, ou de `socle private recover`, ne s'attend pas plus.
+DELAI_DU_CLONE = 60
+
+
+def adresse_connue(projet: config.Projet) -> str:
+    """L'adresse du dépôt privé que l'humain a donnée (ADR-0171) : la
+    variable `SOCLE_PRIVE_DEPOT` de l'environnement, sinon `[private] repo` de
+    la politique, qui la rend publique ; vide sans l'une ni l'autre."""
+    return os.environ.get("SOCLE_PRIVE_DEPOT", "").strip() or str(projet.pol("private", "repo", defaut="") or "").strip()
+
+
+def comment_recuperer(projet: config.Projet) -> str:
+    """Ce qui rend la mémoire privée d'un clone qui ne l'a pas."""
+    if adresse_connue(projet):
+        return trad("la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit "
+                    "être attaché à la session")
+    return trad("son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle "
+                "private extract`", dossier=dossier(projet.racine))
+
+
+def cloner_au_verrou(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> tuple[bool, str]:
+    """Mode compagnon : le dépôt privé cloné avec l'accès git de la session,
+    sans rien demander à personne, au commit du verrou, sur une branche du nom
+    de celle du dépôt public. Rend sa réussite, et ce qu'il faut en dire,
+    jamais l'adresse. Le clone se fait à côté, puis prend sa place : coupé, il
+    ne laisse rien."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    racine, verrou = projet.racine, lire_verrou(projet.racine)
+    cible = racine / dossier(racine)
+    if verrou is None or not re.fullmatch(r"[0-9a-f]{40,64}", verrou):
+        return False, trad("mémoire privée : pas de verrou ({verrou})", verrou=fichier_verrou(racine))
+    if cible.exists() and any(cible.iterdir()):
+        return False, trad("mémoire privée : `{dossier}/` n'est pas vide, et n'est pas un clone : l'écarter, puis "
+                           "relancer `python3 .socle/socle private recover`", dossier=dossier(racine))
+    a_cote = config.chemin_trace(racine).parent
+    a_cote.mkdir(parents=True, exist_ok=True)
+    provisoire = Path(tempfile.mkdtemp(prefix="prive-", dir=a_cote))
+    env = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes", **os.environ, "GIT_TERMINAL_PROMPT": "0"}
+
+    def git(*args: str) -> bool:
+        try:
+            return subprocess.run(["git", *args], cwd=provisoire, env=env, capture_output=True, timeout=max(1, delai),
+                                  stdin=subprocess.DEVNULL).returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+
+    try:
+        if not git("clone", "-q", "--no-checkout", "--", adresse_connue(projet), "clone"):
+            return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher "
+                               "à la session avec le droit d'y pousser, ou demander à l'humain de le faire, puis "
+                               "`python3 .socle/socle private recover`")
+        branche = outils.branche_courante(racine)
+        trouve = git("-C", "clone", "checkout", "-q", *(("-B", branche) if branche else ("--detach",)), verrou)
+        if not trouve and not git("-C", "clone", "checkout", "-q", "--detach", "origin/HEAD"):
+            return False, trad("mémoire privée : son dépôt est vide")
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        if cible.exists():
+            cible.rmdir()
+        shutil.move(provisoire / "clone", cible)
+    finally:
+        shutil.rmtree(provisoire, ignore_errors=True)
+    if not trouve:
+        return False, trad("mémoire privée : récupérée, mais le commit {sha} que désigne {verrou} n'est pas sur son "
+                           "dépôt distant : il est resté dans un autre clone, ou perdu. Le dire à l'humain ; ce qui "
+                           "est là est la branche par défaut du dépôt privé", sha=verrou[:10],
+                           verrou=fichier_verrou(racine))
+    return True, trad("mémoire privée : récupérée au verrou {verrou}", verrou=verrou[:10])
+
+
+def recuperer_au_demarrage(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> list[str]:
+    """Au démarrage d'une session, le dépôt privé que ce clone n'a pas, quand
+    l'humain en a donné l'adresse : un conteneur neuf n'a que le dépôt public
+    (B-0513). Un échec se dit sans rien bloquer."""
+    if mode(projet) != "compagnon" or depot_compagnon(projet.racine) is not None or not adresse_connue(projet) \
+            or lire_verrou(projet.racine) is None:
+        return []
+    reussi, ligne = cloner_au_verrou(projet, delai)
+    return [ligne if reussi else "!! " + ligne]
+
+
 def recuperer(projet: config.Projet) -> int:
     """En CI : cloner le dépôt privé au commit du verrou, avec la clé de
     déploiement que donnent les secrets `SOCLE_PRIVE_DEPOT` et
     `SOCLE_PRIVE_CLE`. Sans eux (pull request d'un fork), la mémoire privée
     reste indisponible, et les contrôles le disent. Le journal de la CI est
-    public : ni l'adresse ni la sortie de git n'y sont écrites."""
+    public : ni l'adresse ni la sortie de git n'y sont écrites. Hors de la CI,
+    avec l'accès git de la session, quand l'adresse est connue
+    (`cloner_au_verrou`)."""
     import os
     import subprocess
     import tempfile
@@ -117,8 +272,18 @@ def recuperer(projet: config.Projet) -> int:
     racine = projet.racine
     depot, cle = os.environ.get("SOCLE_PRIVE_DEPOT", ""), os.environ.get("SOCLE_PRIVE_CLE", "")
     verrou = lire_verrou(racine)
+    if not cle and not os.environ.get("CI"):
+        if depot_compagnon(racine) is not None:
+            print(ligne_etat(projet))
+            return 0
+        if adresse_connue(projet):
+            reussi, ligne = cloner_au_verrou(projet)
+            print(ligne)
+            return 0 if reussi else 1
     if not depot or not cle:
         print(trad("mémoire privée : indisponible ici, sans clé de déploiement (pull request d'un fork ?)"))
+        if not os.environ.get("CI"):
+            print(comment_recuperer(projet))
         return 0
     if verrou is None:
         print(trad("mémoire privée : pas de verrou ({verrou})", verrou=fichier_verrou(racine)))
@@ -337,7 +502,8 @@ def ligne_etat(projet: config.Projet) -> str:
     if a.disponible:
         return trad("mémoire privée : {raison} (mode {m})", raison=a.raison, m=m)
     return (trad("mémoire privée : INDISPONIBLE (mode {m}) — {raison} ; les contrôles qui l'exigent le "
-                 "signalent ; ne pas conclure sur ce qui en dépend", m=m, raison=a.raison))
+                 "signalent ; ne pas conclure sur ce qui en dépend", m=m, raison=a.raison)
+            + ("\n  " + comment_recuperer(projet) if m == "compagnon" else ""))
 
 
 def zone_a(projet: config.Projet, rev: str) -> dict[str, str] | None:
@@ -353,7 +519,7 @@ def zone_a(projet: config.Projet, rev: str) -> dict[str, str] | None:
         if not verrou:
             return None if outils.lire_a(racine, rev, fichier_verrou(racine, rev)) else {}
         depot = depot_compagnon(racine)
-        if depot is None or not outils.git_reussit(depot, "cat-file", "-e", f"{verrou}^{{commit}}"):
+        if depot is None or not outils.objet_existe(depot, verrou):
             return None
         lus = outils.lire_plusieurs(depot, verrou, outils.fichiers_a(depot, verrou))
         textes = {f"{dossier(racine, rev)}/{c}": t for c, t in lus.items()}

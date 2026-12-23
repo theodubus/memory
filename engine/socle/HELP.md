@@ -747,7 +747,12 @@ autrement : vous la retirez, puis l'agent relance l'installeur.
 **Mettre en place la mémoire privée** (mode compagnon). Créer un dépôt
 privé vide sur GitHub, puis
 `python3 .socle/socle private install --repo <adresse>`. La commande
-termine par les deux réglages à faire sur GitHub, avec leurs liens.
+termine par les deux réglages à faire sur GitHub, avec leurs liens. Pour vos
+sessions cloud, dont le conteneur est neuf à chaque fois, donnez aussi
+l'adresse du dépôt privé, dans la variable `SOCLE_PRIVE_DEPOT` de leur
+environnement, et attachez ce dépôt à chaque session : elle le retrouve alors
+à son démarrage. `[private] repo` de la politique donne la même adresse, mais
+la rend publique.
 
 ## Quand un contrôle refuse
 

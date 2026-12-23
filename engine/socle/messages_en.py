@@ -5380,4 +5380,74 @@ MESSAGES: dict[str, str] = {
         "it measures, and is read against the written goal.",
     "Une preuve peut citer une entrée propre au projet par son titre.":
         "A piece of evidence may cite one of the project's own inputs by its title.",
+    # B-0512, B-0513 : la mémoire privée d'un projet public.
+    "Pour qu'une session neuve la retrouve (en session cloud, le conteneur est neuf à chaque fois) :":
+        "So that a new session finds it again (in a cloud session, the container is new each time):",
+    "  dans les variables de l'environnement des sessions, le dépôt privé attaché à chacune ; ou `[private] repo` de la "
+    "politique, qui rend son nom public":
+        "  in the variables of the sessions' environment, the private repository attached to each; or `[private] repo` "
+        "of the policy, which makes its name public",
+    " (le dépôt distant, injoignable d'ici, n'a pas pu être relu)":
+        " (the remote repository, unreachable from here, could not be read again)",
+    "donner l'adresse du dépôt privé de la mémoire, que ce clone n'a pas et que rien n'écrit : la variable "
+    "`SOCLE_PRIVE_DEPOT` de l'environnement des sessions, ou `[private] repo` de la politique, qui rend son nom public":
+        "give the address of the memory's private repository, which this clone does not have and nothing writes down: "
+        "the variable `SOCLE_PRIVE_DEPOT` of the sessions' environment, or `[private] repo` of the policy, which makes "
+        "its name public",
+    "la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit être attaché à la "
+    "session":
+        "recover it: `python3 .socle/socle private recover`; in a cloud session, the private repository must be "
+        "attached to the session",
+    "son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle private extract`":
+        "its address is written nowhere: `git clone <address> {dossier}`, then `python3 .socle/socle private extract`",
+    "le commit {sha} de la mémoire privée, que désigne {verrou}, n'est pas sur le dépôt privé distant{injoignable} : la "
+    "CI ne le trouverait pas, et il disparaîtrait avec ce clone. Le pousser d'abord : `{commande}`":
+        "the commit {sha} of the private memory, which {verrou} points to, is not on the remote private "
+        "repository{injoignable}: the CI would not find it, and it would disappear with this clone. Push it first: "
+        "`{commande}`",
+    "le commit {sha} de la mémoire privée, que désigne {verrou}, n'est ni dans ce clone du dépôt privé ni sur son dépôt "
+    "distant{injoignable} : il est resté dans un autre clone, ou perdu. S'il ne se retrouve pas, remettre le verrou sur "
+    "la mémoire privée présente, `python3 .socle/socle private lock`, le commiter, et dire à l'humain que ce qu'il "
+    "désignait manque":
+        "the commit {sha} of the private memory, which {verrou} points to, is neither in this clone of the private "
+        "repository nor on its remote{injoignable}: it stayed in another clone, or is lost. If it cannot be found "
+        "again, put the lock back on the private memory present here, `python3 .socle/socle private lock`, commit it, "
+        "and tell the human that what it pointed to is missing",
+    "le commit {sha} que désigne {verrou} n'est ni dans ce clone du dépôt privé ni sur son dépôt distant":
+        "the commit {sha} that {verrou} points to is neither in this clone of the private repository nor on its remote",
+    "mémoire privée : `{dossier}/` n'est pas vide, et n'est pas un clone : l'écarter, puis relancer `python3 "
+    ".socle/socle private recover`":
+        "private memory: `{dossier}/` is not empty, and is not a clone: move it aside, then run `python3 .socle/socle "
+        "private recover` again",
+    "mémoire privée : récupérée, mais le commit {sha} que désigne {verrou} n'est pas sur son dépôt distant : il est "
+    "resté dans un autre clone, ou perdu. Le dire à l'humain ; ce qui est là est la branche par défaut du dépôt privé":
+        "private memory: recovered, but the commit {sha} that {verrou} points to is not on its remote: it stayed in "
+        "another clone, or is lost. Tell the human; what is here is the default branch of the private repository",
+    "mémoire privée : son dépôt est vide": "private memory: its repository is empty",
+    "mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher à la session avec le droit "
+    "d'y pousser, ou demander à l'humain de le faire, puis `python3 .socle/socle private recover`":
+        "private memory: its repository could not be cloned; in a cloud session, attach it to the session with the "
+        "right to push to it, or ask the human to do so, then `python3 .socle/socle private recover`",
+    "mémoire privée : {raison} ; rien ne vérifie que le commit privé que désigne {verrou} est sur le dépôt privé "
+    "distant, où la CI et les autres clones le cherchent":
+        "private memory: {raison}; nothing checks that the private commit {verrou} points to is on the remote private "
+        "repository, where the CI and the other clones look for it",
+    "son dépôt n'a pas de dépôt distant": "its repository has no remote",
+    "son dépôt n'est pas cloné ici": "its repository is not cloned here",
+    "à pousser avant le dépôt public : `{commande}`": "to push before the public repository: `{commande}`",
+    "garde-fou assoupli sous une validation privée déjà fusionnée":
+        "guardrail loosened under a private approval already merged",
+    "push public dont le verrou désigne un commit privé qui n'est pas sur le dépôt privé distant":
+        "public push whose lock points to a private commit that is not on the remote private repository",
+    "mode compagnon : le push public part une fois le commit privé de son verrou sur le dépôt privé distant (B-0513)":
+        "companion mode: the public push goes through once the private commit of its lock is on the remote private "
+        "repository (B-0513)",
+    "mode compagnon : un garde-fou assoupli sous une validation privée de la même branche passe le commit, le push et "
+    "la CI, dont le journal ne la nomme pas (B-0512)":
+        "companion mode: a guardrail loosened under a private approval of the same branch passes the commit, the push "
+        "and the CI, whose log does not name it (B-0512)",
+    "mode compagnon : une citation privée commitée passe la CI après un changement de l'entrée citée, dans un journal "
+    "en ajout seul (B-0512)":
+        "companion mode: a committed private citation passes the CI after a change of the cited entry, in an "
+        "append-only journal (B-0512)",
 }

@@ -21,6 +21,32 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-23-c — A new session finds the project's private memory again, or says how
+
+In companion mode, a new container only had the public repository: the state said
+the private memory was unavailable, with neither address nor command, and that
+nothing was up to the human. The start of a session now clones the private
+repository at the commit of the lock, at the address the human gave; otherwise the
+state says the command, and what is up to the human. `socle private recover` does
+the same on request, and `socle private extract` fetches a commit the clone does
+not have yet.
+
+To do: nothing, except in companion mode: ask the human to put the address of the
+private repository in the variable `SOCLE_PRIVE_DEPOT` of their sessions'
+environment, or, if they accept that this name is public, under `[private] repo` of
+the policy.
+
+## 2026-12-23-b — A public push waits until the private commit of its lock is on the remote private repository
+
+In companion mode, nothing required pushing the private repository: the public push
+went through, the CI failed, and a recycled container took the memory away. The
+pre-push hook now refuses, and gives the command that pushes the private commit, on
+a branch named like that of the public repository; `socle private lock` gives it
+too. A branch already pushed with a lost lock gets out of it: the refusal says how.
+
+To do: nothing; push the private repository before the public one, as the skill
+`socle-private-memory` says.
+
 ## 2026-12-23-a — The private memory is judged against its own base, and a private approval counts only once
 
 With a private memory, the engine only read it in its present state. A private

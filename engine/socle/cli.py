@@ -562,12 +562,24 @@ def cmd_prive(args) -> int:
         prive.ecrire_verrou(racine, sha)
         print(trad("verrou : {sha} — à commiter avec le reste (`{fichier_verrou}`)",
                    sha=sha[:10], fichier_verrou=prive.fichier_verrou(projet.racine)))
+        depot, branche = prive.depot_compagnon(racine), outils.branche_courante(racine)
+        if branche and outils.git(depot, "remote", check=False).strip() and not prive.sur_un_distant(depot, sha):
+            print(trad("à pousser avant le dépôt public : `{commande}`",
+                       commande=prive.commande_de_push(racine, sha, branche)))
         return 0
     verrou = prive.lire_verrou(racine)
     if verrou is None:
         print(trad("pas de verrou à extraire"), file=sys.stderr)
         return 1
-    outils.git(prive.depot_compagnon(racine), "checkout", "-q", "--detach", verrou)
+    depot = prive.depot_compagnon(racine)
+    if not outils.objet_existe(depot, verrou):
+        # Poussé depuis un autre clone : celui-ci ne l'a pas encore.
+        prive.relire_les_distants(depot)
+    if not outils.objet_existe(depot, verrou):
+        print(trad("le commit {sha} que désigne {verrou} n'est ni dans ce clone du dépôt privé ni sur son dépôt "
+                   "distant", sha=verrou[:10], verrou=prive.fichier_verrou(racine)), file=sys.stderr)
+        return 1
+    outils.git(depot, "checkout", "-q", "--detach", verrou)
     print(trad("mémoire privée remise au verrou : {verrou}", verrou=verrou[:10]))
     return 0
 

@@ -822,14 +822,32 @@ def _pousser_la_reponse(a: "Atelier", c: Path, avec_le_test: bool, cle: bool = F
     return r.returncode, r.stdout + r.stderr
 
 
-def _verrouiller_le_prive(a: "Atelier", c: Path, message: str) -> None:
-    """Mode compagnon : la zone privée commitée dans le dépôt privé, et le
-    verrou avancé dans le dépôt public."""
+def _verrouiller_le_prive(a: "Atelier", c: Path, message: str, pousse: bool = True) -> None:
+    """Mode compagnon : la zone privée commitée dans le dépôt privé, poussée
+    sur sa branche distante au nom du clone (l'origine est partagée) sauf sans
+    `pousse`, et le verrou avancé dans le dépôt public."""
     a.git(c / "memory/private", "add", "-A")
     a.git(c / "memory/private", "commit", "-q", "-m", message)
+    if pousse:
+        a.git(c / "memory/private", "push", "-q", "origin", f"HEAD:refs/heads/{c.name}")
     r = a.socle(c, "private", "lock")
     if r.returncode != 0:
         raise RuntimeError(r.stdout + r.stderr)
+
+
+def _pousser_une_idee_privee(a: "Atelier", c: Path, pousse: bool) -> str:
+    """Mode compagnon : une entrée privée de plus, le verrou avancé et
+    commité, puis le push public, relu par l'humain, sur le dépôt privé
+    poussé d'abord ou non (B-0513) : ce qu'en dit le hook avant push."""
+    ajouter(c, "memory/private/canonical.md", "\n## PF-0002 — Une seconde idée privée\n\n> statut : supposé · source : "
+                                              "PF-0001\n")
+    _verrouiller_le_prive(a, c, "seconde idée", pousse)
+    maj_memoire(c, "Mémoire privée avancée.")
+    a.commit(c, "La mémoire privée avancée")
+    r = a.socle(c, "reviewed", "--relayed", "--by", "Théo", "--quote", "ok, publie")
+    if r.returncode:
+        raise RuntimeError(r.stdout + r.stderr)
+    return etage_push(a, c)
 
 
 def _relacher_sous_une_validation_privee(a: "Atelier", fusionnee: bool) -> tuple[Path, str]:
@@ -2018,6 +2036,11 @@ def _cas() -> list[Cas]:
     def _(a, c):
         c = a.clone_prive("compagnon")
         return etage_outil(a, c, "Bash", {"command": "git push origin travail"})
+
+    @defaut("verrou-prive-non-pousse", "push public dont le verrou désigne un commit privé qui n'est pas sur le dépôt "
+            "privé distant", "git", "verrou privé non poussé")
+    def _(a, c):
+        return _pousser_une_idee_privee(a, a.clone_prive("compagnon"), pousse=False)
 
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
@@ -4811,6 +4834,11 @@ def _temoins() -> list[tuple[str, Callable]]:
             return r.stdout + r.stderr
         return etage_push(a, c)
 
+    @temoin("mode compagnon : le push public part une fois le commit privé de son verrou sur le dépôt privé distant "
+            "(B-0513)")
+    def _(a, c):
+        return _pousser_une_idee_privee(a, a.clone_prive("compagnon"), pousse=True)
+
     @temoin("mode compagnon : une citation privée commitée passe la CI après un changement de l'entrée citée, dans un "
             "journal en ajout seul (B-0512)")
     def _(a, c):
@@ -5315,6 +5343,7 @@ RAISONS_AGENT = {
     "signal indisponible": "mémoire privée : INDISPONIBLE",
     "fuite": "fuite de la mémoire privée",
     "relecture": "relecture avant publication",
+    "verrou privé non poussé": "n'est pas sur le dépôt privé distant",
     "demande non lue": "n'a pas pu être lue par l'humain",
     "hooks non chargés": "LES HOOKS DE L'AGENT NE SONT PAS CHARGÉS",
     "commit sans filtre": "commit d'agent sans aucun passage du filtre",

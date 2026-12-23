@@ -728,7 +728,12 @@ again.
 **Setting up the private memory** (companion mode). Create an empty private
 repository on GitHub, then
 `python3 .socle/socle private install --repo <address>`. The command ends
-with the two settings to make on GitHub, with their links.
+with the two settings to make on GitHub, with their links. For your cloud
+sessions, whose container is new each time, also give the address of the
+private repository, in the variable `SOCLE_PRIVE_DEPOT` of their environment,
+and attach that repository to each session: it then finds it again at its
+start. `[private] repo` of the policy gives the same address, but makes it
+public.
 
 ## When a check refuses
 

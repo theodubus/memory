@@ -23,6 +23,30 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-c — Une session neuve retrouve la mémoire privée du projet, ou dit comment
+
+En mode compagnon, un conteneur neuf n'avait que le dépôt public : l'état disait
+la mémoire privée indisponible, sans adresse ni commande, et que rien ne revenait
+à l'humain. Le démarrage d'une session clone maintenant le dépôt privé au commit
+du verrou, à l'adresse que l'humain a donnée ; sinon l'état dit la commande, et ce
+qui revient à l'humain. `socle private recover` fait de même à la demande, et
+`socle private extract` va chercher un commit que le clone n'a pas encore.
+
+À faire : rien, sauf en mode compagnon : demander à l'humain de poser l'adresse du
+dépôt privé dans la variable `SOCLE_PRIVE_DEPOT` de l'environnement de ses sessions,
+ou, s'il accepte que ce nom soit public, sous `[private] repo` de la politique.
+
+## 2026-12-23-b — Un push public attend que le commit privé de son verrou soit sur le dépôt privé distant
+
+En mode compagnon, rien n'exigeait de pousser le dépôt privé : le push public
+passait, la CI échouait, et un conteneur recyclé emportait la mémoire. Le hook avant
+push refuse maintenant, et donne la commande qui pousse le commit privé, sur une
+branche du nom de celle du dépôt public ; `socle private lock` la donne aussi. Une
+branche déjà poussée avec un verrou perdu en repart : le refus dit comment.
+
+À faire : rien ; pousser le dépôt privé avant le public, comme le dit le skill
+`socle-private-memory`.
+
 ## 2026-12-23-a — La mémoire privée se juge contre sa propre base, et une validation privée ne vaut qu'une fois
 
 Avec une mémoire privée, le moteur ne la lisait qu'à son état présent. Une
