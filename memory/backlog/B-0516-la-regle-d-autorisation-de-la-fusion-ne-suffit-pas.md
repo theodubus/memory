@@ -41,13 +41,12 @@ partent après une telle fusion, la distribution surtout. L'autorisation dans l'
 cloud ne reste qu'en secours, pour les dépôts privés.
 
 **L'essai du 23 décembre** (J-2026-12-23-AG) : dans une session programmée, sans Théo, le mode
-automatique refuse aussi d'armer la fusion automatique. Restent deux voies, à Théo de choisir :
+automatique refuse aussi d'armer la fusion automatique. 
 
-- **la fusion lui revient** dans une session qu'il n'a pas ouverte : l'agent prépare tout, donne le lien,
-  et dit dès le début que ce geste l'attend. La page de la pull request permet de la faire fusionner
-  dès que la CI est verte, sans attendre devant ;
-- **il l'autorise lui-même**, une fois, dans les réglages de son environnement cloud
-  (`autoMode.allow`) : seul lui peut l'écrire, et cela élargit ce que Claude fait sans lui.
+**Théo, le même jour** (J-2026-12-23-AI) : il attend que l'agent fusionne lui-même, ou que cela se fasse
+seul, comme avant. La règle ne change donc pas : l'agent fusionne, en son absence aussi ; seule une
+fusion que Claude Code refuse lui revient, et l'agent ne la tente pas autrement. L'autoriser d'avance dans
+son environnement cloud (`autoMode.allow`) reste possible : seul lui peut l'écrire.
 
 ## Modèle de menace
 

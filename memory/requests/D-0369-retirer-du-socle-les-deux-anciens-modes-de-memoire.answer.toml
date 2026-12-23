@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0369-retirer-du-socle-les-deux-anciens-modes-de-memoire.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "2. Ok on retire les deux anciens modes"
+empreinte = "sha256:f5a1931fbd63c1699cc3167761e7a52ffeaf036bfa491cc235297453b7c39953"
