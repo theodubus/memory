@@ -30,8 +30,7 @@ dépôt privé à chaque session cloud. C'était faux : une session de Claude Co
 dépôts ne charge plus les hooks d'aucun, donc plus un garde-fou du socle. Ils disent
 maintenant l'inverse, comme l'état et le démarrage quand la mémoire privée manque.
 
-À faire : si le projet a une mémoire privée en second dépôt, ne plus l'attacher à une
-session cloud, et le dire à l'humain.
+À faire : rien ; le skill `socle-private-memory` dit où ce mode sert.
 
 ## 2026-12-23-h — Tout privé, les mots de l'humain ne s'écrivent plus en public
 

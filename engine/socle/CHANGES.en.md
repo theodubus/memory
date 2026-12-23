@@ -28,8 +28,7 @@ private repository to each cloud session. That was wrong: a Claude Code session 
 repositories no longer loads the hooks of any, hence not one of the socle's guardrails. They
 now say the opposite, as do the state and the start when the private memory is missing.
 
-To do: if the project has a private memory in a second repository, stop attaching it to a
-cloud session, and tell the human.
+To do: nothing; the skill `socle-private-memory` says where this mode works.
 
 ## 2026-12-23-h — All private, the human's words are no longer written in public
 
