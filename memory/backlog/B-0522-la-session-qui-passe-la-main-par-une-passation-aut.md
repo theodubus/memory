@@ -10,9 +10,9 @@ courant, n'y répond jamais.
 
 Le signe était faux, ou périmé. La branche de la session était propre et entièrement poussée ; il n'y restait que des
 brouillons sur trois branches locales, supprimées dans son dernier geste, après la passation. La session du
-J-2026-12-23-AT le porte aussi, tout poussé : la plateforme garde la liste des commits que la session a eus
-(`checkout_commits` de `get_session`), dont un commit local défait puis refait avant le push. Un commit refait ou un
-brouillon supprimé suffit donc à le laisser vrai pour toujours.
+J-2026-12-23-AT l'a porté aussi : lu vrai à 22 h 26 UTC, tout étant poussé, puis faux à 22 h 34, sans autre geste que
+deux commits de mémoire poussés entre les deux. Il est donc relu, mais en retard ; quand, ce n'est pas établi. Une session
+finie juste après un envoi peut le garder vrai, plus rien ne le faisant relire.
 
 Or la passation que la garde accepte est la preuve cherchée : `socle-handoff` la fait commiter en dernier, tout le
 travail rangé et poussé avant elle.
