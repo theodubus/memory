@@ -19,3 +19,7 @@ Commits : e68ecdcb..966cf085
 - Bloquant : une réponse dont la demande cite une entrée que la branche a changée avant de convertir est dite modifiée, sans issue
 - Bloquant : le journal garde des mots de Théo entre « », que la conversion récrit en disant qu'aucun n'a changé
 - Ouvre : rien
+
+### Passe 2 — 2026-12-23
+
+Commits : 966cf085..7f997216
