@@ -53,7 +53,7 @@ BLOQUANTS
 ÉCARTÉS, avec leur remède quand il tient en un mot
 - Travail annulé dans la file : result parle de minutes épuisées. Tester conclusion == "cancelled".
 - Guide : pour arrêter, dire aussi de retirer le secret du dépôt privé ; le hook nomme quinze fichiers, puis compte.
-- prive.fuites ne juge plus src/CLAUDE.md ni src/.claude/, même sans copie : le dire dans ADR-0181 ou la note.
+- prive.fuites ne jugeait plus src/CLAUDE.md ni src/.claude/, même sans copie : corrigé, un test le tenait.
 - La spécification dit « refusé, pas ignoré » d'un motif qui couvre un CLAUDE.md de sous-dossier : il est ignoré.
 - Un inconnu peut ajouter son propre workflow à sa pull request sur la copie : jeton en lecture seule, aucun secret.
 - Section écrite « [public_copy] # commentaire » : politique_de_la_copie l'ajouterait en double.

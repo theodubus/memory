@@ -35,16 +35,10 @@ ZONE_RETIREE = config.FORMAT_ACTUEL.memoire + "/private"
 VERROU_RETIRE = config.DOSSIER + "/private.lock"
 
 
-# Les instructions de l'agent, où qu'elles soient : un sous-dossier peut avoir
-# les siennes.
-INSTRUCTIONS_DE_L_AGENT = re.compile(r"(?:^|/)(?:\.claude/|(?:AGENTS|CLAUDE)(?:\.local)?\.md$)")
-
-
 def peut_partir(chemin: str) -> bool:
     """Ce fichier peut-il devenir public, d'un dépôt privé qui ne dit pas ce
     qu'il publie ?"""
-    return chemin.startswith(ADAPTATEURS) or not (
-        chemin.startswith(JAMAIS_PUBLICS) or INSTRUCTIONS_DE_L_AGENT.search(chemin))
+    return chemin.startswith(ADAPTATEURS) or not chemin.startswith(JAMAIS_PUBLICS)
 
 
 def _lire(texte: str | None) -> list[str]:

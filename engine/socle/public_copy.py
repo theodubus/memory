@@ -38,6 +38,9 @@ CLE = "SOCLE_PUBLIC_COPY_KEY"
 # Le seul workflow de la copie, que le moteur écrit.
 WORKFLOW = ".github/workflows/socle-copy.yml"
 WORKFLOWS = ".github/workflows/"
+# Les instructions de l'agent, où qu'elles soient : un sous-dossier peut avoir
+# les siennes.
+INSTRUCTIONS_DE_L_AGENT = re.compile(r"(?:^|/)(?:\.claude/|(?:AGENTS|CLAUDE)(?:\.local)?\.md$)")
 # Les branches de la copie : à éprouver, éprouvée, et le moteur dont
 # l'auto-test y a passé.
 A_EPROUVER, VERTE, ROUGE, MOTEUR_EPROUVE = "ci/", "green/", "red/", "selftest/"
@@ -109,7 +112,7 @@ def part(projet: config.Projet, chemin: str) -> bool:
     """Ce fichier du projet part-il dans la copie ?"""
     if accompagne(projet, chemin):
         return True
-    return (prive.peut_partir(chemin) and not chemin.startswith(WORKFLOWS)
+    return (prive.peut_partir(chemin) and not INSTRUCTIONS_DE_L_AGENT.search(chemin) and not chemin.startswith(WORKFLOWS)
             and outils.correspond(chemin, motifs(projet)))
 
 

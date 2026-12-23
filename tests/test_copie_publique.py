@@ -51,10 +51,14 @@ class Base(unittest.TestCase):
         depots_modeles.installer(r, publique=cls.PUBLIQUE)
         git(r, "add", "-A")
         git(r, "commit", "-qm", "Le projet d'essai", "--no-verify")
-        for nom in ("origine", "copie"):
-            git(cls.modele, "init", "-q", "--bare", "-b", "main", nom)
+        vide = cls.modele / "vide"
+        vide.mkdir()
+        depots_modeles.initialiser(vide)
+        reglages = [x for cle, valeur in depots_modeles.SANS_MAINTENANCE for x in ("-c", f"{cle}={valeur}")]
+        for nom, source in (("origine", "projet"), ("copie", "vide")):
+            git(cls.modele, "clone", "-q", "--bare", *reglages, source, nom)
         git(r, "remote", "add", "origin", "../origine")
-        git(r, "push", "-q", "--no-verify", "origin", "main")
+        git(r, "fetch", "-q", "origin")
 
     def setUp(self):
         self.dossier = Path(tempfile.mkdtemp(prefix="socle-copie-"))

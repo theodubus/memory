@@ -157,7 +157,7 @@ def cmd_ci(args) -> int:
     projet = _projet(args)
     base = _base(projet, args.base)
     rapport = Rapport()
-    if args.copy:
+    if getattr(args, "copy", False):
         return _ci_de_la_copie(projet, base)
     jouer = not args.no_selftest and autotest_a_jouer(projet, base)
     # L'auto-test tourne une fois, ici, pas aussi dans la suite de tests du
