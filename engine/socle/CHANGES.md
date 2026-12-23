@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.3.2 — 2026-12-23
 
 ## 2026-12-23-c — Une session neuve retrouve la mémoire privée du projet, ou dit comment
 
@@ -66,8 +66,6 @@ moins, et une réponse privée ne se modifie plus.
 une empreinte d'index que `memoire.lectures` y refuse se relit par
 `python3 .socle/socle show --index backlog` (ou `decisions`), et se cite telle
 qu'elle s'affiche.
-
-# 0.3.2 — 2026-12-22
 
 ## 2026-12-22-s — Un push plus récent annule les exécutions de la CI du précédent
 

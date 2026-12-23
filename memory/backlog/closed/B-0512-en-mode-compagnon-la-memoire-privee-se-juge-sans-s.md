@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0512 — En mode compagnon, la mémoire privée se juge sans sa base : une citation y est rejugée à chaque contrôle, une validation déjà fusionnée y vaut de nouveau
 
-> statut : ouvert · origine : J-2026-12-22-BB · ref : D-0355 · lu : backlog@b22cc2e4
+> statut : fait · origine : J-2026-12-22-BB · ref : D-0355, ce commit · lu : backlog@b22cc2e4
 
 Points 1, 2 et 8 de `docs/fabrication/alarme/memoire-privee-2026-12-22.md`, rejoués
 (J-2026-12-22-BB). Une mémoire privée en dépôt compagnon ne se lit qu'à son état
@@ -37,6 +37,6 @@ l'y règle.
 
 ## Satisfait quand
 
-- [ ] Une citation privée déjà commitée n'est plus rejugée quand l'entrée citée change
-- [ ] Une validation privée ne couvre que ce que couvrirait la même en public, avant le push comme en CI
-- [ ] L'index cité d'un backlog privé change avec lui
+- [x] Une citation privée déjà commitée n'est plus rejugée quand l'entrée citée change
+- [x] Une validation privée ne couvre que ce que couvrirait la même en public, avant le push comme en CI
+- [x] L'index cité d'un backlog privé change avec lui
