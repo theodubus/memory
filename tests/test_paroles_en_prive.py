@@ -172,25 +172,40 @@ class TestParolesEnPrive(test_tout_prive.ToutPrive):
 
     def test_une_branche_deja_poussee_en_repart(self):
         """D-0356 : ce que le contrôle refuse, déjà poussé et pas encore
-        fusionné. Ce qui se bascule se bascule, et passe alors tous les
-        contrôles ; le reste est dit."""
+        fusionné. Ce qui se bascule se bascule ; le reste est dit."""
+        self.assertEqual(self.socle("new", "need", "Tripler pour Orion", "--public")[0], 0)
+        self.assertEqual(self.socle("decision", "On démarche Orion ?", "valider", "--public", *self.MOTS)[0], 0)
+        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "D-0001")})
+        poussee = self.commit("En public")
+        git(self.racine, "update-ref", "refs/remotes/origin/suite", poussee)
+        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("avertissement", "D-0001")})
+        code, sortie = self.socle("private", "move", "B-0001")
+        self.assertEqual(code, 0, sortie)
+        tete = self.livrer()
+        for options in ({}, {"etage": "git"}, {"base": poussee}, {"etage": "ci", "tete": tete}):
+            with self.subTest(options):
+                self.assertNotIn("erreur", dict(self.places(**options)))
+                ctx = contexte.Contexte(config.Projet.charger(self.racine),
+                                        **{"etage": "agent", "base": self.base, **options})
+                self.assertEqual(contexte.executer(ctx, ["memoire.ajout-seul"]).erreurs(), [])
+
+    def test_une_entree_basculee_passe_tous_les_controles(self):
+        """La sortie que donne `prive.couches` pour ce qui est déjà poussé :
+        la preuve de lecture était redue à l'entrée vidée (L-0116, passe 2)."""
         for type_, dossier in (("need", "backlog/B"), ("adr", "decisions/ADR")):
             self.assertEqual(self.socle("new", type_, "Tripler pour Orion", "--public")[0], 0)
             entree = self.racine / f"memory/{dossier}-0001-tripler-pour-orion.md"
             texte = re.sub(r"(?<!\n)<(?!!)[^<>]+>", f"commit:{self.base}", entree.read_text())
             entree.write_text(re.sub(r"\n<(?!!)[^<>]+>", "\nLe triple de `calc.py`.", texte))
-        self.assertEqual(self.socle("decision", "On démarche Orion ?", "valider", "--public", *self.MOTS)[0], 0)
-        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "ADR-0001"), ("erreur", "D-0001")})
+        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "ADR-0001")})
         poussee = self.commit("En public")
         git(self.racine, "update-ref", "refs/remotes/origin/suite", poussee)
-        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "ADR-0001"), ("avertissement", "D-0001")})
         for ident in ("B-0001", "ADR-0001"):
             code, sortie = self.socle("private", "move", ident)
             self.assertEqual(code, 0, sortie)
         tete = self.livrer()
         for options in ({}, {"etage": "git"}, {"base": poussee}, {"etage": "ci", "tete": tete}):
             with self.subTest(options):
-                self.assertNotIn("erreur", dict(self.places(**options)))
                 ctx = contexte.Contexte(config.Projet.charger(self.racine),
                                         **{"etage": "agent", "base": self.base, **options})
                 self.assertEqual([(c.controle, c.chemin, c.message) for c in contexte.executer(ctx).erreurs()], [])
@@ -260,7 +275,7 @@ class TestParolesEnPrive(test_tout_prive.ToutPrive):
         self.changer("memory/backlog/B-0001-un-besoin.md", ("statut : ouvert", "statut : en cours"))
         with (self.racine / "memory/active.md").open("a") as f:
             f.write("\nUne étape de plus.\n")
-        fait =self.lire("memory/canonical.md")
+        fait = self.lire("memory/canonical.md")
         debut = fait.index("## F-0001")
         (self.racine / "memory/canonical.md").write_text(fait[:debut])
         journal = self.racine / "memory/journal/2026-12.md"

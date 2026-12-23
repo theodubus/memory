@@ -944,7 +944,7 @@ def sans_place_en_public(ctx) -> set[str]:
     """Tout privé, le chantier actif et la mémoire canonique publics que la
     base n'a plus, ou qui n'y disent que où est la mémoire : rien ne s'y écrit
     plus. Vide ailleurs, et là où la mémoire n'est pas encore convertie."""
-    if ctx.base is None or not tout_prive(ctx.projet):
+    if not tout_prive(ctx.projet) or ctx.base is None:
         return set()
     ch, avant, convertie = ctx.projet.chemins, ctx.memoire_base.fichiers, langue.textes("texte-convertie")
     return {c for c in (ch.canonique, ch.actif) if c not in avant or set() < _hors_des_entrees(avant[c]) <= convertie}

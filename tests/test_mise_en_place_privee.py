@@ -106,6 +106,7 @@ class TestMiseEnPlaceDuSkill(Projet):
         self.assertEqual(self.juger("origin/main"), [])
         # Sa réponse couvre la politique, et n'est nulle part en public.
         decision = next((self.prive / "requests").glob(f"{P}D-0001-*.md")).read_text()
+        self.assertRegex(decision, r"\n- `\.socle/policy\.toml` sha256:[0-9a-f]{16}\n")
         self.assertEqual(re.findall(r"(?m)^- `(\S+)` sha256:[0-9a-f]{16}$", decision),
                          [".socle/engine.lock", ".socle/policy.toml"])
         self.assertEqual(git(self.racine, "ls-files", "memory/requests").split(), ["memory/requests/.gitkeep"])
