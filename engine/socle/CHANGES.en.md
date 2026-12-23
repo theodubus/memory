@@ -27,8 +27,9 @@ In a project whose policy makes the requests private, `socle decision` still wro
 question and the human's exact answer in public; so did `socle approve` and `socle
 init`. They now follow the policy, like `socle new`, with `--private` and `--public` for
 a given decision. And when the six layers are private, a new check, `prive.couches`,
-refuses a new entry in public, at the end of the turn, at the commit and in the CI,
-except the request that authorizes `socle private convert`. An entry already pushed is
+refuses a new entry in public, or active work still written there, at the end of the
+turn, at the commit and in the CI, except the request that authorizes `socle private
+convert`. An entry already pushed is
 moved, or, if it is a request or a directive, is reported without blocking anything: the
 public history keeps it.
 
@@ -39,7 +40,9 @@ To do: nothing.
 The whole setup was for the human only, and needed a computer. The agent now carries it
 out with their agreement, given in the conversation: the installer writes the mode and the
 layers (`--private-layers all`), also in a policy that already has its section, and
-`socle private setup --repo <address>` clones the private repository, makes its first commit, pushes it and writes the lock. The key that gives the
+`socle private setup --repo <address>` clones the private repository, makes its first commit, pushes it and writes the lock.
+`socle decision --protected` records the agreement with the fingerprint of the protected
+files that change, and refuses if the question the human read leaves one out. The key that gives the
 CI access to the private repository stays with the human: the command tells its steps,
 and the agent never sees it. `socle private install`, which also creates it, stays with
 the human.

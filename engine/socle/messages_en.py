@@ -57,6 +57,16 @@ MESSAGES: dict[str, str] = {
         "all-private project: the human's words written in public",
     "projet tout privé : la parole de l'humain, écrite en privé sans qu'on le demande, passe le commit et la CI":
         "all-private project: the human's words, written in private without asking, pass the commit and the CI",
+    "projet tout privé : le chantier actif écrit en public":
+        "all-private project: the active work written in public",
+    "projet tout privé : le chantier actif tenu en privé, les deux fichiers que la conversion laisse en public retirés, "
+    "passe le commit et la CI":
+        "all-private project: the active work kept in private, the two files the conversion leaves in public removed, "
+        "passes the commit and the CI",
+    "décision en séance qui approuverait un fichier protégé que sa question ne nomme pas":
+        "in-session decision that would approve a protected file its question does not name",
+    "une décision en séance dont la question nomme le fichier protégé qu'elle approuve passe le commit et la CI":
+        "an in-session decision whose question names the protected file it approves passes the commit and the CI",
     "Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors la demande qui autorise `socle private "
     "convert` (ADR-0176).":
         "All private, nothing new is written in the public memory, except the request that authorizes `socle private "
@@ -77,8 +87,18 @@ MESSAGES: dict[str, str] = {
     "`rm`, la demande et sa réponse) et l'écrire en privé, par la même commande sans `--public`":
         "`{id}` is in public, while the policy makes the whole memory private: remove it (`git restore --staged`, then "
         "`rm`, the request and its answer) and write it in private, with the same command without `--public`",
-    "y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte nouvelle":
-        "names in it each changed protected file it approves, its path and its new fingerprint",
+    "`{chemin}` est écrit en public, quand la politique rend privée toute la mémoire : l'écrire dans `{prive}`, puis le "
+    "retirer d'ici, ou n'y laisser que « {texte} »":
+        "`{chemin}` is written in public, while the policy makes the whole memory private: write it in `{prive}`, then "
+        "remove it from here, or leave only “{texte}” in it",
+    "refus : `--protected` approuverait aussi {liste}, dont l'humain n'a pas lu, ni dit, le chemin. Si sa réponse les "
+    "couvre, lui reposer la question en les nommant ; sinon, leur propre demande d'abord":
+        "refused: `--protected` would also approve {liste}, whose path the human has neither read nor said. If their "
+        "answer covers them, ask the question again, naming them; otherwise, their own request first",
+    "y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte nouvelle ; la question, ou le "
+    "texte de l'humain, nomme chacun":
+        "names in it each changed protected file it approves, its path and its new fingerprint; the question, or the "
+        "human's text, names each one",
     "dans la mémoire privée (défaut quand la politique y met les demandes)":
         "in the private memory (the default when the policy puts the requests there)",
     "dans la mémoire publique, comme le demande `private convert`":

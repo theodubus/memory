@@ -888,6 +888,13 @@ def _tout_prive(a: "Atelier") -> Path:
     return c
 
 
+def _decider(a: "Atelier", c: Path, question: str, *options: str) -> str:
+    """Une décision en séance, que l'humain valide ; ce que la commande dit si
+    elle la refuse."""
+    r = a.socle(c, "decision", question, "valider", *options, "--relayed", "--by", "Théo", "--quote", "oui")
+    return "" if r.returncode == 0 else r.stdout + r.stderr
+
+
 def _noter_en_prive(c: Path, lettre: str, titre: str) -> None:
     """Une entrée de plus au journal privé, dans le mois de son fichier."""
     journal = sorted((c / "memory/private/journal").glob("*.md"))[-1]
@@ -2156,6 +2163,18 @@ def _cas() -> list[Cas]:
         if r.returncode:
             raise RuntimeError(r.stdout + r.stderr)
         return etage_git(a, c)
+
+    @defaut("tout-prive-chantier-public", "projet tout privé : le chantier actif écrit en public", "git", "prive.couches")
+    def _(a, c):
+        c = _tout_prive(a)
+        ajouter(c, "memory/active.md", "\n## En cours\n\nOn démarche Orion.\n")
+        return etage_git(a, c)
+
+    @defaut("decision-approuve-trop", "décision en séance qui approuverait un fichier protégé que sa question ne nomme "
+            "pas", "agent", "approbation tue")
+    def _(a, c):
+        ajouter(c, ".socle/policy.toml", "\n# Un réglage de plus.\n")
+        return _decider(a, c, "Changer un réglage du projet ?", "--protected")
 
     @defaut("prive-en-clair", "fichier privé commité en clair, sans filtre de chiffrement", "git", "prive.chiffre")
     def _(a, c):
@@ -5046,6 +5065,25 @@ def _temoins() -> list[tuple[str, Callable]]:
         _verrouiller_le_prive(a, c, "La parole de Théo")
         return etage_git(a, c) or etage_ci(a, c)
 
+    @temoin("projet tout privé : le chantier actif tenu en privé, les deux fichiers que la conversion laisse en public "
+            "retirés, passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `tout-prive-chantier-public`.
+        c = _tout_prive(a)
+        ajouter(c, "memory/private/active.md", "\nOn démarche Orion.\n")
+        for nom in ("active.md", "canonical.md"):
+            (c / "memory" / nom).unlink()
+        _verrouiller_le_prive(a, c, "Le chantier actif")
+        return etage_git(a, c) or etage_ci(a, c)
+
+    @temoin("une décision en séance dont la question nomme le fichier protégé qu'elle approuve passe le commit et la CI")
+    def _(a, c):
+        # Le pendant sain de `decision-approuve-trop`.
+        ajouter(c, ".socle/policy.toml", "\n# Un réglage de plus.\n")
+        maj_memoire(c)
+        return _decider(a, c, "Changer un réglage de `.socle/policy.toml` ?", "--protected") or etage_git(a, c) \
+            or etage_ci(a, c)
+
     @temoin("projet tout privé : deux sessions parties du même commit, chacune son numéro, passent")
     def _(a, c):
         # Le pendant sain de `numero-prive-pris-deux-fois`.
@@ -5447,6 +5485,7 @@ RAISONS_AGENT = {
     "fichier protégé": "est protégé par la politique",
     "commande humaine": "ne répond jamais à la place de l'humain",
     "commande de l'humain seul": "est réservé à l'humain",
+    "approbation tue": "dont l'humain n'a pas lu, ni dit, le chemin",
     "contournement d'un hook": "contourne les hooks du projet",
     "installeur hors mode": "dans un autre mode que celui de son verrou",
     # ADR-0127 : l'installeur garde l'adaptateur adapté, et dit quoi demander.

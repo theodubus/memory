@@ -673,7 +673,8 @@ métadonnée `forme : séance`, une section `Question posée` qui garde la
 question telle qu'il l'a lue, et sa réponse citée mot pour mot. `sujet :
 <chemin>` nomme le document qu'elle approuve (`--about`) ; `--protected`
 ajoute une section `Éléments cités`, qui nomme chaque fichier protégé changé
-qu'elle approuve, avec son empreinte. Elle ne passe pas
+qu'elle approuve, avec son empreinte, et refuse si la question, ou le texte
+de l'humain, n'en nomme pas un par son chemin. Elle ne passe pas
 par le contrat des huit sections ; sans réponse, elle est hors contrat. Sa
 question, transcription de la conversation, n'a pas à prouver ses lectures
 par des empreintes, ni son titre ce que la question cite ; un identifiant

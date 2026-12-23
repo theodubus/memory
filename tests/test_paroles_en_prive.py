@@ -89,6 +89,37 @@ class TestParolesEnPrive(test_tout_prive.ToutPrive):
         return [c.message for c in contexte.executer(ctx, ["protege.fichiers", "memoire.references", "memoire.format",
                                                            "demandes.contrat", "demandes.reponses"]).erreurs()]
 
+    def test_une_decision_n_approuve_que_les_fichiers_que_sa_question_nomme(self):
+        """Une mise à jour du socle qui attend sa réponse passait sous l'accord
+        donné pour autre chose (L-0116, passe 2)."""
+        politique, adaptateur = ".socle/policy.toml", ".socle/adapter.toml"
+        for fichier in (politique, adaptateur):
+            (self.racine / fichier).write_text(self.lire(fichier) + "\n# Changé\n")
+        question = self.dossier / "question.txt"
+        demandes_ = self.prive / "requests"
+        avant = sorted(demandes_.iterdir())
+        for texte, tus in ((f"La politique (`{politique}`) change, d'accord ?", [adaptateur]),
+                           ("La politique change, d'accord ?", [adaptateur, politique]),
+                           (f"Le `{politique}.bak` et docs/{adaptateur} ?", [adaptateur, politique]),
+                           (None, [adaptateur, politique])):
+            with self.subTest(texte):
+                question.write_text(texte or "")
+                # Le titre, que l'agent écrit, n'est pas ce que l'humain a lu.
+                code, sortie = self.socle("decision", f"Changer {politique} et {adaptateur}", *(
+                    ("valider", "--question-file", str(question)) if texte else ("--unprompted",)),
+                    "--protected", *self.MOTS)
+                self.assertEqual(code, 2, sortie)
+                self.assertEqual(re.findall(r"`(\.socle/[\w.]+)`", sortie), tus)
+                self.assertEqual(sorted(demandes_.iterdir()), avant)
+        question.write_text(f"`{politique}` et {adaptateur}. D'accord ?")
+        code, sortie = self.socle("decision", "Changer deux réglages", "valider", "--question-file", str(question),
+                                  "--protected", *self.MOTS)
+        self.assertEqual(code, 0, sortie)
+        ecrite = self.lire(f"memory/private/requests/{P}D-0004-changer-deux-reglages.md")
+        self.assertEqual(re.findall(r"(?m)^- `(\S+)` sha256:", ecrite), [adaptateur, politique])
+        self.livrer()
+        self.assertEqual(self.tous_les_refus(), [])
+
     def test_l_initialisation_aussi(self):
         (self.racine / "README.md").write_text("# Le projet\n")
         cadrage = self.dossier / "cadrage.md"
@@ -141,22 +172,83 @@ class TestParolesEnPrive(test_tout_prive.ToutPrive):
 
     def test_une_branche_deja_poussee_en_repart(self):
         """D-0356 : ce que le contrôle refuse, déjà poussé et pas encore
-        fusionné. Ce qui se bascule se bascule ; le reste est dit."""
-        self.assertEqual(self.socle("new", "need", "Tripler pour Orion", "--public")[0], 0)
+        fusionné. Ce qui se bascule se bascule, et passe alors tous les
+        contrôles ; le reste est dit."""
+        for type_, dossier in (("need", "backlog/B"), ("adr", "decisions/ADR")):
+            self.assertEqual(self.socle("new", type_, "Tripler pour Orion", "--public")[0], 0)
+            entree = self.racine / f"memory/{dossier}-0001-tripler-pour-orion.md"
+            texte = re.sub(r"(?<!\n)<(?!!)[^<>]+>", f"commit:{self.base}", entree.read_text())
+            entree.write_text(re.sub(r"\n<(?!!)[^<>]+>", "\nLe triple de `calc.py`.", texte))
         self.assertEqual(self.socle("decision", "On démarche Orion ?", "valider", "--public", *self.MOTS)[0], 0)
-        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "D-0001")})
+        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "ADR-0001"), ("erreur", "D-0001")})
         poussee = self.commit("En public")
         git(self.racine, "update-ref", "refs/remotes/origin/suite", poussee)
-        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("avertissement", "D-0001")})
-        code, sortie = self.socle("private", "move", "B-0001")
-        self.assertEqual(code, 0, sortie)
+        self.assertEqual(set(self.places()), {("erreur", "B-0001"), ("erreur", "ADR-0001"), ("avertissement", "D-0001")})
+        for ident in ("B-0001", "ADR-0001"):
+            code, sortie = self.socle("private", "move", ident)
+            self.assertEqual(code, 0, sortie)
         tete = self.livrer()
         for options in ({}, {"etage": "git"}, {"base": poussee}, {"etage": "ci", "tete": tete}):
             with self.subTest(options):
                 self.assertNotIn("erreur", dict(self.places(**options)))
                 ctx = contexte.Contexte(config.Projet.charger(self.racine),
                                         **{"etage": "agent", "base": self.base, **options})
-                self.assertEqual(contexte.executer(ctx, ["memoire.ajout-seul"]).erreurs(), [])
+                self.assertEqual([(c.controle, c.chemin, c.message) for c in contexte.executer(ctx).erreurs()], [])
+
+    def fichiers_refuses(self, **options) -> list[str]:
+        """Les fichiers publics refusés pour ce qu'ils disent hors de toute
+        entrée."""
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), **{"etage": "agent", "base": self.base, **options})
+        return [c.chemin for c in contexte.executer(ctx, ["prive.couches"]).erreurs() if "est écrit en public" in c.message]
+
+    def test_le_chantier_actif_ne_s_ecrit_plus_en_public(self):
+        """Il n'a aucune entrée qu'un contrôle verrait, et tenait lieu de
+        mémoire changée avec le code (L-0116, passe 2)."""
+        actif = self.racine / "memory/active.md"
+        converti = actif.read_text()
+        self.assertIn("Dans la mémoire privée du projet.", converti)
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=self.base)
+        self.assertEqual(prive.sans_place_en_public(ctx), {"memory/active.md", "memory/canonical.md"})
+        self.assertEqual(self.fichiers_refuses(), [])
+        with (self.racine / "calc.py").open("a") as f:
+            f.write("\nFACTEUR = 2\n")
+        actif.write_text(converti + "\n## En cours\n\nOn démarche Orion.\n")
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=self.base)
+        dit = contexte.executer(ctx, ["prive.couches", "memoire.retard"]).erreurs()
+        self.assertEqual({c.controle for c in dit}, {"prive.couches", "memoire.retard"})
+        self.assertIn("`memory/private/active.md`", " ".join(c.message for c in dit))
+        tete = self.commit("Le chantier actif en public")
+        for options in ({"etage": "git"}, {"etage": "ci", "tete": tete}):
+            with self.subTest(options):
+                self.assertEqual(self.fichiers_refuses(**options), ["memory/active.md"])
+        # Poussé ou non, on en repart en le remettant, ou en le retirant.
+        actif.write_text(converti)
+        self.assertEqual(self.fichiers_refuses(), [])
+        actif.unlink()
+        self.assertEqual(self.fichiers_refuses(), [])
+        # Retirés de la branche par défaut, ils ne s'y recréent pas non plus.
+        (self.racine / "memory/canonical.md").unlink()
+        self.fusionner(self.commit("Rien de la mémoire en public"))
+        for nom in ("active.md", "canonical.md"):
+            with self.subTest(nom):
+                (self.racine / "memory" / nom).write_text(converti + "\nOn démarche Orion.\n")
+                self.assertEqual(self.fichiers_refuses(), [f"memory/{nom}"])
+                (self.racine / "memory" / nom).unlink()
+
+    def test_un_fait_bascule_laisse_son_fichier_en_public(self):
+        """Un fait nouveau se dit une fois, par son entrée ; ce que `private
+        move` en laisse n'est pas un texte écrit en public."""
+        self.assertEqual(self.socle("new", "fact", "Un fait", "--public")[0], 0)
+        self.assertEqual(self.places(), [("erreur", "F-0001")])
+        self.assertEqual(self.socle("private", "move", "F-0001")[0], 0)
+        self.assertEqual(self.places(), [])
+
+    def test_la_branche_qui_convertit_n_ecrit_plus_en_public_apres(self):
+        avant = git(self.racine, "rev-parse", f"{self.base}^").strip()
+        self.assertEqual(self.fichiers_refuses(base=avant), [])
+        with (self.racine / "memory/active.md").open("a") as f:
+            f.write("\nOn démarche Orion.\n")
+        self.assertEqual(self.fichiers_refuses(base=avant), ["memory/active.md"])
 
     def test_une_memoire_pas_encore_convertie_vit_en_public(self):
         """Ses entrées d'avant changent et s'archivent ; seules les nouvelles
@@ -166,12 +258,16 @@ class TestParolesEnPrive(test_tout_prive.ToutPrive):
         self.assertTrue((self.racine / "memory/journal/2026-12.md").is_file())
         self.base = git(self.racine, "rev-parse", "HEAD").strip()
         self.changer("memory/backlog/B-0001-un-besoin.md", ("statut : ouvert", "statut : en cours"))
-        fait = self.lire("memory/canonical.md")
+        with (self.racine / "memory/active.md").open("a") as f:
+            f.write("\nUne étape de plus.\n")
+        fait =self.lire("memory/canonical.md")
         debut = fait.index("## F-0001")
         (self.racine / "memory/canonical.md").write_text(fait[:debut])
         journal = self.racine / "memory/journal/2026-12.md"
         journal.write_text(journal.read_text() + "\n## J-2026-12-24-A — Un fait archivé\n\n#" + fait[debut:])
         self.assertIn("F-0001", memoire.Memoire.charger(self.racine).definitions())
+        ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=self.base)
+        self.assertEqual(prive.sans_place_en_public(ctx), set())
         self.assertEqual(self.places(), [])
         journal.write_text(journal.read_text() + "\n## J-2026-12-24-B — Une note\n\nFait.\n")
         self.assertEqual(self.places(), [("erreur", "J-2026-12-24-B")])

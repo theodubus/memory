@@ -785,8 +785,8 @@ def cmd_decision(args) -> int:
     ce qu'elle approuve. Avec `--unprompted`, une décision que l'humain a
     donnée de lui-même : son texte exact, sans question ni réponse à
     choisir (B-0185). Elle s'écrit dans la zone privée quand la politique rend
-    privées les demandes ; `--protected` y nomme les fichiers protégés qu'elle
-    approuve."""
+    privées les demandes ; `--protected` y nomme les fichiers protégés changés
+    qu'elle approuve, et refuse si l'humain n'en a pas lu, ou dit, le chemin."""
     from socle import private as zone_privee, requests as demandes
 
     projet = _projet(args)
@@ -813,9 +813,20 @@ def cmd_decision(args) -> int:
     if refus:
         print(refus, file=sys.stderr)
         return 2
+    question = Path(args.question_file).read_text(encoding="utf-8") if args.question_file else ""
     # Ce que la décision approuve sans que l'agent recopie une empreinte
     # (B-0434) ; un dépôt sans commit n'a encore rien à approuver.
-    empreintes = lignes_d_empreinte(projet) if getattr(args, "protected", False) else []
+    empreintes = []
+    if getattr(args, "protected", False):
+        lu = citation if getattr(args, "unprompted", False) else question or args.question
+        tus = [f for f in fichiers_a_approuver(projet)
+               if not re.search(rf"(?<![\w./-]){re.escape(f)}(?![\w/-]|\.\w)", lu)]
+        if tus:
+            print(trad("refus : `--protected` approuverait aussi {liste}, dont l'humain n'a pas lu, ni dit, le chemin. Si "
+                       "sa réponse les couvre, lui reposer la question en les nommant ; sinon, leur propre demande "
+                       "d'abord", liste=", ".join(f"`{f}`" for f in tus)), file=sys.stderr)
+            return 2
+        empreintes = lignes_d_empreinte(projet)
     if getattr(args, "unprompted", False):
         if args.answer or args.question_file:
             print(trad("refus : une décision donnée sans question n'a ni réponse à choisir ni question posée ; "
@@ -835,7 +846,6 @@ def cmd_decision(args) -> int:
         print(trad("refus : la réponse de l'humain manque ; une décision qu'il a donnée sans question se consigne "
                    "avec --unprompted"), file=sys.stderr)
         return 2
-    question = Path(args.question_file).read_text(encoding="utf-8") if args.question_file else ""
     try:
         chemin, reponse = demandes.ecrire_seance(projet, args.question, question, args.answer,
                                                  par, date.today().isoformat(), canal, citation, sujet, en_prive,
@@ -1618,7 +1628,7 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.add_argument("--about", help=trad("ce que la décision approuve (le chemin du document)"))
     s.add_argument("--protected", action="store_true",
                    help=trad("y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte "
-                             "nouvelle"))
+                             "nouvelle ; la question, ou le texte de l'humain, nomme chacun"))
     zone = s.add_mutually_exclusive_group()
     zone.add_argument("--private", action="store_true", help=trad("dans la mémoire privée (défaut quand la politique "
                                                                   "y met les demandes)"))

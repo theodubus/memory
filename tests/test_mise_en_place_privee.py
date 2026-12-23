@@ -46,7 +46,8 @@ class TestMiseEnPlaceDuSkill(Projet):
         commandes = self.commandes("SKILL.md", "La mettre en place")
         self.assertEqual(len(commandes), 11)
         (self.dossier / "question.txt").write_text(
-            "Je crée le dépôt privé `memoire`, j'y mets toute la mémoire, et la politique le dit"
+            "Je crée le dépôt privé `memoire`, j'y mets toute la mémoire, et la politique le dit : deux fichiers protégés "
+            "changent, `.socle/policy.toml` et `.socle/engine.lock`"
             + (" ; celle qui existe y passe par `socle private convert`" if a_convertir else "") + ". D'accord ?\n")
         (self.dossier / "citation.txt").write_text("Oui vas-y\n")
         valeurs = {"<adresse>": str(self.nu), "<nom>": "Théo", "<la décision>": "Mettre toute la mémoire en privé",
@@ -85,6 +86,14 @@ class TestMiseEnPlaceDuSkill(Projet):
             ("SKILL.en.md", "Setting it up"), ("SKILL.md", "La mettre en place")))
         self.assertEqual([c.replace(" approve ", " valider ") for c in anglais], francais)
 
+    def test_l_accord_que_dit_le_skill_nomme_les_fichiers_proteges_qui_changent(self):
+        """Sans quoi `socle decision --protected` refuse, l'accord déjà donné."""
+        for nom in ("SKILL.md", "SKILL.en.md"):
+            skill = (Path(installeur.__file__).parent / "templates/skills/socle-private-memory" / nom).read_text()
+            accord = re.search(r"(?ms)^1\. \*\*(?:L'accord|The agreement).*?(?=^2\. )", skill)[0]
+            for fichier in (".socle/policy.toml", ".socle/engine.lock"):
+                self.assertIn(f"`{fichier}`", accord)
+
     def test_la_mise_en_place_que_dit_le_skill_sur_un_projet_qui_a_une_memoire(self):
         self.installer()
         self.origine()
@@ -97,7 +106,8 @@ class TestMiseEnPlaceDuSkill(Projet):
         self.assertEqual(self.juger("origin/main"), [])
         # Sa réponse couvre la politique, et n'est nulle part en public.
         decision = next((self.prive / "requests").glob(f"{P}D-0001-*.md")).read_text()
-        self.assertRegex(decision, r"\n- `\.socle/policy\.toml` sha256:[0-9a-f]{16}\n")
+        self.assertEqual(re.findall(r"(?m)^- `(\S+)` sha256:[0-9a-f]{16}$", decision),
+                         [".socle/engine.lock", ".socle/policy.toml"])
         self.assertEqual(git(self.racine, "ls-files", "memory/requests").split(), ["memory/requests/.gitkeep"])
 
     def test_la_mise_en_place_que_dit_le_skill_dans_un_depot_sans_commit(self):

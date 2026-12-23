@@ -29,10 +29,11 @@ Dans un projet dont la politique rend privées les demandes, `socle decision` é
 encore la question et la réponse exacte de l'humain en public ; `socle approve` et
 `socle init` aussi. Ils suivent maintenant la politique, comme `socle new`, avec
 `--private` et `--public` pour une décision précise. Et quand les six couches sont
-privées, un contrôle nouveau, `prive.couches`, refuse une entrée nouvelle en public, à
-la fin du tour, au commit et en CI, sauf la demande qui autorise `socle private
-convert`. Une entrée déjà poussée se bascule, ou, si c'est une demande ou une consigne,
-se dit sans rien bloquer : l'historique public la garde.
+privées, un contrôle nouveau, `prive.couches`, refuse une entrée nouvelle en public, ou
+un chantier actif qui s'y écrit encore, à la fin du tour, au commit et en CI, sauf la
+demande qui autorise `socle private convert`. Une entrée déjà poussée se bascule, ou, si
+c'est une demande ou une consigne, se dit sans rien bloquer : l'historique public la
+garde.
 
 À faire : rien.
 
@@ -42,9 +43,10 @@ Toute la mise en place était réservée à l'humain, et demandait un ordinateur
 la mène maintenant avec son accord, pris dans la conversation : l'installeur écrit le
 mode et les couches (`--private-layers all`), dans une politique qui a déjà sa section
 aussi, et `socle private setup --repo <adresse>` clone le dépôt privé, y pose son
-premier commit, le pousse et écrit le verrou. La clé qui donne à la
-CI l'accès au dépôt privé reste à l'humain : la commande en dit les gestes, et l'agent
-ne la voit jamais. `socle private install`, qui la crée aussi, reste à l'humain.
+premier commit, le pousse et écrit le verrou. `socle decision --protected` consigne
+l'accord avec l'empreinte des fichiers protégés qui changent, et refuse si la question
+que l'humain a lue n'en nomme pas un. La clé qui donne à la CI l'accès au dépôt privé
+reste à l'humain : la commande en dit les gestes, et l'agent ne la voit jamais. `socle private install`, qui la crée aussi, reste à l'humain.
 
 À faire : rien ; pour mettre en place une mémoire privée, le skill
 `socle-private-memory` dit comment.

@@ -277,6 +277,30 @@ class TestChiffre(Chiffre):
         self.assertIsNone(ctx.lire("memory/private/canonical.md"))
         self.assertIn("memory/private/canonical.md", ctx.fichiers)
 
+    def test_une_reponse_privee_ne_rend_pas_la_memoire_illisible(self):
+        """L-0116, passe 2 : une réponse n'a pas d'en-tête ; prise pour un
+        fichier chiffré, elle faisait refuser la seconde décision."""
+        (self.racine / ".socle/policy.toml").write_text('[private]\nmode = "chiffre"\nrequests = true\n')
+        projet = config.Projet.charger(self.racine)
+        for question in ("On démarche Orion ?", "On démarche Vega ?"):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as erreurs:
+                code = cli.main(["--root", str(self.racine), "decision", question, "valider", "--relayed", "--by", "Théo",
+                                 "--quote", "oui"])
+            self.assertEqual(code, 0, erreurs.getvalue())
+        self.assertEqual([d.id for d in demandes_toutes(self.racine)], [f"{P}D-0001", f"{P}D-0002"])
+        self.assertTrue(prive.acces(projet).disponible, prive.acces(projet).raison)
+        # Une demande chiffrée, ou la liste des termes, la rend illisible.
+        demande = self.racine / demandes_toutes(self.racine)[0].chemin
+        for fichier in (demande, self.racine / "memory/private/terms.txt"):
+            with self.subTest(fichier.name):
+                clair = fichier.read_text() if fichier.is_file() else None
+                fichier.write_text("ESSAI:abc\n")
+                self.assertFalse(prive.acces(projet).disponible)
+                fichier.unlink()
+                if clair is not None:
+                    fichier.write_text(clair)
+                self.assertTrue(prive.acces(projet).disponible)
+
     def test_la_liste_des_termes_dechiffree_est_lisible(self):
         """B-0044, L3 : la liste des termes n'a pas l'en-tête d'un fichier de
         mémoire ; déchiffrée, elle rendait la mémoire « indisponible »."""

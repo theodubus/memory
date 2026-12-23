@@ -135,10 +135,12 @@ L'agent fait tout, sauf la clé d'accès de la CI, sous un seul accord.
 
 1. **L'accord, dans la conversation, avant de rien changer** : aucune
    demande ne se commite tant que la mise en place n'est pas finie. Dire le
-   dépôt privé à créer et son nom, les couches qui deviennent privées, que
-   la politique l'écrira, et, si le projet a une mémoire à rendre privée,
-   `socle private convert`, nommée. Garder la question et la réponse, mot
-   pour mot, chacune dans un fichier hors du dépôt.
+   dépôt privé à créer et son nom, les couches qui deviennent privées, les
+   deux fichiers protégés qui changent, par leur chemin,
+   `.socle/policy.toml` et `.socle/engine.lock`, et, si le projet a une
+   mémoire à rendre privée, `socle private convert`, nommée. Garder la
+   question et la réponse, mot pour mot, chacune dans un fichier hors du
+   dépôt : `--protected` refuse un fichier que la question ne nomme pas.
 2. L'accord donné, le dépôt privé, vide, sur le compte de l'humain : `gh api
    user/repos -f name=<nom> -F private=true` ; refusé, le lui demander, et
    attendre. En session cloud, l'attacher à la session, avec le droit d'y

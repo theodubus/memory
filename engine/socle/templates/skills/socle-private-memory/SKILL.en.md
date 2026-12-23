@@ -137,10 +137,12 @@ The agent does everything, except the CI access key, under a single agreement.
 
 1. **The agreement, in the conversation, before changing anything**: no
    request can be committed until the setup is finished. Say the private
-   repository to create and its name, the layers that become private, that the
-   policy will say so, and, if the project has a memory to make private,
+   repository to create and its name, the layers that become private, the two
+   protected files that change, by their path, `.socle/policy.toml` and
+   `.socle/engine.lock`, and, if the project has a memory to make private,
    `socle private convert`, by name. Keep the question and the answer, word
-   for word, each in a file outside the repository.
+   for word, each in a file outside the repository: `--protected` refuses a
+   file the question does not name.
 2. Once agreed, the private repository, empty, on the human's account: `gh api
    user/repos -f name=<name> -F private=true`; if refused, ask them for it,
    and wait. In a cloud session, attach it to the session, with the right to

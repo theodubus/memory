@@ -762,7 +762,7 @@ def lectures(ctx, r):
     # Ce que les entrées nouvelles doivent prouver avoir lu.
     for ident in sorted(nouveaux):
         e = defs[ident][0]
-        if e.archivee or (e.prive and not privee_lue):
+        if e.archivee or e.basculee or (e.prive and not privee_lue):
             continue
         if e.depuis and all(d in defs and defs[d][0].basculee for d in e.depuis):
             continue  # la copie privée d'une entrée basculée : ce n'est pas une entrée nouvelle
@@ -1387,14 +1387,15 @@ def peremption(ctx, r):
 def retard(ctx, r):
     """Du code a changé et la mémoire non : la fin de tour attend sa mise à jour.
 
-    Publique ou privée. Tout privé, un dépôt privé absent d'ici ne peut pas la
+    Publique ou privée. Tout privé, les deux fichiers publics qui disent où
+    elle est ne comptent pas ; et un dépôt privé absent d'ici ne peut pas la
     recevoir : c'est dit, et rien n'est refusé."""
     from socle import private as prive
 
     if not ctx.projet.gf("memory", "require_update_on_code_change", defaut=True):
         return
     code = outils.filtrer(ctx.changes, ctx.projet.chemins_code())
-    if code and not any(memoire.est_memoire(c) for c in ctx.changes):
+    if code and not any(memoire.est_memoire(c) for c in set(ctx.changes) - prive.sans_place_en_public(ctx)):
         privee = prive.mode(ctx.projet) is not None and prive.privee_changee(ctx.projet, ctx.base)
         if privee:
             return

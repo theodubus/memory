@@ -23,7 +23,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from socle import config, memory as memoire, utils as outils
+from socle import config, language as langue, memory as memoire, utils as outils
 from socle.messages import trad
 from socle.context import controle
 
@@ -563,8 +563,11 @@ def acces(projet: config.Projet, illisibles: list[str] | None = None) -> Acces:
         return Acces(True, trad("disponible, au commit {sha}", sha=sha[:10]))
     if m == "chiffre":
         if illisibles is None:
-            illisibles = [c for c in outils.fichiers_courants(racine)
-                          if est_prive(c) and not lisible(outils.lire_a(racine, None, c))]
+            # Une réponse ou une archive n'a pas d'en-tête : en clair, elle
+            # passerait pour chiffrée.
+            illisibles = [c for c in outils.fichiers_courants(racine) if est_prive(c)
+                          and (memoire.couche_attendue(c) is not None or c == fichier_termes(racine))
+                          and not lisible(outils.lire_a(racine, None, c))]
         if illisibles:
             return Acces(False, trad("{n} fichier(s) privé(s) illisible(s) : chiffrés, la clé manque ici",
                                      n=len(illisibles)))
@@ -927,13 +930,35 @@ def zone_d_ecriture(projet: config.Projet, type_: str, prive: bool = False, publ
         "elle peut être publique, sinon attendre l'accès.", raison=a.raison)
 
 
+def _hors_des_entrees(f: memoire.FichierMemoire) -> set[str]:
+    """Ce qu'un fichier de mémoire dit hors de ses entrées, son en-tête et son
+    titre à part."""
+    texte = f.texte
+    for e in f.entrees:
+        texte = texte.replace(e.texte, "")
+    return {l.strip() for l in texte.splitlines()
+            if l.strip() and not l.startswith("# ") and not memoire.ENTETE_FICHIER.search(l)}
+
+
+def sans_place_en_public(ctx) -> set[str]:
+    """Tout privé, le chantier actif et la mémoire canonique publics que la
+    base n'a plus, ou qui n'y disent que où est la mémoire : rien ne s'y écrit
+    plus. Vide ailleurs, et là où la mémoire n'est pas encore convertie."""
+    if ctx.base is None or not tout_prive(ctx.projet):
+        return set()
+    ch, avant, convertie = ctx.projet.chemins, ctx.memoire_base.fichiers, langue.textes("texte-convertie")
+    return {c for c in (ch.canonique, ch.actif) if c not in avant or set() < _hors_des_entrees(avant[c]) <= convertie}
+
+
 @controle("prive.couches")
 def controle_couches(ctx, r):
     """Tout privé, rien de nouveau ne s'écrit dans la mémoire publique, hors
     la demande qui autorise `socle private convert` (ADR-0176). Une entrée que
     la base a déjà, celle qui en archive une et celle qu'une bascule a vidée
     n'en sont pas. Une demande ou une consigne déjà poussée ne peut plus se
-    retirer, et l'historique public la garde : c'est dit, pas refusé."""
+    retirer, et l'historique public la garde : c'est dit, pas refusé. Le
+    chantier actif, sans entrée, se juge par son texte, comme ce que la
+    mémoire canonique dit hors des siennes."""
     from socle import conversion, links as liens, move as bascule
 
     if not tout_prive(ctx.projet):
@@ -950,6 +975,13 @@ def controle_couches(ctx, r):
                 "les convertir avant, `python3 .socle/socle private convert`, et rien n'en aura été public",
                 n=len(publiques)), publiques[0].fichier, publiques[0].ligne)
         return
+    for c in sorted(sans_place_en_public(ctx) & set(ctx.memoire.fichiers)):
+        if not _hors_des_entrees(ctx.memoire.fichiers[c]) <= langue.textes("texte-convertie"):
+            r.erreur("prive.couches", trad(
+                "`{chemin}` est écrit en public, quand la politique rend privée toute la mémoire : l'écrire dans "
+                "`{prive}`, puis le retirer d'ici, ou n'y laisser que « {texte} »", chemin=c,
+                prive=ctx.projet.chemins.dans_prive(c),
+                texte=langue.mot(langue.TEXTES, "texte-convertie", langue.du_projet(ctx.projet))), c)
     base = ctx.memoire_base
     connues = set(base.definitions()) | set(base.anciens())
     archivent = {e.parent for e in publiques if e.parent and e.id in connues}
