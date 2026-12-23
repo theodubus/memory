@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.3.3 — 2026-12-23
 
 ## 2026-12-23-g — The agent sets up a project's private memory, except the access key
 

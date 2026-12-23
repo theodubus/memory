@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.3.3 — 2026-12-23
 
 ## 2026-12-23-g — L'agent met en place la mémoire privée d'un projet, sauf la clé d'accès
 
