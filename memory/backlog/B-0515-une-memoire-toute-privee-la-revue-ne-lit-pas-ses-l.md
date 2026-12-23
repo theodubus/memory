@@ -23,13 +23,18 @@ Ce besoin entre dans la 0.3.3 (J-2026-12-23-H). Depuis ADR-0173, `socle private 
 laisse `canonical.md` et `active.md` en public avec leur seul titre, sans rien à remplir :
 le troisième critère reste à prouver sur un projet neuf tout privé.
 
-Question posée à Théo le 23 décembre, pas encore répondue, qui n'arrête pas les critères
-ci-dessous : l'agent peut-il faire toute la mise en place de la mémoire privée d'un
-projet (`socle private install`, réservé à l'humain), sauf la clé d'accès, qui resterait à
-lui ? Si c'est non, rien ne change.
+**L'agent fait toute la mise en place de la mémoire privée d'un projet, sauf la clé
+d'accès**, qui reste à l'humain (D-0360). La commande `socle private install` lui est
+encore refusée, et `test_le_hook_la_refuse_a_l_agent` l'affirme : changer ce test demande
+une validation qui le nomme, une commande à part pour l'agent non.
+
+Théo demande pourquoi il faut un ordinateur : la clé se crée par `ssh-keygen`. À chercher,
+pas vérifié : un jeton de GitHub en lecture seule sur le seul dépôt privé, créé sur le site
+et collé dans les secrets du dépôt public, ce qu'un téléphone permet.
 
 ## Satisfait quand
 
 - [ ] Un lot privé se relit avec ses critères
 - [ ] Deux sessions ne prennent plus le même numéro privé
 - [ ] Un projet dont toute la mémoire est privée passe ses contrôles sans fichier public à remplir
+- [ ] L'agent met en place la mémoire privée d'un projet, et n'en laisse à l'humain que la clé d'accès, sans qu'elle passe par la conversation (D-0360)
