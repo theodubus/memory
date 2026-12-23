@@ -882,6 +882,7 @@ interne, que `socle show` dit dans la langue du projet.
 | champ `reserve` | réserve | reserve |
 | champ `trie` | trié | sorted |
 | champ `revue-de-cap` | revue-de-cap | direction-review |
+| champ `conversion` | conversion | conversion |
 | champ `ecrite` | écrite | written |
 | champ `branche` | branche | branch |
 | champ `chaine` | chaîne | chain |

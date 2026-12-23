@@ -128,7 +128,7 @@ def _memoire(fichiers: dict[str, str]) -> memoire.Memoire:
 
 def _dans_un_chemin(m: re.Match) -> bool:
     """L'identifiant n'est qu'un morceau du nom d'un autre fichier
-    (`docs/L-0083.patch`), pas d'une suite d'identifiants (`B-0012/B-0013`)."""
+    (un correctif `L-0083.patch`), pas d'une suite d'identifiants (`B-0012/B-0013`)."""
     texte, i, j = m.string, m.start(), m.end()
     while i and re.match(r"[\w./-]", texte[i - 1]):
         i -= 1
