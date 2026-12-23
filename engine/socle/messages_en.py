@@ -91,9 +91,9 @@ MESSAGES: dict[str, str] = {
         "the memory\" && python3 .socle/socle private lock`, which says the push command",
     "couches privées de la politique : {couches} ; un changement protégé, à approuver":
         "private layers of the policy: {couches}; a protected change, to approve",
-    "la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private {prive}` n'en change pas ; c'est à "
+    "!! la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private {prive}` n'en change pas ; c'est à "
     "l'humain de le changer, dans la politique":
-        "the policy already chooses the mode `{deja}` for the private memory: `--private {prive}` does not change it; "
+        "!! the policy already chooses the mode `{deja}` for the private memory: `--private {prive}` does not change it; "
         "it is for the human to change it, in the policy",
     "<le dépôt public>":
         "<the public repository>",

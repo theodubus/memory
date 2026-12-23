@@ -173,10 +173,9 @@ class TestReglages(Projet):
                 self.assertNotIn("couches privées de la politique",
                                  self.installer("--private", "compagnon", "--private-layers", "all"))
                 self.assertEqual(politique.read_text(), ecrite)
-        code, sortie = self.socle("install", "--target", str(self.racine), "--private", "chiffre")
-        self.assertEqual(code, 2)
-        self.assertIn("choisit déjà le mode `compagnon`", sortie)
+        self.assertIn("choisit déjà le mode `compagnon`", self.installer("--private", "chiffre"))
         self.assertEqual(politique.read_text(), ecrite)
+        self.assertFalse((self.racine / ".gitattributes").exists())
 
 
 if __name__ == "__main__":

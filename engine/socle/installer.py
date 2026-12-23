@@ -1062,7 +1062,7 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
     validée (ADR-0127). `connus` : à la
     mise à jour, ce que le projet a porté des adaptateurs maintenus ; une copie
     qu'il n'a pas adaptée s'en rafraîchit (ADR-0052)."""
-    from socle.private import couches_privees
+    from socle.private import couches_privees, mode as mode_prive
 
     journal = []
     neuf = not (cible / ch.politique).is_file()
@@ -1098,6 +1098,11 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
             p_pol.write_text(couches_de_la_politique(texte_pol, couches), encoding="utf-8")
             journal.append(trad("couches privées de la politique : {couches} ; un changement protégé, à approuver",
                                 couches=", ".join(couches)))
+        deja = mode_prive(config.Projet.charger(cible))
+        if deja != prive:
+            journal.append(trad("!! la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private "
+                                "{prive}` n'en change pas ; c'est à l'humain de le changer, dans la politique",
+                                deja=deja, prive=prive))
     if ancien and (cible / ch.politique).is_file():
         ecart = diff_politique(cible)
         # Un écart que la mise à jour précédente a déjà montré, les lignes
@@ -1466,18 +1471,13 @@ def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", 
     lg = langue.du_projet(config.Projet.charger(cible)) if existant else (langue_memoire or "fr")
     with messages.dans(lg):
         # Les plafonds déjà mesurés se lisent avant que rien ne s'écrive.
-        from socle.private import lire_couches, mode as mode_prive
+        from socle.private import lire_couches
 
-        deja = mode_prive(config.Projet.charger(cible)) if existant else None
         try:
             caps = lire_plafonds(plafonds) if plafonds else None
             privees = lire_couches(couches) if couches else None
             if privees and not prive:
                 raise ValueError(trad("`--private-layers` sans `--private` : dire aussi le mode"))
-            if prive and deja and prive != deja:
-                raise ValueError(trad("la politique choisit déjà le mode `{deja}` pour la mémoire privée : `--private "
-                                      "{prive}` n'en change pas ; c'est à l'humain de le changer, dans la politique",
-                                      deja=deja, prive=prive))
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
@@ -1732,7 +1732,9 @@ def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adop
                             commande=f"python3 {config.LANCEUR} install --target . --adapter {donnes[nom]}",
                             lignes="\n      ".join(f"`{c}` `{e}`" for c, e in lignes)))
     if prive:
-        journal += _prive(cible, prive, filtre)
+        from socle.private import mode as mode_prive
+
+        journal += _prive(cible, mode_prive(config.Projet.charger(cible)) or prive, filtre)
     if avant is not None:
         # Ce que la demande du remplacement couvre déjà, l'adaptateur et les
         # workflows qu'elle cite à leur empreinte nouvelle, n'entre pas au

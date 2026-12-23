@@ -808,13 +808,14 @@ def cmd_decision(args) -> int:
             return 2
         sujet = chemin
     canal = "conversation" if args.relayed else "terminal"
-    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D", args.private, args.public)
+    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D", getattr(args, "private", False),
+                                                  getattr(args, "public", False))
     if refus:
         print(refus, file=sys.stderr)
         return 2
     # Ce que la décision approuve sans que l'agent recopie une empreinte
     # (B-0434) ; un dépôt sans commit n'a encore rien à approuver.
-    empreintes = lignes_d_empreinte(projet) if args.protected else []
+    empreintes = lignes_d_empreinte(projet) if getattr(args, "protected", False) else []
     if getattr(args, "unprompted", False):
         if args.answer or args.question_file:
             print(trad("refus : une décision donnée sans question n'a ni réponse à choisir ni question posée ; "
