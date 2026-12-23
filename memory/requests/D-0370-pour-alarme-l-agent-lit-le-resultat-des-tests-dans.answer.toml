@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0370-pour-alarme-l-agent-lit-le-resultat-des-tests-dans.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Ok sans jeton si y'a pas de différence de qualité / fiabilité (car je regarde pas les pr moi même)"
+empreinte = "sha256:ee864204ed58c5123241ef13abbdd2c078ca323156f24ab5c2bce4d3a1131ae6"
