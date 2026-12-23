@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0376 — Étudier de nouveau où doit vivre la mémoire privée d'un projet, en partant du besoin d'Alarme, les minutes de CI
 
-> statut : ouvert · origine : J-2026-12-23-Y · besoin : B-0513 · ref : D-0364 · lu : backlog@73bdace6
+> statut : fait · origine : J-2026-12-23-Y · besoin : B-0513 · ref : D-0364, D-0366 · lu : backlog@73bdace6
 
 Théo, avant d'essayer GitLab, demande si la voie choisie est toujours la meilleure (J-2026-12-23-Y).
 Une étude, sans code : une page sous `docs/fabrication/`, puis une demande neuve qui remplace
@@ -34,5 +34,5 @@ consommation de CI d'Alarme est demandée à Théo : elle dit si les minutes gra
 
 ## Fait quand
 
-- [ ] La page compare chaque voie sur les mêmes critères, ses sources données et ce qui n'est pas vérifié dit
-- [ ] Une demande neuve pose le choix à Théo, avec une recommandation, et dit ce que devient le code de la 0.3.3
+- [x] La page compare chaque voie sur les mêmes critères, ses sources données et ce qui n'est pas vérifié dit
+- [x] Une demande neuve pose le choix à Théo, avec une recommandation, et dit ce que devient le code de la 0.3.3

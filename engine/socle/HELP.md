@@ -751,12 +751,14 @@ dépôt privé et met tout en place, sauf la clé qui donne à la CI l'accès à
 dépôt : il vous en dit les gestes, à faire sur votre ordinateur, et ne la voit
 jamais. Pour tout faire vous-même : un dépôt privé vide sur GitHub, puis
 `python3 .socle/socle private install --repo <adresse>`, qui termine par les
-deux réglages à faire sur GitHub. Pour vos sessions cloud, dont le conteneur
-est neuf à chaque fois, donnez aussi l'adresse du dépôt privé, dans la variable
-`SOCLE_PRIVE_DEPOT` de leur environnement, et attachez ce dépôt à chaque
-session : elle le retrouve alors à son démarrage. `[private] repo` de la
+deux réglages à faire sur GitHub. **Ce mode sert sur un ordinateur, pas en
+session cloud** : une session de Claude Code à laquelle vous attachez un second
+dépôt ne charge plus les hooks du projet, donc plus aucun de ses garde-fous, et
+celui que vous ne lui attachez pas lui reste fermé. Pour qu'un clone neuf
+retrouve la mémoire à son démarrage, donnez l'adresse du dépôt privé dans la
+variable d'environnement `SOCLE_PRIVE_DEPOT`. `[private] repo` de la
 politique donne la même adresse, mais la rend publique ; il l'emporte, et
-s'impose si le même environnement sert un autre projet à mémoire privée.
+s'impose si la même variable sert un autre projet à mémoire privée.
 L'agent pousse seul ce dépôt, branche principale comprise, sans jamais la
 forcer : elle suit chaque fusion dans le dépôt public, et c'est là que vous
 lisez la mémoire.

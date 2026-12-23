@@ -99,8 +99,10 @@ dépôt, et rien n'en sort, ni vers GitHub ni vers un service extérieur.
 
 Le démarrage le clone au verrou quand il manque, si l'humain en a donné
 l'adresse (la variable `SOCLE_PRIVE_DEPOT`, ou `[private] repo` de la
-politique). Refusé en session cloud : l'attacher d'abord à la session, avec
-le droit d'y pousser, puis
+politique). En session cloud, ne pas l'attacher à la session : à plusieurs
+dépôts, elle ne charge plus les hooks du projet. Le dire à l'humain, dont
+l'ordinateur a accès au dépôt privé. Ailleurs, un clone refusé se relance une
+fois l'accès rétabli :
 
 ```sh
 python3 .socle/socle private recover
@@ -131,6 +133,10 @@ conversation.
 
 ## La mettre en place
 
+Pas en session cloud : attaché à la session, un second dépôt en éteint les
+hooks ; non attaché, il lui reste fermé. Le dire à l'humain qui la demande :
+elle se met en place, et sert, sur un ordinateur.
+
 L'agent fait tout, sauf la clé d'accès de la CI, sous un seul accord.
 
 1. **L'accord, dans la conversation, avant de rien changer** : aucune
@@ -143,8 +149,7 @@ L'agent fait tout, sauf la clé d'accès de la CI, sous un seul accord.
    dépôt : `--protected` refuse un fichier que la question ne nomme pas.
 2. L'accord donné, le dépôt privé, vide, sur le compte de l'humain : `gh api
    user/repos -f name=<nom> -F private=true` ; refusé, le lui demander, et
-   attendre. En session cloud, l'attacher à la session, avec le droit d'y
-   pousser.
+   attendre.
 3. Le reste d'un trait, sur la branche de travail. L'installeur écrit d'abord
    le mode et les couches dans la politique : `python3 .socle/socle install
    --target . --private compagnon --private-layers all`. Puis ces commandes,
@@ -166,7 +171,7 @@ git push -u origin <branche>
 
 4. Donner à l'humain, tels quels, les gestes que `private setup` a
    imprimés : la clé, qu'il crée et range seul, et l'adresse à donner à ses
-   sessions. Sans la clé, la CI ne lit pas sa réponse, et refuse la branche.
+   clones neufs. Sans la clé, la CI ne lit pas sa réponse, et refuse la branche.
 
 À la place de `all`, les couches voulues, séparées par des virgules ; la
 conversion les veut toutes. Une couche ajoutée plus tard s'écrit de même :

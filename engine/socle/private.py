@@ -263,8 +263,8 @@ def adresse_connue(projet: config.Projet) -> str:
 def comment_recuperer(projet: config.Projet) -> str:
     """Ce qui rend la mémoire privée d'un clone qui ne l'a pas."""
     if adresse_connue(projet):
-        return trad("la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit "
-                    "être attaché à la session")
+        return trad("la récupérer : `python3 .socle/socle private recover` ; en session cloud, ne pas attacher le "
+                    "dépôt privé à la session, qui à plusieurs dépôts ne charge plus les hooks du projet")
     return trad("son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle "
                 "private extract`", dossier=dossier(projet.racine))
 
@@ -300,9 +300,10 @@ def cloner_au_verrou(projet: config.Projet, delai: float = DELAI_DU_CLONE) -> tu
 
     try:
         if not git("clone", "-q", "--no-checkout", "--", adresse_connue(projet), "clone"):
-            return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher "
-                               "à la session avec le droit d'y pousser, ou demander à l'humain de le faire, puis "
-                               "`python3 .socle/socle private recover`")
+            return False, trad("mémoire privée : son dépôt ne s'est pas laissé cloner. En session cloud, ne pas "
+                               "l'attacher à la session, qui à plusieurs dépôts ne charge plus les hooks du projet : "
+                               "le dire à l'humain, dont l'ordinateur a accès à ce dépôt. Ailleurs, une fois l'accès "
+                               "rétabli : `python3 .socle/socle private recover`")
         connu, branche = dernier_verrou_connu(racine, provisoire / "clone"), outils.branche_courante(racine)
         if connu is None or not git("-C", "clone", "checkout", "-q", *(("-B", branche) if branche else ("--detach",)),
                                     connu):

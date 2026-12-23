@@ -732,12 +732,14 @@ private repository and sets everything up, except the key that gives the CI
 access to that repository: it tells you its steps, to do on your computer, and
 never sees it. To do it all yourself: an empty private repository on GitHub,
 then `python3 .socle/socle private install --repo <address>`, which ends with
-the two settings to make on GitHub. For your cloud sessions, whose container is
-new each time, also give the address of the private repository, in the variable
-`SOCLE_PRIVE_DEPOT` of their environment, and attach that repository to each
-session: it then finds it again at its start. `[private] repo` of the policy
-gives the same address, but makes it public; it prevails, and is needed if the
-same environment serves another project with a private memory. The agent pushes
+the two settings to make on GitHub. **This mode works on a computer, not in a
+cloud session**: a Claude Code session to which you attach a second repository
+no longer loads the project's hooks, hence none of its guardrails, and one you
+do not attach stays closed to it. So that a new clone finds the memory again at
+its start, give the address of the private repository in the environment
+variable `SOCLE_PRIVE_DEPOT`. `[private] repo` of the policy gives the same
+address, but makes it public; it prevails, and is needed if the same variable
+serves another project with a private memory. The agent pushes
 that repository on its own, main branch included, never forcing it: it follows
 each merge in the public repository, and that is where you read the memory.
 

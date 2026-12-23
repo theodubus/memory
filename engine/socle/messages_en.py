@@ -5580,12 +5580,13 @@ MESSAGES: dict[str, str] = {
     "Une preuve peut citer une entrée propre au projet par son titre.":
         "A piece of evidence may cite one of the project's own inputs by its title.",
     # B-0512, B-0513 : la mémoire privée d'un projet public.
-    "Pour qu'une session neuve la retrouve (en session cloud, le conteneur est neuf à chaque fois) :":
-        "So that a new session finds it again (in a cloud session, the container is new each time):",
-    "  dans les variables de l'environnement des sessions, le dépôt privé attaché à chacune ; ou `[private] repo` de la "
-    "politique, qui rend son nom public":
-        "  in the variables of the sessions' environment, the private repository attached to each; or `[private] repo` "
-        "of the policy, which makes its name public",
+    "Pour qu'un clone neuf la retrouve à son démarrage :":
+        "So that a new clone finds it again at its start:",
+    "  dans les variables d'environnement de l'ordinateur ; ou `[private] repo` de la politique, qui rend son nom "
+    "public":
+        "  in the computer's environment variables; or `[private] repo` of the policy, which makes its name public",
+    "  Pas en session cloud : à plusieurs dépôts attachés, elle ne charge plus les hooks du projet":
+        "  Not in a cloud session: with several repositories attached, it no longer loads the project's hooks",
     " (le dépôt distant, injoignable d'ici, n'a pas pu être relu)":
         " (the remote repository, unreachable from here, could not be read again)",
     "donner l'adresse du dépôt privé de la mémoire, que ce clone n'a pas et que rien n'écrit : la variable "
@@ -5593,10 +5594,10 @@ MESSAGES: dict[str, str] = {
         "give the address of the memory's private repository, which this clone does not have and nothing writes down: "
         "the variable `SOCLE_PRIVE_DEPOT` of the sessions' environment, or `[private] repo` of the policy, which makes "
         "its name public",
-    "la récupérer : `python3 .socle/socle private recover` ; en session cloud, le dépôt privé doit être attaché à la "
-    "session":
-        "recover it: `python3 .socle/socle private recover`; in a cloud session, the private repository must be "
-        "attached to the session",
+    "la récupérer : `python3 .socle/socle private recover` ; en session cloud, ne pas attacher le dépôt privé à la "
+    "session, qui à plusieurs dépôts ne charge plus les hooks du projet":
+        "recover it: `python3 .socle/socle private recover`; in a cloud session, do not attach the private repository "
+        "to the session, which with several repositories no longer loads the project's hooks",
     "son adresse n'est écrite nulle part : `git clone <adresse> {dossier}`, puis `python3 .socle/socle private extract`":
         "its address is written nowhere: `git clone <address> {dossier}`, then `python3 .socle/socle private extract`",
     "le commit {sha} de la mémoire privée, que désigne {verrou}, n'est pas sur le dépôt privé distant{injoignable} : la "
@@ -5632,10 +5633,12 @@ MESSAGES: dict[str, str] = {
     "de ce projet, et il n'est pas gardé. Le dire à l'humain, qui en donne l'adresse":
         "private memory: the cloned repository has no commit the lock ever pointed to; it is probably not this "
         "project's, and it is not kept. Tell the human, who gives its address",
-    "mémoire privée : son dépôt ne s'est pas laissé cloner ; en session cloud, l'attacher à la session avec le droit "
-    "d'y pousser, ou demander à l'humain de le faire, puis `python3 .socle/socle private recover`":
-        "private memory: its repository could not be cloned; in a cloud session, attach it to the session with the "
-        "right to push to it, or ask the human to do so, then `python3 .socle/socle private recover`",
+    "mémoire privée : son dépôt ne s'est pas laissé cloner. En session cloud, ne pas l'attacher à la session, qui à "
+    "plusieurs dépôts ne charge plus les hooks du projet : le dire à l'humain, dont l'ordinateur a accès à ce dépôt. "
+    "Ailleurs, une fois l'accès rétabli : `python3 .socle/socle private recover`":
+        "private memory: its repository could not be cloned. In a cloud session, do not attach it to the session, "
+        "which with several repositories no longer loads the project's hooks: tell the human, whose computer has "
+        "access to that repository. Elsewhere, once access is restored: `python3 .socle/socle private recover`",
     "mémoire privée : {raison} ; rien ne vérifie que le commit privé que désigne {verrou} est sur le dépôt privé "
     "distant, où la CI et les autres clones le cherchent":
         "private memory: {raison}; nothing checks that the private commit {verrou} points to is on the remote private "

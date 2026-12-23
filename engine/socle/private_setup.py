@@ -115,10 +115,11 @@ def installer_sans_la_cle(projet: config.Projet, adresse: str) -> tuple[int, lis
 
 
 def _adresse_des_sessions(adresse: str) -> list[str]:
-    return [trad("Pour qu'une session neuve la retrouve (en session cloud, le conteneur est neuf à chaque fois) :"),
+    return [trad("Pour qu'un clone neuf la retrouve à son démarrage :"),
             f"     SOCLE_PRIVE_DEPOT = {adresse}",
-            trad("  dans les variables de l'environnement des sessions, le dépôt privé attaché à chacune ; ou "
-                 "`[private] repo` de la politique, qui rend son nom public")]
+            trad("  dans les variables d'environnement de l'ordinateur ; ou `[private] repo` de la politique, qui rend "
+                 "son nom public"),
+            trad("  Pas en session cloud : à plusieurs dépôts attachés, elle ne charge plus les hooks du projet")]
 
 
 def installer_compagnon(projet: config.Projet, adresse: str) -> tuple[int, list[str]]:

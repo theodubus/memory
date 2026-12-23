@@ -100,8 +100,10 @@ service.
 
 The start clones it at the lock when it is missing, if the human gave its
 address (the variable `SOCLE_PRIVE_DEPOT`, or `[private] repo` of the
-policy). Refused in a cloud session: attach it to the session first, with the
-right to push to it, then
+policy). In a cloud session, do not attach it to the session: with several
+repositories, it no longer loads the project's hooks. Tell the human, whose
+computer has access to the private repository. Elsewhere, a refused clone is
+run again once access is restored:
 
 ```sh
 python3 .socle/socle private recover
@@ -133,6 +135,10 @@ conversation.
 
 ## Setting it up
 
+Not in a cloud session: attached to the session, a second repository turns its
+hooks off; not attached, it stays closed to it. Tell the human who asks for it:
+it is set up, and works, on a computer.
+
 The agent does everything, except the CI access key, under a single agreement.
 
 1. **The agreement, in the conversation, before changing anything**: no
@@ -145,8 +151,7 @@ The agent does everything, except the CI access key, under a single agreement.
    file the question does not name.
 2. Once agreed, the private repository, empty, on the human's account: `gh api
    user/repos -f name=<name> -F private=true`; if refused, ask them for it,
-   and wait. In a cloud session, attach it to the session, with the right to
-   push to it.
+   and wait.
 3. The rest in one go, on the working branch. The installer first writes the
    mode and the layers in the policy: `python3 .socle/socle install --target .
    --private compagnon --private-layers all`. Then these commands, without
@@ -167,7 +172,7 @@ git push -u origin <branch>
 ```
 
 4. Give the human, as they are, the steps `private setup` printed: the key,
-   which they create and store alone, and the address to give their sessions.
+   which they create and store alone, and the address to give their new clones.
    Without the key, the CI cannot read their answer, and refuses the branch.
 
 In place of `all`, the layers wanted, separated by commas; the conversion wants

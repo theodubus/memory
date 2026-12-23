@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from socle import (cli, config, context as contexte, handoff as passation, hooks, human as humain, memory as memoire,
-                   private as prive, state as etat)
+                   private as prive, private_setup as prive_installation, state as etat)
 from socle.report import Rapport
 from tests.test_attendus import git
 
@@ -110,6 +110,26 @@ class TestRecuperer(unittest.TestCase):
         # Rien ne reste d'un clone manqué.
         self.assertFalse((self.racine / "memory/private").exists())
         self.assertEqual(list(config.chemin_trace(self.racine).parent.glob("prive-*")), [])
+
+    def test_rien_ne_dit_plus_d_attacher_le_depot_prive_a_une_session_cloud(self):
+        """T-0378 : à plusieurs dépôts, une session cloud ne charge plus les
+        hooks du projet (J-2026-12-23-X)."""
+        self.politique(self.dossier / "absent")
+        refus = "à plusieurs dépôts ne charge plus les hooks du projet"
+        self.assertIn(refus, prive.comment_recuperer(self.projet()))
+        self.assertIn(refus, prive.cloner_au_verrou(self.projet())[1])
+        self.assertIn("Pas en session cloud", " ".join(prive_installation._adresse_des_sessions("git@exemple:p.git")))
+        moteur = Path(config.__file__).parent
+        skill = moteur / "templates/skills/socle-private-memory"
+        for fichier, faux, vrai in (
+                (moteur / "HELP.md", "attachez ce dépôt", "pas en session cloud"),
+                (moteur / "HELP.en.md", "attach that repository to each", "not in a cloud session"),
+                (skill / "SKILL.md", "l'attacher d'abord", "ne pas l'attacher à la session"),
+                (skill / "SKILL.en.md", "attach it to the session first", "do not attach it to the session")):
+            with self.subTest(fichier.name):
+                texte = " ".join(fichier.read_text(encoding="utf-8").split())
+                self.assertNotIn(faux, texte)
+                self.assertIn(vrai, texte)
 
     def test_sans_adresse_c_est_a_l_humain_de_la_donner(self):
         sortie = self.demarrer()

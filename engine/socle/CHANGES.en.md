@@ -21,6 +21,16 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # 0.3.3 — 2026-12-23
 
+## 2026-12-23-i — A private memory in a second repository works on a computer, not in a cloud session
+
+The guide, the `socle-private-memory` skill and `socle private setup` said to attach the
+private repository to each cloud session. That was wrong: a Claude Code session with several
+repositories no longer loads the hooks of any, hence not one of the socle's guardrails. They
+now say the opposite, as do the state and the start when the private memory is missing.
+
+To do: if the project has a private memory in a second repository, stop attaching it to a
+cloud session, and tell the human.
+
 ## 2026-12-23-h — All private, the human's words are no longer written in public
 
 In a project whose policy makes the requests private, `socle decision` still wrote the

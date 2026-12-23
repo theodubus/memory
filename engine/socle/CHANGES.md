@@ -23,6 +23,16 @@ avant elles.
 
 # 0.3.3 — 2026-12-23
 
+## 2026-12-23-i — La mémoire privée en second dépôt sert sur un ordinateur, pas en session cloud
+
+Le guide, le skill `socle-private-memory` et `socle private setup` disaient d'attacher le
+dépôt privé à chaque session cloud. C'était faux : une session de Claude Code à plusieurs
+dépôts ne charge plus les hooks d'aucun, donc plus un garde-fou du socle. Ils disent
+maintenant l'inverse, comme l'état et le démarrage quand la mémoire privée manque.
+
+À faire : si le projet a une mémoire privée en second dépôt, ne plus l'attacher à une
+session cloud, et le dire à l'humain.
+
 ## 2026-12-23-h — Tout privé, les mots de l'humain ne s'écrivent plus en public
 
 Dans un projet dont la politique rend privées les demandes, `socle decision` écrivait

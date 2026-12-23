@@ -24,8 +24,8 @@ session cloud laisse cloner, et T-0370.
 **Le 23 décembre, la revue de cap 26 trouve que cette voie ne tient pas** (J-2026-12-23-X) :
 le guide, le skill et `private setup` disent d'attacher le dépôt privé à chaque session
 cloud, et une session à plusieurs dépôts ne charge plus aucun hook, le clone au démarrage
-compris. La voie se choisit avant tout code : D-0361. Quelle que soit la réponse, ce conseil
-se corrige avant la version suivante, dans les trois.
+compris. La voie se choisit avant tout code : D-0366, qui remplace D-0361. Ce conseil est
+corrigé dans les trois (T-0378).
 
 ## Satisfait quand
 
