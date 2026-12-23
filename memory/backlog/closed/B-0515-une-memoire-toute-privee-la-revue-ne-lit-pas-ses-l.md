@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0515 — Une mémoire toute privée : la revue ne lit pas ses lots, deux sessions y prennent les mêmes numéros, des fichiers publics vides restent exigés
 
-> statut : ouvert · origine : J-2026-12-22-BB · ref : D-0355 · lu : backlog@b22cc2e4
+> statut : fait · origine : J-2026-12-22-BB · ref : D-0355, ce commit · lu : backlog@b22cc2e4
 
 Points 6, 7, 10 et 12 de `docs/fabrication/alarme/memoire-privee-2026-12-22.md`.
 Le premier est rejoué pour la revue (J-2026-12-22-BB), les autres viennent de la
@@ -65,7 +65,7 @@ contourner est hors du modèle (ADR-0098@3081a5ed).
 
 ## Satisfait quand
 
-- [ ] Un lot privé se relit avec ses critères
-- [ ] Deux sessions ne prennent plus le même numéro privé
-- [ ] Un projet dont toute la mémoire est privée passe ses contrôles sans fichier public à remplir
-- [ ] L'agent met en place la mémoire privée d'un projet, et n'en laisse à l'humain que la clé d'accès, sans qu'elle passe par la conversation (D-0360)
+- [x] Un lot privé se relit avec ses critères
+- [x] Deux sessions ne prennent plus le même numéro privé
+- [x] Un projet dont toute la mémoire est privée passe ses contrôles sans fichier public à remplir
+- [x] L'agent met en place la mémoire privée d'un projet, et n'en laisse à l'humain que la clé d'accès, sans qu'elle passe par la conversation (D-0360)

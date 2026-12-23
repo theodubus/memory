@@ -25,4 +25,4 @@ session cloud laisse cloner, et T-0370.
 
 - [ ] Une session neuve retrouve la mémoire privée sans geste de l'humain, ou dit la commande qui la récupère
 - [x] Aucun push public ne part tant que le commit privé qu'il désigne n'est pas sur le dépôt privé distant
-- [ ] Une règle, la même pour toutes les formes de la commande, dit qui pousse la branche principale du dépôt privé
+- [x] Une règle, la même pour toutes les formes de la commande, dit qui pousse la branche principale du dépôt privé
