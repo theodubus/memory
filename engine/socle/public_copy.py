@@ -312,7 +312,8 @@ def fautes(projet: config.Projet, fichiers: list[str]) -> list[str]:
     oublies = [t for t in projet.fichiers_de_tests(projet.hors_tiers(fichiers)) if not part(projet, t)]
     if oublies:
         res.append(trad("{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à "
-                        "`paths` ; celui d'un outil tiers se déclare dans `[thirdparty]` des garde-fous", n=len(oublies), liste=_liste(oublies)))
+                        "`paths` ; celui d'un outil tiers se déclare dans `[thirdparty]` des garde-fous", n=len(oublies),
+                        liste=_liste(oublies)))
     return res
 
 

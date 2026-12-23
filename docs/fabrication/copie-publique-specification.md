@@ -67,8 +67,8 @@ ADR-0181 dit ce que le code en a précisé, ADR-0183 ce que sa revue y a changé
    tolère. L'envoi demande donc, sans base, une demande validée qui cite la politique
    telle qu'elle est, et une autre pour tout terme privé que la branche par défaut a
    porté et que la liste n'a plus. Il demande un moteur que l'installeur a copié
-   (`copied` du verrou), et rejoue lui-même le périmètre, les fuites et l'empreinte. Un autre contrôle rouge n'arrête pas la copie : les deux
-   verdicts viennent d'un seul push.
+   (`copied` du verrou), et rejoue lui-même le périmètre, les fuites et l'empreinte. Un
+   autre contrôle rouge n'arrête pas la copie : les deux verdicts viennent d'un seul push.
 7. **Tous les tests partent.** Un test qu'un adaptateur désigne et que la liste
    oublie arrête la copie, puisqu'aucune CI ne le lancerait ; dans la copie, une étape
    de tests qui n'en trouve aucun, quand le projet en a, est un échec, si l'adaptateur

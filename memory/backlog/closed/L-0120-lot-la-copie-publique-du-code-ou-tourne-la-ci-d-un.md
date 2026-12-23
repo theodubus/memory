@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # L-0120 — Lot — la copie publique du code, où tourne la CI d'un projet privé
 
-> statut : en cours · origine : J-2026-12-23-AO · après : T-0381, T-0382, T-0383, T-0384 · lu : backlog@55b05945 · utilisation-début : 32 % @ 2026-12-23T23:30:00Z, 89 % @ 2026-12-28T14:00:00Z
+> statut : fait · origine : J-2026-12-23-AO · après : T-0381, T-0382, T-0383, T-0384 · lu : backlog@55b05945 · utilisation-début : 32 % @ 2026-12-23T23:30:00Z, 89 % @ 2026-12-28T14:00:00Z · ref : ce commit · utilisation-fin : 20 % @ 2026-12-24T03:30:00Z, 3 % @ 2026-12-28T14:00:00Z
 
 Les quatre tâches de B-0518, spécifiées dans `docs/fabrication/copie-publique-specification.md` : un module
 nouveau, la CI que l'installeur pose, l'état et le guide se lisent ensemble. Une revue adversariale les juge :
