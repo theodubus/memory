@@ -1,6 +1,6 @@
 <!-- socle: couche=passation zone=publique -->
 # Passation
 
-> écrite : 2026-12-23T04:09:49Z · branche : claude/sweet-darwin-anw0j8 · chaîne : 0
+> écrite : 2026-12-23T07:47:10Z · branche : claude/sweet-darwin-anw0j8 · chaîne : 0
 
-Ce qui attend : La réponse de Théo, et sa fusion de la pull request 203 (L-0112 à L-0114, la 0.3.2), que le mode automatique refuse à l'agent (B-0516). Une fois fusionnée : vérifier la distribution. Ses réponses : la branche principale du dépôt privé (B-0513), qui lance la conversion d'une mémoire existante (B-0514), D-0357. Sans elles, B-0516 et B-0515 avancent.
+Ce qui attend : Rien. La pull request des réponses de Théo (D-0357 à D-0359) se fusionne dès sa CI verte, par la session d'avant : vérifier qu'elle l'est. Puis former et mener le lot de T-0370 et T-0371, ce qui manque encore à Alarme, publié dès que prêt. L'usage de cet autre compte se relit avant de l'annoncer.

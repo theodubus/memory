@@ -13,13 +13,13 @@ Points 4, 5 et 9 de `docs/fabrication/alarme/memoire-privee-2026-12-22.md`, rejo
 - le hook refuse un push de la branche principale du dépôt privé quand elle est
   nommée, et le laisse passer sinon : aucune règle ne dit qui la pousse.
 
-Le second perd des données : il passe d'abord. Le troisième attend la réponse de
-Théo, à qui la question est posée dans la conversation : l'agent peut-il pousser
-seul la branche principale du dépôt privé de la mémoire, et elle seule ?
+Le second perd des données : il passe d'abord. Le troisième est tranché par Théo
+(D-0358@842368eb) : l'agent pousse seul la branche principale du dépôt privé, et elle seule.
+T-0370 l'applique.
 
 Fait par L-0114 : le push public attend le commit privé (ADR-0170), et le démarrage
 clone le dépôt privé, ou dit la commande (ADR-0171). Reste à voir sur Alarme ce qu'une
-session cloud laisse cloner, et la réponse de Théo sur la branche principale.
+session cloud laisse cloner, et T-0370.
 
 ## Satisfait quand
 
