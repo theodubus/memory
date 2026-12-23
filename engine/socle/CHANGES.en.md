@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # 0.3.3 — 2026-12-24
 
+## 2026-12-23-p — A renamed default branch no longer misleads the engine under a recent git
+
+Since its version 2.48, `git fetch` notes the default branch of the remote repository by itself, but does not correct that
+note when the branch changes its name. The engine believed it, and its checks failed on a branch that was gone. It now takes
+a branch that exists.
+
+To do: nothing.
+
 ## 2026-12-23-o — The session that handed over no longer stays in the list, and the guard no longer takes its commits for another's
 
 Two defects of the handoff, seen by a human. The session that had written the handoff stayed in their list when the

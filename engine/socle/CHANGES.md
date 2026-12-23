@@ -23,6 +23,14 @@ avant elles.
 
 # 0.3.3 — 2026-12-24
 
+## 2026-12-23-p — Une branche par défaut renommée ne trompe plus le moteur sous un git récent
+
+Depuis sa version 2.48, `git fetch` note de lui-même la branche par défaut du dépôt distant, mais ne corrige pas cette note
+quand la branche change de nom. Le moteur la croyait, et ses contrôles échouaient sur une branche disparue. Il prend
+maintenant une branche qui existe.
+
+À faire : rien.
+
 ## 2026-12-23-o — La session qui a passé la main ne reste plus dans la liste, et la garde ne prend plus ses commits pour ceux d'une autre
 
 Deux défauts de la passation, vus par un humain. La session qui avait écrit la passation restait dans sa liste quand la
