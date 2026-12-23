@@ -15,9 +15,9 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from socle import (cli, config, context as contexte, hooks, installer as installeur, language as langue, mutation,
-                   public_copy as copie, private as prive, requests as demandes, selftest as autotest, state as etat,
-                   utils as outils)
+from socle import (cli, config, context as contexte, fingerprint as empreinte, hooks, installer as installeur,
+                   language as langue, mutation, public_copy as copie, private as prive, requests as demandes,
+                   selftest as autotest, state as etat, utils as outils)
 from socle.report import Rapport
 from tests import depots_modeles
 from tests.projet_d_essai import git
@@ -26,6 +26,21 @@ DEPOT = "essai/copie"
 MOTIFS = ["calc.py", "tests/**", "lib/**"]
 CLE = "-----BEGIN OPENSSH " + "PRIVATE KEY-----\ncle d'essai\n"
 JETON = "gh" + "p_" + "a1B2" * 9
+POLITIQUE, GARDE_FOUS = config.FORMAT_ACTUEL.politique, config.FORMAT_ACTUEL.garde_fous
+
+
+def approuver(racine: Path, *chemins: str, lignes: str = "") -> str:
+    """Une demande qui cite ces fichiers et leur empreinte, ou porte ces
+    `lignes`, et que l'humain a validée ; rend son identifiant."""
+    ident = f"D-{len(demandes.toutes(racine)) + 1:04d}"
+    lignes = lignes or "\n".join(f"- `{c}` {empreinte.courte(empreinte.fichier(racine / c))}" for c in chemins)
+    (racine / "memory/requests").mkdir(parents=True, exist_ok=True)
+    (racine / f"memory/requests/{ident}-un-accord.md").write_text(
+        f"<!-- socle: couche=demandes zone=publique -->\n# {ident} — Un accord\n\n> date : 2026-12-23\n\n{lignes}\n\n"
+        "## Réponses possibles\n\n- `valider` — d'accord.\n- `contexte-insuffisant` — réécrire.\n")
+    d = next(x for x in demandes.toutes(racine) if x.id == ident)
+    demandes.ecrire_reponse(racine, d, "valider", "", "Théo", "2026-12-23", canal="conversation", citation="Oui")
+    return ident
 
 
 class Base(unittest.TestCase):
@@ -49,6 +64,8 @@ class Base(unittest.TestCase):
             "        self.assertEqual(double(2), 4)\n")
         (r / "notes-privees.md").write_text("Le contrat de Mistral.\n")
         depots_modeles.installer(r, publique=cls.PUBLIQUE)
+        if cls.PUBLIQUE:
+            approuver(r, POLITIQUE)
         git(r, "add", "-A")
         git(r, "commit", "-qm", "Le projet d'essai", "--no-verify")
         vide = cls.modele / "vide"
@@ -198,6 +215,73 @@ class TestCeQuiPart(Base):
         self.assertNotIn("Mistral", textes)
         self.assertNotIn(JETON, textes)
 
+    def fuites_de(self, chemin: str | bytes, contenu: bytes) -> list[tuple[str, str]]:
+        """Les fuites, une fois ce fichier commité."""
+        p = self.racine / os.fsdecode(chemin)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(contenu)
+        self.commit()
+        return copie.fuites(self.projet)
+
+    def test_un_nom_qui_n_est_pas_en_utf_8_ne_part_pas(self):
+        """Cherché sous un nom déformé, le fichier manquait à la relecture,
+        qui n'en disait rien, et il partait. Son contenu se lit par son objet."""
+        prive.ajouter_terme(self.racine, "Mistral")
+        fuites = self.fuites_de(b"lib/caf\xe9.txt", f"Mistral {JETON}\n".encode())
+        self.assertEqual([c for c, _ in fuites], ["lib/caf\N{REPLACEMENT CHARACTER}.txt"] * 3)
+        self.assertIn("UTF-8", fuites[0][1])
+        self.assertIn("la forme d'une clé", fuites[1][1])
+        self.assertIn("terme privé n°1", fuites[2][1])
+        code, sortie = self.socle("public-copy", "files")
+        self.assertEqual(code, 1)
+        self.assertIn("UTF-8", sortie.encode("utf-8").decode())
+
+    def test_un_nom_sur_deux_lignes_se_relit(self):
+        """`lib/**` ne reconnaît pas ce nom, qui ne part pas ; `lib/*`, si."""
+        self.assertEqual(self.fuites_de("lib/a\nb.txt", JETON.encode()), [])
+        self.assertNotIn("lib/a\nb.txt", copie.partent(self.projet))
+        self.politique('"lib/**"', '"lib/*"')
+        self.assertIn("la forme d'une clé", self.fuites_de("lib/a\nb.txt", JETON.encode())[0][1])
+
+    def test_un_objet_que_git_ne_rend_pas_est_une_fuite(self):
+        self.ecrire("lib/a.txt", "un\n")
+        self.commit()
+        objet = git(self.racine, "rev-parse", "HEAD:lib/a.txt").strip()
+        (self.racine / ".git/objects" / objet[:2] / objet[2:]).unlink()
+        self.assertEqual([c for c, _ in copie.fuites(self.projet)], ["lib/a.txt"])
+
+    def test_un_texte_d_un_autre_codage_se_relit(self):
+        """Les octets nuls d'un texte en UTF-16 le faisaient prendre pour un
+        binaire, dont les termes ne se cherchent pas."""
+        prive.ajouter_terme(self.racine, "Société Mistral")
+        for codage in ("utf-16", "utf-32", "latin-1", "utf-8-sig"):
+            with self.subTest(codage=codage):
+                fuites = self.fuites_de("lib/a.txt", f"Société Mistral {JETON}\n".encode(codage))
+                self.assertEqual(len(fuites), 2, fuites)
+
+    def test_le_moteur_seul_part_sans_etre_relu(self):
+        """Un fichier rangé avec le moteur ou les adaptateurs, que rien ne
+        vérifie, ne part pas ; un lien, que l'empreinte ne voit pas, se relit."""
+        prive.ajouter_terme(self.racine, "Mistral")
+        for chemin in ("engine/notes.md", "engine/socle/.env", "engine/socle/a.pyc", "adapters/notes.md",
+                       "adapters/vieux/a.toml"):
+            self.ecrire(f"{config.DOSSIER}/{chemin}", f"Mistral {JETON}\n")
+        git(self.racine, "add", "-f", config.DOSSIER)
+        self.commit()
+        self.assertEqual([f for f in copie.partent(self.projet) if re.search(r"notes|\.env|\.pyc|vieux", f)], [])
+        self.assertEqual(copie.fuites(self.projet), [])
+        projet = self.projet
+        for chemin in ("adapters/**", "engine/**"):
+            projet.politique[copie.SECTION] = {"repo": DEPOT, "paths": ["calc.py", "tests/**", f"{config.DOSSIER}/{chemin}"]}
+            self.assertIn("ne part jamais", " ".join(copie.fautes(projet, outils.fichiers_a(self.racine, "HEAD"))))
+        for chemin, dedans in (("engine/socle/utils.py", True), ("socle", True), ("engine/socle/.env", False),
+                               ("engine/socle/__pycache__/a.py", False), ("engine/notes.md", False), ("engine.lock", False)):
+            self.assertEqual(empreinte.couvre(f"{config.DOSSIER}/{chemin}", f"{config.DOSSIER}/engine"), dedans, chemin)
+        lien = f"{config.DOSSIER}/engine/socle/lien"
+        (self.racine / lien).symlink_to("../../../../Mistral")
+        self.commit()
+        self.assertEqual([c for c, _ in copie.fuites(self.projet)], [lien])
+
     def test_chaque_forme_de_secret(self):
         for secret in (CLE, "-----BEGIN " + "PRIVATE KEY-----", JETON, "github_" + "pat_" + "a" * 60,
                        "gl" + "pat-" + "a" * 20, "AK" + "IA" + "A1" * 8, "AI" + "za" + "b" * 35,
@@ -286,6 +370,22 @@ class TestPerimetre(Base):
         self.assertFalse(copie.declaree(self.projet))
         self.assertIn("ne déclare plus", self.constats().erreurs()[0].message)
 
+    def test_un_test_qui_ne_part_pas_se_dit(self):
+        """Aucune CI ne le lancerait plus, et la CI se dirait verte."""
+        self.politique('"tests/**"', '"docs/**"')
+        faute = self.constats().erreurs()[0].message
+        self.assertIn("1 fichier(s) de tests ne partent pas", faute)
+        self.assertIn("tests/test_calc.py", faute)
+        code, sortie = self.socle("public-copy", "files")
+        self.assertEqual(code, 1)
+        self.assertIn("tests/test_calc.py", sortie.split("Rien ne partirait tant que", 1)[1])
+        # Celui d'un outil tiers n'est pas du projet.
+        p = self.racine / GARDE_FOUS
+        p.write_text(re.sub(r"(\[thirdparty\]\n(?:#.*\n)*)paths = \[\]", r'\1paths = ["tests/**"]', p.read_text()))
+        self.assertEqual(self.projet.chemins_tiers(), ["tests/**"])
+        self.assertEqual(self.constats().erreurs(), [])
+        self.assertEqual(copie.fautes(self.projet, outils.fichiers_a(self.racine, "HEAD")), [])
+
     def test_la_fuite_se_dit_par_le_controle(self):
         self.ecrire("lib/cle.py", f"JETON = '{JETON}'\n")
         self.commit()
@@ -297,9 +397,9 @@ class TestPerimetre(Base):
 class TestEnvoi(Base):
     """`socle ci --copy` : les contrôles, puis la copie."""
 
-    def ci(self, ref: str = "refs/heads/travail", cle: str = CLE) -> tuple[int, str]:
+    def ci(self, ref: str = "refs/heads/travail", cle: str = CLE, defaut: str = "main") -> tuple[int, str]:
         evenement = self.dossier / "evenement.json"
-        evenement.write_text(json.dumps({"repository": {"default_branch": "main"}}))
+        evenement.write_text(json.dumps({"repository": {"default_branch": defaut}}))
         with unittest.mock.patch.dict(os.environ, {"GITHUB_REF": ref, "GITHUB_EVENT_PATH": str(evenement), copie.CLE: cle}):
             return self.socle("ci", "--copy", "--base", "")
 
@@ -384,11 +484,151 @@ class TestEnvoi(Base):
 
     def test_l_adoption_ne_laisse_rien_partir(self):
         """Un constat toléré n'est plus une erreur du rapport : l'envoi rejuge."""
+        self.assertEqual(self.retient(), [])
         self.ecrire("lib/cle.py", f"JETON = '{JETON}'\n")
         self.commit()
-        self.assertEqual(copie.ce_qui_retient(self.projet, Rapport()), ["copie.fuites"])
+        self.assertEqual(self.retient(), ["copie.fuites en échec"])
         self.politique('"lib/**"', '"**"')
-        self.assertEqual(copie.ce_qui_retient(self.projet, Rapport()), ["copie.perimetre"])
+        approuver(self.racine, POLITIQUE)
+        self.commit()
+        self.assertEqual(self.retient()[0], "copie.perimetre en échec")
+
+    def retient(self) -> list[str]:
+        """Ce qui retient la copie, aucun contrôle de la plage n'ayant rien dit."""
+        return copie.ce_qui_retient(self.projet, Rapport())
+
+    def test_un_moteur_altere_la_retient_meme_tolere(self):
+        with (self.racine / f"{config.DOSSIER}/engine/socle/utils.py").open("a") as f:
+            f.write("# altéré\n")
+        self.commit()
+        self.assertEqual(self.retient(), ["moteur.empreinte en échec"])
+
+    def origine_a(self, commit: str, branche: str = "main"):
+        """L'origine, sa branche `branche` remise à ce commit."""
+        git(self.racine, "push", "-q", "--force", "--no-verify", "origin", f"{commit}:refs/heads/{branche}")
+        git(self.racine, "fetch", "-q", "--prune", "origin")
+
+    def nu(self, *parents: str, arbre: str = "HEAD^{tree}") -> str:
+        """Un commit de cet arbre, avec ces parents ou sans."""
+        return git(self.racine, "commit-tree", arbre, *(x for p in parents for x in ("-p", p)), "-m", "nu").strip()
+
+    def elargir(self) -> str:
+        self.ecrire("prive/plan.md", "Un plan.\n")
+        self.politique('"lib/**"', '"lib/**", "prive/**"')
+        return self.commit("La liste élargie")
+
+    def test_une_branche_par_defaut_d_un_autre_nom(self):
+        """Ni `main` ni `master` : la base devinée était la tête, et tous les
+        contrôles contre elle passaient, sur une plage vide."""
+        base = git(self.racine, "rev-parse", "HEAD").strip()
+        self.origine_a(base, "trunk")
+        git(self.dossier / "origine", "symbolic-ref", "HEAD", "refs/heads/trunk")
+        git(self.racine, "push", "-q", "--no-verify", "origin", ":main")
+        git(self.racine, "fetch", "-q", "--prune", "origin")
+        git(self.racine, "branch", "-q", "-D", "main")
+        self.elargir()
+        code, sortie = self.ci(defaut="trunk")
+        self.assertEqual(code, 1)
+        self.assertIn(f"base {base[:10]}", sortie)
+        self.assertIn("protege.fichiers en échec", sortie)
+        self.assertEqual(self.branches(), {})
+        # Un événement illisible ne dit rien, et n'arrête rien.
+        for texte, nom in (('{"repository": {"default_branch": "trunk"}}', "trunk"), ("{}", None), ("[", None)):
+            self.ecrire("evenement.json", texte)
+            with unittest.mock.patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(self.racine / "evenement.json")}):
+                self.assertEqual(outils.branche_de_l_evenement(), nom)
+        self.assertIsNone(outils.branche_de_l_evenement())
+
+    def test_une_liste_que_personne_n_a_validee_ne_part_par_aucun_chemin(self):
+        """`protege.fichiers` ne refuse pas toujours : la copie ne part que sur
+        une demande validée qui cite la politique telle qu'elle est."""
+        def installation_en_cours():
+            sans = self.nu(arbre=git(self.racine, "mktree").strip())
+            git(self.racine, "reset", "-q", "--hard", self.nu(sans))
+            self.origine_a(sans)
+
+        def sans_ancetre_commun():
+            self.origine_a(self.nu())
+
+        def deja_dans_la_base():
+            self.origine_a("HEAD")
+
+        def adoption():
+            p = self.racine / GARDE_FOUS
+            p.write_text(p.read_text() + '\n[adoption]\nwarn_only = ["protege.fichiers"]\n')
+            self.commit("adoption")
+            self.assertIn("protege.fichiers", contexte.tolerances(self.projet))
+
+        def controle_en_panne():
+            contexte.charger_controles()
+            panne = unittest.mock.patch.object(contexte.REGISTRE["protege.fichiers"], "fonction",
+                                               side_effect=RuntimeError("panne"))
+            panne.start()
+            self.addCleanup(panne.stop)
+
+        depart = git(self.racine, "rev-parse", "HEAD").strip()
+        for chemin in (installation_en_cours, sans_ancetre_commun, deja_dans_la_base, adoption, controle_en_panne):
+            with self.subTest(chemin=chemin.__name__):
+                git(self.racine, "reset", "-q", "--hard", depart)
+                self.origine_a(depart)
+                self.elargir()
+                chemin()
+                code, sortie = self.ci()
+                self.assertEqual(self.branches(), {}, sortie)
+                self.assertEqual(code, 1, sortie)
+                self.assertIn("aucune demande validée n'approuve", sortie)
+
+    def test_ce_que_dit_le_refus_suffit_a_en_sortir(self):
+        """La liste élargie est déjà dans la branche par défaut : la ligne que
+        donne le refus, dans une demande validée, laisse partir la copie."""
+        self.elargir()
+        self.origine_a("HEAD")
+        sortie = self.ci()[1]
+        self.assertIn(copie.accord_manquant(self.projet), sortie)
+        ligne = re.search(rf"- `{re.escape(POLITIQUE)}` sha256:[0-9a-f]{{16}}", sortie).group(0)
+        self.assertIn(ligne, self.socle("public-copy", "files")[1])
+        approuver(self.racine, lignes=ligne)
+        self.commit("La liste approuvée")
+        self.assertIsNone(copie.accord_manquant(self.projet))
+        code, sortie = self.ci()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn(copie.A_EPROUVER + copie.arbre(self.projet), self.branches())
+        self.assertNotIn(ligne, self.socle("public-copy", "files")[1])
+
+    def test_un_terme_retire_sans_accord_la_retient_meme_fusionne(self):
+        """`prive.termes` compare à la base : fusionné malgré lui, un retrait
+        n'y paraît plus, et le nom qu'il cachait partirait."""
+        chemin = config.FORMAT_ACTUEL.termes
+        for terme in ("Mistral", "Zephyr"):
+            prive.ajouter_terme(self.racine, terme)
+        self.commit("Deux termes")
+        self.origine_a("HEAD")
+        texte = (self.racine / chemin).read_text()
+        (self.racine / chemin).write_text(texte.replace("Mistral\n", ""))
+        self.commit("Un terme retiré")
+        self.origine_a("HEAD")
+        sortie = self.ci()[1]
+        self.assertEqual(self.branches(), {}, sortie)
+        self.assertIn("1 terme(s) retiré(s) de la liste privée", sortie)
+        self.assertEqual(prive.retires_sans_accord(self.racine), 1)
+        self.assertNotIn("Mistral", sortie)
+        approuver(self.racine, lignes=re.search(rf"- `{re.escape(chemin)}` sha256:[0-9a-f]{{16}}", sortie).group(0))
+        # Un terme de plus change l'empreinte de la liste, pas l'accord donné.
+        self.commit("Le retrait approuvé")
+        prive.ajouter_terme(self.racine, "Sirocco")
+        self.commit("Un terme de plus")
+        self.assertEqual(prive.retires_sans_accord(self.racine), 0)
+        code, sortie = self.ci()
+        self.assertEqual(code, 0, sortie)
+
+    def test_un_terme_ajoute_puis_repris_dans_sa_branche_est_libre(self):
+        """Il n'a jamais été dans la branche par défaut : `prive.termes` le
+        laisse reprendre, la copie aussi."""
+        prive.ajouter_terme(self.racine, "Paris")
+        self.commit("Un terme")
+        (self.racine / config.FORMAT_ACTUEL.termes).unlink()
+        self.commit("Repris")
+        self.assertEqual(self.retient(), [])
 
     def test_sans_cle_ou_sans_depot_la_ci_dit_quoi_faire(self):
         code, sortie = self.ci(cle="")
@@ -409,7 +649,8 @@ class TestEnvoi(Base):
 
         with unittest.mock.patch.object(contexte, "executer", executer):
             self.ci()
-        self.assertEqual(vues, [None])
+        # Ceux de la CI, puis ceux que l'envoi rejoue.
+        self.assertEqual(vues, [None, None])
 
     def test_la_cle_s_ecrit_le_temps_d_un_push(self):
         with copie._acces("ligne 1\r\nligne 2") as env:
@@ -457,6 +698,21 @@ class TestEpreuve(Base):
         code, sortie, _ = self.jouer(self.clone(self.envoyer()))
         self.assertEqual(code, 1)
         self.assertIn("ECHEC — 1 contrôle(s) : verify.tests", sortie)
+
+    def test_des_tests_qui_ne_tournent_pas_ne_font_pas_une_ci_verte(self):
+        """L'outil dit n'avoir trouvé aucun test : d'un projet qui commence,
+        c'est un avertissement ; un projet qui en a les croyait passés."""
+        self.ecrire("tests/test_calc.py", "def test_double():\n    assert False\n")
+        self.commit()
+        code, sortie, _ = self.jouer(self.clone(self.envoyer()))
+        self.assertEqual(code, 1, sortie)
+        self.assertIn("aucun test n'a tourné, et le projet en a : tests/test_calc.py", sortie)
+
+    def test_un_projet_sans_test_passe(self):
+        git(self.racine, "rm", "-q", "-r", "tests")
+        self.commit()
+        code, sortie, _ = self.jouer(self.clone(self.envoyer()))
+        self.assertEqual(code, 0, sortie)
 
     def test_l_autotest_ne_se_joue_qu_une_fois_par_moteur(self):
         arbre = self.envoyer()
@@ -518,8 +774,9 @@ class TestEpreuve(Base):
 class TestRetour(Base):
     """`socle public-copy result` : le verdict des deux moitiés."""
 
-    def gh(self, execution: dict | None, travaux: list[dict] = ()):
-        """L'API de GitHub du dépôt privé : une exécution, et ses travaux."""
+    def gh(self, execution: dict | None, travaux: list[dict] = (), autres: list[dict] = ()):
+        """L'API de GitHub du dépôt privé : l'exécution la plus récente du
+        commit, ses travaux, et ses `autres` exécutions."""
         self.politique("[human]\n", '[human]\nrepo_url = "https://github.com/essai/projet"\n')
         self.commit()
 
@@ -527,7 +784,8 @@ class TestRetour(Base):
             self.assertTrue(chemin.startswith("repos/essai/projet/actions/"), chemin)
             if chemin.endswith("/jobs"):
                 return {"jobs": list(travaux)}, ""
-            return {"workflow_runs": [execution] if execution else []}, ""
+            page = int(re.search(r"per_page=(\d+)", chemin).group(1))
+            return {"workflow_runs": [*([execution] if execution else []), *autres][:page]}, ""
 
         p = unittest.mock.patch.object(mutation, "_gh_api", api)
         p.start()
@@ -566,6 +824,25 @@ class TestRetour(Base):
         code, sortie = self.resultat()
         self.assertEqual(code, 1)
         self.assertIn("les contrôles ont échoué, https://lien/1", sortie)
+
+    def test_un_commit_a_deux_executions_dit_la_pire(self):
+        """La branche par défaut en échec, puis une branche repartie du même
+        commit, en succès : la plus récente seule disait la CI verte."""
+        rouge = {"id": 1, "status": "completed", "conclusion": "failure", "html_url": "https://lien/1"}
+        self.gh({"id": 2, "status": "completed", "conclusion": "success"}, [{"steps": [{"name": "Socle"}]}], autres=[rouge])
+        self.eprouver(self.envoyer())
+        code, sortie = self.resultat()
+        self.assertEqual(code, 1, sortie)
+        self.assertIn("les contrôles ont échoué, https://lien/1", sortie)
+
+    def test_une_execution_annulee_n_est_ni_verte_ni_faute_de_minutes(self):
+        annulee = {"id": 1, "status": "completed", "conclusion": "cancelled", "html_url": "https://lien/1"}
+        self.gh({"id": 2, "status": "completed", "conclusion": "success"}, [{"steps": []}], autres=[annulee])
+        self.eprouver(self.envoyer())
+        code, sortie = self.resultat()
+        self.assertEqual(code, copie.CODES[copie.ABSENTE], sortie)
+        self.assertIn("annulée, https://lien/1", sortie)
+        self.assertNotIn("minutes", sortie)
 
     def test_les_minutes_epuisees_se_disent_sans_attendre(self):
         """GitHub refuse de lancer le travail : il échoue sans une étape."""
@@ -716,13 +993,7 @@ class TestMiseEnPlaceDuGuide(Base):
         self.commit("La copie, pas encore approuvée")
         self.assertIn("protege.fichiers en échec", ci()[1])
         self.assertEqual(self.branches(), {})
-        chemin = self.racine / "memory/requests/D-0001-la-copie.md"
-        chemin.write_text("<!-- socle: couche=demandes zone=publique -->\n# D-0001 — Publier une copie du code\n\n"
-                          f"> date : 2026-12-23\n\n{lignes}\n\n## Réponses possibles\n\n- `valider` — d'accord.\n"
-                          "- `contexte-insuffisant` — réécrire.\n")
-        d = next(x for x in demandes.toutes(self.racine) if x.id == "D-0001")
-        demandes.ecrire_reponse(self.racine, d, "valider", "", "Théo", "2026-12-23", canal="conversation", citation="Oui")
-        self.commit("D-0001 validée")
+        self.commit(f"{approuver(self.racine, lignes=lignes)} validée")
         os.environ[copie.CLE] = CLE
         code, sortie = ci()
         self.assertEqual(code, 0, sortie)

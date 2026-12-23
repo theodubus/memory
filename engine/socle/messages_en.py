@@ -5175,8 +5175,30 @@ MESSAGES: dict[str, str] = {
         "public copy: this content already passed there ({arbre}), nothing to run again",
     "la politique ne déclare pas de copie publique (`[public_copy]`)":
         "the policy declares no public copy (`[public_copy]`)",
-    "rien n'est parti dans la copie publique : {controles} en échec, qui décide de ce qui devient public":
-        "nothing left for the public copy: {controles} failing, which decides what becomes public",
+    "rien n'est parti dans la copie publique : {raisons}":
+        "nothing left for the public copy: {raisons}",
+    "{controle} en échec":
+        "{controle} failing",
+    "aucune demande validée n'approuve la politique telle qu'elle est ; celle à poser porte la ligne « - `{chemin}` "
+    "{empreinte} »":
+        "no approved request approves the policy as it is; the one to raise carries the line “- `{chemin}` {empreinte}”",
+    "{n} terme(s) retiré(s) de la liste privée sans qu'une demande validée l'approuve ; celle à poser porte la ligne "
+    "« - `{chemin}` {empreinte} »":
+        "{n} term(s) removed from the private list without an approved request for it; the one to raise carries the "
+        "line “- `{chemin}` {empreinte}”",
+    "Rien ne part avant l'accord de l'humain : {attend}":
+        "Nothing leaves before the human agrees: {attend}",
+    "un nom qui n'est pas en UTF-8, et ne se relit pas":
+        "a name that is not in UTF-8, and cannot be read over",
+    "un contenu que git ne rend pas, et qui ne se relit pas":
+        "a content that git does not give back, and cannot be read over",
+    "{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à `paths`":
+        "{n} test file(s) do not leave, and no CI would run them: {liste}. Add them to `paths`",
+    "aucun test n'a tourné, et le projet en a : {liste}":
+        "no test ran, and the project has some: {liste}",
+    "dépôt privé : la CI de ce commit a été annulée, {lien} ; la relancer, ou lire celle du dernier commit poussé":
+        "private repository: the CI of this commit was cancelled, {lien}; run it again, or read the one of the last "
+        "pushed commit",
     "auto-test du socle non joué : ce moteur a déjà passé dans la copie":
         "socle self-test not run: this engine already passed in the copy",
     "copie publique : les tests ont échoué":
@@ -5245,6 +5267,19 @@ MESSAGES: dict[str, str] = {
         "recognisable token in an unchanged file that leaves for the public copy",
     "liste de ce qui devient public élargie sans validation humaine":
         "list of what becomes public widened without human approval",
+    "liste de ce qui devient public élargie, déjà dans la branche par défaut, que personne n'a validée":
+        "list of what becomes public widened, already in the default branch, that nobody approved",
+    "terme retiré de la liste privée sans validation, déjà dans la branche par défaut d'un projet à copie publique":
+        "term removed from the private list without approval, already in the default branch of a project with a public "
+        "copy",
+    "fichier au nom qui n'est pas en UTF-8, que la relecture de la copie publique ne sait pas lire":
+        "file with a name that is not in UTF-8, which the reading of the public copy cannot read",
+    "copie publique d'où manquent les tests du projet, qu'aucune CI ne lancerait":
+        "public copy without the project's tests, which no CI would run",
+    "copie publique dont l'outil de test ne trouve aucun test, alors que le projet en a":
+        "public copy whose test tool finds no test, while the project has some",
+    "la CI d'une copie publique dont les tests tournent":
+        "the CI of a public copy whose tests run",
     "un projet à copie publique : son code part, sans mémoire ni politique, même quand un contrôle échoue":
         "a project with a public copy: its code leaves, without memory or policy, even when a check fails",
     "Un projet à copie publique déclare un dépôt et des motifs que la copie peut suivre, et sa CI est celle qui la "

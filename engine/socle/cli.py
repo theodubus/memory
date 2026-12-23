@@ -7,7 +7,6 @@ français. Toute commande de contrôle rend un code de sortie : 0 si tout passe.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import sys
@@ -123,11 +122,7 @@ def cmd_verify(args) -> int:
 def _branche_par_defaut_en_ci(racine: Path) -> str | None:
     """Le nom de la branche par défaut : celui que donne l'événement de
     GitHub, qu'un clone de la CI n'a pas toujours, sinon celui que lit git."""
-    try:
-        evenement = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-        return evenement["repository"]["default_branch"]
-    except (KeyError, OSError, TypeError, ValueError):
-        return (outils.branche_par_defaut(racine) or "").removeprefix("origin/") or None
+    return outils.branche_de_l_evenement() or (outils.branche_par_defaut(racine) or "").removeprefix("origin/") or None
 
 
 def autotest_a_jouer(projet: config.Projet, base: str | None) -> bool:
@@ -251,6 +246,9 @@ def _ce_qui_part(projet: config.Projet) -> int:
     maux = [*fautes, *(f"{c} : {f}" for c, f in copie.fuites(projet))]
     if maux:
         print("\n" + trad("Rien ne partirait tant que :") + "\n" + "\n".join(f"  !! {m}" for m in maux))
+    attend = copie.accord_manquant(projet, None)
+    if attend:
+        print("\n" + trad("Rien ne part avant l'accord de l'humain : {attend}", attend=attend))
     return 1 if maux else 0
 
 

@@ -159,6 +159,25 @@ def controle_termes(ctx, r):
                                       n=len(retires), chemin=chemin, cite=cite), chemin)
 
 
+def retires_sans_accord(racine: Path, rev: str = "HEAD") -> int:
+    """Combien de termes la branche par défaut a portés, que la liste de cette
+    révision n'a plus, sans qu'une demande validée cite une version de la
+    liste qui ne les a pas. `prive.termes` compare à la base de la plage :
+    fusionné malgré lui, ou sans base, un retrait n'y paraît plus."""
+    from socle import requests as demandes
+
+    chemin, defaut = config.FORMAT_ACTUEL.termes, outils.branche_par_defaut(racine)
+    depart = outils.git(racine, "merge-base", rev, defaut, check=False).strip() if defaut else ""
+    commits = outils.git(racine, "log", "--first-parent", "--format=%H", depart or rev, "--", chemin).split()
+    versions = {outils.lire_a(racine, c, chemin) or "" for c in [*commits, rev]}
+    manquent = {t for v in versions for t in _lire(v)} - set(termes(racine, rev))
+    if not manquent:
+        return 0
+    accords = [d.texte for d in demandes.validations(racine, rev) if chemin in d.texte]
+    admises = [_lire(v) for v in versions if any("sha256:" + outils.sha256(v)[:16] in a for a in accords)]
+    return sum(all(t in v for v in admises) for t in manquent)
+
+
 def modes_retires(projet: config.Projet) -> str | None:
     """Ce qu'un projet garde d'une mémoire privée que le socle ne lit plus : la
     section de sa politique, son verrou, ou sa zone ; `None` sans rien. Un

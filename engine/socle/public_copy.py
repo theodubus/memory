@@ -16,6 +16,7 @@ seul écrit ; ce qui ne sort jamais est ici.
 
 from __future__ import annotations
 
+import codecs
 import json
 import os
 import re
@@ -27,9 +28,10 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from socle import config, private as prive, utils as outils
+from socle import config, context as contexte, fingerprint as empreinte, private as prive, utils as outils
 from socle.context import controle
 from socle.messages import trad
+from socle.report import AVERTISSEMENT
 
 SECTION = "public_copy"
 # Le secret du dépôt privé : la moitié privée d'une clé de déploiement du
@@ -53,19 +55,27 @@ DEPOT_GITHUB = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+")
 # L'auteur de chaque copie : ni l'humain, ni l'agent, ni un compte de GitHub.
 AUTEUR = {f"GIT_{r}_{k}": v for r in ("AUTHOR", "COMMITTER")
           for k, v in (("NAME", "socle"), ("EMAIL", "socle@copy.invalid"))}
-# Une clé ou un jeton reconnaissable à sa forme.
+# Une clé ou un jeton reconnaissable à sa forme. Un mot ne compte ici que
+# des lettres sans accent : celui que précède l'octet d'un binaire se voit.
 SECRET = re.compile(
     r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----"
     r"|\bgh[pousr]_[A-Za-z0-9]{36}|\bgithub_pat_[A-Za-z0-9_]{50}|\bglpat-[A-Za-z0-9_-]{20}"
     r"|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bAIza[A-Za-z0-9_-]{35}|\bxox[abprs]-[A-Za-z0-9-]{20}"
-    r"|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}")
+    r"|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}", re.A)
+# Le codage qu'un texte annonce par sa marque ; celle de l'UTF-32 commence
+# comme celle de l'UTF-16.
+MARQUES = ((codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"), (codecs.BOM_UTF16_LE, "utf-16"),
+           (codecs.BOM_UTF16_BE, "utf-16"))
+# Le mode d'un lien symbolique, dans un arbre de git.
+LIEN = "120000"
 # Un chemin de chaque sorte qui ne part jamais : un motif qui en couvre un
 # est refusé, même dans un projet qui ne l'a pas encore.
 TEMOINS = (config.FORMAT_ACTUEL.canonique, config.FORMAT_ACTUEL.politique, ".claude/settings.json", "AGENTS.md",
            "CLAUDE.md", WORKFLOWS + "socle.yml")
 # Les contrôles dont l'échec retient la copie : ils jugent ce qui décide de
-# ce qui devient public. Un autre contrôle rouge ne la retient pas.
-RETIENNENT = ("config", "copie.perimetre", "copie.fuites", "prive.termes", "prive.mode-retire", "moteur.empreinte")
+# ce qui devient public, et l'envoi les rejoue lui-même. Un autre contrôle
+# rouge ne la retient pas.
+RETIENNENT = ("copie.perimetre", "copie.fuites", "prive.mode-retire", "moteur.empreinte")
 # Ce qu'une lecture de la copie attend de GitHub, en secondes ; au démarrage
 # d'une session, qui la fait à chaque fois, moins longtemps.
 DELAI, DELAI_DU_DEMARRAGE = 20, 5
@@ -102,10 +112,11 @@ def motifs(projet: config.Projet) -> list[str]:
 
 def accompagne(projet: config.Projet, chemin: str) -> bool:
     """Un fichier du socle sans lequel la copie ne lancerait pas ses étapes :
-    le moteur, son lanceur, son verrou et les adaptateurs."""
+    le moteur que couvre l'empreinte, son lanceur, son verrou et les
+    adaptateurs. Un autre fichier rangé avec eux n'en est pas."""
     ch = projet.chemins
-    return chemin in (config.LANCEUR, ch.lock, ch.adaptateur) or chemin.startswith(
-        (projet.dossier_moteur.rstrip("/") + "/", ch.adaptateurs + "/"))
+    return (chemin in (ch.lock, ch.adaptateur) or empreinte.couvre(chemin, projet.dossier_moteur)
+            or re.fullmatch(re.escape(ch.adaptateurs) + r"/[^/]+\.toml", chemin) is not None)
 
 
 def part(projet: config.Projet, chemin: str) -> bool:
@@ -124,10 +135,12 @@ def peut_devenir_public(projet: config.Projet, chemin: str) -> bool:
 
 
 def _entrees(projet: config.Projet, rev: str) -> list[tuple[str, str, str]]:
-    """(mode, objet, chemin) de chaque fichier qui part à cette révision. Un
-    sous-module n'est qu'une adresse : il ne part pas."""
+    """(mode, objet, chemin) de chaque fichier qui part à cette révision, un
+    nom gardé à l'octet près, même hors de l'UTF-8. Un sous-module n'est
+    qu'une adresse : il ne part pas."""
     res = []
-    for ligne in outils.git(projet.racine, "ls-tree", "-r", "-z", rev).split("\0"):
+    arbre_ = _git_octets(projet.racine, "ls-tree", "-r", "-z", rev).decode("utf-8", errors="surrogateescape")
+    for ligne in arbre_.split("\0"):
         if ligne:
             entete, chemin = ligne.split("\t", 1)
             mode, sorte, objet = entete.split()
@@ -137,26 +150,68 @@ def _entrees(projet: config.Projet, rev: str) -> list[tuple[str, str, str]]:
 
 
 def partent(projet: config.Projet, rev: str = "HEAD") -> list[str]:
-    """Les fichiers du projet qui partent à cette révision."""
-    return [chemin for _, _, chemin in _entrees(projet, rev)]
+    """Les fichiers du projet qui partent à cette révision, leurs noms tels
+    qu'ils se disent."""
+    return [_a_dire(chemin) for _, _, chemin in _entrees(projet, rev)]
+
+
+def _a_dire(chemin: str) -> str:
+    """Un nom de fichier qu'une sortie sait écrire : ce qui n'y est pas en
+    UTF-8 remplacé."""
+    return chemin.encode("utf-8", "surrogateescape").decode("utf-8", errors="replace")
 
 
 def fuites(projet: config.Projet, rev: str = "HEAD") -> list[tuple[str, str]]:
     """(fichier, fuite) de tout ce qui part à cette révision, et pas seulement
     de ce qui a changé : un terme privé, dans le contenu ou le nom, ou un
-    secret reconnaissable. Le moteur, public lui-même, ne se relit pas."""
-    moteur = projet.dossier_moteur.rstrip("/") + "/"
-    chemins = [c for c in partent(projet, rev) if not c.startswith(moteur)]
+    secret reconnaissable. Ce qui ne se lit pas est une fuite : rien ne part
+    sans avoir été relu. Du moteur, public lui-même, seul ce que son empreinte
+    vérifie est dispensé ; elle ne voit pas un lien vers un dossier."""
+    entrees = [(mode, objet, chemin) for mode, objet, chemin in _entrees(projet, rev)
+               if mode == LIEN or not empreinte.couvre(chemin, projet.dossier_moteur)]
     liste, res = prive.termes(projet.racine, rev), []
-    for chemin, texte in outils.lire_plusieurs(projet.racine, rev, chemins).items():
-        res += [(chemin, trad("dans son nom : {fuite}", fuite=f)) for f in prive.fuites(chemin, liste)]
-        if texte is None:
+    for (_, _, chemin), contenu in zip(entrees, _contenus(projet.racine, [objet for _, objet, _ in entrees])):
+        nom = _a_dire(chemin)
+        if nom != chemin:
+            res.append((nom, trad("un nom qui n'est pas en UTF-8, et ne se relit pas")))
+        res += [(nom, trad("dans son nom : {fuite}", fuite=f)) for f in prive.fuites(nom, liste)]
+        if contenu is None:
+            res.append((nom, trad("un contenu que git ne rend pas, et qui ne se relit pas")))
             continue
+        texte = _texte(contenu)
         if SECRET.search(texte):
-            res.append((chemin, trad("ce qui a la forme d'une clé ou d'un jeton")))
+            res.append((nom, trad("ce qui a la forme d'une clé ou d'un jeton")))
         if "\0" not in texte[:4096]:
-            res += [(chemin, f) for f in prive.fuites(texte, liste)]
+            res += [(nom, f) for f in prive.fuites(texte, liste)]
     return res
+
+
+def _contenus(racine: Path, objets: list[str]) -> list[bytes | None]:
+    """Le contenu de chaque objet, dans leur ordre ; `None` pour celui que git
+    ne rend pas. Par l'objet et non par le nom, qui peut ne pas se dire."""
+    sortie = _git_octets(racine, "cat-file", "--batch", entree="".join(f"{o}\n" for o in objets).encode())
+    res: list[bytes | None] = []
+    i = 0
+    for _ in objets:
+        fin = sortie.index(b"\n", i)
+        entete, i = sortie[i:fin].split(), fin + 1
+        if len(entete) != 3 or entete[1] != b"blob":
+            res.append(None)
+            continue
+        fin = i + int(entete[2])
+        res.append(sortie[i:fin])
+        i = fin + 1
+    return res
+
+
+def _texte(contenu: bytes) -> str:
+    """Le contenu d'un fichier, lu dans le codage que dit sa marque, en UTF-8
+    sinon, en latin-1 s'il n'en est pas."""
+    codage = next((c for marque, c in MARQUES if contenu.startswith(marque)), None)
+    try:
+        return contenu.decode(codage, errors="replace") if codage else contenu.decode("utf-8")
+    except UnicodeDecodeError:
+        return contenu.decode("latin-1")
 
 
 # --------------------------------------------------------------------------
@@ -179,6 +234,12 @@ def workflow(projet: config.Projet, rev: str) -> str:
 
 def _git(racine: Path, *args: str, entree: bytes | None = None, env: dict[str, str] | None = None,
          delai: float | None = None) -> str:
+    """Le texte que rend une commande de git (`_git_octets`)."""
+    return _git_octets(racine, *args, entree=entree, env=env, delai=delai).decode("utf-8", errors="replace")
+
+
+def _git_octets(racine: Path, *args: str, entree: bytes | None = None, env: dict[str, str] | None = None,
+                delai: float | None = None) -> bytes:
     """Une commande de git, avec son environnement ; `CopieImpossible` si
     elle échoue. Aucune invite d'identifiants."""
     try:
@@ -189,7 +250,7 @@ def _git(racine: Path, *args: str, entree: bytes | None = None, env: dict[str, s
     if r.returncode != 0:
         erreur = r.stderr.decode("utf-8", errors="replace").strip()
         raise CopieImpossible(erreur[-600:] or trad("git {args} a échoué", args=args[0]))
-    return r.stdout.decode("utf-8", errors="replace")
+    return r.stdout
 
 
 def _ecrire_arbre(racine: Path, entrees: list[tuple[str, str, str]]) -> str:
@@ -228,7 +289,8 @@ def _commit(racine: Path, arbre_: str, message: str) -> str:
 
 def fautes(projet: config.Projet, fichiers: list[str]) -> list[str]:
     """Ce qui rend la section `[public_copy]` inapplicable : son dépôt, sa
-    liste, ou un motif qui couvre ce qui ne part jamais."""
+    liste, un motif qui couvre ce qui ne part jamais, ou un test du projet qui
+    ne part pas, et qu'aucune CI ne lancerait plus."""
     from socle import links as liens
 
     res, cible = [], depot(projet)
@@ -247,7 +309,15 @@ def fautes(projet: config.Projet, fichiers: list[str]) -> list[str]:
         if touche:
             res.append(trad("le motif « {motif} » couvre `{chemin}`, qui ne part jamais : nommer les dossiers de code",
                             motif=motif, chemin=touche))
+    oublies = [t for t in projet.fichiers_de_tests(projet.hors_tiers(fichiers)) if not part(projet, t)]
+    if oublies:
+        res.append(trad("{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à "
+                        "`paths`", n=len(oublies), liste=_liste(oublies)))
     return res
+
+
+def _liste(chemins: list[str]) -> str:
+    return ", ".join(chemins[:5]) + (" …" if len(chemins) > 5 else "")
 
 
 @controle("copie.perimetre")
@@ -305,18 +375,40 @@ def references(racine: Path, url: str, *noms: str, env: dict[str, str] | None = 
     return {ref.removeprefix("refs/heads/"): sha for sha, _, ref in (l.partition("\t") for l in lues.splitlines())}
 
 
+def accord_manquant(projet: config.Projet, rev: str | None = "HEAD") -> str | None:
+    """Ce qui manque à la politique de cette révision (l'arbre de travail sans
+    `rev`) pour que la copie parte : une demande validée qui la cite telle
+    qu'elle est ; `None` si elle est là. `protege.fichiers` ne le dit pas
+    toujours : il compare à une base, et se tait à l'installation, sans
+    ancêtre commun, sous l'adoption, ou une fois le changement fusionné."""
+    from socle import requests as demandes
+
+    chemin = projet.chemins.politique
+    cite = empreinte.courte("sha256:" + outils.sha256(outils.lire_a(projet.racine, rev, chemin) or ""))
+    if any(chemin in d.texte and cite in d.texte for d in demandes.validations(projet.racine, rev)):
+        return None
+    return trad("aucune demande validée n'approuve la politique telle qu'elle est ; celle à poser porte la ligne « - "
+                "`{chemin}` {empreinte} »", chemin=chemin, empreinte=cite)
+
+
 def ce_qui_retient(projet: config.Projet, rapport) -> list[str]:
-    """Les contrôles en échec qui retiennent la copie : ceux de `RETIENNENT`,
-    et la politique changée sans validation humaine. Son périmètre et ses
-    fuites se rejugent ici : l'adoption tolère parfois un constat, un fichier
-    publié ne se reprend pas."""
-    retenue = [c.controle for c in rapport.erreurs() if c.controle in RETIENNENT
-               or (c.controle == "protege.fichiers" and c.chemin == projet.chemins.politique)]
-    if fautes(projet, outils.fichiers_a(projet.racine, "HEAD")):
-        retenue.append("copie.perimetre")
-    elif fuites(projet):
-        retenue.append("copie.fuites")
-    return list(dict.fromkeys(retenue))
+    """Ce qui retient la copie du dernier commit ; vide si elle peut partir.
+    Un fichier publié ne se reprend pas : elle ne part que sur la preuve que
+    l'humain a approuvé sa liste (ADR-0183), et les contrôles de `RETIENNENT` se rejouent
+    ici, sans l'adoption, quoi que le rapport de la CI en ait dit."""
+    projet = config.Projet.charger(projet.racine, "HEAD")
+    seuls = contexte.executer(contexte.Contexte(projet, tete="HEAD"), list(RETIENNENT), adoption=False)
+    echecs = [c.controle for c in rapport.erreurs("protege.fichiers") if c.chemin == projet.chemins.politique]
+    raisons = [trad("{controle} en échec", controle=c) for c in dict.fromkeys(echecs + seuls.controles_en_echec())]
+    accord, retires = accord_manquant(projet), prive.retires_sans_accord(projet.racine)
+    if accord:
+        raisons.append(accord)
+    if retires:
+        chemin = config.FORMAT_ACTUEL.termes
+        cite = empreinte.courte("sha256:" + outils.sha256(outils.lire_a(projet.racine, "HEAD", chemin) or ""))
+        raisons.append(trad("{n} terme(s) retiré(s) de la liste privée sans qu'une demande validée l'approuve ; celle à "
+                            "poser porte la ligne « - `{chemin}` {empreinte} »", n=retires, chemin=chemin, empreinte=cite))
+    return raisons
 
 
 @contextmanager
@@ -371,8 +463,8 @@ def envoi_en_ci(projet: config.Projet, rapport, cle: str, principale: bool) -> N
         return
     retenue = ce_qui_retient(projet, rapport)
     if retenue:
-        rapport.erreur("copie.envoi", trad("rien n'est parti dans la copie publique : {controles} en échec, qui "
-                                           "décide de ce qui devient public", controles=", ".join(retenue)))
+        rapport.erreur("copie.envoi", trad("rien n'est parti dans la copie publique : {raisons}",
+                                           raisons=" ; ".join(retenue)))
     elif not cle.strip():
         rapport.erreur("copie.envoi", trad("rien n'est parti dans la copie publique : le secret `{cle}` manque au "
                                            "dépôt privé. À l'humain de le poser (le guide, « Une copie publique pour "
@@ -412,6 +504,7 @@ def eprouver(projet: config.Projet, note: Path) -> int:
         verification.executer_etapes(projet, False, rapport, flux=sys.stderr)
     finally:
         os.environ.pop(autotest.ENSUITE, None)
+    _dire_les_tests_muets(projet, rapport)
     if jouer:
         essai = autotest.executer(projet, bavard=False)
         rapport.fusionner(essai)
@@ -421,6 +514,18 @@ def eprouver(projet: config.Projet, note: Path) -> int:
         print(trad("auto-test du socle non joué : ce moteur a déjà passé dans la copie"), flush=True)
     rapport.afficher(trad("socle {version} — étapes de la copie publique", version=VERSION))
     return 0 if rapport.reussi else 1
+
+
+def _dire_les_tests_muets(projet: config.Projet, rapport) -> None:
+    """Une étape de tests qui n'a rien lancé n'est qu'un avertissement dans un
+    projet qui commence ; dans la copie d'un projet qui a des tests, c'est un
+    échec : sa CI se dirait verte sans eux."""
+    fichiers = outils.fichiers_a(projet.racine, "HEAD")
+    for a in projet.adaptateurs:
+        ident = f"verify.{a.nom}.tests" if projet.plusieurs_adaptateurs else "verify.tests"
+        siens = config.Projet(projet.racine, adaptateur=a.donnees).fichiers_de_tests(fichiers)
+        if siens and any(c.controle == ident and c.gravite == AVERTISSEMENT for c in rapport.constats):
+            rapport.erreur(ident, trad("aucun test n'a tourné, et le projet en a : {liste}", liste=_liste(siens)))
 
 
 def rendre_verdict(projet: config.Projet, statut: str, journal: Path, note: Path) -> str:
@@ -479,6 +584,9 @@ def _menage(racine: Path, maintenant: float | None = None) -> list[str]:
 
 # Ce que vaut une moitié de la CI, et les deux ensemble.
 PASSE, ECHOUE, EN_COURS, ABSENTE, ILLISIBLE = "passe", "echoue", "en-cours", "absente", "illisible"
+# De plusieurs états, le premier de cette liste vaut pour tous : un échec se
+# dit sans attendre, et ce qui tourne apportera peut-être ce qui manque.
+DU_PIRE_AU_MIEUX = (ECHOUE, EN_COURS, ILLISIBLE, ABSENTE, PASSE)
 # Le code de sortie de `socle public-copy result` pour chaque bilan.
 CODES = {PASSE: 0, ECHOUE: 1, ABSENTE: 2, ILLISIBLE: 2, EN_COURS: 3}
 
@@ -529,8 +637,8 @@ def _retour_des_minutes(maintenant: datetime | None = None) -> str:
 
 def moitie_privee(projet: config.Projet, sha: str) -> Moitie:
     """La moitié du dépôt privé pour ce commit : les contrôles, puis l'envoi
-    de la copie. Un travail que GitHub a refusé de lancer échoue sans avoir
-    joué une seule étape : les minutes du mois sont sans doute épuisées."""
+    de la copie. Un commit en a plusieurs exécutions quand deux branches y
+    sont passées, chacune jugée contre sa base : la pire compte (B-0334)."""
     from socle import installer as installeur, links as liens, mutation
 
     url = liens.url_depot(projet) or ""
@@ -538,17 +646,29 @@ def moitie_privee(projet: config.Projet, sha: str) -> Moitie:
         return Moitie(ILLISIBLE, [trad("dépôt privé : hors de GitHub, sa CI ne se lit pas")])
     api = f"repos/{url.removeprefix('https://github.com/')}/actions"
     flux = installeur.CI_DU_SOCLE.rsplit("/", 1)[-1]
-    lues, faute = mutation._gh_api(projet.racine, f"{api}/workflows/{flux}/runs?head_sha={sha}&per_page=1")
+    lues, faute = mutation._gh_api(projet.racine, f"{api}/workflows/{flux}/runs?head_sha={sha}&per_page=100")
     if not isinstance(lues, dict):
         return Moitie(ILLISIBLE, [trad("dépôt privé : sa CI ne se lit pas ({faute})", faute=faute)])
-    execution = next(iter(lues.get("workflow_runs") or []), None)
-    if execution is None:
+    executions = lues.get("workflow_runs") or []
+    if not executions:
         return Moitie(ABSENTE, [trad("dépôt privé : aucune CI pour {sha}, le commit est-il poussé ?", sha=sha[:10])])
-    lien = execution.get("html_url") or ""
+    return min((_execution(projet, api, e) for e in executions), key=lambda m: DU_PIRE_AU_MIEUX.index(m.etat))
+
+
+def _execution(projet: config.Projet, api: str, execution: dict) -> Moitie:
+    """Ce que vaut une exécution de la CI du dépôt privé."""
+    from socle import mutation
+
+    lien, conclusion = execution.get("html_url") or "", execution.get("conclusion")
     if execution.get("status") != "completed":
         return Moitie(EN_COURS, [trad("dépôt privé : les contrôles tournent, {lien}", lien=lien)])
-    if execution.get("conclusion") == "success":
+    if conclusion == "success":
         return Moitie(PASSE, [trad("dépôt privé : les contrôles ont passé")])
+    if conclusion == "cancelled":
+        return Moitie(ABSENTE, [trad("dépôt privé : la CI de ce commit a été annulée, {lien} ; la relancer, ou lire celle "
+                                     "du dernier commit poussé", lien=lien)], definitif=True)
+    # Un travail que GitHub a refusé de lancer échoue sans avoir joué une
+    # seule étape : les minutes du mois sont sans doute épuisées.
     travaux, _ = mutation._gh_api(projet.racine, f"{api}/runs/{execution.get('id')}/jobs")
     travaux = travaux.get("jobs") if isinstance(travaux, dict) else None
     if travaux and not any(t.get("steps") for t in travaux):
@@ -562,8 +682,7 @@ def bilan(privee: Moitie, publique: Moitie) -> Moitie:
     """Les deux moitiés ensemble : verte seulement si les deux le sont ; un
     échec se dit sans attendre l'autre moitié ; ce qui tourne encore passe
     avant ce qui manque, qu'il apportera peut-être."""
-    etats = (privee.etat, publique.etat)
-    etat = next((e for e in (ECHOUE, EN_COURS, ILLISIBLE, ABSENTE) if e in etats), PASSE)
+    etat = min(privee.etat, publique.etat, key=DU_PIRE_AU_MIEUX.index)
     if privee.etat == ABSENTE and publique.etat != ECHOUE:
         etat = ABSENTE
     lignes = [*privee.lignes, *publique.lignes]

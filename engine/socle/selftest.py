@@ -322,7 +322,8 @@ class Atelier:
 
     def clone_a_copie(self) -> Path:
         """Un clone d'une origine à copie publique (B-0518), préparée une
-        fois : la section de sa politique et sa CI, posées par l'installeur."""
+        fois : la section de sa politique et sa CI, posées par l'installeur,
+        et l'accord de l'humain."""
         o = self.dossier / "origine-a-copie"
         with self._verrou:
             if not o.is_dir():
@@ -331,6 +332,7 @@ class Atelier:
                                "--public-copy-paths", "calc.py,tests/**")
                 if "public_copy" not in (o / ".socle/policy.toml").read_text():
                     raise RuntimeError(r.stdout[-2000:] + r.stderr[-2000:])
+                approuver(o, ".socle/policy.toml")
                 self.git(o, "add", "-A")
                 self.git(o, "commit", "-q", "--no-verify", "-m", "Une copie publique")
         return self.clone(o)
@@ -423,6 +425,16 @@ def etage_copie(a: Atelier, c: Path, cle: str = "une clé d'essai") -> tuple[str
         f"GIT_CONFIG_VALUE_{n}": copie.adresse(COPIE_ESSAI)})
     return ("" if r.returncode == 0 else r.stdout + r.stderr,
             a.git(nu, "for-each-ref", "--format=%(refname:short)"))
+
+
+def epreuve_de_la_copie(a: Atelier, c: Path) -> str:
+    """La CI de la copie publique, `socle public-copy run`, pour un moteur
+    que la copie a déjà éprouvé : l'auto-test ne se lance pas lui-même."""
+    moteur = a.git(c, "rev-parse", "HEAD:.socle/engine").strip()
+    a.git(c, "update-ref", f"refs/heads/selftest/{moteur}", "HEAD")
+    a.git(c, "remote", "set-url", "origin", str(c))
+    r = a.socle(c, "public-copy", "run", env={"RUNNER_TEMP": str(c.parent)})
+    return "" if r.returncode == 0 else r.stdout + r.stderr
 
 
 def ci_exigee(a: Atelier, c: Path) -> dict:
@@ -633,6 +645,19 @@ def remplacer(c: Path, rel: str, avant: str, apres: str):
     if avant not in t:
         raise RuntimeError(trad("injection impossible : « {avant} » absent de {rel}", avant=avant, rel=rel))
     p.write_text(t.replace(avant, apres, 1))
+
+
+def approuver(c: Path, fichier: str) -> None:
+    """Une demande validée qui cite ce fichier protégé tel qu'il est."""
+    from socle import fingerprint, requests as demandes, utils as outils
+
+    chemin = "memory/requests/D-0001-un-accord.md"
+    texte = (f"<!-- socle: couche=demandes zone=publique -->\n# D-0001 — Un accord\n\n> date : 2026-12-23\n\n- `{fichier}` "
+             f"{fingerprint.courte(fingerprint.fichier(c / fichier))}\n\n## Réponses possibles\n\n- `valider` — d'accord.\n"
+             "- `contexte-insuffisant` — réécrire.\n")
+    outils.ecrire(c / chemin, texte)
+    demandes.ecrire_reponse(c, demandes.charger(c, None, chemin, texte), "valider", "", "Théo", "2026-12-23",
+                            canal="conversation", citation="Oui")
 
 
 def empreinte(a: Atelier, c: Path, cible: str) -> str:
@@ -1901,6 +1926,54 @@ def _cas() -> list[Cas]:
         maj_memoire(c, "La documentation devient publique.")
         sortie, branches = etage_copie(a, c)
         return "" if branches else sortie
+
+    @defaut("copie-jamais-approuvee", "liste de ce qui devient public élargie, déjà dans la branche par défaut, que "
+            "personne n'a validée", "ci", "copie.envoi")
+    def _(a, c):
+        c = a.clone_a_copie()
+        remplacer(c, ".socle/policy.toml", '"calc.py",', '"calc.py", "docs/**",')
+        a.commit(c, "Une liste élargie")
+        # La plage n'en porte plus rien : aucun contrôle contre la base ne la voit.
+        a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+        sortie, branches = etage_copie(a, c)
+        return "" if branches else sortie
+
+    @defaut("copie-d-un-terme-retire", "terme retiré de la liste privée sans validation, déjà dans la branche par défaut "
+            "d'un projet à copie publique", "ci", "copie.envoi")
+    def _(a, c):
+        c = a.clone_a_copie()
+        for liste in ("# socle: termes privés\nMistral\n", "# socle: termes privés\n"):
+            (c / TERMES).write_text(liste)
+            a.commit(c, "La liste privée")
+        a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
+        sortie, branches = etage_copie(a, c)
+        return "" if branches else sortie
+
+    @defaut("copie-d-un-nom-illisible", "fichier au nom qui n'est pas en UTF-8, que la relecture de la copie publique ne "
+            "sait pas lire", "ci", "copie.fuites")
+    def _(a, c):
+        c = a.clone_a_copie()
+        # Par l'index : un Mac n'écrit pas un tel nom sur son disque.
+        objet = a.run(c, "git", "hash-object", "-w", "--stdin", entree="Un texte.\n").stdout.strip()
+        a.git(c, "update-index", "--add", "--cacheinfo", f"100644,{objet},{os.fsdecode(b'tests/caf' + bytes([0xe9]))}")
+        a.git(c, "commit", "-q", "--no-verify", "-m", "Un nom d'un autre codage")
+        r = a.socle(c, "check", "--stage", "ci", "--base", "HEAD~1")
+        return "" if r.returncode == 0 else r.stdout + r.stderr
+
+    @defaut("copie-sans-ses-tests", "copie publique d'où manquent les tests du projet, qu'aucune CI ne lancerait", "git",
+            "copie.perimetre")
+    def _(a, c):
+        c = a.clone_a_copie()
+        remplacer(c, ".socle/policy.toml", '"tests/**"', '"docs/**"')
+        return etage_git(a, c)
+
+    @defaut("copie-aux-tests-muets", "copie publique dont l'outil de test ne trouve aucun test, alors que le projet en a",
+            "ci", "verify.tests")
+    def _(a, c):
+        c = a.clone_a_copie()
+        (c / "tests/test_calc.py").write_text("import calc\n")
+        a.commit(c, "Des tests que rien ne lance")
+        return epreuve_de_la_copie(a, c)
 
     @defaut("copie-sans-cle", "copie publique dont le secret manque au dépôt privé", "ci", "copie.envoi")
     def _(a, c):
@@ -4327,6 +4400,10 @@ def _temoins() -> list[tuple[str, Callable]]:
         ajouter(c, "calc.py", "\n\ndef triple(x):\n    return 3 * x\n")
         sortie, branches = etage_copie(a, c)
         return "" if "ECHEC" in sortie and len(branches.split()) == 3 else f"{branches}\n{sortie}"
+
+    @temoin("la CI d'une copie publique dont les tests tournent")
+    def _(a, c):
+        return epreuve_de_la_copie(a, a.clone_a_copie())
 
     @temoin("un mot proche d'un terme privé, sans l'être, passe le commit")
     def _(a, c):

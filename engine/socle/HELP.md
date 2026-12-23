@@ -759,17 +759,22 @@ gagne rien.
 - *Ce qui part* : les fichiers que nomme la liste de la politique, le moteur du
   socle et les adaptateurs, à chaque push, en un commit sans historique,
   d'auteur et de message fixes. Tout le reste reste, un dossier nouveau
-  compris.
+  compris. Rien ne part tant que vous n'avez pas approuvé la politique telle
+  qu'elle est ; la changer redemande votre accord.
 - *Ce qui ne part jamais*, même nommé : la mémoire, les instructions de
   l'agent, la politique, les workflows. Une clé reconnaissable ou un nom de la
-  liste privée arrête la copie.
+  liste privée arrête la copie, comme un fichier qui ne se relit pas.
 - *Ce que tout le monde lit* : ce code, et le journal des tests, avec ce qu'ils
   impriment. Un contenu privé écrit dans un fichier de code partirait avec lui,
   et ce qui a été lu ne se reprend pas : le hook avant envoi dit chaque fichier
-  qui part pour la première fois.
+  qui part pour la première fois. D'un fichier binaire (une image, un son), rien
+  ne cherche les noms privés.
+- *Ce qui y tourne* : les étapes de l'adaptateur, et rien d'autre. Un test
+  qu'il désigne et que la liste oublie arrête la copie : aucune CI ne le
+  lancerait plus. Des tests qu'un autre workflow du projet lance restent dans le
+  dépôt privé, avec leurs minutes.
 - *Ce que cela coûte* : une à deux minutes privées par push, pour les
-  contrôles. Les autres workflows du projet gardent les leurs. Le balayage de
-  mutation, trop long, ne se planifie plus.
+  contrôles. Le balayage de mutation, trop long, ne se planifie plus.
 - *Au quotidien* : rien ne change. L'agent lit le verdict des deux moitiés par
   `python3 .socle/socle public-copy result --wait` ; la page de la pull request
   ne montre que les contrôles, pas les tests.
@@ -802,7 +807,8 @@ ssh-keygen -t ed25519 -N "" -C "socle, copie publique" -f socle-copie
 
 Le premier push le vérifie : sans clé, ou avec une clé en lecture seule, la CI
 échoue et le dit. Pour arrêter : retirer la section `[public_copy]` de la
-politique, relancer l'installeur, puis supprimer le dépôt public.
+politique, relancer l'installeur, puis supprimer le dépôt public et le secret
+du dépôt privé.
 
 ## Quand un contrôle refuse
 
@@ -819,7 +825,7 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `docs.correspondance` | du code a changé sans sa documentation | mettre la documentation à jour, ou `Dispense-doc:` dans le commit |
 | `mutation.vivante` | le balayage hebdomadaire ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
 | `prive.fuites` | un nom de la liste privée est entré dans un fichier qui peut devenir public | l'agent reformule ; vous seul retirez un nom de la liste |
-| `copie.perimetre`, `copie.fuites`, `copie.envoi` | rien n'est parti dans la copie publique : sa liste couvre ce qui reste privé, un fichier porte un secret ou un nom privé, ou la clé manque | l'agent corrige le fichier ; la liste et la clé vous reviennent |
+| `copie.perimetre`, `copie.fuites`, `copie.envoi` | rien n'est parti dans la copie publique : la politique n'est pas approuvée telle qu'elle est, sa liste couvre ce qui reste privé ou oublie un test, un fichier porte un secret ou un nom privé, ou la clé manque | l'agent corrige le fichier ; la liste, votre accord et la clé vous reviennent |
 | `prive.mode-retire` | le projet garde une mémoire privée d'une version d'avant, que le socle ne lit plus | choisir avec l'agent : la garder en restant à la version 0.3.2, ou s'en passer |
 
 ## Référence

@@ -739,17 +739,23 @@ nothing from it.
 
 - *What leaves*: the files named by the policy's list, the socle's engine and
   the adapters, on each push, in one commit without history, with a fixed
-  author and message. Everything else stays, a new folder included.
+  author and message. Everything else stays, a new folder included. Nothing
+  leaves until you have approved the policy as it is; changing it asks for your
+  approval again.
 - *What never leaves*, even if named: the memory, the agent's instructions, the
   policy, the workflows. A recognisable key or a name of the private list stops
-  the copy.
+  the copy, and so does a file that cannot be read again.
 - *What everyone reads*: that code, and the log of the tests, with what they
   print. Private content written in a code file would leave with it, and what
   has been read cannot be taken back: the hook before the push names each file
-  that leaves for the first time.
+  that leaves for the first time. In a binary file (an image, a sound), nothing
+  looks for private names.
+- *What runs there*: the adapter's steps, and nothing else. A test it designates
+  and the list forgets stops the copy: no CI would run it any more. Tests that
+  another workflow of the project runs stay in the private repository, with
+  their minutes.
 - *What it costs*: one to two private minutes per push, for the checks. The
-  project's other workflows keep theirs. The mutation sweep, too long, is no
-  longer scheduled.
+  mutation sweep, too long, is no longer scheduled.
 - *Day to day*: nothing changes. The agent reads the verdict of both halves
   with `python3 .socle/socle public-copy result --wait`; the page of the pull
   request shows only the checks, not the tests.
@@ -782,7 +788,8 @@ ssh-keygen -t ed25519 -N "" -C "socle, public copy" -f socle-copy
 
 The first push checks it: without a key, or with a read-only one, the CI fails
 and says so. To stop: remove the `[public_copy]` section from the policy, run
-the installer again, then delete the public repository.
+the installer again, then delete the public repository and the secret of the
+private one.
 
 ## When a check refuses
 
