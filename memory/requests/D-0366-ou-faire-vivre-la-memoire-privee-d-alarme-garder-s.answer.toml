@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0366-ou-faire-vivre-la-memoire-privee-d-alarme-garder-s.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Ok je valide"
+empreinte = "sha256:9ab0907b593276d2ca07ebe0ba954bf7896b915e6596c454cc78edd6c9c4e6d4"
