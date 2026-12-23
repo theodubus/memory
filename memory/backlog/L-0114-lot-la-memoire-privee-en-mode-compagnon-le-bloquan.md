@@ -19,3 +19,7 @@ Commits : cd47ac05..4da28ffa
 - Bloquant : une session sans accès au privé citait un index que la CI, qui a la clé, refusait sans issue
 - Bloquant : sans la clé du mode chiffré, toute réponse privée était dite modifiée ou supprimée
 - Ouvre : rien
+
+### Passe 2 — 2026-12-23
+
+Commits : 4da28ffa..d4954ac6
