@@ -32,10 +32,11 @@ the same on request. Resuming a handoff moves the private memory to the lock of 
 branch, with `socle private extract`, which fetches a commit the clone does not have
 yet.
 
-To do: nothing, except in companion mode: ask the human to put the address of the
-private repository in the variable `SOCLE_PRIVE_DEPOT` of their sessions'
-environment, or, if they accept that this name is public or if that environment
-serves another project with a private memory, under `[private] repo` of the policy.
+The address comes from `[private] repo` of the policy, which makes this name public,
+otherwise from the variable `SOCLE_PRIVE_DEPOT` of the sessions' environment.
+
+To do: nothing; without an address, the state itself asks the human for it, in a
+clone that lacks the private repository.
 
 ## 2026-12-23-b — A public push waits until the private commit of its lock is on the remote private repository
 
@@ -61,10 +62,8 @@ that of the commit its lock points to, or what the filter decrypts. A private
 approval covers what the same one would cover in public, no more and no less, and
 a private answer can no longer be changed.
 
-To do: nothing, unless there is a private memory and a branch not merged yet: an
-index fingerprint that `memoire.lectures` refuses there is read again with
-`python3 .socle/socle show --index backlog` (or `decisions`), and cited as it is
-displayed.
+To do: nothing; with a private memory, an index fingerprint cited on a branch not
+merged yet may be refused once, and the refusal says how to read it again.
 
 ## 2026-12-22-s — A more recent push cancels the CI runs of the previous one
 

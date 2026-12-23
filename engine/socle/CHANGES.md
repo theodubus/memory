@@ -33,10 +33,11 @@ qui revient à l'humain. `socle private recover` fait de même à la demande. La
 reprise d'une passation met la mémoire privée au verrou de sa branche, par `socle
 private extract`, qui va chercher un commit que le clone n'a pas encore.
 
-À faire : rien, sauf en mode compagnon : demander à l'humain de poser l'adresse du
-dépôt privé dans la variable `SOCLE_PRIVE_DEPOT` de l'environnement de ses sessions,
-ou, s'il accepte que ce nom soit public ou si cet environnement sert un autre projet
-à mémoire privée, sous `[private] repo` de la politique.
+L'adresse vient de `[private] repo` de la politique, qui rend ce nom public, sinon de
+la variable `SOCLE_PRIVE_DEPOT` de l'environnement des sessions.
+
+À faire : rien ; sans adresse, l'état la demande lui-même à l'humain, dans un clone à
+qui le dépôt privé manque.
 
 ## 2026-12-23-b — Un push public attend que le commit privé de son verrou soit sur le dépôt privé distant
 
@@ -62,10 +63,8 @@ maintenant celle du commit que son verrou désigne, ou ce que le filtre déchiff
 Une validation privée couvre ce que couvrirait la même en public, ni plus ni
 moins, et une réponse privée ne se modifie plus.
 
-À faire : rien, sauf avec une mémoire privée et une branche pas encore fusionnée :
-une empreinte d'index que `memoire.lectures` y refuse se relit par
-`python3 .socle/socle show --index backlog` (ou `decisions`), et se cite telle
-qu'elle s'affiche.
+À faire : rien ; avec une mémoire privée, une empreinte d'index citée sur une branche
+pas encore fusionnée peut être refusée une fois, et le refus dit comment la relire.
 
 ## 2026-12-22-s — Un push plus récent annule les exécutions de la CI du précédent
 
