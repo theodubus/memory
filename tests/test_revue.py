@@ -2,7 +2,6 @@
 le relecteur, qui n'a pas la conversation de l'agent mais peut lire le dépôt."""
 
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -276,51 +275,6 @@ class TestBarre(_Lot):
                           texte, etape)
             self.assertIn("- [x] double est écrit", texte, etape)
             self.assertIn("## Les décisions et les demandes qu'elles citent\n\n# ADR-0001", texte, etape)
-
-    # Le préfixe des identifiants privés, à part : écrit en toutes lettres
-    # dans un fichier public, le contrôle de la mémoire privée le refuse.
-    P = "P"
-    PRIVE = ("<!-- socle: couche=backlog zone=privee -->\n# {ident} — {titre} le client Orion\n\n"
-             "> statut : {statut} · origine : ADR-0001\n\nLe client Orion.\n\n## Fait quand\n\n"
-             "- [{case}] Orion démarché\n")
-
-    def test_un_sujet_prive_n_est_pas_dans_le_dossier(self):
-        """B-0214 : la mémoire privée ne sort pas vers le relecteur. Un sujet
-        privé que le lot clôt, un autre qu'il ouvre, et la décision privée
-        qu'il écrit ne sont ni la barre, ni ce qu'il renvoie au backlog, ni
-        ses décisions ; le sujet public du lot l'est toujours."""
-        clos, ouvert, decision = f"{self.P}B-0002", f"{self.P}B-0003", f"{self.P}ADR-0002"
-        prive = self.racine / "memory/private"
-        (prive / "backlog").mkdir(parents=True)
-        (prive / "decisions").mkdir()
-        sujet = prive / f"backlog/{clos}-demarcher.md"
-        sujet.write_text(self.PRIVE.format(ident=clos, titre="Démarcher", statut="ouvert", case=" "),
-                         encoding="utf-8")
-        git(self.racine, "add", "-A")
-        git(self.racine, "commit", "-qm", "un sujet privé")
-        git(self.racine, "push", "-q", "-u", "origin", "travail")
-        self.lot()
-        sujet.write_text(self.PRIVE.format(ident=clos, titre="Démarcher", statut="fait · ref : x", case="x"),
-                         encoding="utf-8")
-        (prive / f"backlog/{ouvert}-relancer.md").write_text(
-            self.PRIVE.format(ident=ouvert, titre="Relancer", statut="ouvert", case=" "), encoding="utf-8")
-        (prive / f"decisions/{decision}-viser-orion.md").write_text(
-            f"<!-- socle: couche=decisions zone=privee -->\n# {decision} — Viser Orion\n\n"
-            "> statut : acceptée · date : 2026-11-15\n\n## Décision\n\nOrion d'abord.\n", encoding="utf-8")
-        git(self.racine, "add", "-A")
-        git(self.racine, "commit", "-qm", "le lot privé")
-        from socle import memory as memoire
-
-        mem = memoire.Memoire.charger(self.racine)
-        self.assertEqual({e.id for e in mem.entrees() if memoire.est_prive(e.fichier)}, {clos, ouvert, decision})
-        servis, ouverts = revue.sujets_du_lot(self.projet, "origin/travail")
-        self.assertEqual(([e.id for e in servis], ouverts), (["B-0001"], []))
-        self.assertEqual(revue.decisions_ecrites(self.projet, "origin/travail"), [])
-        texte = revue.dossier(self.projet)
-        self.assertIn("- [x] double est écrit", texte)
-        for prive_ in ("Orion", clos, ouvert, decision, "memory/private"):
-            self.assertNotIn(prive_, texte)
-
     def test_la_seconde_revue_ne_montre_que_la_correction_et_garde_les_sujets_du_lot(self):
         self.lot()
         relu = git(self.racine, "rev-parse", "HEAD").strip()
@@ -580,21 +534,6 @@ class TestContenusApprouves(_Lot):
         self.assertEqual(revue.contenus_approuves(self.projet, [memoire.Memoire.charger(self.racine).entree("D-0001")]),
                          [])
 
-    def test_un_fichier_prive_ne_se_donne_pas_quelle_que_soit_l_ecriture_de_son_chemin(self):
-        # B-0297 : jugé sur le chemin brut du `sujet`, `./memory/private/…` passait pour public.
-        from socle import memory as memoire
-
-        self.lot_qui_sert_la_seance()
-        (self.racine / "memory/private").mkdir(parents=True, exist_ok=True)
-        (self.racine / "memory/private/secret.md").write_text("Le texte privé, approuvé en séance.\n")
-        decision = (self.racine / "memory/requests/D-0001-la-vue-proposee-la-valider.md")
-        for chemin in ("memory/private/secret.md", "./memory/private/secret.md", "docs/../memory/private/secret.md"):
-            decision.write_text(self.SEANCE.replace("sujet : docs/vue.md", f"sujet : {chemin}"))
-            mem = memoire.Memoire.charger(self.racine)
-            self.assertEqual(revue.contenus_approuves(self.projet, [mem.entree("D-0001")]), [], chemin)
-            self.assertNotIn("Le texte privé", revue.dossier(self.projet), chemin)
-
-
 class TestLeGuideNeRenvoiePasALAtelier(unittest.TestCase):
     """B-0268 : le guide citait `D-0098`, une demande de la mémoire de ce
     dépôt, qu'un projet équipé ne connaît pas (ADR-0033). Comme les notes de
@@ -698,8 +637,7 @@ class TestLesFormesDuShellHorsDuProduit(unittest.TestCase):
         "fr": ("**Ce que juge le hook de l'agent.** Le hook de l'agent arrête les erreurs d'un agent coopératif "
                "avant qu'elles agissent. Il juge les formes du shell qu'un agent écrit dans son travail, pour tout "
                "effet ; pour ce que rien ne rattrape ensuite (supprimer le projet ou un dossier qui le contient, "
-               "une action externe irréversible, une fuite de la mémoire privée, la part de la mémoire qui ne se "
-               "publie pas), il refuse aussi ce qu'il ne sait pas lire. Un agent coopératif ne cherche pas à "
+               "une action externe irréversible), il refuse aussi ce qu'il ne sait pas lire. Un agent coopératif ne cherche pas à "
                "contourner ses garde-fous. Le hook ne modélise pas tout bash : une écriture d'un fichier protégé "
                "sous une forme qu'on n'écrit que pour contourner (un `eval`, `IFS`, un chemin construit au vol "
                "dans un autre langage) est hors de son modèle, comme des formes qui lui échappent",
@@ -708,8 +646,7 @@ class TestLesFormesDuShellHorsDuProduit(unittest.TestCase):
         "en": ("**What the agent's hook judges.** The agent's hook stops the mistakes of a cooperative agent "
                "before they take effect. It judges the shell forms an agent writes in its work, for every effect; "
                "for what nothing catches afterwards (deleting the project or a directory that contains it, an "
-               "irreversible external action, a leak of the private memory, the part of the memory that is not "
-               "published), it also refuses what it cannot read. A cooperative agent does not try to get around "
+               "irreversible external action), it also refuses what it cannot read. A cooperative agent does not try to get around "
                "its guardrails. The hook does not model all of bash: a write to a protected file in a form one "
                "writes only to get around it (an `eval`, `IFS`, a path built on the fly in another language) is "
                "outside its model, as are forms that escape it",

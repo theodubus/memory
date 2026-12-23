@@ -125,8 +125,8 @@ set below what Claude Code hands over whole to the agent, of which each
 part has its share: a part beyond its own loses whole lines (the state
 first what can be read elsewhere, never what calls for action before it;
 the others from their end), and the last line says which, by how much,
-and how to read the rest. The active work's budget, public and private
-together, fits in its share: at its allowed size, it is never cut.
+and how to read the rest. The active work's budget fits in its share: at
+its allowed size, it is never cut.
 
 **Planning.** From the brief, the agent writes a short specification and a
 short architecture in the project's documentation: each choice as an ADR,
@@ -418,7 +418,7 @@ A prototype not meant to be merged is done on a disposable branch, named
 guardrails). The socle's CI does not judge it on push, and the dead
 references (links, identifiers, cited paths) of a file it adds are only a
 warning there; the other checks before commit and those of the agent's
-session remain, and the private memory is still judged whole. Thrown away,
+session remain. Thrown away,
 it leaves nothing in the default branch; once pushed, deleting it on GitHub
 is up to you, and the state lists it among the branches to examine after a
 week without activity. Merged, it goes through a pull request, whose CI
@@ -514,11 +514,6 @@ whose link it gives. Answer them freely, in one or several messages
 then writes the specification that follows from it. Telling it "ask me your questions about this
 need" is enough to request them.
 
-**A review before publication**, if the policy requires it: the agent
-shows what goes out to the public repository, the human gives their
-agreement in the conversation. From a terminal:
-`python3 .socle/socle reviewed --by <name>`.
-
 ## 4. Occasional actions
 
 **Approving one's own protected changes.** The policy, the thresholds, the
@@ -538,8 +533,7 @@ protected file, and a file that is cited, itself or its folder, by an
 approved request whose approved change is not committed yet, or by a
 pending one already pushed, on any branch: never pushed, you could not
 read it, and the agent may undo what it cites, such as an update that
-cannot leave, except in a repository with no known remote branch or for a
-private request. To correct a request whose files are already committed but
+cannot leave, except in a repository with no known remote branch. To correct a request whose files are already committed but
 not pushed, it undoes that commit (`git reset --soft HEAD~1`, then `git
 restore --staged .`, which only touches the index), corrects and pushes
 the request, then commits the files again. A folder that is only one word of a text copied between backticks, an
@@ -592,8 +586,7 @@ switch`).
 a cooperative agent before they take effect. It judges the shell forms an
 agent writes in its work, for every effect; for what nothing catches
 afterwards (deleting the project or a directory that contains it, an
-irreversible external action, a leak of the private memory, the part of
-the memory that is not published), it also refuses what it cannot read.
+irreversible external action), it also refuses what it cannot read.
 A cooperative agent does not try to get around its guardrails.
 
 The hook does not model all of bash: a write to a protected file in a
@@ -728,31 +721,12 @@ two steps. A copy for another language, `.socle/adapters/<name>.toml`, is
 replaced another way: you remove it, then the agent runs the installer
 again.
 
-**Setting up the private memory** (companion mode). Ask the agent for it,
-saying whether the whole memory must be private. It tells you, in the
-conversation, what it will create and change and, once you agree, creates the
-private repository and sets everything up, except the key that gives the CI
-access to that repository: it tells you its steps, to do on your computer, and
-never sees it. To do it all yourself: an empty private repository on GitHub,
-then `python3 .socle/socle private install --repo <address>`, which ends with
-the two settings to make on GitHub. **This mode works on a computer, not in a
-cloud session**: a Claude Code session to which you attach a second repository
-no longer loads the project's hooks, hence none of its guardrails, and one you
-do not attach stays closed to it. So that a new clone finds the memory again at
-its start, give the address of the private repository in the environment
-variable `SOCLE_PRIVE_DEPOT`. `[private] repo` of the policy gives the same
-address, but makes it public; it prevails, and is needed if the same variable
-serves another project with a private memory. The agent pushes
-that repository on its own, main branch included, never forcing it: it follows
-each merge in the public repository, and that is where you read the memory.
-
-**Making an existing memory private.** It is the same agreement: the policy
-makes every layer private there (`[private] layers`), and the agent runs
-`socle private convert`, only once. Only two one-line files stay in public,
-which say where it is. Your answers
-and your directives do not change; elsewhere, what the memory quotes from you
-keeps its identifiers. If the repository has already been public, its history
-keeps the old text.
+**Keeping a private name out of the code.** In a private repository whose
+code may become public, give the agent the names never to write there (a
+client, a code name): it adds them to `.socle/private-terms.txt`, and the
+checks refuse a file that contains one. The memory may cite them. Removing
+one is up to you. In a public repository, this list would itself publish
+these names.
 
 ## When a check refuses
 
@@ -768,7 +742,8 @@ agent, which fixes them alone. Those that concern the human:
 | `tests.regression` | a fix without a test that proves it | write that test; if its proof depends on the environment, or if the fix touches no file an adapter judges, approve a request that names the commit |
 | `docs.correspondance` | code changed without its documentation | update the documentation, or `Waive-doc:` in the commit |
 | `mutation.vivante` | the weekly sweep no longer runs | re-enable it in GitHub's Actions tab |
-| push refused, review | the policy requires a review | review what goes out, give one's agreement |
+| `prive.fuites` | a name of the private list entered a file that may become public | the agent rephrases; only you remove a name from the list |
+| `prive.mode-retire` | the project keeps a private memory from an earlier version, which the socle no longer reads | choose with the agent: keep it by staying on version 0.3.2, or do without it |
 
 ## Reference
 
@@ -799,9 +774,8 @@ agent, which fixes them alone. Those that concern the human:
 | `state` | the project's state |
 | `roadmap` | the project's roadmap: now, the steps that follow, what is up to you |
 | `consumption` | what a Claude Code session cost, and what made it cost |
-| `answer`, `decision`, `reviewed` | answer a request, record a decision in session, a review |
+| `answer`, `decision` | answer a request, record a decision in session |
 | `approve` | approve one's own protected changes |
-| `private install` | set up the private memory, key included; the agent does the rest with `private setup` |
 
 The other commands serve the agent and the hooks; `python3 .socle/socle
 --help` lists them all, and `python3 .socle/socle checks` lists the checks.

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from socle import checks_memory as controles_memoire, checks_ratchet as cliquet, config, context as contexte
-from socle import hooks, installer as installeur, memory as memoire, utils as outils
+from socle import hooks, installer as installeur, utils as outils
 from socle.report import Rapport
 from tests import depots_modeles
 
@@ -112,14 +112,6 @@ class TestSurUnProjet(unittest.TestCase):
     def contexte(self, **reglages) -> contexte.Contexte:
         reglages.setdefault("base", self.base)
         return contexte.Contexte(config.Projet.charger(self.racine), etage="git", tete=None, **reglages)
-
-    def test_la_memoire_privee_reste_jugee_sur_une_branche_jetable(self):
-        # Aucune CI ne relit la mémoire privée : la relâcher ici, ce serait
-        # ne plus la juger nulle part.
-        git(self.racine, "checkout", "-q", "-b", "proto/essai")
-        prive = f"{memoire.DOSSIER_PRIVE}/canonical.md"
-        self.assertEqual(controles_memoire.ajoutes_par_une_branche_jetable(self.contexte(), [prive, "vendu/A.md"]),
-                         {"vendu/A.md"})
 
     def test_sans_base_rien_n_est_relache(self):
         # Sans branche par défaut, rien ne dit ce que la branche ajoute.

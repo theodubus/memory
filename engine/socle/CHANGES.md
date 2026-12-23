@@ -23,6 +23,23 @@ avant elles.
 
 # À venir
 
+## 2026-12-23-k — La mémoire privée, en second dépôt ou chiffrée, est retirée du socle
+
+Les deux modes de mémoire privée (`[private] mode` de la politique) ne sont plus là : leurs
+commandes, leurs contrôles, leur page du guide et le skill `socle-private-memory` partent. Aucun
+projet connu ne s'en servait, et le second dépôt ne marchait pas en session cloud. Un projet qui
+en garde un ne perd rien : l'installeur refuse de le mettre à jour, et le contrôle
+`prive.mode-retire` dit quoi en faire.
+
+La liste des termes privés reste, pour un dépôt privé dont le code peut devenir public. Elle vit
+dans `.socle/private-terms.txt`, et `prive.fuites` refuse un fichier modifié qui contient un de
+ses termes, hors de la mémoire et des instructions de l'agent. Les messages de commit et les pull
+requests ne se jugent plus : ceux d'un dépôt privé restent privés. La relecture avant publication
+(`socle reviewed`) part aussi.
+
+À faire : rien ; la mise à jour retire elle-même le skill, un fichier protégé que sa demande cite
+déjà.
+
 ## 2026-12-23-j — L'agent peut armer la fusion automatique de GitHub, là où il a le droit de fusionner
 
 Sous une politique qui permet la fusion à l'agent, le hook laisse passer, en session cloud, la
@@ -30,82 +47,6 @@ demande de fusion automatique de sa pull request, et son annulation : GitHub fus
 lui-même quand les contrôles qu'il exige sont verts. Le hook lit la tête de la pull request
 auprès de GitHub, et refuse si ce n'est pas le dernier commit que l'agent a poussé. La fusion
 directe reste, et rien ne change sous une autre politique.
-
-À faire : rien.
-
-## 2026-12-23-i — La mémoire privée en second dépôt sert sur un ordinateur, pas en session cloud
-
-Le guide, le skill `socle-private-memory` et `socle private setup` disaient d'attacher le
-dépôt privé à chaque session cloud. C'était faux : une session de Claude Code à plusieurs
-dépôts ne charge plus les hooks d'aucun, donc plus un garde-fou du socle. Ils disent
-maintenant l'inverse, comme l'état et le démarrage quand la mémoire privée manque.
-
-À faire : rien ; le skill `socle-private-memory` dit où ce mode sert.
-
-## 2026-12-23-h — Tout privé, les mots de l'humain ne s'écrivent plus en public
-
-Dans un projet dont la politique rend privées les demandes, `socle decision` écrivait
-encore la question et la réponse exacte de l'humain en public ; `socle approve` et
-`socle init` aussi. Ils suivent maintenant la politique, comme `socle new`, avec
-`--private` et `--public` pour une décision précise. Et quand les six couches sont
-privées, un contrôle nouveau, `prive.couches`, refuse une entrée nouvelle en public, ou
-un chantier actif qui s'y écrit encore, à la fin du tour, au commit et en CI, sauf la
-demande qui autorise `socle private convert`. Une entrée déjà poussée se bascule, ou, si
-c'est une demande ou une consigne, se dit sans rien bloquer : l'historique public la
-garde.
-
-À faire : rien.
-
-## 2026-12-23-g — L'agent met en place la mémoire privée d'un projet, sauf la clé d'accès
-
-Toute la mise en place était réservée à l'humain, et demandait un ordinateur. L'agent
-la mène maintenant avec son accord, pris dans la conversation : l'installeur écrit le
-mode et les couches (`--private-layers all`), dans une politique qui a déjà sa section
-aussi, et `socle private setup --repo <adresse>` clone le dépôt privé, y pose son
-premier commit, le pousse et écrit le verrou. `socle decision --protected` consigne
-l'accord avec l'empreinte des fichiers protégés qui changent, et refuse si la question
-que l'humain a lue n'en nomme pas un. La clé qui donne à la CI l'accès au dépôt privé
-reste à l'humain : la commande en dit les gestes, et l'agent ne la voit jamais. `socle private install`, qui la crée aussi, reste à l'humain.
-
-À faire : rien ; pour mettre en place une mémoire privée, le skill
-`socle-private-memory` dit comment.
-
-## 2026-12-23-f — Un projet dont toute la mémoire est privée travaille comme les autres
-
-Avec les six couches privées : la fin de tour refusait chaque tour qui change du code,
-ne voyant pas changer le dépôt privé ; `socle review` ne trouvait pas un lot privé, et
-`socle direction` échouait après une revue consignée en privé ; deux sessions
-prenaient le même numéro privé ; `canonical.md` et `active.md` restaient dus en public,
-et une mise à jour y reposait des fichiers vides. Corrigé : le dossier d'un lot privé
-donne ses critères, celui d'un lot public reste sans rien de privé, un numéro pris de
-deux côtés est refusé avant la fusion et se répare par `socle renumber`, et rien de la
-mémoire n'est plus dû en public.
-
-À faire : rien.
-
-## 2026-12-23-e — Une mémoire existante devient privée d'un coup, les mots de l'humain intacts
-
-`socle private move` bascule une entrée à la fois, sous un numéro neuf, sans les
-demandes ni les consignes. `socle private convert` met toute la mémoire publique dans
-la zone privée, un P devant chaque identifiant, son numéro gardé. Elle ne récrit
-d'une réponse de l'humain que l'empreinte de sa demande, garde ses consignes mot
-pour mot, et les identifiants des lignes citées (`>`) et des guillemets ; elle n'écrit
-rien si une réponse, une consigne ou un tel identifiant en sortait changé. L'agent la lance une seule fois, sous une demande validée
-qui la nomme ; dans un dépôt neuf, avant le premier commit. Avec une mémoire privée,
-le P d'un identifiant ne compte plus dans les budgets, et l'état ne redonne plus à
-chaque démarrage une réponse privée déjà vue.
-
-À faire : rien ; pour rendre privée la mémoire d'un projet, le skill
-`socle-private-memory` dit comment.
-
-## 2026-12-23-d — L'agent pousse seul la branche principale du dépôt privé de la mémoire
-
-En mode compagnon, le hook de l'agent refusait `git -C memory/private push origin
-main`, et laissait passer la même poussée écrite autrement. Il lit maintenant le
-dépôt visé : vers le dépôt privé, l'agent pousse toute branche, sous toute forme de la
-commande ; forcer ou supprimer y reste refusé, comme tout push vers la branche par
-défaut du dépôt public. Une fois une branche publique fusionnée, l'état donne la
-commande qui avance la branche principale du dépôt privé, celle que l'humain lit.
 
 À faire : rien.
 

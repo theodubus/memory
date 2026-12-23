@@ -129,8 +129,7 @@ dont chaque partie a sa part : une partie qui dépasse la sienne perd des
 lignes entières (l'état, d'abord ce qui se relit ailleurs, jamais ce qui
 demande d'agir avant ; les autres, depuis leur fin), et la dernière ligne
 dit laquelle, de combien, et comment lire le reste. Le budget du chantier
-actif, public et privé ensemble, tient dans sa part : à sa taille
-permise, il n'est jamais coupé.
+actif tient dans sa part : à sa taille permise, il n'est jamais coupé.
 
 **Planifier.** Depuis le cadrage, l'agent écrit une spécification et une
 architecture courtes dans la documentation du projet : chaque choix en
@@ -434,8 +433,7 @@ jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
 `[branches] disposable` des garde-fous). La CI du socle ne la juge pas aux
 envois, et les références mortes (liens, identifiants, chemins cités) d'un
 fichier qu'elle ajoute n'y sont qu'un avertissement ; les autres contrôles
-avant commit et ceux de la session de l'agent restent, et la mémoire
-privée reste jugée en entier. Jetée, elle ne laisse rien dans la branche
+avant commit et ceux de la session de l'agent restent. Jetée, elle ne laisse rien dans la branche
 par défaut ; poussée, sa suppression sur GitHub vous revient, et l'état
 la liste parmi les branches à examiner après une semaine sans activité.
 Fusionnée, elle passe par une pull request, dont la CI la juge en entier.
@@ -527,10 +525,6 @@ plusieurs messages (`reponses`), ou `valider` ses hypothèses : il
 consigne le texte tel quel, puis écrit la spécification qui en découle. Lui dire « pose-moi tes questions sur ce
 besoin » suffit à en demander.
 
-**Une relecture avant publication**, si la politique l'exige : l'agent
-montre ce qui part vers le dépôt public, l'humain donne son accord dans la
-conversation. Depuis un terminal : `python3 .socle/socle reviewed --by <nom>`.
-
 ## 4. Les gestes occasionnels
 
 **Approuver ses propres changements protégés.** La politique, les seuils,
@@ -551,7 +545,7 @@ cite, lui ou son dossier, une demande validée dont ce qu'elle approuve
 n'est pas commité, ou en attente et déjà poussée, sur n'importe quelle
 branche : jamais poussée, vous n'avez pas pu la lire, et l'agent peut
 défaire ce qu'elle cite, comme une mise à jour qui ne part pas, sauf dans
-un dépôt sans branche distante connue ou pour une demande privée. Pour
+un dépôt sans branche distante connue. Pour
 corriger une demande dont les fichiers sont déjà commités sans être
 poussés, il défait ce commit (`git reset --soft HEAD~1`, puis `git restore
 --staged .`, qui ne touche que l'index), corrige et pousse la demande,
@@ -610,8 +604,7 @@ checkout`, `git switch`).
 d'un agent coopératif avant qu'elles agissent. Il juge les formes du shell
 qu'un agent écrit dans son travail, pour tout effet ; pour ce que rien ne
 rattrape ensuite (supprimer le projet ou un dossier qui le contient, une
-action externe irréversible, une fuite de la mémoire privée, la part de la
-mémoire qui ne se publie pas), il refuse aussi ce qu'il ne sait pas lire.
+action externe irréversible), il refuse aussi ce qu'il ne sait pas lire.
 Un agent coopératif ne cherche pas à contourner ses garde-fous.
 
 Le hook ne modélise pas tout bash : une écriture d'un fichier protégé
@@ -747,32 +740,12 @@ n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux gestes.
 Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se remplace
 autrement : vous la retirez, puis l'agent relance l'installeur.
 
-**Mettre en place la mémoire privée** (mode compagnon). Demandez-la à l'agent,
-en disant si toute la mémoire doit être privée. Il vous dit, dans la
-conversation, ce qu'il va créer et changer, et, avec votre accord, crée le
-dépôt privé et met tout en place, sauf la clé qui donne à la CI l'accès à ce
-dépôt : il vous en dit les gestes, à faire sur votre ordinateur, et ne la voit
-jamais. Pour tout faire vous-même : un dépôt privé vide sur GitHub, puis
-`python3 .socle/socle private install --repo <adresse>`, qui termine par les
-deux réglages à faire sur GitHub. **Ce mode sert sur un ordinateur, pas en
-session cloud** : une session de Claude Code à laquelle vous attachez un second
-dépôt ne charge plus les hooks du projet, donc plus aucun de ses garde-fous, et
-celui que vous ne lui attachez pas lui reste fermé. Pour qu'un clone neuf
-retrouve la mémoire à son démarrage, donnez l'adresse du dépôt privé dans la
-variable d'environnement `SOCLE_PRIVE_DEPOT`. `[private] repo` de la
-politique donne la même adresse, mais la rend publique ; il l'emporte, et
-s'impose si la même variable sert un autre projet à mémoire privée.
-L'agent pousse seul ce dépôt, branche principale comprise, sans jamais la
-forcer : elle suit chaque fusion dans le dépôt public, et c'est là que vous
-lisez la mémoire.
-
-**Rendre privée une mémoire qui existe.** C'est le même accord : la
-politique y rend toutes les couches privées (`[private] layers`), et l'agent
-lance `socle private convert`, une seule fois. Il n'en reste en public
-que deux fichiers d'une ligne, qui disent où elle est. Vos réponses et vos consignes
-ne changent pas ; ailleurs, ce que la mémoire cite de vous garde ses
-identifiants. Si le dépôt a déjà été public, son historique garde l'ancien
-texte.
+**Garder un nom privé hors du code.** Dans un dépôt privé dont le code peut
+devenir public, donner à l'agent les noms à ne jamais y écrire (un client,
+un nom de code) : il les ajoute à `.socle/private-terms.txt`, et les
+contrôles refusent un fichier qui en contient un. La mémoire peut les citer.
+En retirer un vous revient. Dans un dépôt public, cette liste publierait
+elle-même ces noms.
 
 ## Quand un contrôle refuse
 
@@ -788,7 +761,8 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `tests.regression` | un correctif sans test qui le prouve | écrire ce test ; si sa preuve dépend de l'environnement, ou si le correctif ne touche aucun fichier qu'un adaptateur juge, valider une demande qui nomme le commit |
 | `docs.correspondance` | du code a changé sans sa documentation | mettre la documentation à jour, ou `Dispense-doc:` dans le commit |
 | `mutation.vivante` | le balayage hebdomadaire ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
-| push refusé, relecture | la politique exige une relecture | relire ce qui part, donner son accord |
+| `prive.fuites` | un nom de la liste privée est entré dans un fichier qui peut devenir public | l'agent reformule ; vous seul retirez un nom de la liste |
+| `prive.mode-retire` | le projet garde une mémoire privée d'une version d'avant, que le socle ne lit plus | choisir avec l'agent : la garder en restant à la version 0.3.2, ou s'en passer |
 
 ## Référence
 
@@ -819,9 +793,8 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `state` | l'état du projet |
 | `roadmap` | la suite du projet : maintenant, les étapes qui suivent, ce qui vous revient |
 | `consumption` | ce qu'une session de Claude Code a coûté, et ce qui l'a fait coûter |
-| `answer`, `decision`, `reviewed` | répondre à une demande, consigner une décision en séance, une relecture |
+| `answer`, `decision` | répondre à une demande, consigner une décision en séance |
 | `approve` | approuver ses propres changements protégés |
-| `private install` | mettre en place la mémoire privée, clé comprise ; l'agent fait le reste par `private setup` |
 
 Les autres commandes servent à l'agent et aux hooks ; `python3 .socle/socle
 --help` les liste toutes, et `python3 .socle/socle checks` liste les

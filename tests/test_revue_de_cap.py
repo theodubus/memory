@@ -52,7 +52,7 @@ class TestCompte(unittest.TestCase):
     def test_sans_revue_au_journal_tous_les_lots_clos_comptent(self):
         mem = memoire_avec(lots(3, ouverts=1), ("J-2026-12-01-A", "ref : L-0002"))
         self.assertEqual(ids(mem), ["L-0001", "L-0002", "L-0003"])
-        self.assertEqual(memoire.lots_de_la_revue_de_cap(mem), {False: 0, True: 0})
+        self.assertEqual(memoire.lot_de_la_revue_de_cap(mem), 0)
 
     def test_les_lots_clos_au_dela_de_la_derniere_revue_comptent(self):
         mem = memoire_avec(lots(5), ("J-2026-12-01-A", "ref : L-0002 · revue-de-cap : L-0002"))
@@ -63,11 +63,8 @@ class TestCompte(unittest.TestCase):
                            ("J-2026-12-02-A", "revue-de-cap : L-0001"))
         self.assertEqual(ids(mem), ["L-0005"])
 
-    def test_un_lot_ouvert_abandonne_ou_bascule_ne_compte_pas(self):
+    def test_un_lot_ouvert_ou_abandonne_ne_compte_pas(self):
         mem = memoire_avec({"L-0001": "fait", "L-0002": "abandonné", "L-0003": "en cours", "L-0004": "ouvert"})
-        chemin = "memory/backlog/L-0005.md"
-        mem.fichiers[chemin] = memoire.analyser(chemin, sujet("L-0005", "fait").replace(
-            " · ref : J-2026-10-30-B", " · ref : J-2026-10-30-B · basculée : 2026-10-11"))
         self.assertEqual(ids(mem), ["L-0001"])
 
     def test_le_champ_se_lit_en_anglais(self):

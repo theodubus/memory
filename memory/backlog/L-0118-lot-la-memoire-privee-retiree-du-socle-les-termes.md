@@ -12,3 +12,6 @@ des tests supprimés est une demande, que Théo valide avant la fusion.
 ### Passe 1 — 2026-12-23
 
 Commits : 9f5f99ad..fff95ce8 + arbre de travail 307ad93b55ca
+- Bloquant : la fin de tour d'une mise à jour ordinaire dit de remettre le skill que l'installeur vient de retirer
+- Bloquant : les adaptateurs, qui partent dans la copie publique, échappent au contrôle des termes privés
+- Ouvre : rien

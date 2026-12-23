@@ -12,7 +12,7 @@ from pathlib import Path
 from socle import cli, config, context as contexte, checks_memory as controles_memoire, hooks
 from socle import utils as outils
 from socle.checks_ratchet import assouplissements
-from tests.test_bascule import Projet, git
+from tests.projet_d_essai import Projet, git
 
 DOCMAP = {"docmap": [{"code": ["src/vieux.py", "src/outils/*.py"], "docs": ["docs/vieux.md"]}],
           "values": [{"name": "n", "file": "src/vieux.py", "regex": "N = (\\d+)"}]}
@@ -133,10 +133,8 @@ class TestCliquetRenomme(unittest.TestCase):
 
 class TestCommandesHumaines(unittest.TestCase):
     def test_une_commande_de_l_humain_se_reconnait_sous_son_nom(self):
-        self.assertEqual(hooks.INSTALLER_PRIVE.search("python3 .socle/socle private install --repo x").group(0),
-                         "private install")
-        self.assertEqual(hooks.COMMANDES_HUMAINES.search("python3 .socle/socle reviewed --by x").group(0), "reviewed")
-        self.assertIsNone(hooks.INSTALLER_PRIVE.search("python3 .socle/socle private lock"))
+        self.assertEqual(hooks.COMMANDES_HUMAINES.search("python3 .socle/socle approve --text x").group(0), "approve")
+        self.assertIsNone(hooks.COMMANDES_HUMAINES.search("python3 .socle/socle private term x"))
 
 
 class TestCouchesGelees(Projet):
@@ -397,7 +395,7 @@ class TestSousLeursModulesRenommes(Projet):
         code, sortie = self.sortie(cli.cmd_state, short=True)
         self.assertEqual(code, 0)
         self.assertIn("commit", sortie)
-        self.assertEqual(self.sortie(cli.cmd_next_id, type="need", private=False), (0, "B-0002\n"))
+        self.assertEqual(self.sortie(cli.cmd_next_id, type="need"), (0, "B-0002\n"))
         code, sortie = self.sortie(cli.cmd_fingerprint, files=["calc.py"])
         self.assertTrue(sortie.rstrip().endswith("calc.py"), sortie)
         self.assertEqual(self.sortie(cli.cmd_archive)[0], 0)

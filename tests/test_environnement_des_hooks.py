@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from socle import utils as outils
-from tests.test_bascule import git
+from tests.projet_d_essai import git
 
 
 class TestHookDansUnWorktree(unittest.TestCase):

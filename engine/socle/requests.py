@@ -17,7 +17,6 @@ from __future__ import annotations
 import functools
 import re
 import tomllib
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -194,15 +193,13 @@ def decouper_sections(texte: str) -> dict[str, str]:
     return {k: "\n".join(v).strip() for k, v in res.items()}
 
 
-def charger(racine: Path, rev: str | None, chemin: str, texte: str, zone: dict[str, str] | None = None) -> Demande:
-    """La demande de ce fichier, avec sa réponse ; `zone`, la zone privée à la
-    révision `rev` (`private.zone_a`), donne celle d'une demande privée."""
+def charger(racine: Path, rev: str | None, chemin: str, texte: str) -> Demande:
     f = memoire.analyser(chemin, texte)
     entrees = [e for e in f.entrees if e.type == "D"]
     d = Demande(chemin=chemin, texte=texte, entree=entrees[0] if entrees else None)
     d.sections = decouper_sections(texte)
     cr = chemin_reponse(chemin)
-    brut = (zone or {}).get(cr) if chemin in (zone or {}) else outils.lire_a(racine, rev, cr)
+    brut = outils.lire_a(racine, rev, cr)
     if brut is not None:
         d.chemin_reponse = cr
         try:
@@ -214,31 +211,15 @@ def charger(racine: Path, rev: str | None, chemin: str, texte: str, zone: dict[s
 
 
 def toutes(racine: Path, rev: str | None = None) -> list[Demande]:
-    """Les demandes, privées comprises quand elles se lisent : celles du clone
-    du dépôt privé, ou déchiffrées ; à une révision, celles du commit privé
-    que son verrou désigne (ADR-0169). Une demande privée illisible ici n'est
-    pas lue."""
-    return _toutes(racine, rev)[0]
-
-
-def _toutes(racine: Path, rev: str | None) -> tuple[list[Demande], bool]:
-    """Les demandes, et si la zone privée se lit à cette révision : illisible,
-    une demande privée qui n'y paraît pas y était peut-être."""
-    from socle import private as prive
-
-    zone: dict[str, str] | None = {}
-    if rev is None:
-        chemins = set(outils.fichiers_courants(racine)) | set(memoire.fichiers_compagnon(racine))
-    else:
-        zone = prive.zone_a(config.Projet.charger(racine), rev)
-        chemins = set(outils.fichiers_a(racine, rev)) | set(zone or {})
+    """Les demandes, de l'arbre de travail ou d'une révision."""
+    chemins = outils.fichiers_courants(racine) if rev is None else outils.fichiers_a(racine, rev)
     res = []
     for c in sorted(chemins):
         if memoire.couche_attendue(c) == "demandes":
-            texte = zone[c] if zone and c in zone else outils.lire_a(racine, rev, c)
-            if texte is not None and not (memoire.est_prive(c) and not memoire.lisible(texte)):
-                res.append(charger(racine, rev, c, texte, zone))
-    return res, zone is not None
+            texte = outils.lire_a(racine, rev, c)
+            if texte is not None:
+                res.append(charger(racine, rev, c, texte))
+    return res
 
 
 def motifs_internes(projet: config.Projet) -> list[re.Pattern]:
@@ -644,12 +625,10 @@ def titre_sans_preuve(question: str, texte: str = "") -> list[str]:
 
 
 def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str, par: str, jour: str,
-                  canal: str, citation: str = "", sujet: str = "", prive: bool = False,
-                  elements: Sequence[str] = ()) -> tuple[str, str]:
+                  canal: str, citation: str = "", sujet: str = "") -> tuple[str, str]:
     """Une décision prise en séance : la question que l'humain a
     lue dans la conversation, avec sa réponse, d'un seul geste, dans le
-    registre des demandes, privé avec `prive`. `elements` : les fichiers
-    protégés qu'elle approuve. Rend les chemins de la demande et de sa
+    registre des demandes. Rend les chemins de la demande et de sa
     réponse."""
     if len(question.strip()) < 10:
         raise ValueError(trad("la question doit énoncer la décision en une phrase"))
@@ -667,12 +646,11 @@ def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str
                               "empreinte (`ID@…`, que donne `socle show`), ou le nommer dans la question",
                               ids=", ".join(seuls)))
     return _consigner(projet, question, "question-posee", texte or question, reponse, par, jour, canal, citation,
-                      sujet, prive, elements)
+                      sujet)
 
 
 def ecrire_decision_donnee(projet: config.Projet, titre: str, texte: str, par: str, jour: str, canal: str,
-                           sujet: str = "", prive: bool = False,
-                           elements: Sequence[str] = ()) -> tuple[str, str]:
+                           sujet: str = "") -> tuple[str, str]:
     """Une décision que l'humain donne de lui-même, en séance, sans qu'on la
     lui ait demandée (B-0185) : son texte exact sous « Décision donnée »,
     sans question posée ni réponse à choisir ; le moteur la consigne sous la
@@ -691,41 +669,26 @@ def ecrire_decision_donnee(projet: config.Projet, titre: str, texte: str, par: s
                               ids=", ".join(seuls)))
     lg = langue.du_projet(projet)
     return _consigner(projet, titre, "decision-donnee", texte, langue.mot(langue.REPONSES, REPONSE_POSITIVE, lg),
-                      par, jour, canal, texte if canal == "conversation" else "", sujet, prive, elements)
-
-
-def dossier(projet: config.Projet, prive: bool) -> str:
-    """Où s'écrit une demande nouvelle, dans l'une ou l'autre zone."""
-    ch = projet.chemins
-    return ch.dans_prive(ch.demandes) if prive else ch.demandes
-
-
-def rendre_privee(texte: str, lg: str) -> str:
-    """Une demande tirée d'un gabarit, écrite pour la zone privée : son
-    en-tête, et ses liens relatifs, partis d'un dossier plus bas."""
-    return (langue.entete_fichier("demandes", "privee", lg) + "\n" + texte.split("\n", 1)[1]).replace(
-        "](../../", "](../../../")
+                      par, jour, canal, texte if canal == "conversation" else "", sujet)
 
 
 def _consigner(projet: config.Projet, titre: str, section: str, corps: str, reponse: str, par: str, jour: str,
-               canal: str, citation: str, sujet: str, prive: bool, elements: Sequence[str]) -> tuple[str, str]:
+               canal: str, citation: str, sujet: str) -> tuple[str, str]:
     """Une décision de séance et sa réponse, d'un seul geste : la demande,
     puis la réponse ; la réponse refusée, la demande se retire."""
     from socle import identifiers as identifiants
 
     racine = projet.racine
     mem = memoire.Memoire.charger(racine)
-    ident = mem.prochain_id("D", prive=prive, date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, "D"))
+    ident = mem.prochain_id("D", date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, "D"))
     lg = langue.du_projet(projet)
     champs = {"date": jour, "forme": langue.mot(langue.VALEURS, "seance", lg)}
     if sujet:
         champs["sujet"] = sujet
-    chemin = f"{dossier(projet, prive)}/{ident}-{memoire.nom_de_fichier(titre)}.md"
-    contenu = (f"{langue.entete_fichier('demandes', 'privee' if prive else 'publique', lg)}\n# {ident} — "
-               f"{titre.strip()}\n\n{langue.meta(lg, **champs)}\n\n"
+    chemin = f"{projet.chemins.demandes}/{ident}-{memoire.nom_de_fichier(titre)}.md"
+    contenu = (f"{langue.entete_fichier('demandes', 'publique', lg)}\n# {ident} — {titre.strip()}\n\n"
+               f"{langue.meta(lg, **champs)}\n\n"
                f"## {langue.mot(langue.SECTIONS_SEANCE, section, lg)}\n\n{corps.strip()}\n")
-    if elements:
-        contenu += f"\n## {langue.mot(langue.SECTIONS, 'elements-cites', lg)}\n\n" + "\n".join(elements) + "\n"
     outils.ecrire(racine / chemin, contenu)
     d = charger(racine, None, chemin, contenu)
     try:
@@ -750,20 +713,11 @@ def identite(d: Demande) -> str:
 def validations_ajoutees(racine: Path, base: str | None, tete: str | None) -> list[Demande]:
     """Les demandes validées par une réponse AJOUTÉE dans la plage : une vieille
     validation ne couvre pas un assouplissement nouveau, sauf sous la règle
-    des validations d'avant la plage (`Contexte.hors_plage`, D-0189). Une
-    validation privée non plus : la base se lit au commit privé que son verrou
-    désigne, et si elle ne se lit pas ici, aucune n'est dite ajoutée
-    (ADR-0169)."""
-    avant, privee_lue = _toutes(racine, base) if base else ([], True)
-    deja = {identite(d) for d in avant if d.reponse is not None}
-    presentes = toutes(racine, tete)
-    # Une validation publique que la branche a convertie en privé (`socle
-    # private convert`) garde son numéro, un P devant : elle n'est pas ajoutée.
-    deja |= {f"P{i}" for i in deja - {identite(d) for d in presentes}}
+    des validations d'avant la plage (`Contexte.hors_plage`, D-0189)."""
+    deja = {identite(d) for d in toutes(racine, base) if d.reponse is not None} if base else set()
     return [
-        d for d in presentes
-        if d.validee and identite(d) not in deja and (privee_lue or not memoire.est_prive(d.chemin))
-        and not verifier_reponse(d)
+        d for d in toutes(racine, tete)
+        if d.validee and identite(d) not in deja and not verifier_reponse(d)
     ]
 
 
@@ -775,19 +729,14 @@ def validations(racine: Path, rev: str | None) -> list[Demande]:
 def illisible(projet: config.Projet, d: Demande) -> str | None:
     """Pourquoi l'humain n'a pas pu lire la demande telle qu'elle est,
     ou `None`. Au banc, un agent a écrit une demande puis y a relayé une phrase
-    que l'humain avait dite avant qu'elle existe. Une demande chiffrée ne se
-    lit pas sur GitHub : l'agent la donne en entier dans la conversation."""
-    from socle import links as liens, private as prive
+    que l'humain avait dite avant qu'elle existe."""
+    from socle import links as liens
 
     if d.seance:
         return None  # l'humain a lu la question dans la conversation
-    if memoire.est_prive(d.chemin) and prive.mode(projet) == "chiffre":
-        return None
     url, avertissement = liens.lien(projet, d.chemin)
     if url is None:
         return avertissement
-    if memoire.est_prive(d.chemin):
-        return None  # le dépôt privé : `lien` a vérifié qu'elle y est poussée
     sha = liens.commit_pousse(projet.racine)
     if outils.lire_a(projet.racine, sha, d.chemin) != (projet.racine / d.chemin).read_text(encoding="utf-8"):
         return trad("la version poussée diffère de la version locale")

@@ -14,7 +14,7 @@ from socle import (cli, config, context as contexte, checks_memory as controles_
                    memory as memoire)
 from socle.report import Rapport
 from tests import depots_modeles
-from tests.test_bascule import P, git
+from tests.projet_d_essai import git
 
 SUJET = "# {id} — {titre}\n\n> statut : ouvert · origine : fichier:calc.py\n"
 
@@ -68,10 +68,8 @@ class Depot(unittest.TestCase):
 
 class TestProchainLibre(unittest.TestCase):
     def test_le_numero_qui_suit_le_plus_grand(self):
-        # Un identifiant privé ne s'écrit pas en clair dans un fichier public.
-        pris = {"B-0001", "B-0007", P + "B-0009", "F-0012"}
+        pris = {"B-0001", "B-0007", "F-0012"}
         self.assertEqual(memoire.prochain_libre("B", pris), "B-0008")
-        self.assertEqual(memoire.prochain_libre("B", pris, prive=True), P + "B-0010")
         self.assertEqual(memoire.prochain_libre("ADR", pris), "ADR-0001")
 
     def test_la_lettre_suivante_du_jour(self):
@@ -139,7 +137,7 @@ class TestBranchesDistantes(Depot):
         git(self.racine, "switch", "-q", "-c", "w")
         # `x`, poussée, a pris B-0001 aussi, et `main` en a un : le suivant
         # est B-0002 ; sans les branches distantes, ce serait le même.
-        code, sortie = self.socle("new", "need", "Un sujet de w", "--public")
+        code, sortie = self.socle("new", "need", "Un sujet de w")
         self.assertEqual(code, 0, sortie)
         self.assertIn("B-0002\t", sortie)
 
@@ -167,7 +165,7 @@ class TestCorrectifsSuivis(Depot):
         self.assertEqual(identifiants.pris_par_les_correctifs(self.racine, "B"), {"B-0002"})
         # B-0001 : celui de `main`, poussée.
         self.assertEqual(identifiants.pris_ailleurs(self.racine, "B"), {"B-0001", "B-0002"})
-        code, sortie = self.socle("new", "need", "Un sujet écrit avant l'application", "--public")
+        code, sortie = self.socle("new", "need", "Un sujet écrit avant l'application")
         self.assertEqual(code, 0, sortie)
         self.assertIn("B-0003\t", sortie)
 

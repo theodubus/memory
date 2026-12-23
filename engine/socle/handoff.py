@@ -277,7 +277,7 @@ def estimer(mem: memoire.Memoire) -> tuple[tuple[float, memoire.Entree] | None,
     """Le coût estimé du prochain lot, fenêtre par fenêtre : le plus grand
     coût des trois lots clos les plus récents, par numéro, dont cette fenêtre
     compte, avec le lot qui le donne ; `None` sans aucun."""
-    lots = sorted((e for e in mem.entrees("L") if e.statut in memoire.BACKLOG_CLOS and not e.basculee),
+    lots = sorted((e for e in mem.entrees("L") if e.statut in memoire.BACKLOG_CLOS),
                   key=_numero, reverse=True)
     couts = [(cout_mesure(e), e) for e in lots]
     res = []
@@ -531,9 +531,8 @@ def ecrire(projet: config.Projet, chaine: int = 0, attente: str | None = None, p
                                         "({fenetres}), par `socle start` puis `socle close` avec `--usage` ; `--cost "
                                         "<cinq heures>,<semaine>` le donne, en points de chaque fenêtre",
                                         fenetres=", ".join(manquent)))
-        # Un lot privé ne se nomme pas dans la passation, publique.
         cout = tuple(e[0] for e in estime)
-        sources = [langue.mot(langue.TEXTES, "lot-prive", lg) if e[1].prive else e[1].id for e in estime]
+        sources = [e[1].id for e in estime]
     # Le plafond de la semaine que règle la politique : la passation le
     # note, et seulement lui ; sans réglage, elle reste telle qu'avant.
     semaine = plafond_de_la_semaine(projet) if programmee else None

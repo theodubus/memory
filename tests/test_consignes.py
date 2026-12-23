@@ -15,14 +15,10 @@ from pathlib import Path
 
 from socle import (archive as archivage, checks_docs as controles_docs, cli, config, context as contexte,
                    checks_memory as controles_memoire,
-                   installer as installeur, language as langue, memory as memoire, private as prive,
-                   state as etat)
+                   installer as installeur, language as langue, memory as memoire, state as etat)
 from socle.report import Rapport
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
-# Un identifiant privé ne s'écrit pas en clair dans un fichier public.
-PC = "P" + "C"
-PJ = "P" + "J"
 
 
 def git(cwd, *args):
@@ -104,7 +100,6 @@ class TestLecture(unittest.TestCase):
         self.assertEqual([e.statut for e in f.entrees], ["en-vigueur", "levee"])
         self.assertEqual(f.entrees[0].refs("source"), [("id", "J-2026-11-12-A")])
         self.assertEqual(memoire.couche_attendue("memory/directives.md"), "consignes")
-        self.assertEqual(memoire.couche_attendue("memory/private/directives.md"), "consignes")
         self.assertEqual(config.FORMAT_ACTUEL.consignes, "memory/directives.md")
         self.assertEqual(memoire.TYPES["C"], "consignes")
         self.assertIn("consignes", memoire.COUCHES)
@@ -121,7 +116,6 @@ class TestLecture(unittest.TestCase):
         texte = "Selon C-0003 et C-0004@0123abcd, voir aussi F-0001.\n```\nC-0009 en exemple\n```\n"
         self.assertEqual(memoire.mentions_nues(texte, ("C",)), [("C-0003", 1)])
         self.assertIn(("C-0004", 1), memoire.mentions(texte))
-        self.assertEqual(memoire.mentions_nues(f"{PC}-0002 seule", ("C",)), [(f"{PC}-0002", 1)])
 
     def test_une_consigne_levee_peut_s_archiver_dans_le_journal(self):
         texte = JOURNAL + "\n## J-2026-11-20-A — Rangement\n\nRangées.\n" + consigne(1, statut="levée").replace(
@@ -199,16 +193,6 @@ class TestCopie(Depot):
         erreurs = self.copies()
         self.assertEqual(len(erreurs), 1, erreurs)
         self.assertIn("paragraphe identique aussi présent", erreurs[0])
-
-    def test_la_consigne_privee_aussi(self):
-        prive = self.racine / "memory/private"
-        prive.mkdir()
-        (prive / "directives.md").write_text(ENTETE.replace("publique", "privée")
-                                             + consigne(1, ident=PC, texte=f"> {self.PAROLE}"))
-        self.journal.write_text(JOURNAL + f"\n## J-2026-11-20-A — Théo donne une consigne\n\n> {self.PAROLE}\n")
-        self.assertEqual(self.copies(), [])
-
-
 
 class TestCopieRangee(Depot):
     """T-0251 (B-0411) : `socle archive` range au journal le texte exact
@@ -415,77 +399,6 @@ class TestLecturesProuvees(Depot):
         self.assertEqual(len(self.lectures()), 1)
 
 
-FILTRE_ESSAI = """import base64, sys
-donnees = sys.stdin.buffer.read()
-if sys.argv[1] == "clean":
-    sys.stdout.buffer.write(donnees if donnees.startswith(b"ESSAI:") else b"ESSAI:" + base64.b64encode(donnees))
-else:
-    sys.stdout.buffer.write(base64.b64decode(donnees[6:]) if donnees.startswith(b"ESSAI:") else donnees)
-"""
-
-
-class TestConsignePriveeDansLaPlage(unittest.TestCase):
-    """Revue de L-0052 : la base publique ne lit pas la zone privée à une
-    révision ; une consigne privée d'avant la plage passait pour née dans
-    elle, et sa mention nue n'était plus refusée, en mode compagnon comme
-    en mode chiffré. Elle se juge contre la base privée."""
-
-    def preparer(self, mode: str) -> tuple[Path, Path, str]:
-        dossier = Path(tempfile.mkdtemp(prefix="socle-consigne-privee-"))
-        self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
-        racine = dossier / "public"
-        (racine / ".socle").mkdir(parents=True)
-        (racine / "memory").mkdir()
-        (racine / ".socle/policy.toml").write_text(f'[private]\nmode = "{mode}"\n')
-        git(racine, "init", "-q", "-b", "main")
-        prive_dir = racine / "memory/private"
-        prive_dir.mkdir()
-        (prive_dir / "directives.md").write_text(
-            "<!-- socle: couche=consignes zone=privee -->\n# Consignes privées\n"
-            + consigne(1, "Une consigne privée ancienne", source=f"{PJ}-2026-11-12-A", ident=PC))
-        (prive_dir / "journal.md").write_text("<!-- socle: couche=journal zone=privee -->\n# Journal privé\n\n"
-                                              f"## {PJ}-2026-11-12-A — Théo, en privé\n\nIl écrit : « y ».\n")
-        if mode == "compagnon":
-            (racine / ".gitignore").write_text("memory/private/\n")
-            git(prive_dir, "init", "-q", "-b", "main")
-            git(prive_dir, "add", "-A")
-            git(prive_dir, "commit", "-qm", "privé")
-            prive.ecrire_verrou(racine, git(prive_dir, "rev-parse", "HEAD").strip())
-        else:
-            (dossier / "filtre.py").write_text(FILTRE_ESSAI)
-            git(racine, "config", "filter.essai.clean", f"python3 {dossier / 'filtre.py'} clean")
-            git(racine, "config", "filter.essai.smudge", f"python3 {dossier / 'filtre.py'} smudge")
-            (racine / ".gitattributes").write_text("memory/private/** filter=essai\n")
-        git(racine, "add", "-A")
-        git(racine, "commit", "-qm", "base")
-        return racine, prive_dir, git(racine, "rev-parse", "HEAD").strip()
-
-    def refus(self, racine: Path, base: str) -> list[str]:
-        ctx = contexte.Contexte(config.Projet.charger(racine), etage="agent", base=base, tete=None)
-        r = Rapport()
-        controles_memoire.lectures(ctx, r)
-        return [c.message for c in r.erreurs("memoire.lectures")]
-
-    def test_une_consigne_privee_d_avant_la_plage_reste_exigee_avec_son_empreinte(self):
-        for mode in ("compagnon", "chiffre"):
-            with self.subTest(mode=mode):
-                racine, prive_dir, base = self.preparer(mode)
-                journal = prive_dir / "journal.md"
-                journal.write_text(journal.read_text() + f"\n## {PJ}-2026-11-27-A — Suite\n\nSelon {PC}-0001, rien.\n")
-                refus = self.refus(racine, base)
-                self.assertTrue(any(f"`{PC}-0001`, une consigne de l'humain, cité sans son empreinte" in m
-                                    for m in refus), refus)
-
-    def test_une_consigne_privee_nee_dans_la_plage_s_y_cite_sans_empreinte(self):
-        racine, prive_dir, base = self.preparer("compagnon")
-        directives = prive_dir / "directives.md"
-        directives.write_text(directives.read_text() + consigne(2, "Une consigne privée neuve",
-                                                                source=f"{PJ}-2026-11-27-A", ident=PC))
-        journal = prive_dir / "journal.md"
-        journal.write_text(journal.read_text() + f"\n## {PJ}-2026-11-27-A — Suite\n\nIl écrit : « z », {PC}-0002.\n")
-        self.assertEqual([m for m in self.refus(racine, base) if f"{PC}-0002" in m], [])
-
-
 class TestArchive(Depot):
     consignes = consigne(1, statut="levée · levée-par : D-0007") + consigne(2, "La roadmap au format court")
 
@@ -511,17 +424,12 @@ class TestDemarrage(Depot):
                  + consigne(3, "La roadmap demandée se donne au format court"))
 
     def test_l_etat_donne_la_ligne_de_resume_des_consignes_en_vigueur_et_pas_les_levees(self):
-        prive_ = self.racine / "memory/private"
-        prive_.mkdir()
-        (prive_ / "directives.md").write_text("<!-- socle: couche=consignes zone=privee -->\n"
-                                              + consigne(1, "Une consigne privée", ident=PC))
         projet = config.Projet.charger(self.racine)
         parties = etat.parties_injectees(projet, memoire.Memoire.charger(self.racine))
         consignes = [p for p in parties if p.groupe == "consignes"]
         self.assertEqual([p.lignes for p in consignes],
                          [["C-0001 — Opus partout depuis le 12 novembre",
-                           "C-0003 — La roadmap demandée se donne au format court"],
-                          [f"{PC}-0001 — Une consigne privée"]])
+                           "C-0003 — La roadmap demandée se donne au format court"]])
         self.assertEqual(consignes[0].entete(2, 2), ["", (
             "--- memory/directives.md : 2 consigne(s) en vigueur, par leur ligne de résumé ; avant de s'appuyer sur "
             "une, de l'appliquer à un cas que sa ligne ne tranche pas ou de la citer, son texte exact : `python3 "
@@ -529,8 +437,7 @@ class TestDemarrage(Depot):
         self.assertIn("1 consigne(s) en vigueur sur 2", consignes[0].entete(1, 2)[1])
         self.assertEqual(consignes[0].manque(1, 2), "1 consigne(s) sur 2 : lire memory/directives.md")
         sortie = etat.borner(parties, 9500)
-        self.assertEqual(sortie, ["", *consignes[0].entete(2, 2)[1:], *consignes[0].lignes,
-                                  "", *consignes[1].entete(1, 1)[1:], *consignes[1].lignes])
+        self.assertEqual(sortie, ["", *consignes[0].entete(2, 2)[1:], *consignes[0].lignes])
         self.assertNotIn("C-0002 — Une consigne levée", sortie)
 
     def test_les_consignes_viennent_juste_apres_le_chantier_actif_dans_leur_part(self):
@@ -544,7 +451,7 @@ class TestDemarrage(Depot):
         self.assertEqual(etat.PARTS, {"etat": 0.25, "actif": 0.18, "consignes": 0.25, "faits": 0.20,
                                       "decisions": 0.12})
         self.assertEqual(etat.GROUPES["consignes"], "les consignes")
-        self.assertEqual(etat.budget_actif_permis(projet), int(9500 * 0.18) - 60)
+        self.assertEqual(etat.budget_actif_permis(projet), int(9500 * 0.18) - 26)
         self.assertEqual([e.id for e in etat.consignes_en_vigueur(memoire.Memoire.charger(self.racine),
                                                                   "memory/directives.md")], ["C-0001", "C-0003"])
 
@@ -665,26 +572,6 @@ class TestCommandes(Installe):
         self.assertIn("1 consigne(s) levée(s) rangée(s) dans le journal", sortie)
         code, sortie = self.socle("show", "C-0001")
         self.assertIn(", archivée dans J-", sortie)
-
-
-class TestMemoirePrivee(Installe):
-    def regler(self, texte: str) -> config.Projet:
-        pol = self.racine / ".socle/policy.toml"
-        pol.write_text(pol.read_text() + "\n[private]\n" + texte)
-        return config.Projet.charger(self.racine)
-
-    def test_les_consignes_ne_sont_privees_que_si_la_politique_les_nomme(self):
-        self.assertNotIn("consignes", prive.couches_privees(self.regler('mode = "chiffre"\n')))
-        self.assertIn("consignes", prive.COUCHES_PRIVABLES)
-
-    def test_nommees_par_la_politique_elles_s_ecrivent_dans_la_zone_privee(self):
-        projet = self.regler('mode = "chiffre"\nlayers = ["consignes"]\n')
-        self.assertEqual(prive.couches_privees(projet), {"consignes"})
-        code, sortie = self.socle("new", "directive", "Une consigne privée")
-        self.assertEqual(code, 0, sortie)
-        self.assertIn(f"{PC}-0001\tmemory/private/directives.md", sortie)
-        self.assertTrue((self.racine / "memory/private/directives.md").read_text().startswith(
-            "<!-- socle: couche=consignes zone=privee -->\n"))
 
 
 class TestCeQueRecoitUnProjet(unittest.TestCase):

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from socle import config, context as contexte, checks_memory as controles_memoire, utils as outils
-from tests.test_bascule import git
+from tests.projet_d_essai import git
 
 
 class TestUnCommitGardeParUneEtiquetteCite(unittest.TestCase):

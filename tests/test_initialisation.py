@@ -13,7 +13,6 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 from socle import config, initialization as initialisation, installer as installeur, memory as memoire, messages
-from socle.templates import gabarit
 from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
@@ -62,35 +61,6 @@ class TestAdaptateurDetecte(Base):
         with redirect_stdout(flux), __import__("contextlib").redirect_stderr(flux):
             self.assertEqual(installeur.installer(self.racine, "auto", source=MOTEUR), 2)
         self.assertIn("langage non détecté", flux.getvalue())
-
-
-class TestMemoirePriveeALInstallation(Base):
-    def test_compagnon_sans_clone_le_dit(self):
-        self.racine = depot({"calc.py": "x = 1\n"})
-        code, sortie = installer(self.racine, prive="compagnon", relecture="lots", demandes_privees=True)
-        politique = (self.racine / config.FORMAT_ACTUEL.politique).read_text()
-        self.assertIn('[private]\nmode = "compagnon"\nreview = "lots"\nrequests = true\n', politique)
-        self.assertIn("memory/private/", (self.racine / ".gitignore").read_text())
-        self.assertIn("dépôt privé absent", sortie)
-        self.assertIn("mettre en place le dépôt privé", sortie.split("Et maintenant :")[1])
-        etapes = sortie.split("Et maintenant :")[1]
-        self.assertIn("mettre en place le dépôt privé", etapes)
-        # Son verrou manque, mais ni une correction ni l'adoption n'y peuvent rien.
-        self.assertNotIn("--adoption", etapes)
-        # La revue de B-0150 : seul l'humain peut agir, l'installation a réussi.
-        self.assertEqual(code, 0, sortie)
-        self.assertIn("sa mise en place revient à l'humain", sortie)
-
-    def test_chiffre_pose_le_filtre(self):
-        self.racine = depot({"calc.py": "x = 1\n"})
-        code, sortie = installer(self.racine, prive="chiffre", filtre="git-crypt")
-        self.assertIn("memory/private/** filter=git-crypt", (self.racine / ".gitattributes").read_text())
-        self.assertIn("filtre « git-crypt » non configuré", sortie)
-
-    def test_la_politique_du_gabarit_reecrite(self):
-        texte = installeur.politique_privee(gabarit("policy.toml"), "chiffre", None, False)
-        self.assertIn('[private]\nmode = "chiffre"\nrequests = false\n', texte)
-        self.assertNotIn("# [private]", texte)
 
 
 class TestInstallationVerte(Base):
@@ -204,20 +174,6 @@ class TestMiseAJour(Base):
         self.assertIn("+max_attempts = 3", sortie)
         self.assertIn("max_attempts = 5", p.read_text())
 
-    def test_la_memoire_privee_s_ajoute_a_un_projet_installe(self):
-        """P4 du relevé du parcours (B-0034) : l'option annonçait la mémoire
-        privée sans écrire la politique, qui la laissait non configurée."""
-        code, sortie = installer(self.racine, prive="compagnon", relecture="lots")
-        politique = (self.racine / config.FORMAT_ACTUEL.politique).read_text()
-        self.assertIn('[private]\nmode = "compagnon"\nreview = "lots"\nrequests = false\n', politique)
-        self.assertIn("mémoire privée ajoutée à la politique", sortie)
-        self.assertEqual(config.Projet.charger(self.racine).pol("private", "mode"), "compagnon")
-
-    def test_une_memoire_privee_deja_choisie_n_est_pas_reecrite(self):
-        depots_modeles.installer(self.racine, prive="chiffre")
-        depots_modeles.installer(self.racine, prive="compagnon")
-        self.assertEqual(config.Projet.charger(self.racine).pol("private", "mode"), "chiffre")
-
     def test_une_mise_a_jour_propose_d_abord_l_approbation(self):
         etapes = installeur.et_maintenant(self.racine, True, ["protege.fichiers", "docs.liens"])
         self.assertIn("socle approve --text", etapes[0])
@@ -295,7 +251,7 @@ class TestMiseAJour(Base):
     def test_le_code_de_sortie_distingue_l_attente_de_l_humain_d_un_echec(self):
         """B-0150 : sur le pilote, l'installeur rendait 1 pour une mise à
         jour réussie qui attendait l'approbation de ses fichiers protégés."""
-        attentes = installeur.attentes_de_l_humain(self.racine)
+        attentes = installeur.ATTENTES_DE_L_HUMAIN
         self.assertEqual(attentes, {"protege.fichiers"})
         self.assertEqual(installeur.code_de_sortie(1, ["protege.fichiers"], attentes), 0)
         self.assertEqual(installeur.code_de_sortie(1, ["protege.fichiers", "docs.liens"], attentes), 1)
@@ -322,7 +278,7 @@ class TestEntrees(Base):
         with redirect_stdout(io.StringIO()) as flux:
             self.assertEqual(initialisation.initialiser(self.charger()), 0)
         questions = initialisation.questions_de_depart(self.charger(), None, False)
-        self.assertEqual(len(questions), 6)
+        self.assertEqual(len(questions), 5)
         self.assertTrue(all(q.defaut and q.effet for q in questions))
         d = next((self.racine / "memory/requests").glob("D-0001-*.md")).read_text()
         self.assertIn("Défaut : aucun", d)
@@ -359,23 +315,6 @@ class TestEntrees(Base):
         self.assertIn("Document de cadrage archivé tel quel", journal)
         demande = next((self.racine / "memory/requests").glob("D-*.md")).read_text()
         self.assertIn("celui du document de cadrage", demande)
-
-    def test_avec_une_memoire_privee_le_cadrage_s_archive_en_prive(self):
-        """B-0044, L3 : le cadrage, d'où viennent les termes privés, était
-        archivé en public même avec une mémoire privée."""
-        self.racine = depot({})
-        depots_modeles.installer(self.racine, prive="chiffre")
-        dossier = Path(tempfile.mkdtemp(prefix="socle-cadrages-"))
-        self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
-        doc = dossier / "cadrage.md"
-        doc.write_text("# Cadrage\n\nLe projet Mistral.\n")
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(initialisation.initialiser(self.charger(), cadrage=doc), 0)
-        self.assertEqual((self.racine / "memory/private/archives/cadrage.md").read_text(), doc.read_text())
-        self.assertFalse((self.racine / "memory/archives/cadrage.md").exists())
-        journal = next((self.racine / "memory/private/journal").glob("*.md")).read_text()
-        self.assertIn("zone=privee", journal)
-        self.assertIn(f"## {'P'}J-", journal)
 
     def test_un_second_cadrage_n_ecrase_pas_le_premier(self):
         """B-0044, L1 : l'archive « telle quelle » était écrasée par un second
@@ -502,8 +441,7 @@ class TestCommandes(Base):
 
         self.racine = depot({"calc.py": "x = 1\n"})
         ns = argparse.Namespace(target=str(self.racine), adapter="auto", owner="@essai", adoption=False,
-                                mode=config.MODE_PROJET, private=None, review=None, private_requests=False,
-                                filter="git-crypt")
+                                mode=config.MODE_PROJET)
         with redirect_stdout(io.StringIO()):
             self.assertEqual(cli.cmd_install(ns), 0)
             self.assertEqual(cli.cmd_init(argparse.Namespace(root=str(self.racine), cadrage=None, depot=True)), 0)

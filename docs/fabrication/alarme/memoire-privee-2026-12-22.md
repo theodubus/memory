@@ -74,7 +74,7 @@ Lu dans le code, pas rejoué. Le dépôt d'Alarme n'a pas été lu (C-0011@2c259
   publics dès qu'elle reçoit une révision, et `validations_ajoutees` en tire ses
   validations déjà connues. Le trou est réel : une validation privée déjà
   fusionnée vaut de nouveau.
-- **3, exact** : `basculer` (`engine/socle/move.py`) refuse demandes et
+- **3, exact** : `basculer` (engine/socle/move.py) refuse demandes et
   consignes, et donne un identifiant neuf.
 - **4, exact pour l'appel** : seule la CI lance `private recover`.
 - **11, exact pour le défaut** : `couches_privees` (`engine/socle/private.py`)

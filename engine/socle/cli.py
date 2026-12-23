@@ -206,7 +206,7 @@ def cmd_next_id(args) -> int:
     projet = _projet(args)
     mem = memoire.Memoire.charger(projet.racine)
     type_ = TYPES_CLI[args.type]
-    print(mem.prochain_id(type_, prive=args.private, date=date.today().isoformat()))
+    print(mem.prochain_id(type_, date=date.today().isoformat()))
     return 0
 
 
@@ -217,7 +217,7 @@ TYPES_CLI = {"fact": "F", "need": "B", "task": "T", "batch": "L", "milestone": "
 
 
 def cmd_new(args) -> int:
-    from socle import memory as memoire, private as zone_privee
+    from socle import memory as memoire
 
     projet = _projet(args)
     racine = projet.racine
@@ -275,7 +275,7 @@ def cmd_new(args) -> int:
         return 2
     cible_jalon = mem.entree(jalon) if jalon is not None else None
     if jalon is not None and (cible_jalon is None or not memoire.est_jalon(cible_jalon) or cible_jalon.archivee
-                              or cible_jalon.basculee or not cible_jalon.meta
+                              or not cible_jalon.meta
                               or memoire.couche_attendue(cible_jalon.fichier) != "backlog"
                               or cible_jalon.statut in memoire.BACKLOG_CLOS):
         print(trad("`--milestone {jalon}` : aucun jalon ouvert de ce nom ; un besoin rejoint un jalon ouvert",
@@ -287,32 +287,13 @@ def cmd_new(args) -> int:
             print(trad("`--reserve` : une raison, non vide et sans « · », qui dit pourquoi le besoin attend hors "
                        "des jalons"), file=sys.stderr)
             return 2
-    # Avec une mémoire privée, le contenu nouveau est privé par défaut
-    # (cadrage, règles de classement, point 3), couche par couche selon la
-    # politique (`[private] layers`). Une demande ne devient privée que
-    # si l'humain l'a choisi : il doit pouvoir la lire là où il lit. Une
-    # consigne de l'humain sur une entrée précise se dit par `--private` ou
-    # `--public`.
-    for nom in zone_privee.couches_inconnues(projet):
-        print(trad("`[private] layers` : « {nom} » n'est pas une couche ({liste})",
-                   nom=nom, liste=', '.join(zone_privee.COUCHES_PRIVABLES)), file=sys.stderr)
-    prive, refus = zone_privee.zone_d_ecriture(projet, type_, getattr(args, "private", False),
-                                               getattr(args, "public", False), mem.illisibles)
-    if refus:
-        print(refus, file=sys.stderr)
-        return 2
-    if cible_jalon is not None and prive and not cible_jalon.prive:
-        print(trad("`--milestone {jalon}` : un jalon public ne nomme pas un besoin privé ; `--public` si le besoin "
-                   "peut l'être", jalon=jalon), file=sys.stderr)
-        return 2
     from socle import identifiers as identifiants
 
     # Ceux que les branches distantes ont déjà pris aussi.
-    ident = mem.prochain_id(type_, prive=prive, date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, type_))
+    ident = mem.prochain_id(type_, date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, type_))
     titre = args.title
-    zone = "privee" if prive else "publique"
+    zone = "publique"
     ch = projet.chemins
-    lieu = (lambda c: racine / ch.dans_prive(c)) if prive else (lambda c: racine / c)
     # La langue de la mémoire du projet : les mots-clés et les
     # gabarits s'écrivent dans la sienne.
     lg = langue.du_projet(projet)
@@ -321,12 +302,12 @@ def cmd_new(args) -> int:
     # écrite : une sortie coupée (`| head -1`) ne l'empêche plus.
     index, ensuite, rangement = "", "", ""
     if type_ == "F":
-        chemin = lieu(ch.canonique)
+        chemin = racine / ch.canonique
         _ajouter(chemin, f"\n## {ident} — {titre}\n\n{squelette}\n", langue.entete_fichier("canonique", zone, lg))
     elif type_ == "C":
         # Une consigne de l'humain : sa ligne de résumé en titre, sa source et
         # son texte exact, mot pour mot, à remplir.
-        chemin = lieu(ch.consignes)
+        chemin = racine / ch.consignes
         _ajouter(chemin, f"\n## {ident} — {titre}\n\n{squelette.format(date=jour)}\n",
                  langue.entete_fichier("consignes", zone, lg))
     elif type_ in memoire.BACKLOG:
@@ -336,20 +317,20 @@ def cmd_new(args) -> int:
         citable = memoire_citable(mem)
         index = _texte_index(mem, "backlog", citable)
         lu = memoire.empreinte_index(citable, "backlog")
-        chemin = _poser_backlog(lieu(ch.backlog), zone, lg, ident, titre, squelette, lu, besoin)
+        chemin = _poser_backlog(racine / ch.backlog, zone, lg, ident, titre, squelette, lu, besoin)
         if type_ == "B":
-            rangement = _ranger_besoin(mem, lg, ident, chemin, cible_jalon, raison, prive)
+            rangement = _ranger_besoin(mem, lg, ident, chemin, cible_jalon, raison)
         if tache is not None:
             # Le besoin et sa tâche quand la correction est évidente : tous
             # deux citent le même index.
             apres = memoire.Memoire.charger(racine)
-            ident_t = apres.prochain_id("T", prive=prive, pris_ailleurs=identifiants.pris_ailleurs(racine, "T"))
-            chemin_t = _poser_backlog(lieu(ch.backlog), zone, lg, ident_t, tache, langue.SQUELETTES[lg]["T"],
+            ident_t = apres.prochain_id("T", pris_ailleurs=identifiants.pris_ailleurs(racine, "T"))
+            chemin_t = _poser_backlog(racine / ch.backlog, zone, lg, ident_t, tache, langue.SQUELETTES[lg]["T"],
                                       lu, ident)
             ensuite = f"{ident_t}\t{chemin_t.relative_to(racine)}"
     elif type_ == "J":
         bloc = f"\n## {ident} — {titre}\n\n{squelette}\n"
-        dossier = lieu(ch.journal)
+        dossier = racine / ch.journal
         # Le squelette grandira : de la marge, pour que l'entrée remplie tienne.
         chemin = memoire.fichier_journal(dossier, jour[:7], projet.budget_octets(f"{ch.journal}/{jour[:7]}.md"),
                                          len(bloc.encode("utf-8")) + MARGE_JOURNAL)
@@ -363,7 +344,7 @@ def cmd_new(args) -> int:
         # une décision prise sans fait nouveau.
         citable = memoire_citable(mem)
         index = _texte_index(mem, "decisions", citable)
-        chemin = lieu(ch.decisions) / f"{ident}-{memoire.nom_de_fichier(titre)}.md"
+        chemin = racine / ch.decisions / f"{ident}-{memoire.nom_de_fichier(titre)}.md"
         chemin.parent.mkdir(parents=True, exist_ok=True)
         bloc = squelette.format(date=jour, lu=memoire.empreinte_index(citable, "decisions"))
         chemin.write_text(f"{langue.entete_fichier('decisions', zone, lg)}\n# {ident} — {titre}\n\n{bloc}\n",
@@ -371,7 +352,7 @@ def cmd_new(args) -> int:
     else:
         from socle.templates import gabarit
 
-        chemin = lieu(ch.demandes) / f"{ident}-{memoire.nom_de_fichier(titre)}.md"
+        chemin = racine / ch.demandes / f"{ident}-{memoire.nom_de_fichier(titre)}.md"
         chemin.parent.mkdir(parents=True, exist_ok=True)
         # Des questions de cadrage (D-0067) : ouvertes, sur le modèle des
         # questions de départ, quand l'intention de l'humain manque.
@@ -408,10 +389,10 @@ def _poser_backlog(dossier: Path, zone: str, lg: str, ident: str, titre: str, sq
     return chemin
 
 
-def _ranger_besoin(mem, lg: str, ident: str, chemin: Path, jalon, raison: str | None, prive: bool) -> str:
+def _ranger_besoin(mem, lg: str, ident: str, chemin: Path, jalon, raison: str | None) -> str:
     """Range le besoin neuf `ident` (ADR-0118) : à la fin de l'`après` du
     jalon ouvert `jalon`, ou en réserve, sa raison et son tri (le plus haut
-    lot de sa zone) sur sa ligne de métadonnées. Rend la ligne à imprimer :
+    lot) sur sa ligne de métadonnées. Rend la ligne à imprimer :
     ce qui est fait ; sans l'un ni l'autre, quand un jalon est ouvert,
     comment le ranger ; sinon, rien."""
     from socle import memory as memoire, migration
@@ -427,7 +408,7 @@ def _ranger_besoin(mem, lg: str, ident: str, chemin: Path, jalon, raison: str | 
         source.write_text(texte, encoding="utf-8")
         return trad("`{id}` rangé dans le jalon `{jalon}`, à la fin de son `après`", id=ident, jalon=jalon.id)
     if raison is not None:
-        tri = memoire.tri_a_ecrire(mem, prive)
+        tri = memoire.tri_a_ecrire(mem)
         champs = [f"{langue.mot(langue.CHAMPS, 'reserve', lg)} : {raison}"]
         if tri:
             champs.append(f"{langue.mot(langue.CHAMPS, 'trie', lg)} : {tri}")
@@ -437,7 +418,7 @@ def _ranger_besoin(mem, lg: str, ident: str, chemin: Path, jalon, raison: str | 
     if not memoire.jalons_ouverts(g):
         return ""
     return trad("`{id}` n'a pas de place, que le commit exige : {ranger} ; à la création, `--milestone JA-NNNN` ou "
-                "`--reserve \"<raison>\"` le font", id=ident, ranger=memoire.comment_ranger(g, prive))
+                "`--reserve \"<raison>\"` le font", id=ident, ranger=memoire.comment_ranger(g))
 
 
 def _ajouter(chemin: Path, bloc: str, entete: str | None = None):
@@ -468,12 +449,6 @@ def cmd_show(args) -> int:
             e = mem.resoudre(ident)
             print(trad("{ancien} est l'ancien numéro de {ident}", ancien=ident, ident=e.id))
             ident = e.id
-        if e is None and mem.en_prive(ident) is not None:
-            # Un identifiant que citent les mots de l'humain, dans une mémoire
-            # convertie en privé (ADR-0173).
-            e = mem.en_prive(ident)
-            print(trad("{ancien} est dans la mémoire privée : {ident}", ancien=ident, ident=e.id))
-            ident = e.id
         if e is None:
             print(trad("{ident} : aucune entrée de ce nom dans la mémoire", ident=ident), file=sys.stderr)
             code = 1
@@ -500,145 +475,14 @@ def cmd_show(args) -> int:
 
 
 def cmd_prive(args) -> int:
-    """La mémoire privée : état, termes, bascule d'une entrée, dépôt compagnon et son verrou."""
+    """`socle private term <terme>` : un terme de plus dans la liste des
+    termes privés, que rien de ce qui peut devenir public ne contient."""
     from socle import private as prive
 
     projet = _projet(args)
-    racine = projet.racine
-    if args.action == "status":
-        print(prive.ligne_etat(projet))
-        return 0
-    if args.action == "term":
-        if prive.mode(projet) is None or not args.terme:
-            print(trad("`socle private term <terme>` : une mémoire privée, et un terme"), file=sys.stderr)
-            return 1
-        try:
-            ajoute = prive.ajouter_terme(projet, " ".join(args.terme))
-        except RuntimeError as e:
-            print(f"refus : {e}", file=sys.stderr)
-            return 2
-        print(trad("terme ajouté à la liste privée") if ajoute else trad("terme déjà dans la liste privée"))
-        return 0
-    if args.action == "install":
-        if hooks.sous_un_agent("`socle private install`"):
-            return 2
-        if not args.repo:
-            print("`socle private install --repo <adresse du dépôt privé>`", file=sys.stderr)
-            return 1
-        from socle import private_setup as prive_installation
-
-        code, lignes = prive_installation.installer_compagnon(projet, args.repo)
-        print("\n".join(lignes), file=sys.stderr if code else sys.stdout)
-        return code
-    if args.action == "setup":
-        if not args.repo:
-            print("`socle private setup --repo <adresse du dépôt privé>`", file=sys.stderr)
-            return 1
-        from socle import private_setup as prive_installation
-
-        code, lignes = prive_installation.installer_sans_la_cle(projet, args.repo)
-        print("\n".join(lignes), file=sys.stderr if code else sys.stdout)
-        return code
-    if args.action == "move":
-        if len(args.terme) != 1:
-            print(trad("`socle private move <ID>` : l'identifiant d'une entrée publique"), file=sys.stderr)
-            return 1
-        try:
-            from socle import move as bascule
-
-            lignes = bascule.basculer(projet, args.terme[0], date.today().isoformat())
-        except ValueError as e:
-            print(f"refus : {e}", file=sys.stderr)
-            return 1
-        print("\n".join(lignes))
-        return 0
-    if args.action == "convert":
-        from socle import conversion
-
-        try:
-            lignes = conversion.convertir_le_projet(projet, date.today().isoformat())
-        except ValueError as e:
-            print(trad("refus, rien n'est écrit : {raison}", raison=e), file=sys.stderr)
-            return 1
-        print("\n".join(lignes))
-        return 0
-    if prive.mode(projet) != "compagnon":
-        print(trad("le verrou n'existe qu'en mode compagnon (`[private] mode` de la politique)"), file=sys.stderr)
-        return 1
-    if args.action == "recover":
-        return prive.recuperer(projet)
-    sha = prive.commit_compagnon(racine)
-    if sha is None:
-        print(trad("dépôt privé absent de `{dossier}/` : le cloner d'abord",
-                   dossier=prive.dossier(projet.racine)), file=sys.stderr)
-        return 1
-    if args.action == "lock":
-        modifies = prive.compagnon_modifie(racine)
-        if modifies:
-            print(trad("{n} changement(s) privé(s) sans commit : les commiter dans le dépôt privé d'abord",
-                       n=len(modifies)),
-                  file=sys.stderr)
-            return 1
-        refus = prive.refus_du_verrou(racine)
-        if refus:
-            print(refus, file=sys.stderr)
-            return 1
-        prive.ecrire_verrou(racine, sha)
-        print(trad("verrou : {sha} — à commiter avec le reste (`{fichier_verrou}`)",
-                   sha=sha[:10], fichier_verrou=prive.fichier_verrou(projet.racine)))
-        depot, branche = prive.depot_compagnon(racine), outils.branche_courante(racine)
-        if branche and outils.git(depot, "remote", check=False).strip() and not prive.sur_un_distant(depot, sha):
-            print(trad("à pousser avant le dépôt public : `{commande}`",
-                       commande=prive.commande_de_push(racine, sha, branche)))
-        return 0
-    verrou = prive.lire_verrou(racine)
-    if verrou is None:
-        print(trad("pas de verrou à extraire"), file=sys.stderr)
-        return 1
-    depot = prive.depot_compagnon(racine)
-    # Poussé depuis un autre clone, celui-ci ne l'a peut-être pas encore.
-    injoignable = prive.verrou_injoignable(racine)
-    if injoignable:
-        print(injoignable, file=sys.stderr)
-        return 1
-    if not outils.objet_existe(depot, verrou):
-        # Perdu : le dernier verrou que ce dépôt a, sauf si la mémoire privée
-        # présente est déjà lui, ou le continue.
-        connu = prive.dernier_verrou_connu(racine, depot)
-        if connu is not None and not outils.git_reussit(depot, "merge-base", "--is-ancestor", connu, "HEAD"):
-            outils.git(depot, "checkout", "-q", "--detach", connu)
-        print(trad("le commit {sha} que désigne {verrou} n'est ni dans ce clone du dépôt privé ni sur son dépôt "
-                   "distant", sha=verrou[:10], verrou=prive.fichier_verrou(racine)), file=sys.stderr)
-        if connu is None:
-            return 1
-        print(trad("mémoire privée au dernier verrou que son dépôt a, {connu}, ou à sa suite. S'il ne se retrouve pas : "
-                   "`python3 .socle/socle private lock`, à commiter, et dire à l'humain ce qui manque",
-                   connu=connu[:10]))
-        return 0
-    outils.git(depot, "checkout", "-q", "--detach", verrou)
-    print(trad("mémoire privée remise au verrou : {verrou}", verrou=verrou[:10]))
-    return 0
-
-
-def cmd_relu(args) -> int:
-    """L'humain a relu ce qui part vers le dépôt public : il le dit
-    lui-même, ou l'agent relaie son accord donné dans la conversation, avec
-    son texte exact."""
-    from socle import private as prive
-
-    projet = _projet(args)
-    if not args.relayed and hooks.sous_un_agent(trad("dire relu sans --relayed")):
-        return 2
-    citation = Path(args.quote_file).read_text(encoding="utf-8") if args.quote_file else (args.quote or "")
-    par = _signataire(projet, args)
-    if args.relayed and (not par or len(citation.strip()) < 2):
-        print(trad("refus : une relecture relayée nomme l'humain (--by) et cite son texte exact (--quote-file)"),
-              file=sys.stderr)
-        return 2
-    sha = outils.git(projet.racine, "rev-parse", args.rev).strip()
-    prive.noter_relecture(projet.racine, sha, par,
-                          "conversation" if args.relayed else "terminal", citation)
-    print(trad("relu : {sha} peut partir vers le dépôt public", sha=sha[:10]))
+    ajoute = prive.ajouter_terme(projet.racine, " ".join(args.terme))
+    print(trad("terme ajouté à `{chemin}`", chemin=projet.chemins.termes) if ajoute else
+          trad("terme déjà dans `{chemin}`", chemin=projet.chemins.termes))
     return 0
 
 
@@ -707,13 +551,12 @@ def memoire_citable(mem):
     la base du travail ou un commit de sa plage, que `memoire.lectures`
     accepte quoi que l'arbre change avant le commit suivant ; sans base de
     travail (sans commit, ou sans branche par défaut), l'arbre, la seule
-    version que le hook de l'agent juge alors. Ses entrées privées comptent,
-    au commit que son verrou désigne (ADR-0169)."""
-    from socle import private as prive
+    version que le hook de l'agent juge alors."""
+    from socle import memory as memoire
 
     if mem.rev is not None or outils.base_de_travail(mem.racine) is None:
         return mem
-    return prive.memoire_entiere(config.Projet.charger(mem.racine), "HEAD")[0]
+    return memoire.Memoire.charger(mem.racine, "HEAD")
 
 
 def _texte_index(mem, index: str, citable=None) -> str:
@@ -784,10 +627,8 @@ def cmd_decision(args) -> int:
     mot pour mot (`--relayed`), ou l'humain le fait lui-même. `--about` nomme
     ce qu'elle approuve. Avec `--unprompted`, une décision que l'humain a
     donnée de lui-même : son texte exact, sans question ni réponse à
-    choisir (B-0185). Elle s'écrit dans la zone privée quand la politique rend
-    privées les demandes ; `--protected` y nomme les fichiers protégés changés
-    qu'elle approuve, et refuse si l'humain n'en a pas lu, ou dit, le chemin."""
-    from socle import private as zone_privee, requests as demandes
+    choisir (B-0185)."""
+    from socle import requests as demandes
 
     projet = _projet(args)
     citation = args.quote or ""
@@ -808,25 +649,6 @@ def cmd_decision(args) -> int:
             return 2
         sujet = chemin
     canal = "conversation" if args.relayed else "terminal"
-    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D", getattr(args, "private", False),
-                                                  getattr(args, "public", False))
-    if refus:
-        print(refus, file=sys.stderr)
-        return 2
-    question = Path(args.question_file).read_text(encoding="utf-8") if args.question_file else ""
-    # Ce que la décision approuve sans que l'agent recopie une empreinte
-    # (B-0434) ; un dépôt sans commit n'a encore rien à approuver.
-    empreintes = []
-    if getattr(args, "protected", False):
-        lu = citation if getattr(args, "unprompted", False) else question or args.question
-        tus = [f for f in fichiers_a_approuver(projet)
-               if not re.search(rf"(?<![\w./-]){re.escape(f)}(?![\w/-]|\.\w)", lu)]
-        if tus:
-            print(trad("refus : `--protected` approuverait aussi {liste}, dont l'humain n'a pas lu, ni dit, le chemin. Si "
-                       "sa réponse les couvre, lui reposer la question en les nommant ; sinon, leur propre demande "
-                       "d'abord", liste=", ".join(f"`{f}`" for f in tus)), file=sys.stderr)
-            return 2
-        empreintes = lignes_d_empreinte(projet)
     if getattr(args, "unprompted", False):
         if args.answer or args.question_file:
             print(trad("refus : une décision donnée sans question n'a ni réponse à choisir ni question posée ; "
@@ -834,8 +656,7 @@ def cmd_decision(args) -> int:
             return 2
         try:
             chemin, reponse = demandes.ecrire_decision_donnee(projet, args.question, citation, par,
-                                                              date.today().isoformat(), canal, sujet, en_prive,
-                                                              empreintes)
+                                                              date.today().isoformat(), canal, sujet)
         except ValueError as e:
             print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
             return 2
@@ -846,10 +667,10 @@ def cmd_decision(args) -> int:
         print(trad("refus : la réponse de l'humain manque ; une décision qu'il a donnée sans question se consigne "
                    "avec --unprompted"), file=sys.stderr)
         return 2
+    question = Path(args.question_file).read_text(encoding="utf-8") if args.question_file else ""
     try:
         chemin, reponse = demandes.ecrire_seance(projet, args.question, question, args.answer,
-                                                 par, date.today().isoformat(), canal, citation, sujet, en_prive,
-                                                 empreintes)
+                                                 par, date.today().isoformat(), canal, citation, sujet)
     except ValueError as e:
         print(trad("refus : {erreur}", erreur=e), file=sys.stderr)
         return 2
@@ -972,17 +793,13 @@ REFUS_SANS_NOM = a_traduire("refus : une réponse relayée nomme l'humain qui l'
 def cmd_approve(args) -> int:
     """Réservé à l'humain : valide d'un coup un changement qu'il fait lui-même
     (fichier protégé, clé de garde-fou), en écrivant la demande et sa réponse."""
-    from socle import requests as demandes, fingerprint as empreinte, memory as memoire, private as zone_privee
+    from socle import requests as demandes, fingerprint as empreinte, memory as memoire
     from socle.templates import gabarit
 
     if hooks.sous_un_agent("`socle approve`"):
         return 2
     projet = _projet(args)
     racine = projet.racine
-    en_prive, refus = zone_privee.zone_d_ecriture(projet, "D")
-    if refus:
-        print(refus, file=sys.stderr)
-        return 2
     if not args.files and not getattr(args, "keys", None):
         # Sans liste : les fichiers protégés que l'humain vient de changer,
         # montrés avant d'être approuvés.
@@ -1001,7 +818,7 @@ def cmd_approve(args) -> int:
                 print(trad("rien n'est approuvé"))
                 return 1
     mem = memoire.Memoire.charger(racine)
-    ident = mem.prochain_id("D", prive=en_prive)
+    ident = mem.prochain_id("D")
     jour = date.today().isoformat()
     # La raison peut citer des entrées : elles se citent avec leur empreinte,
     # comme dans toute demande nouvelle. Une entrée qui n'existe
@@ -1042,10 +859,8 @@ def cmd_approve(args) -> int:
         return 2
     texte = gabarit("approval.md", lg).format(id=ident, date=jour, raison=raison, elements="\n".join(cites),
                                                  moteur=projet.dossier_moteur)
-    if en_prive:
-        texte = demandes.rendre_privee(texte, lg)
-    chemin = racine / demandes.dossier(projet, en_prive) / f"{ident}-approbation-humaine.md"
-    outils.ecrire(chemin, texte)
+    chemin = racine / projet.chemins.demandes / f"{ident}-approbation-humaine.md"
+    chemin.write_text(texte, encoding="utf-8")
     d = demandes.charger(racine, None, str(chemin.relative_to(racine)), texte)
     demandes.ecrire_reponse(racine, d, langue.mot(langue.REPONSES, "valider", lg), args.text, _auteur(projet), jour)
     print(trad("{ident} écrite et validée : {chemin}", ident=ident, chemin=chemin.relative_to(racine)))
@@ -1062,14 +877,9 @@ def cmd_install(args) -> int:
         adoption=args.adoption,
         mode=args.mode,
         source=Path(__file__).resolve().parent.parent,
-        prive=args.private,
-        relecture=args.review,
-        demandes_privees=args.private_requests,
-        filtre=args.filter,
         langue_memoire=getattr(args, "language", None),
         plafonds=Path(args.mutation_caps).resolve() if getattr(args, "mutation_caps", None) else None,
         humain=getattr(args, "human", None) or "",
-        couches=getattr(args, "private_layers", None),
     )
 
 
@@ -1152,13 +962,13 @@ def cmd_close(args) -> int:
 
     projet = _projet(args)
     code = archivage.cloturer(projet, args.id, args.ref, getattr(args, "usage", None))
-    if code == 0 and args.id.lstrip("P").startswith("B-"):
+    if code == 0 and args.id.startswith("B-"):
         # Le dernier besoin d'un jalon clos, sa clôture exige la réserve
         # retriée : le dire maintenant, avant le refus (revue de L-0056).
         ligne = etat.jalons_a_clore(memoire.Memoire.charger(projet.racine))
         if ligne:
             print(ligne)
-    if code == 0 and args.id.lstrip("P").startswith("L-"):
+    if code == 0 and args.id.startswith("L-"):
         # Un lot clos : la fin de tour suivante exige la feuille de route (B-0392).
         hooks.marquer_lot_clos(projet.racine, args.id)
         print(trad("Le récap de la clôture colle telle quelle la sortie de "
@@ -1173,7 +983,7 @@ def cmd_handoff(args) -> int:
     celle qui part, après son push ; avec `--ref` et `--head`, il juge la
     garde seule. Le moteur ne programme rien : la plateforme de l'agent le
     fait, ou l'humain demande la reprise."""
-    from socle import handoff as passation, private as prive
+    from socle import handoff as passation
 
     projet = _projet(args)
     if args.action == "write":
@@ -1227,11 +1037,6 @@ def cmd_handoff(args) -> int:
                    "message"))
         return 0
     code = _verdict_de_passation(trouvee.verdict)
-    if not code and prive.mode(projet) == "compagnon":
-        # Le démarrage a cloné au verrou de la branche par défaut ; la
-        # branche reprise a le sien (B-0513, ADR-0171).
-        print(trad("mémoire privée : sitôt placée, avant tout commit, `python3 .socle/socle private extract` la met au "
-                   "verrou de la passation, puis `python3 .socle/socle state` donne l'état qu'elle change"))
     if code:
         return code
     depart = passation.depart_a_programmer(p)
@@ -1382,17 +1187,12 @@ def cmd_checks(args) -> int:
 # davantage, le reste sert aux hooks, à la CI et au moteur lui-même.
 GROUPES = {
     a_traduire("pour l'humain"): ["help", "install", "init", "state", "roadmap", "consumption", "answer", "decision",
-                                  "approve", "reviewed", "private install"],
+                                  "approve"],
     a_traduire("pour l'agent"): ["new", "show", "url", "review", "direction", "verify", "check", "next-id", "private",
                                  "mutation-verdict", "mutation-run", "renumber", "archive", "start", "close",
                                  "handoff", "session-title", "prune-branches", "checks"],
     a_traduire("internes (hooks, CI, moteur)"): ["hook", "ci", "selftest", "fingerprint"],
 }
-
-
-# Une sous-commande que l'aide range à part de sa commande.
-SOUS_COMMANDES = {"private install": a_traduire("(humain seul) mettre en place le dépôt privé du mode "
-                                                "compagnon : --repo <adresse>")}
 
 
 def aide_groupee(aides: dict[str, str], groupes: list[str] | None = None) -> str:
@@ -1402,7 +1202,7 @@ def aide_groupee(aides: dict[str, str], groupes: list[str] | None = None) -> str
         if groupes is not None and groupe not in groupes:
             continue
         lignes.append(trad("{groupe} :", groupe=trad(groupe)))
-        lignes += [f"  {n:<17} {aides.get(n) or trad(SOUS_COMMANDES.get(n, ''))}" for n in noms]
+        lignes += [f"  {n:<17} {aides[n]}" for n in noms]
         lignes.append("")
     return "\n".join(lignes).rstrip()
 
@@ -1518,7 +1318,6 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
 
     s = sp.add_parser("next-id", help=trad("prochain identifiant libre"))
     s.add_argument("type", choices=sorted(TYPES_CLI))
-    s.add_argument("--private", action="store_true")
     s.set_defaults(f=cmd_next_id)
 
     s = sp.add_parser("new", help=trad("ajoute une entrée squelette avec son identifiant"))
@@ -1541,11 +1340,6 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                                                                     "la fin de son `après`"))
     place.add_argument("--reserve", metavar=trad("RAISON"), help=trad("avec `need` : le garde en réserve, hors des "
                                                                       "jalons, avec sa raison et son tri"))
-    zone = s.add_mutually_exclusive_group()
-    zone.add_argument("--private", action="store_true", help=trad("dans la mémoire privée (défaut quand elle "
-                                                                  "existe)"))
-    zone.add_argument("--public", action="store_true", help=trad("dans la mémoire publique, même quand une "
-                                                                 "mémoire privée existe"))
     s.set_defaults(f=cmd_new)
 
     s = sp.add_parser("show", help=trad("afficher une entrée de mémoire, avec son empreinte, ou un index"))
@@ -1554,26 +1348,11 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                                                                           "ouvert"))
     s.set_defaults(f=cmd_show)
 
-    s = sp.add_parser("private", help=trad("mémoire privée : état, verrou du dépôt compagnon, termes, bascule "
-                                           "d'une entrée (`move`) ou de toute la mémoire (`convert`) ; `setup` met "
-                                           "en place le dépôt compagnon, sauf la clé de la CI ; `install` (humain "
-                                           "seul), la clé comprise"))
-    s.add_argument("action", choices=("status", "setup", "install", "lock", "extract", "recover", "term", "move",
-                                      "convert"))
-    s.add_argument("terme", nargs="*", help=trad("avec `term` : le terme à ajouter à la liste privée ; avec "
-                                                 "`move` : l'identifiant de l'entrée publique à basculer dans "
-                                                 "la mémoire privée"))
-    s.add_argument("--repo", help=trad("avec `setup` ou `install` : l'adresse du dépôt privé, cloné et mis en place"))
+    s = sp.add_parser("private", help=trad("`private term <terme>` : ajoute un terme à la liste des termes privés, que "
+                                           "rien de ce qui peut devenir public ne contient"))
+    s.add_argument("action", choices=("term",))
+    s.add_argument("terme", nargs="+", help=trad("le terme, ou `re:` et une expression régulière"))
     s.set_defaults(f=cmd_prive)
-
-    s = sp.add_parser("reviewed", help=trad("tu as relu ce qui part vers le dépôt public ; l'agent y relaie "
-                                            "ton accord (--relayed)"))
-    s.add_argument("--rev", default="HEAD")
-    s.add_argument("--by")
-    s.add_argument("--relayed", action="store_true", help=trad("accord donné par l'humain dans la conversation"))
-    s.add_argument("--quote")
-    s.add_argument("--quote-file")
-    s.set_defaults(f=cmd_relu)
 
     s = sp.add_parser("url", help=trad("le permalien d'un fichier ou d'une entrée, à donner à l'humain"))
     s.add_argument("cibles", nargs="+", metavar="chemin|ID")
@@ -1626,14 +1405,6 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                    help=trad("une décision que l'humain a donnée de lui-même, sans question : son texte exact "
                              "(--quote ou --quote-file), sans réponse à choisir"))
     s.add_argument("--about", help=trad("ce que la décision approuve (le chemin du document)"))
-    s.add_argument("--protected", action="store_true",
-                   help=trad("y nomme chaque fichier protégé changé qu'elle approuve, son chemin et son empreinte "
-                             "nouvelle ; la question, ou le texte de l'humain, nomme chacun"))
-    zone = s.add_mutually_exclusive_group()
-    zone.add_argument("--private", action="store_true", help=trad("dans la mémoire privée (défaut quand la politique "
-                                                                  "y met les demandes)"))
-    zone.add_argument("--public", action="store_true", help=trad("dans la mémoire publique, comme le demande "
-                                                                 "`private convert`"))
     s.add_argument("--by")
     s.add_argument("--relayed", action="store_true", help=trad("réponse donnée par l'humain dans la "
                                                                "conversation"))
@@ -1662,14 +1433,6 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
                                         "nom git, hors session cloud)"))
     s.add_argument("--adoption", action="store_true", help=trad("projet existant : plafonds au niveau actuel"))
     s.add_argument("--mode", choices=(config.MODE_PROJET, config.MODE_AMONT), default=config.MODE_PROJET)
-    s.add_argument("--private", choices=("compagnon", "chiffre"), help=trad("mémoire privée, et son mode"))
-    s.add_argument("--review", choices=("aucune", "chaque-push", "lots"), help=trad("relecture humaine avant publication"))
-    s.add_argument("--private-requests", action="store_true", help=trad("demandes et réponses dans la mémoire "
-                                                                        "privée"))
-    s.add_argument("--private-layers", metavar="all|COUCHE,…",
-                   help=trad("avec `--private` : les couches dont le contenu nouveau est privé, toutes (`all`) ou "
-                             "nommées"))
-    s.add_argument("--filter", default="git-crypt", help=trad("mode chiffré : le nom du filtre git de l'outil"))
     s.add_argument("--language", choices=("fr", "en"),
                    help=trad("langue de la mémoire d'un projet neuf : mots-clés, gabarits et messages du moteur "
                              "(défaut : fr)"))

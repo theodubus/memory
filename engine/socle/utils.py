@@ -454,22 +454,6 @@ def base_de_travail(racine: Path) -> str | None:
     return r.stdout.strip()
 
 
-def ajout(racine: Path, rev: str, chemin: str) -> tuple[str, str] | None:
-    """Le dernier commit qui a ajouté `chemin` dans l'historique de `rev`,
-    ses renommages suivis, et le nom que le fichier avait alors. `rev` peut ne
-    plus l'avoir. `None` s'il n'y a jamais été."""
-    sortie = git(racine, "log", "--follow", "--diff-filter=A", "--format=%H", "--name-only", "-z", "-1", rev, "--",
-                 chemin, check=False)
-    sha, _, nom = sortie.partition("\0")
-    return (sha, nom.strip("\n\0")) if sha else None
-
-
-def premier_parent(racine: Path, sha: str) -> str | None:
-    """Le premier parent d'un commit ; `None` pour un commit racine, ou de
-    bord dans un clone partiel."""
-    return git(racine, "rev-parse", "--verify", "-q", f"{sha}^1", check=False).strip() or None
-
-
 def parent_de_l_ajout(racine: Path, rev: str, chemin: str) -> str | None:
     """Le premier parent du dernier commit qui a ajouté `chemin` dans
     l'historique de `rev`, ses renommages suivis : le dépôt tel qu'il était
@@ -477,8 +461,11 @@ def parent_de_l_ajout(racine: Path, rev: str, chemin: str) -> str | None:
     le changement, comme un commit de fusion. `None` si cet historique
     manque : un clone partiel, dont le commit de bord paraît tout ajouter
     sans parent lisible, ou un commit racine."""
-    trouve = ajout(racine, rev, chemin)
-    return premier_parent(racine, trouve[0]) if trouve else None
+    sortie = git(racine, "log", "--follow", "--diff-filter=A", "--format=%H", rev, "--", chemin, check=False)
+    shas = sortie.split()
+    if not shas:
+        return None
+    return git(racine, "rev-parse", "--verify", "-q", f"{shas[0]}^1", check=False).strip() or None
 
 
 def commits(racine: Path, base: str | None, tete: str = "HEAD") -> list[dict]:

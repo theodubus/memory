@@ -88,7 +88,7 @@ class TestVocabulaire(unittest.TestCase):
         self.assertEqual(langue.reponse("approve"), "valider")
         self.assertEqual(langue.section("Where to look"), "ou-regarder")
         self.assertEqual(langue.entete("layer", "canonical"), ("couche", "canonique"))
-        self.assertEqual(langue.entete("zone", "private"), ("zone", "privee"))
+        self.assertEqual(langue.entete("zone", "public"), ("zone", "publique"))
         self.assertEqual(langue.reference("file"), "fichier")
         self.assertEqual(langue.valeur("human"), "humain")
 
@@ -107,13 +107,12 @@ class TestVocabulaire(unittest.TestCase):
     def test_ce_que_le_moteur_ecrit_dans_chaque_langue(self):
         self.assertEqual(langue.entete_fichier("canonique", "publique", "en"),
                          "<!-- socle: layer=canonical zone=public -->")
-        self.assertEqual(langue.entete_fichier("demandes", "privee", "fr"),
-                         "<!-- socle: couche=demandes zone=privee -->")
+        self.assertEqual(langue.entete_fichier("demandes", "publique", "fr"),
+                         "<!-- socle: couche=demandes zone=publique -->")
         self.assertEqual(langue.mot(langue.REPONSES, "valider", "en"), "approve")
         self.assertEqual(langue.mot(langue.REPONSES, "valider", "de"), "valider")
         self.assertEqual(langue.ref_fichier("calc.py", "en"), "file:calc.py")
-        self.assertEqual(langue.textes("titre-basculee"),
-                         {"Entrée basculée dans la mémoire privée", "Entry moved to the private memory"})
+        self.assertEqual(langue.textes("titre-passation"), {"Passation", "Handoff"})
         self.assertEqual(langue.trailer("Waive-doc"), "dispense-doc")
         self.assertEqual(memoire.parser_meta(["> status : open · origin : J-2026-10-11-A · for : human"]),
                          {"statut": "open", "origine": "J-2026-10-11-A", "pour": "human"})
@@ -205,8 +204,8 @@ class TestCIAnglaise(unittest.TestCase):
         # Le nom du travail, celui des étapes et les commentaires.
         ci = self.lire(".github/workflows/socle.yml")
         self.assertIn("    name: Socle — verify, checks, self-test\n", ci)
-        self.assertIn("- name: Private memory", ci)
-        self.assertNotIn("Mémoire privée", ci)
+        self.assertIn("- name: Project roadmap", ci)
+        self.assertNotIn("Suite du projet", ci)
         self.assertNotIn("Posé par l'installeur", ci)
 
     def test_une_mise_a_jour_garde_le_nom_du_travail_en_place(self):
@@ -218,7 +217,7 @@ class TestCIAnglaise(unittest.TestCase):
         sortie = self.installer("python")
         ci = self.lire(".github/workflows/socle.yml")
         self.assertIn("    name: Socle — verify, contrôles, auto-test\n", ci)
-        self.assertIn("- name: Private memory", ci)
+        self.assertIn("- name: Project roadmap", ci)
         self.assertIn("CI job name kept: “Socle — verify, contrôles, auto-test”", sortie)
 
     def test_les_etapes_d_un_adaptateur_et_le_balayage_en_anglais(self):
@@ -375,23 +374,6 @@ class TestProjetAnglais(ProjetAnglais):
         git(self.racine, "commit", "-qm", "Comment\n\nWaive-doc: a comment only, nothing to document", "--no-verify")
         ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="ci", base=self.base, tete="HEAD")
         self.assertEqual(controles_docs.dispenses(ctx), ["a comment only, nothing to document"])
-
-    def test_une_bascule_en_anglais(self):
-        pol = self.racine / ".socle/policy.toml"
-        pol.write_text(pol.read_text() + '\n[private]\nmode = "chiffre"\n')
-        (self.racine / "memory/backlog/B-0001-call-the-client.md").write_text(
-            "<!-- socle: layer=backlog zone=public -->\n# B-0001 — Call the client\n\n> status : open · origin : "
-            f"commit:{self.base[:7]}\n\nBefore November.\n")
-        git(self.racine, "add", "-A")
-        git(self.racine, "commit", "-qm", "sujet", "--no-verify")
-        self.base = git(self.racine, "rev-parse", "HEAD").strip()
-        self.socle("private", "move", "B-0001")
-        self.assertIn("# B-0001 — Entry moved to the private memory\n\n> made-private : ",
-                      self.lire("memory/backlog/B-0001-basculee.md"))
-        copie = "memory/private/backlog/PB-0001-call-the-client.md"
-        self.assertIn("from : B-0001", self.lire(copie))
-        self.assertIn("layer=backlog zone=private", self.lire(copie))
-        self.assertEqual(self.erreurs(), [])
 
 if __name__ == "__main__":
     unittest.main()

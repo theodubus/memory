@@ -5,7 +5,7 @@
 
 La spécification de B-0515, point 3. `format_memoire` et `retard`
 (`engine/socle/checks_memory.py`), `_poser_memoire` (`engine/socle/installer.py`),
-`convertir_le_projet` (`engine/socle/conversion.py`).
+`convertir_le_projet` (engine/socle/conversion.py).
 
 ## Fait quand
 

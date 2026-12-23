@@ -45,7 +45,7 @@ class TestCouverture(unittest.TestCase):
 
 
 class TestAtelierPartage(unittest.TestCase):
-    """L6 : les cas tournent sur plusieurs fils ; une origine privée se
+    """L6 : les cas tournent sur plusieurs fils ; une origine partagée se
     prépare une fois, et chaque clone a son propre dossier."""
 
     def test_l_atelier_coupe_la_maintenance_automatique_de_git(self):
@@ -96,14 +96,15 @@ class TestAtelierPartage(unittest.TestCase):
         clones = [x for x in appels if x[0] == "clone"]
         self.assertEqual(len(clones), 1)
         self.assertIn("--no-local", clones[0])
-        # Le clone_prive du mode compagnon clone aussi le dépôt privé, où
-        # d'autres cas poussent : par le protocole de même.
+        # Le projet qui a une liste de termes privés se clone d'une origine
+        # à lui, préparée d'avance : par le protocole de même.
         appels.clear()
-        a.origine_privee = lambda mode: a.dossier / f"origine-{mode}"
-        a.clone_prive("compagnon")
+        (a.dossier / "origine-termes").mkdir()
+        a.clone_prive()
         clones = [x for x in appels if "clone" in x]
-        self.assertEqual(len(clones), 2)
-        self.assertTrue(all("--no-local" in x for x in clones), clones)
+        self.assertEqual(len(clones), 1)
+        self.assertIn("--no-local", clones[0])
+        self.assertIn(str(a.dossier / "origine-termes"), clones[0])
 
     def test_un_clone_qui_echoue_n_echoue_que_son_cas(self):
         """B-0341 : le clone était hors du `try` de `jouer`, et son échec
@@ -123,7 +124,7 @@ class TestAtelierPartage(unittest.TestCase):
         self.assertIsInstance(panne, RuntimeError)
         self.assertEqual(autotest.jouer(Atelier(False), temoin), ("sortie de cas-01", None))
 
-    def test_une_origine_privee_se_prepare_une_fois_sur_plusieurs_fils(self):
+    def test_l_origine_aux_termes_prives_se_prepare_une_fois_sur_plusieurs_fils(self):
         from concurrent.futures import ThreadPoolExecutor
         from pathlib import Path
 
@@ -133,11 +134,10 @@ class TestAtelierPartage(unittest.TestCase):
         self.addCleanup(a.nettoyer)
         a.preparer()
         with ThreadPoolExecutor(max_workers=4) as fils:
-            origines = list(fils.map(lambda _: a.origine_privee("chiffre"), range(4)))
-            clones = list(fils.map(lambda _: a.clone(), range(4)))
-        self.assertEqual(len(set(origines)), 1)
+            clones = list(fils.map(lambda _: a.clone_prive(), range(4)))
         self.assertEqual(len(set(clones)), 4)
-        self.assertTrue((origines[0] / "memory/private/canonical.md").is_file())
+        for c in clones:
+            self.assertIn("Mistral", (c / autotest.TERMES).read_text())
 
     def test_une_origine_en_mode_amont_porte_ses_phrases_et_le_test_qui_les_lit(self):
         """T-0275 : l'origine des cas du juge des phrases en mode amont,
