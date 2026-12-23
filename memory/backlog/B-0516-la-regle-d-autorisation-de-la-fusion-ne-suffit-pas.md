@@ -22,6 +22,14 @@ deja fait, depuis quand tu fusionne pas toi meme ?? ». La gêne est la sienne
 (C-0036@1dd1e2aa) : il attend que l'agent fusionne seul. Ce qui a changé entre les deux
 essais est sa demande ; que ce soit la cause n'est pas établi.
 
+**Établi le 23 décembre** (J-2026-12-23-X), dans la documentation de Claude Code : une session
+cloud ne lit pas les règles `allow` du dépôt, faute de dossier de confiance ; celle
+d'ADR-0166@011a5b4e n'y a jamais joué. Le juge du mode automatique laisse passer une action
+que nomme un message de l'humain, ou qu'autorise `autoMode.allow` dans les réglages de
+l'utilisateur, jamais dans ceux du projet. Reste à choisir par Théo : cette autorisation,
+écrite par le script de son environnement cloud, à essayer ; ou l'état, qui dirait dès le
+début que la fusion peut lui revenir.
+
 ## Satisfait quand
 
 - [ ] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début

@@ -21,6 +21,12 @@ Fait par L-0114 : le push public attend le commit privé (ADR-0170), et le déma
 clone le dépôt privé, ou dit la commande (ADR-0171). Reste à voir sur Alarme ce qu'une
 session cloud laisse cloner, et T-0370.
 
+**Le 23 décembre, la revue de cap 26 trouve que cette voie ne tient pas** (J-2026-12-23-X) :
+le guide, le skill et `private setup` disent d'attacher le dépôt privé à chaque session
+cloud, et une session à plusieurs dépôts ne charge plus aucun hook, le clone au démarrage
+compris. La voie se choisit avant tout code : D-0361. Quelle que soit la réponse, ce conseil
+se corrige avant la version suivante, dans les trois.
+
 ## Satisfait quand
 
 - [ ] Une session neuve retrouve la mémoire privée sans geste de l'humain, ou dit la commande qui la récupère
