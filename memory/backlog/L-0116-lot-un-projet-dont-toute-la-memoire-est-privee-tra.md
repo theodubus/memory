@@ -12,3 +12,9 @@ Les quatre tâches de B-0515, sur la même pull request que L-0115 : une seule v
 ### Passe 1 — 2026-12-23
 
 Commits : f2a9c307..d9fd073b
+- Bloquant : la mise en place que dit le skill se bloque à sa deuxième étape, aucun commit n'étant possible avant `private setup`
+- Bloquant : tout privé, `socle decision` et `socle init` écrivent en public les mots de l'humain, sans refus
+- Bloquant : `--private-layers` ignoré sans un mot quand la politique a déjà sa section `[private]`
+- Bloquant : `private setup` relancé fait reculer le verrou, ce que `private lock` refuse
+- Bloquant : deux commandes données à l'humain pour la clé échouent hors d'un dépôt
+- Ouvre : rien
