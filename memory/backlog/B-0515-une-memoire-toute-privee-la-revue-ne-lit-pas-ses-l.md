@@ -28,9 +28,7 @@ d'accès**, qui reste à l'humain (D-0360). La commande `socle private install` 
 encore refusée, et `test_le_hook_la_refuse_a_l_agent` l'affirme : changer ce test demande
 une validation qui le nomme, une commande à part pour l'agent non.
 
-Théo demande pourquoi il faut un ordinateur : la clé se crée par `ssh-keygen`. À chercher,
-pas vérifié : un jeton de GitHub en lecture seule sur le seul dépôt privé, créé sur le site
-et collé dans les secrets du dépôt public, ce qu'un téléphone permet.
+Pour Alarme, Théo crée la clé sur son ordinateur. Le jeton, qui l'en passerait, est B-0517.
 
 ## Satisfait quand
 
