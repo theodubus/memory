@@ -9,8 +9,10 @@ archivée par celle qu'elle avait programmée. L'étape de la garde écarte une 
 courant, n'y répond jamais.
 
 Le signe était faux, ou périmé. La branche de la session était propre et entièrement poussée ; il n'y restait que des
-brouillons sur trois branches locales, supprimées dans son dernier geste, après la passation. Supposé : la plateforme le
-pose tant qu'un commit local n'est pas sur l'origine, et ne le relit pas ensuite.
+brouillons sur trois branches locales, supprimées dans son dernier geste, après la passation. La session du
+J-2026-12-23-AT le porte aussi, tout poussé : la plateforme garde la liste des commits que la session a eus
+(`checkout_commits` de `get_session`), dont un commit local défait puis refait avant le push. Un commit refait ou un
+brouillon supprimé suffit donc à le laisser vrai pour toujours.
 
 Or la passation que la garde accepte est la preuve cherchée : `socle-handoff` la fait commiter en dernier, tout le
 travail rangé et poussé avant elle.
