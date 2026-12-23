@@ -13,7 +13,7 @@ correction, de quelques lignes, et à livrer.
 
 1. Relire soi-même la correction de la passe 2, sans troisième passe ; cocher les cases de T-0381 à T-0384, les clore,
    puis L-0120.
-2. B-0522, avant la 0.3.3 : la session qui a passé la main s'archive sans que Théo le demande. Un petit lot, sa revue
+2. B-0523, la garde qui refuse une passation saine, dans le même lot que B-0522. B-0522, avant la 0.3.3 : la session qui a passé la main s'archive sans que Théo le demande. Un petit lot, sa revue
    par l'agent, dans la même pull request.
 3. La 0.3.3, dans la même pull request (D-0373) : le numéro, les deux README, les notes sous « À venir ». Puis Théo
    écrit « mets à jour le socle » dans chaque projet ; l'essai de la copie sur Alarme suit (T-0386).
