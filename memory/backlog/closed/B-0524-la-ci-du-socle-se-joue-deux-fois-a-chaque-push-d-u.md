@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0524 — La CI du socle se joue deux fois à chaque push d'une branche qui a sa pull request : un projet privé y paie ses minutes en double
 
-> statut : ouvert · origine : J-2026-12-24-D · lu : backlog@ffac9497
+> statut : fait · origine : J-2026-12-24-D · lu : backlog@ffac9497 · ref : J-2026-12-24-S
 
 Vu chez Alarme le 22 décembre (`docs/fabrication/alarme/mise-a-jour-2026-12-22.md`), puis chez turtle_survival le 24
 (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-24.md`, gêne 3) : le workflow posé se lance pour le push et pour la pull request, sur le même commit. B-0508 portait ce titre et
@@ -29,4 +29,4 @@ et chaque commit de la branche par défaut. Ce qui passe : un commit poussé sur
 ## Satisfait quand
 
 - [x] Un push sur une branche qui a sa pull request ouverte ne lance la CI du socle qu'une fois
-- [ ] Une pull request et la branche par défaut restent jugées à chaque push
+- [x] Une pull request et la branche par défaut restent jugées à chaque push

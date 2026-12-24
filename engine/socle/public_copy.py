@@ -223,7 +223,8 @@ def _texte(contenu: bytes) -> str:
 
 def workflow(projet: config.Projet, rev: str) -> str:
     """Le workflow de la copie : les étapes de CI des adaptateurs de cette
-    révision, puis les siennes, dans la langue de la mémoire."""
+    révision, sur la machine qu'ils nomment, puis les siennes, dans la langue
+    de la mémoire."""
     from socle import installer as installeur, language as langue, messages
     from socle.templates import gabarit
 
@@ -231,7 +232,7 @@ def workflow(projet: config.Projet, rev: str) -> str:
     adaptateurs = (ch.adaptateur, *config.fichiers_adaptateurs(projet.racine, ch.adaptateurs, rev))
     textes = [t for c in adaptateurs if (t := outils.lire_a(projet.racine, rev, c)) is not None]
     with messages.dans(lg):
-        return gabarit("socle-copy.yml", lg).replace("@@ETAPES_ADAPTATEUR@@\n", installeur.etapes_traduites(textes))
+        return installeur.workflow_adapte(gabarit("socle-copy.yml", lg), textes)
 
 
 def _git(racine: Path, *args: str, entree: bytes | None = None, env: dict[str, str] | None = None,
