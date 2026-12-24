@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-n — Sous Kotlin, `test` et `testClasses` définies à la racine de Gradle font taire l'avertissement des tests sautés
+
+Avec un module multiplateforme ou Android, l'installeur redisait à chaque mise à jour que les commandes JVM de l'adaptateur en
+sautaient les tests, même quand le build de la racine définit ces tâches pour tous les modules. Il lit maintenant les tâches de la
+racine, et son message donne cette issue à côté de l'autre, changer la copie de l'adaptateur.
+
+À faire : rien.
+
 ## 2026-12-24-m — L'installeur dit la fenêtre de compactage qu'il pose dans les réglages de Claude Code
 
 Il ajoutait à ce fichier protégé, que l'humain approuve, la fenêtre entière de chaque modèle, sans une ligne pour le dire ; elle ne

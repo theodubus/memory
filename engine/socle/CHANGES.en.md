@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-n — Under Kotlin, `test` and `testClasses` defined in the Gradle root silence the warning about skipped tests
+
+With a multiplatform or Android module, the installer said again at each update that the adapter's JVM commands skipped its tests,
+even when the root build defines these tasks for every module. It now reads the tasks of the root, and its message gives this way
+out next to the other one, changing the copy of the adapter.
+
+To do: nothing.
+
 ## 2026-12-24-m — The installer says the compaction window it sets in Claude Code's settings
 
 It added to this protected file, which the human approves, the whole window of each model, without a line to say so; it only

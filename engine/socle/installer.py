@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from socle import VERSION, config, fingerprint as empreinte, language as langue, messages, mutation, utils as outils
-from socle import public_copy as copie_publique, verification
+from socle import public_copy as copie_publique, tests_reader as tests_lecture, verification
 from socle.messages import a_traduire, trad
 from socle.report import en_echec_dans
 from socle.templates import DOSSIER as MODELES, gabarit
@@ -305,6 +305,28 @@ GREFFON_ANDROID = re.compile(r'com\.android\.(?:application|library|test|dynamic
                              r'|kotlin\.multiplatform\.library)\b')
 FICHIERS_GRADLE = re.compile(r'(?:^|/)(?:build\.gradle(?:\.kts)?|libs\.versions\.toml)$')
 TACHES_DES_TESTS_MULTIPLATEFORMES = {"allTests", "jvmTest"}
+# Une tâche que le build de la racine définit lui-même, en Kotlin ou en Groovy
+# (B-0537) : `tasks.register("test") { … }`, `tasks.create`, `register` dans un
+# bloc `tasks { … }`, `val test by tasks.registering`, `task test { … }`.
+BUILDS_DE_LA_RACINE = ("build.gradle.kts", "build.gradle")
+TACHE_DEFINIE = re.compile(r"""\b(?:register|tasks\.create)\s*(?:<[^<>]*>\s*)?\(?\s*["'](\w+)["']"""
+                           r"""|\bval\s+(\w+)\s+by\s+(?:tasks\.)?(?:registering|creating)\b"""
+                           r"""|(?m:^\s*task\s*(?:<[^<>]*>\s*)?\(?\s*["']?(\w+))""")
+
+
+def _taches_de_la_racine(cible: Path) -> set[str]:
+    """Les tâches que le build de la racine définit, hors de ses
+    commentaires : un projet y réunit les tests de tous ses modules sous
+    `test`, que les commandes JVM de l'adaptateur lancent alors."""
+    res = set()
+    for nom in BUILDS_DE_LA_RACINE:
+        try:
+            texte = (cible / nom).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        nu = tests_lecture.sans_commentaires(texte, {"block_comment": r"/\*[\s\S]*?\*/", "line_comment": r"//.*$"})
+        res |= {g for m in TACHE_DEFINIE.finditer(nu) for g in m.groups() if g}
+    return res
 
 
 def modules_hors_jvm(cible: Path, ch: config.Chemins) -> list[str]:
@@ -315,8 +337,10 @@ def modules_hors_jvm(cible: Path, ch: config.Chemins) -> list[str]:
     multiplateforme, une compilation par `testClasses` sous Android. Il dit
     les fichiers qui déclarent ces modules, et renvoie aux commandes que la
     spécification des adaptateurs donne (D-0191). Il avertit sans
-    bloquer ; une copie adaptée selon elle ne déclenche rien."""
+    bloquer ; une copie adaptée selon elle ne déclenche rien, ni une commande
+    dont la racine définit elle-même la tâche (B-0537)."""
     copies, multiplateforme, android = [], False, False
+    racine = _taches_de_la_racine(cible)
     for c in [ch.adaptateur, *config.fichiers_adaptateurs(cible, ch.adaptateurs)]:
         try:
             d = config.lire_toml((cible / c).read_text(encoding="utf-8"))
@@ -327,7 +351,8 @@ def modules_hors_jvm(cible: Path, ch: config.Chemins) -> list[str]:
         capacites = d.get("capabilities", {})
         tests = str(capacites.get("tests", {}).get("command", "")).split()
         build = str(capacites.get("build", {}).get("command", "")).split()
-        m, a = not TACHES_DES_TESTS_MULTIPLATEFORMES & set(tests), "testClasses" in build
+        m = not (TACHES_DES_TESTS_MULTIPLATEFORMES | ({"test"} & racine)) & set(tests)
+        a = "testClasses" in build and "testClasses" not in racine
         if m or a:
             copies.append(c)
             multiplateforme, android = multiplateforme or m, android or a
@@ -347,9 +372,11 @@ def modules_hors_jvm(cible: Path, ch: config.Chemins) -> list[str]:
         return []
     return [trad("!! kotlin : {fichiers} déclare un module multiplateforme ou Android, que les commandes JVM de "
                  "{copies} ne servent pas : `./gradlew -q test` ne lance pas les tests d'un module multiplateforme, "
-                 "sautés sans erreur à côté d'un module JVM, et `testClasses` n'existe pas sous Android. Mettre dans "
-                 "la copie, par une demande à l'humain, les commandes que la section « Kotlin » de {specification} "
-                 "donne pour ces modules : les tests d'un module multiplateforme par `allTests`, `test` gardé tant "
+                 "sautés sans erreur à côté d'un module JVM, et `testClasses` n'existe pas sous Android. La section "
+                 "« Kotlin » de {specification} donne deux issues : définir `test` et `testClasses` dans le build de "
+                 "la racine, chacune dépendant des tâches de tous les modules, ce qui fait taire cet avertissement ; "
+                 "ou mettre dans la copie, par une demande à l'humain, les commandes de ces modules : les tests d'un "
+                 "module multiplateforme par `allTests`, `test` gardé tant "
                  "qu'un module JVM ou Android reste ; la compilation par `jvmTestClasses`, ou par celle d'une "
                  "variante sous Android ; la mutation déclarée absente hors JVM",
                  fichiers=", ".join(declarants), copies=", ".join(copies),

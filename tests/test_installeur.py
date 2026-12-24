@@ -1426,6 +1426,44 @@ class TestKotlinHorsJvm(unittest.TestCase):
         self.assertIn("gradle/libs.versions.toml", dit[0])
         self.assertNotIn("app/build.gradle.kts", dit[0])
 
+    def test_les_taches_definies_a_la_racine_le_font_taire(self):
+        """B-0537, vu chez JustCook à trois mises à jour : `test` et
+        `testClasses`, définies à la racine, dépendent de celles de chaque
+        module, et les commandes JVM de la copie les lancent toutes."""
+        racine = self.depot({"app/build.gradle.kts": 'plugins { id("com.android.application") }\n',
+                             "shared/build.gradle.kts": 'plugins { kotlin("multiplatform") }\n'})
+        self.assertIn("Définir `test` et `testClasses` dans le build de la racine".lower(),
+                      self.installer(racine).lower())
+        for nom, texte in (
+                ("build.gradle.kts", 'tasks.register("testClasses") { dependsOn(":shared:jvmTestClasses") }\n'
+                                     'tasks.register("test") {\n    dependsOn(":shared:jvmTest")\n}\n'),
+                ("build.gradle.kts", 'tasks {\n    register<Task>("test") { }\n    register("testClasses") { }\n}\n'),
+                ("build.gradle.kts", "val test by tasks.registering { }\nval testClasses by tasks.registering { }\n"),
+                ("build.gradle", "task test { dependsOn ':shared:jvmTest' }\ntasks.register('testClasses') { }\n")):
+            with self.subTest(texte):
+                (racine / nom).write_text(texte, encoding="utf-8")
+                self.assertEqual(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL), [])
+                (racine / nom).unlink()
+        self.assertEqual(len(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL)), 1)
+
+    def test_une_tache_absente_de_la_racine_ne_le_fait_pas_taire(self):
+        racine = self.depot({"app/build.gradle.kts": 'plugins { id("com.android.application") }\n',
+                             "shared/build.gradle.kts": 'plugins { kotlin("multiplatform") }\n'})
+        self.installer(racine)
+        for cas, fichier, texte in (
+                ("test seule : la compilation échoue sous Android", "build.gradle.kts", 'tasks.register("test") { }\n'),
+                ("testClasses seule : des tests sont sautés", "build.gradle.kts", 'tasks.register("testClasses") { }\n'),
+                ("en commentaire", "build.gradle.kts", '// tasks.register("test")\n/* tasks.register("testClasses") */\n'),
+                ("dans un module", "lib/build.gradle.kts",
+                 self.JVM + 'tasks.register("test") { }\ntasks.register("testClasses") { }\n'),
+                ("une tâche lue, pas définie", "build.gradle.kts",
+                 'val test by tasks.getting\ntasks.named("testClasses") { }\n')):
+            with self.subTest(cas):
+                avant = (racine / fichier).read_text(encoding="utf-8") if (racine / fichier).is_file() else None
+                (racine / fichier).write_text(texte, encoding="utf-8")
+                self.assertEqual(len(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL)), 1)
+                (racine / fichier).write_text(avant or "", encoding="utf-8")
+
     def test_des_modules_jvm_seuls_ne_disent_rien(self):
         racine = self.depot({})
         self.assertNotIn("!! kotlin", self.installer(racine))
