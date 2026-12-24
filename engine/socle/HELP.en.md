@@ -101,7 +101,9 @@ Right after the installation:
    the working branch only if the origin still has the latter; when the
    origin does not answer,
    it says its list comes from the last fetch, and that `git fetch --prune
-   origin` refreshes it.
+   origin` refreshes it. Tell the agent about a branch to keep: it names it
+   in the backlog entry that says why, and the state no longer gives it to
+   you while that entry is open.
 5. Open the agent in the project. It reads the state at start-up, then
    gives the link of the starting questions, a request that `socle init`
    put: answer it in the conversation, `approve` to apply all the defaults,

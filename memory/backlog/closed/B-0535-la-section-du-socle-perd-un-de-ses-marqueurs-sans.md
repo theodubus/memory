@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0535 — La section du socle perd un de ses marqueurs sans qu'un contrôle le dise, et la mise à jour la pose une seconde fois
 
-> statut : ouvert · origine : J-2026-12-24-AC · lu : backlog@022c8b3d
+> statut : fait · origine : J-2026-12-24-AC · lu : backlog@022c8b3d · ref : D-0381
 
 Vu chez JustCook (issue 218, JustCook-B-0092). En récrivant sa partie propre au projet, un agent a effacé la ligne
 `<!-- socle:debut … -->` d'`AGENTS.md`. Aucun contrôle ne l'a dit : une relecture l'a trouvé. Rejoué là-bas : l'installeur, qui
@@ -22,5 +22,5 @@ budget dépassé, dont le message envoie resserrer autre chose.
 
 ## Satisfait quand
 
-- [ ] Une section du socle absente, en double ou privée d'un de ses marqueurs se dit avant le commit, avec ce qui la répare
-- [ ] Une mise à jour ne laisse jamais deux sections du socle dans les instructions
+- [x] Une section du socle absente, en double ou privée d'un de ses marqueurs se dit avant le commit, avec ce qui la répare
+- [x] Une mise à jour ne laisse jamais deux sections du socle dans les instructions

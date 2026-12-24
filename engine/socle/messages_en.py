@@ -1800,6 +1800,12 @@ MESSAGES: dict[str, str] = {
         "later for the human: {n} — they cannot do it yet; do not put it in “For you” before that",
     " ; attend {liste}":
         "; waits for {liste}",
+    "branches gardées par le backlog : {liste} — à la clôture de l'entrée, chacune se juge comme les autres":
+        "branches kept by the backlog: {liste} — once the entry is closed, each one is judged like the others",
+    " ; à garder, l'agent la nomme dans l'entrée ouverte du backlog qui dit pourquoi (`branche : {branche}`), et elle "
+    "ne revient plus tant que l'entrée est ouverte":
+        "; to keep it, the agent names it in the open backlog entry that says why (`branch : {branche}`), and it does "
+        "not come back while the entry is open",
     "ce qui revient à l'humain : incalculable ({erreur})":
         "what falls to the human: cannot be computed ({erreur})",
     "écrit par l'humain lui-même depuis le dernier commit de l'agent : {n} — à lui citer, avec le lien":

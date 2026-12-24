@@ -329,6 +329,14 @@ jusqu'à ce qu'elle soit close. Tant qu'elle attend, elle ou son besoin, une
 entrée ouverte ou une demande sans réponse, elle n'y figure pas : l'état et la
 feuille de route la disent à part, avec ce qu'elle attend.
 
+Une entrée ouverte garde les branches distantes qu'elle nomme : `branche :
+proto/essai`, plusieurs séparées par des virgules, chacune par son nom exact,
+jamais un motif. Tant que l'entrée est ouverte, l'état ne donne plus ces
+branches à l'humain, à examiner ou à supprimer, et `socle prune-branches` les
+laisse, même contenues ailleurs ; il les dit à part, avec l'entrée. La raison
+de les garder, et ce qui y met fin, sont ceux de l'entrée : close, elle les
+rend au tri ordinaire (ADR-0195).
+
 Un défaut du socle lui-même, vu dans le projet, est un besoin `pour : socle`,
 que pose `socle new defect "…"` avec la version du socle où il est vu. Le
 projet ne le mène pas : il ne se découpe pas, ne se range ni dans un jalon ni

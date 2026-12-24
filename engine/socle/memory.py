@@ -736,6 +736,22 @@ def pour_l_humain(e: Entree) -> bool:
     return langue.valeur(nettoyer(e.meta.get("pour", ""))) == "humain"
 
 
+def branches_gardees(mem: "Memoire") -> dict[str, list[str]]:
+    """Les branches distantes que des entrées ouvertes du backlog gardent
+    (`branche : <nom>`, plusieurs séparées par des virgules), chacune avec les
+    entrées qui la nomment (ADR-0195). Le nom est exact, `origin/` retiré,
+    jamais un motif. L'entrée close, elle ne garde plus rien."""
+    res: dict[str, list[str]] = {}
+    for e in mem.entrees(BACKLOG):
+        if e.archivee or e.statut in BACKLOG_CLOS:
+            continue
+        for morceau in re.split(r"[,;]", e.meta.get("branche", "")):
+            nom = nettoyer(morceau).removeprefix("origin/")
+            if nom and e.id not in res.setdefault(nom, []):
+                res[nom].append(e.id)
+    return res
+
+
 def pour_le_socle(e: Entree) -> bool:
     """Un défaut du socle vu dans ce projet (`pour : socle`), noté pour être
     envoyé au dépôt où le socle se corrige : le projet ne le découpe pas, et

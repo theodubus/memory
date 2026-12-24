@@ -55,6 +55,21 @@ class TestAnalyse(unittest.TestCase):
                          ["La CI passe dans un projet C#", "La CI passe dans un projet F#",
                           "Une fermeture se retire encore"])
 
+    def test_les_branches_gardees_par_les_entrees_ouvertes_du_backlog(self):
+        """T-0408 (ADR-0195) : dans les deux langues, à toute forme d'entrée,
+        tant qu'elle est ouverte."""
+        def fichier(ident: str, meta: str, dossier: str = "memory/backlog") -> tuple[str, memoire.FichierMemoire]:
+            chemin = f"{dossier}/{ident}-essai.md"
+            return chemin, memoire.analyser(chemin, "<!-- socle: couche=backlog zone=publique -->\n"
+                                                    f"# {ident} — Essai\n\n> {meta}\n")
+        mem = memoire.Memoire(Path("."), None, dict((
+            fichier("B-0001", "statut : ouvert · branche : `proto/a`, origin/proto/b"),
+            fichier("T-0001", "status : open · branch : proto/a"),
+            fichier("L-0001", "statut : fait · branche : proto/c", "memory/backlog/closed"),
+            fichier("T-0002", "statut : ouvert · branche : "),
+        )))
+        self.assertEqual(memoire.branches_gardees(mem), {"proto/a": ["B-0001", "T-0001"], "proto/b": ["B-0001"]})
+
     def test_rien_n_est_lu_dans_un_bloc_de_code(self):
         self.assertNotIn("F-0099", [i for i, _ in memoire.mentions(CANONIQUE)])
 

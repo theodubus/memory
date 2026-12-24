@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0534 — Un test Kotlin juste est dit sans assertion quand une chaîne brute de plusieurs lignes porte une accolade
 
-> statut : ouvert · origine : J-2026-12-24-AC · lu : backlog@022c8b3d
+> statut : fait · origine : J-2026-12-24-AC · lu : backlog@022c8b3d · ref : D-0381
 
 Vu deux fois chez JustCook, et rejoué ici sur le lecteur de la 0.5.0 (issue 218, JustCook-B-0091). Le corps d'une fonction se
 lit ligne par ligne, chaque ligne sans ses chaînes ; une chaîne entre guillemets triples, dont la première accolade est sur la
@@ -20,6 +20,6 @@ de plusieurs lignes, dans un langage qui l'admet ; et une chaîne longue dont un
 
 ## Satisfait quand
 
-- [ ] Un test qui affirme après une chaîne de plusieurs lignes n'est pas dit creux, que les accolades de la chaîne s'ouvrent et se
+- [x] Un test qui affirme après une chaîne de plusieurs lignes n'est pas dit creux, que les accolades de la chaîne s'ouvrent et se
   ferment sur la même ligne ou non
-- [ ] Un test creux qui porte une telle chaîne reste refusé, même suivi d'un test qui affirme
+- [x] Un test creux qui porte une telle chaîne reste refusé, même suivi d'un test qui affirme

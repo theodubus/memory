@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0530 — Une apostrophe dans un commentaire fait disparaître le code entre deux docstrings : une fonction testée passe pour sans test
 
-> statut : ouvert · origine : J-2026-12-24-S · lu : backlog@83221dcb
+> statut : fait · origine : J-2026-12-24-S · lu : backlog@83221dcb · ref : D-0381
 
 Vu chez Alarme en 0.3.3 (`docs/fabrication/alarme/mise-a-jour-2026-12-24.md`, défaut 1), rejoué ici. `sans_commentaires`
 (`engine/socle/tests_reader.py`) retire d'abord les commentaires de bloc, docstrings comprises, en sautant les chaînes mais pas
@@ -19,5 +19,5 @@ des blocs sans déclarer ses commentaires de fin de ligne, lu comme avant.
 
 ## Satisfait quand
 
-- [ ] Une fonction qu'un test appelle est vue testée, quels que soient les commentaires et les docstrings autour de l'appel
-- [ ] Une fonction citée seulement dans un commentaire ou une docstring reste sans test
+- [x] Une fonction qu'un test appelle est vue testée, quels que soient les commentaires et les docstrings autour de l'appel
+- [x] Une fonction citée seulement dans un commentaire ou une docstring reste sans test

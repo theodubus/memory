@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0525 — Une mise à jour du socle fusionnée pendant qu'une passation attend fait refuser la reprise, comme si une autre session menait le lot
 
-> statut : ouvert · origine : J-2026-12-24-D · lu : backlog@ffac9497
+> statut : fait · origine : J-2026-12-24-D · lu : backlog@ffac9497 · ref : D-0381
 
 Vu chez turtle_survival le 21 décembre, rejoué en 0.3.3 (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-24.md`, gêne 1). Une passation attend ; une autre session met le socle
 à jour et fusionne ; la reprise est refusée, « une autre session travaille sur le projet », et l'humain doit trancher. C'est le
@@ -32,5 +32,5 @@ fusionné sans toucher à une seule de ses entrées, ce que les contrôles de fi
 
 ## Satisfait quand
 
-- [ ] Une mise à jour du socle fusionnée pendant qu'une passation attend ne bloque plus la reprise du lot
-- [ ] Un lot mené et fusionné par une autre session fait toujours refuser la reprise
+- [x] Une mise à jour du socle fusionnée pendant qu'une passation attend ne bloque plus la reprise du lot
+- [x] Un lot mené et fusionné par une autre session fait toujours refuser la reprise

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0533 — La mise à jour pose une fenêtre de compactage dans les réglages de Claude Code sans le dire
 
-> statut : ouvert · origine : J-2026-12-24-AC · lu : backlog@022c8b3d
+> statut : fait · origine : J-2026-12-24-AC · lu : backlog@022c8b3d · ref : D-0381
 
 Vu chez turtle_survival le 8 décembre (issue 217, turtle_survival-B-0043). L'installeur ajoute aux réglages de Claude Code, un
 fichier protégé, la fenêtre de compactage de chaque modèle du gabarit, et ne nomme que celles que le projet avait choisies et
@@ -11,4 +11,4 @@ revient à chaque modèle que le gabarit gagne.
 
 ## Satisfait quand
 
-- [ ] Une fenêtre que l'installeur pose se lit dans sa sortie, avec les modèles qu'elle vise ; une mise à jour qui n'en pose aucune n'en dit rien
+- [x] Une fenêtre que l'installeur pose se lit dans sa sortie, avec les modèles qu'elle vise ; une mise à jour qui n'en pose aucune n'en dit rien

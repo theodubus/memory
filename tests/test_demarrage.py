@@ -217,6 +217,17 @@ class Demarrage(unittest.TestCase):
                          "« Pour toi » avant")
         self.assertEqual(lignes[i + 1], "  action : T-0050 — Copier les données ; attend T-0001")
 
+    def test_une_branche_que_le_backlog_garde_se_dit_a_part(self):
+        """T-0408 (B-0538) : l'état la dit, avec l'entrée qui la garde, hors
+        de ce qui revient à l'humain ; une branche inconnue du dernier fetch
+        ne se dit pas."""
+        git(self.racine, "update-ref", "refs/remotes/origin/proto/essai", "HEAD")
+        (self.racine / "memory/backlog/T-0050-garder.md").write_text(
+            "<!-- socle: couche=backlog zone=publique -->\n# T-0050 — Garder l'essai\n\n> statut : ouvert · "
+            "origine : fichier:calc.py · besoin : B-0100 · branche : proto/essai, proto/inconnue\n", encoding="utf-8")
+        self.assertIn("branches gardées par le backlog : `proto/essai` (T-0050) — à la clôture de l'entrée, chacune "
+                      "se juge comme les autres", self.etat_derive(self.sortie()).splitlines())
+
     def test_les_listes_de_l_etat_derive_sont_plafonnees_et_ses_lignes_bornees(self):
         for n in range(2, 8):
             self.demande(n)

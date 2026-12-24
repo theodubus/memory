@@ -389,6 +389,120 @@ class TestBranchesASupprimer(unittest.TestCase):
         self.assertIn("que l'origine n'a plus", quoi[0])
         self.assertIn(outils.etiqueter([sha]), quoi[0])
 
+    def entree(self, meta: str, statut: str = "ouvert", ident: str = "T-0001"):
+        p = self.clone / f"memory/backlog/{ident}-essai.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"<!-- socle: couche=backlog zone=publique -->\n# {ident} — Garder l'essai\n\n"
+                     f"> statut : {statut} · origine : fichier:f{meta}\n", encoding="utf-8")
+
+    def inactive(self, nom: str) -> str:
+        """Une branche non fusionnée, vieille d'un mois au moins ; son commit."""
+        source = self.dossier / "source"
+        git(source, "switch", "-q", "-c", nom, "main")
+        fichier = nom.replace("/", "-")
+        (source / fichier).write_text("vieux")
+        git(source, "add", fichier)
+        vieux = "2026-01-01T12:00:00"
+        subprocess.run(["git", "commit", "-qm", "vieux"], cwd=source, check=True, capture_output=True,
+                       env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                            "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_NOSYSTEM": "1", "HOME": str(source),
+                            "GIT_COMMITTER_DATE": vieux, "GIT_AUTHOR_DATE": vieux})
+        sha = git(source, "rev-parse", "--short=7", "HEAD").strip()
+        git(source, "switch", "-q", "main")
+        git(self.clone, "fetch", "-q", "origin")
+        return sha
+
+    def branches_dites(self, *noms: str) -> tuple[list[str], dict[str, list[str]]]:
+        """Parmi `noms`, celles que ce qui revient à l'humain cite, et celles
+        que le backlog garde."""
+        tenues: dict[str, list[str]] = {}
+        quoi = [e.quoi for e in humain.a_faire(self.projet, None, None, tenues)]
+        return [n for n in noms if any(f"branche distante `{n}`" in q for q in quoi)], tenues
+
+    def test_une_branche_que_le_backlog_garde_ne_revient_pas_a_l_humain(self):
+        """T-0408 (B-0538, l'issue 220 de chess) : une branche que l'agent
+        garde, et dont le backlog dit pourquoi, était redonnée à l'humain à
+        chaque démarrage."""
+        self.inactive("proto/essai")
+        self.inactive("proto/essai-2")
+        noms = ("fusionnee", "proto/essai", "proto/essai-2")
+        self.entree("")
+        self.assertEqual(self.branches_dites(*noms), (list(noms), {}))
+        # Nommées par une entrée ouverte, elles ne reviennent plus, inactive
+        # comme contenue ; le nom est exact, et `origin/` se retire.
+        self.entree(" · branche : `proto/essai`, origin/fusionnee, jamais-poussee")
+        gardees = {"fusionnee": ["T-0001"], "proto/essai": ["T-0001"]}
+        self.assertEqual(self.branches_dites(*noms), (["proto/essai-2"], gardees))
+        # Le rappel de fin de tour ne la dit pas non plus.
+        self.assertNotIn("`proto/essai`", "\n".join(humain.texte(humain.a_faire(self.projet))))
+        # Un motif ne garde rien.
+        self.entree(" · branche : proto/*")
+        self.assertEqual(self.branches_dites(*noms), (list(noms), {}))
+        # Bloquée ou en cours, l'entrée est encore ouverte ; close, elle rend
+        # ses branches.
+        for statut in ("en cours", "bloqué"):
+            self.entree(" · branche : proto/essai", statut)
+            self.assertEqual(self.branches_dites("proto/essai")[0], [], statut)
+        for statut in ("fait", "abandonné"):
+            self.entree(" · branche : proto/essai", statut)
+            self.assertEqual(self.branches_dites("proto/essai"), (["proto/essai"], {}), statut)
+
+    def test_le_backlog_garde_une_branche_de_quelque_liste_qu_elle_vienne(self):
+        """La revue de L-0128 : contenue dans la branche de travail, au contenu
+        déjà dans la branche par défaut, ou gardée par la politique hors des
+        chemins tiers, elle ne revient pas non plus à l'humain."""
+        self.inactive("proto/essai")
+        for liste, valeur in (("branches_contenues_dans_le_travail", [("proto/essai", "origin/travail")]),
+                              ("branches_au_contenu_dans_le_defaut", ["proto/essai"]),
+                              ("branches_gardees_a_supprimer", ["proto/essai"])):
+            with self.subTest(liste=liste), unittest.mock.patch.object(humain, liste, return_value=valeur):
+                self.entree("")
+                self.assertEqual(self.branches_dites("proto/essai")[0], ["proto/essai"])
+                self.entree(" · branche : proto/essai")
+                self.assertEqual(self.branches_dites("proto/essai")[0], [])
+
+    def test_une_branche_gardee_par_deux_entrees_attend_les_deux(self):
+        self.inactive("proto/essai")
+        self.entree(" · branche : proto/essai")
+        self.entree(" · branche : proto/essai", ident="T-0002")
+        self.assertEqual(self.branches_dites("proto/essai"), ([], {"proto/essai": ["T-0001", "T-0002"]}))
+        self.entree(" · branche : proto/essai", "fait")
+        self.assertEqual(self.branches_dites("proto/essai"), ([], {"proto/essai": ["T-0002"]}))
+
+    def test_une_branche_inactive_dit_comment_la_garder(self):
+        """L'agent l'apprend là où la branche revient, dans les deux
+        langues, qu'elle garde ou non un commit cité."""
+        from socle import messages, utils as outils
+
+        sha = self.inactive("proto/essai")
+        self.entree("")
+
+        def dite() -> str:
+            quoi = [e.quoi for e in humain.a_faire(self.projet) if "`proto/essai`" in e.quoi]
+            self.assertEqual(len(quoi), 1, quoi)
+            return quoi[0]
+        self.assertIn("(`branche : proto/essai`), et elle ne revient plus tant que l'entrée est ouverte", dite())
+        with messages.dans("en"):
+            self.assertIn("(`branch : proto/essai`), and it does not come back while the entry is open", dite())
+        self.entree(f" · ref : commit:{sha}")
+        outils._PULL_REQUESTS_RECUPEREES.clear()
+        self.assertIn(outils.etiqueter([sha]), dite())
+        self.assertIn("(`branche : proto/essai`)", dite())
+
+    def test_une_branche_gardee_que_l_origine_n_a_plus_dit_encore_d_etiqueter_son_commit_cite(self):
+        """ADR-0195, point 6 : la garder ne sauve pas un commit que seule la
+        référence de ce clone tient encore."""
+        from socle import utils as outils
+
+        sha = self.inactive("proto/essai")
+        self.entree(f" · ref : commit:{sha} · branche : proto/essai")
+        outils._PULL_REQUESTS_RECUPEREES.clear()
+        self.assertEqual(self.branches_dites("proto/essai")[0], [])
+        git(self.dossier / "source", "branch", "-D", "proto/essai")
+        quoi = [e.quoi for e in humain.a_faire(self.projet) if "`proto/essai`" in e.quoi]
+        self.assertEqual(len(quoi), 1, quoi)
+        self.assertTrue(quoi[0].startswith(f"étiqueter {sha}, que la mémoire cite"), quoi[0])
+
     def test_une_action_humaine_vient_avec_le_lien_de_son_sujet(self):
         # ADR-0025 : le mode d'emploi d'une action humaine (commandes,
         # résultats attendus) vit dans son sujet, que l'état donne par son lien.
