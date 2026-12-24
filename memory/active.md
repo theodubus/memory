@@ -7,6 +7,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 Aucun lot. La 0.3.3 est publiée ; JustCook l'a, son compte rendu trié (J-2026-12-24-B). T-0390, le paiement refusé nommé à
 côté des minutes épuisées, est clos dans la pull request 211 ; il attend la prochaine version (D-0353).
+Théo garde la session ouverte et revient avec ses réponses et d'autres comptes rendus (J-2026-12-24-C) : ni passation, ni
+lot nouveau d'ici là.
 
 ## Prochaines étapes
 
