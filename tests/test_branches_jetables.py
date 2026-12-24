@@ -98,7 +98,7 @@ class TestSurUnProjet(unittest.TestCase):
 
     def test_la_ci_posee_ecarte_les_branches_jetables_des_envois(self):
         ci = (self.racine / ".github/workflows/socle.yml").read_text()
-        self.assertIn('  push:\n    branches-ignore: ["proto/**"]\n    tags: ["**"]\n  pull_request:\n', ci)
+        self.assertIn('  push:\n    branches: ["main"]\n    tags: ["**"]\n  pull_request:\n', ci)
 
     def test_branche_courante(self):
         self.assertEqual(outils.branche_courante(self.racine), "main")

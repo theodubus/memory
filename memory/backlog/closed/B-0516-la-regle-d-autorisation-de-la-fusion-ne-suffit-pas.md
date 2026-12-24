@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0516 — La règle d'autorisation de la fusion ne suffit pas toujours : le mode automatique de Claude Code a encore refusé une fusion que la politique permet à l'agent
 
-> statut : ouvert · origine : J-2026-12-23-A · ref : B-0502, ADR-0166@011a5b4e · lu : backlog@7546f524
+> statut : fait · origine : J-2026-12-23-A · ref : B-0502, ADR-0166@011a5b4e, J-2026-12-24-N · lu : backlog@7546f524
 
 Le blocage de B-0502, clos le 22 décembre, revenu le 23 dans une session cloud
 programmée de l'atelier : le mode automatique a refusé la fusion de la pull
@@ -74,5 +74,5 @@ réarme.
 
 ## Satisfait quand
 
-- [ ] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début
+- [x] Une session cloud programmée fusionne sa pull request sans rien demander à l'humain, ou dit dès son début
       que la fusion lui reviendra

@@ -886,6 +886,18 @@ threshold: it runs on another machine. Lowering the threshold is free;
 raising it, or writing `nan` in it, which no order compares, requires an
 approved request.
 
+**When the CI runs.** The socle's workflow judges every pull request, on each
+push to its branch, and every push to the default branch or of a tag. A
+branch without a pull request is therefore judged by the hooks alone, until
+it opens one: judging it on push too ran the CI twice on the same commit, and
+a private project paid its minutes double. GitHub starts nothing for a pull
+request in conflict with its base, as long as the conflict remains. It allows
+no expression for the default branch: the installer writes its name, which
+the origin gives it. If it changes name, run the installer again; until then,
+a direct push to it is not judged. An installer that cannot know that name
+says so, and lets the CI judge every push. The same goes with a public copy,
+whose only job starts on push.
+
 **The self-test in CI.** The socle's self-test injects known defects into a
 test project, and verifies that the checks catch them: its verdict does not
 depend on the project. The CI therefore runs it when the engine, its lock or

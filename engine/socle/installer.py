@@ -1294,6 +1294,42 @@ def ignorer_aux_envois(projet: config.Projet) -> str:
     return f"    branches-ignore: [{', '.join(json.dumps(m) for m in motifs)}]\n    tags: [\"**\"]\n"
 
 
+def envois_juges(projet: config.Projet, principale: str | None) -> str:
+    """Les lignes du workflow de CI sous `push:`. Un push n'y est jugé que sur
+    la branche par défaut, `principale`, ou pour une étiquette : une branche
+    de travail l'est par sa pull request, une fois par push et non deux
+    (B-0524). Son nom s'écrit en toutes lettres, GitHub n'admettant pas
+    d'expression à cet endroit, et chaque caractère qu'il lirait en motif est
+    échappé. Un projet à copie publique n'a pas de travail sous
+    `pull_request` : chaque push y reste jugé, comme partout où la branche
+    par défaut est inconnue, un nom faux lui retirant sa CI."""
+    if principale is None or copie_publique.declaree(projet):
+        return ignorer_aux_envois(projet)
+    motif = re.sub(r"[*?+!\[\]\\]", r"\\\g<0>", principale)
+    return f"    branches: [{json.dumps(motif, ensure_ascii=False)}]\n    tags: [\"**\"]\n"
+
+
+# La ligne qu'écrit `envois_juges`, relue dans le workflow en place.
+BRANCHE_EN_PLACE = re.compile(r'^  push:\n    branches: \[("(?:[^"\\]|\\.)*")\]$', re.M)
+
+
+def branche_des_envois(cible: Path, demander: bool = False) -> str | None:
+    """La branche par défaut à écrire dans le workflow de CI de `cible` :
+    celle que donne l'origine, quand il faut la lui `demander`, puis celle du
+    workflow en place, qu'elle a donnée, puis celle que lit git, jamais
+    devinée, puis la branche d'un dépôt encore sans commit, qui sera la
+    première poussée. `None` quand rien ne la dit."""
+    if demander and (nom := outils.branche_par_defaut_de_l_origine(cible)):
+        return nom
+    m = BRANCHE_EN_PLACE.search((outils.lire_a(cible, None, CI_DU_SOCLE) or "").replace("\r\n", "\n"))
+    if m:
+        return re.sub(r"\\(.)", r"\1", json.loads(m.group(1)))
+    nom = outils.branche_par_defaut(cible)
+    if nom and not outils.branche_par_defaut_devinee(cible):
+        return nom.removeprefix("origin/")
+    return None if outils.a_des_commits(cible) else outils.branche_courante(cible)
+
+
 def etapes_de_ci(textes: list[str]) -> str:
     """Les étapes de CI des adaptateurs, l'une après l'autre ; une étape que
     deux adaptateurs déclarent à l'identique ne se répète pas (ADR-0051,
@@ -1318,16 +1354,18 @@ def etapes_traduites(textes: list[str]) -> str:
     return setup.strip("\n") + "\n" if setup.strip() else ""
 
 
-def ci_du_socle(cible: Path, textes: list[str], lg: str = "fr") -> tuple[str, str | None]:
+def ci_du_socle(cible: Path, textes: list[str], lg: str = "fr",
+                principale: str | None = None) -> tuple[str, str | None]:
     """Le workflow de CI du socle tel que l'installeur le pose dans `cible` :
-    les étapes des adaptateurs `textes`, les branches jetables écartées des
-    envois, dans la langue de la mémoire ; et le nom du travail en place,
-    quand il le garde au lieu du sien (`None` sinon)."""
+    les étapes des adaptateurs `textes`, les envois qu'il juge, d'après la
+    branche par défaut `principale` (à défaut, celle que `cible` donne sans
+    interroger l'origine), dans la langue de la mémoire ; et le nom du
+    travail en place, quand il le garde au lieu du sien (`None` sinon)."""
     projet = config.Projet.charger(cible)
     # Un projet à copie publique n'en joue ici que la moitié (ADR-0181).
     nom = "socle-with-copy.yml" if copie_publique.declaree(projet) else "socle.yml"
     workflow = gabarit(nom, lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
-    workflow = workflow.replace("@@BRANCHES_JETABLES@@", ignorer_aux_envois(projet))
+    workflow = workflow.replace("@@ENVOIS@@", envois_juges(projet, principale or branche_des_envois(cible)))
     # Le nom du travail est celui qu'une protection de branche exige : une
     # mise à jour garde celui qui est en place, quelle que soit la langue.
     existant = cible / CI_DU_SOCLE
@@ -1384,7 +1422,15 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
     else:
         journal.append(trad("!! core.hooksPath pointe ailleurs : hooks git NON branchés"))
     textes = [texte_adaptateur, *(x for _, x in autres)]
-    workflow, garde = ci_du_socle(cible, textes, lg)
+    principale = branche_des_envois(cible, demander=True)
+    workflow, garde = ci_du_socle(cible, textes, lg, principale)
+    if principale is None:
+        journal.append(trad("!! branche par défaut inconnue, l'origine ne la donnant pas : la CI du socle se lance à "
+                            "chaque push, deux fois pour une branche qui a sa pull request ; relancer l'installeur "
+                            "une fois le dépôt poussé"))
+    elif not copie_publique.declaree(config.Projet.charger(cible)):
+        journal.append(trad("CI du socle lancée par toute pull request, et au push sur `{branche}`, la branche par "
+                            "défaut", branche=principale))
     if garde:
         journal.append(trad("nom du travail de CI gardé : « {nom} », celui qu'une protection de branche exige "
                             "peut-être", nom=garde))

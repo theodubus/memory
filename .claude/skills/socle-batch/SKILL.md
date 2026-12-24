@@ -30,7 +30,7 @@ les mêmes fichiers, garde-fous ou tests.
    en %, chacune suivie de `@<remise à zéro>` quand elle est
    connue, comme à la clôture, ou `unknown`.
 3. En session cloud, armer les réveils (skill `socle-resume`).
-4. Partir d'une branche de travail propre et poussée.
+4. Partir d'une branche propre, poussée.
 
 ## Qui implémente
 
@@ -41,9 +41,8 @@ saturerait la conversation qui orchestre (plus de 400 lignes changées,
 ou des fichiers longs à lire). Et celle qui regarde beaucoup d'images,
 chacune relue à chaque appel.
 
-Sous Claude Code : outil `Agent`, copie isolée
+Sous Claude Code : `Agent`, copie isolée
 (`isolation: "worktree"`), en arrière-plan ; deux à la fois au plus.
-Sa consigne se lit sans la conversation.
 
 ```text
 Tu implémentes une tâche dans ta copie isolée ; les instructions
@@ -78,9 +77,10 @@ s'il dit d'arrêter.
    `python3 .socle/socle verify --fast`.
 3. Pousser ; ouvrir la pull request s'il n'y en a pas, une seule ouverte.
    Attendre la CI du commit poussé (`gh run list --commit <sha>`).
-   L'attente part en arrière-plan, la main rendue. Une attente annoncée a
-   son réveil en session cloud (`send_later`) ; ailleurs, `Ensuite :` le
-   dit, et l'humain relance l'agent.
+   Une pull request en conflit avec sa base n'en a aucune. L'attente
+   part en arrière-plan, la main rendue. Une attente annoncée a son
+   réveil en session cloud (`send_later`) ; ailleurs, `Ensuite :` le dit,
+   et l'humain relance l'agent.
 4. Qui fusionne : par défaut l'humain, et le lot suivant s'ajoute à la
    même pull request ; l'agent, la sienne, si la politique le permet : CI
    verte sur le commit de tête, qu'il donne, revue faite, sans demande
