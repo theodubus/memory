@@ -1894,7 +1894,9 @@ def _instructions(cible: Path, dossier_moteur: str, lg: str = "fr", balayage: bo
             # Le renommer casserait le projet : ses propres fichiers le lisent
             #. La section du socle va dans
             # CLAUDE.md, et le renommage devient une décision humaine.
-            _section_dans(claude, bloc)
+            dit = _section_dans(claude, bloc)
+            if dit.startswith("!!"):
+                return [dit]
             res.append(trad("!! CLAUDE.md gardé : {n} fichier(s) du projet le nomment ({liste}) ; le renommer en "
                             "AGENTS.md est une décision humaine — section du socle ajoutée à CLAUDE.md",
                             n=len(dependants),
@@ -1906,23 +1908,29 @@ def _instructions(cible: Path, dossier_moteur: str, lg: str = "fr", balayage: bo
             if not outils.git_reussit(cible, "mv", "CLAUDE.md", config.INSTRUCTIONS):
                 shutil.move(str(claude), str(agents))
             res.append(trad("CLAUDE.md existant renommé en AGENTS.md (il fait foi désormais)"))
-            texte = agents.read_text(encoding="utf-8").rstrip("\n") + "\n\n"
         else:
-            texte = trad("# {nom}\n\nÀ compléter : ce que fait le projet, sa structure, ses commandes.\n\n",
-                         nom=cible.name)
-        agents.write_text(texte + bloc, encoding="utf-8")
-        res.append(trad("AGENTS.md posé"))
+            agents.write_text(trad("# {nom}\n\nÀ compléter : ce que fait le projet, sa structure, ses commandes."
+                                   "\n\n", nom=cible.name), encoding="utf-8")
+        dit = _section_dans(agents, bloc)
+        res.append(dit if dit.startswith("!!") else trad("AGENTS.md posé"))
     else:
         res.append(_section_dans(agents, bloc))
     # Un CLAUDE.md qui dit autre chose que l'import : son contenu, propre au
     # projet, passe dans AGENTS.md, qui fait foi, au lieu d'être écrasé.
+    # La section du socle qu'il portait, quand l'installeur l'avait gardé, n'en
+    # est pas ; sans ses marqueurs, rien ne la borne, et il reste tel quel.
     ancien = claude.read_text(encoding="utf-8") if claude.is_file() else ""
+    bornes, refus = _chercher_la_section(claude.name, ancien, bloc)
+    if refus:
+        return [*res, refus]
+    if bornes:
+        ancien = ancien[:bornes[0]] + ancien[bornes[1]:]
     propre = "\n".join(l for l in ancien.splitlines() if l.strip() != "@AGENTS.md").strip()
     if propre:
         texte = agents.read_text(encoding="utf-8")
         ajout = trad("## Repris de CLAUDE.md\n\n{propre}\n\n", propre=propre)
-        texte = (texte.replace(DEBUT_SOCLE, ajout + DEBUT_SOCLE, 1) if DEBUT_SOCLE in texte
-                 else texte.rstrip("\n") + "\n\n" + ajout)
+        bornes = config.section_du_socle(texte)
+        texte = texte[:bornes[0]] + ajout + texte[bornes[0]:] if bornes else texte.rstrip("\n") + "\n\n" + ajout
         agents.write_text(texte, encoding="utf-8")
         res.append(trad("le contenu de CLAUDE.md, propre au projet, est repris dans AGENTS.md, qui fait foi ; "
                         "CLAUDE.md n'importe plus qu'AGENTS.md"))
@@ -1967,25 +1975,37 @@ def _alerte_budget(cible: Path, section_avant: int) -> list[str]:
     return res
 
 
-def _section_dans(fichier: Path, bloc: str) -> str:
-    """Pose la section du socle, ou la régénère entre ses marqueurs. Privée
-    de son seul marqueur de début, elle se retrouve à son titre ; privée d'un
-    autre, ou en double, rien ne dit où finit le texte du projet : le fichier
-    reste tel quel, jamais avec une section de plus (ADR-0193)."""
-    texte = fichier.read_text(encoding="utf-8")
+def _chercher_la_section(nom: str, texte: str, bloc: str) -> tuple[tuple[int, int] | None, str | None]:
+    """Où tient la section du socle dans `texte`, le fichier d'instructions
+    `nom` : ses bornes, celles de ses marqueurs, ou de son titre à sa fin
+    quand seul le marqueur de début manque. Sinon, ce que l'installeur dit
+    quand elle y est sans bornes sûres (privée d'un autre marqueur, ou en
+    double), et `None` deux fois quand elle n'y est pas (ADR-0193)."""
     bornes = config.section_du_socle(texte)
-    if bornes is None:
-        titre = next(l for l in bloc.splitlines() if l.startswith("## "))
-        debuts, fins, titres = (list(m.finditer(texte)) for m in (
-            config.MARQUEUR_DE_DEBUT, config.MARQUEUR_DE_FIN, re.compile(rf"(?m)^{re.escape(titre)}[ \t]*$")))
-        if not debuts and len(fins) == len(titres) == 1 and titres[0].start() < fins[0].start():
-            bornes = titres[0].start(), fins[0].end()
-        elif debuts or fins or titres:
-            return trad("!! {fichier} : la section du socle n'y tient plus entre ses deux marqueurs ({n} de début, {m} "
-                        "de fin) ; l'installeur n'y touche pas, pour ne pas la poser en double. N'y garder qu'une "
-                        "section, la ligne `{debut}` juste avant « {titre} » et la ligne `{fin}` juste après son "
-                        "texte, puis relancer l'installeur", fichier=fichier.name, n=len(debuts), m=len(fins),
-                        debut=DEBUT_SOCLE, titre=titre.lstrip("# "), fin=FIN_SOCLE)
+    if bornes:
+        return bornes, None
+    titre = next(l for l in bloc.splitlines() if l.startswith("## "))
+    debuts, fins, titres = (list(m.finditer(texte)) for m in (
+        config.MARQUEUR_DE_DEBUT, config.MARQUEUR_DE_FIN, re.compile(rf"(?m)^{re.escape(titre)}[ \t]*$")))
+    if not debuts and len(fins) == len(titres) == 1 and titres[0].start() < fins[0].start():
+        return (titres[0].start(), fins[0].end()), None
+    if not (debuts or fins or titres):
+        return None, None
+    return None, trad("!! {fichier} : la section du socle n'y tient plus entre ses deux marqueurs ({n} de début, {m} "
+                      "de fin) ; l'installeur n'y touche pas, pour ne pas la poser en double. N'y garder qu'une "
+                      "section, la ligne `{debut}` juste avant « {titre} » et la ligne `{fin}` juste après son "
+                      "texte, puis relancer l'installeur", fichier=nom, n=len(debuts), m=len(fins),
+                      debut=DEBUT_SOCLE, titre=titre.lstrip("# "), fin=FIN_SOCLE)
+
+
+def _section_dans(fichier: Path, bloc: str) -> str:
+    """Pose la section du socle, ou la régénère en place. Sans bornes sûres,
+    rien ne dit où finit le texte du projet : le fichier reste tel quel,
+    jamais avec une section de plus (ADR-0193)."""
+    texte = fichier.read_text(encoding="utf-8")
+    bornes, refus = _chercher_la_section(fichier.name, texte, bloc)
+    if refus:
+        return refus
     if bornes:
         fichier.write_text(texte[:bornes[0]] + bloc.rstrip("\n") + texte[bornes[1]:], encoding="utf-8")
         return trad("section du socle de {fichier} régénérée", fichier=fichier.name)

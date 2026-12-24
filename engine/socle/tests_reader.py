@@ -38,6 +38,7 @@ class Fonction:
 # Les littéraux et le commentaire de fin de ligne, par défaut ceux de Rust :
 # une accolade dans une chaîne ne compte pas.
 LITTERAUX = r'"(?:\\.|[^"\\])*"' + r"|'(?:\\.|[^'\\])'"
+LITTERAUX_D_UNE_LIGNE = LITTERAUX.replace(r'[^"\\]', r'[^"\\\n]')
 COMMENTAIRE = r"//.*$"
 # Une chaîne de plusieurs lignes entre guillemets triples (Kotlin, Java, C#),
 # qu'aucun motif de littéral d'une ligne ne suit : l'URL d'un JSON y passerait
@@ -76,12 +77,25 @@ def _sans_chaines_longues(texte: str, cfg: dict) -> list[str]:
     de leur contenu fermerait la fonction qui les porte (B-0534). Les
     commentaires et les autres chaînes se sautent, qui peuvent en citer
     l'ouverture. Une chaîne brute n'est cherchée que sans `strings` déclaré,
-    qui dit alors les chaînes du langage."""
+    qui dit alors les chaînes du langage ; sans lui, une chaîne ordinaire
+    finit à sa ligne : un guillemet mal apparié (`"${ids.joinToString(",")}"`)
+    n'y coûte que la sienne. Une chaîne longue qui couvrirait l'en-tête d'une
+    fonction n'en est pas une, mais le code entre deux d'entre elles, une
+    fermante prise plus haut pour une ouvrante : elle reste telle quelle."""
     longues = [CHAINE_TRIPLE] if "strings" in cfg else [CHAINE_BRUTE.pattern, CHAINE_TRIPLE]
     commentaire = cfg.get("line_comment", COMMENTAIRE)
-    sautes = [cfg.get("block_comment"), cfg.get("strings", LITTERAUX), f"(?m:{commentaire})" if commentaire else None]
+    sautes = [cfg.get("block_comment"), cfg.get("strings", LITTERAUX_D_UNE_LIGNE),
+              f"(?m:{commentaire})" if commentaire else None]
     motif = re.compile(f"(?P<longue>{'|'.join(longues)})|" + "|".join(f"(?:{s})" for s in sautes if s))
-    return motif.sub(lambda m: re.sub(r"\S", " ", m.group(0)) if m["longue"] else m.group(0), texte).splitlines()
+    en_tete = re.compile(cfg["function"])
+
+    def effacer(m: re.Match) -> str:
+        chaine = m.group(0)
+        if not m["longue"] or any(map(en_tete.match, chaine.splitlines()[1:])):
+            return chaine
+        return re.sub(r"\S", " ", chaine)
+
+    return motif.sub(effacer, texte).splitlines()
 
 
 def _bloc_accolades(lignes: list[str], i: int, litteraux: str = LITTERAUX,

@@ -146,6 +146,50 @@ class TestAdoption(unittest.TestCase):
                 erreur, = erreurs_instructions(self.racine)
                 self.assertIn(compte, erreur)
 
+    def garde(self) -> str:
+        """Un projet dont l'installeur garde `CLAUDE.md`, qu'un test nomme."""
+        self.racine = depot({"CLAUDE.md": CLAUDE, "tests/test_doc.py": "open('CLAUDE.md').read()\n"})
+        installer(self.racine)
+        self.assertFalse((self.racine / "AGENTS.md").exists())
+        return (self.racine / "CLAUDE.md").read_text(encoding="utf-8")
+
+    def test_un_claude_md_garde_sans_la_fin_de_sa_section_le_dit(self):
+        """Revue de L-0127 : l'installeur affirmait avoir posé la section dans
+        un fichier qu'il laissait tel quel."""
+        casse = self.garde().replace(installeur.FIN_SOCLE, "")
+        (self.racine / "CLAUDE.md").write_text(casse, encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as flux:
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        self.assertIn("!! CLAUDE.md : la section du socle n'y tient plus entre ses deux marqueurs (1 de début, 0 de fin)",
+                      flux.getvalue())
+        self.assertNotIn("section du socle ajoutée à CLAUDE.md", flux.getvalue())
+        self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), casse)
+
+    def test_un_claude_md_garde_puis_repris_ne_double_pas_la_section(self):
+        """Revue de L-0127 : la section qu'il portait passait dans `AGENTS.md`
+        avec le texte du projet, à côté de celle qu'il reçoit ; renommé, faute
+        d'un fichier qui le nomme encore, il la gardait en double."""
+        texte = self.garde()
+        sans_debut = texte.replace(installeur.DEBUT_SOCLE + "\n", "")
+        for cas, fichiers in (("à côté", {"CLAUDE.md": texte, "AGENTS.md": "# Pour les agents\n"}),
+                              ("à côté, sans le début", {"CLAUDE.md": sans_debut, "AGENTS.md": "# Pour les agents\n"}),
+                              ("renommé", {"CLAUDE.md": texte})):
+            with self.subTest(cas):
+                shutil.rmtree(self.racine)
+                self.racine = depot(fichiers)
+                installer(self.racine)
+                agents = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+                self.assertEqual(erreurs_instructions(self.racine), [])
+                self.assertEqual(agents.count("## Socle : mémoire, documentation et tests"), 1)
+                self.assertEqual(agents.count("Les instructions du projet, écrites avant le socle."), 1)
+                self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), "@AGENTS.md\n")
+        # Sans la fin, rien ne la borne : les deux fichiers restent, et il le dit.
+        casse = texte.replace(installeur.FIN_SOCLE, "")
+        (self.racine / "CLAUDE.md").write_text(casse, encoding="utf-8")
+        _, agents = self.relancer("# Pour les agents\n")
+        self.assertIsNotNone(config.section_du_socle(agents))
+        self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), casse)
+
     def test_des_marqueurs_cites_dans_une_phrase_ne_comptent_pas(self):
         self.racine = depot({"app.py": "print('ok')\n"})
         installer(self.racine, adoption=False)

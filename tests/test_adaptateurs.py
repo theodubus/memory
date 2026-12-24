@@ -72,6 +72,20 @@ class TestChainesDePlusieursLignes(unittest.TestCase):
                          f'    {affirme}\n}}\n\n{marque}\npublic void Deux() {{\n    Lire("");\n}}\n')
                 self.assertEqual(self.fins(langage, texte), [("Un", True, 6), ("Deux", False, 11)])
 
+    def test_des_guillemets_triples_dans_une_chaine_longue_ne_prennent_pas_le_voisin(self):
+        """Revue de L-0127 : trois guillemets échappés (Java) ou enfermés entre
+        quatre (C#) retournent la lecture ; les fonctions voisines se lisent
+        comme avant."""
+        for langage, marque, chaine, affirme in (
+                ("java", "@Test", '"""\n    a \\""" b\n    """', "assertEquals(1, s.a());"),
+                ("csharp", "[Fact]", '""""\n    a """ b\n    """"', "Assert.Equal(1, s.A);")):
+            with self.subTest(langage):
+                texte = (f"{marque}\npublic void Un() {{\n    var s = Lire({chaine});\n    Dire(s);\n}}\n\n"
+                         f'{marque}\npublic void Deux() {{\n    var s = Lire("""\n    {{"a": 1}}\n    """);\n    {affirme}\n}}\n')
+                self.assertEqual(self.fins(langage, texte)[0], ("Un", False, 7))
+                if langage == "java":
+                    self.assertEqual(self.fins(langage, texte)[1:], [("Deux", True, 15)])
+
     def test_en_rust(self):
         texte = ('#[test]\nfn un() {\n    let lu = lire(r#"{"code": 1,\n    }"#);\n    assert_eq!(lu.code, 1);\n}\n\n'
                  '#[test]\nfn deux() {\n    lire("");\n}\n')
@@ -240,6 +254,20 @@ class TestKotlin(unittest.TestCase):
                     # n'est pas la sienne.
                     creux = f"{avant}    println(lu)\n}}\n"
                     self.assertEqual(self.lus(creux + suivant), {"un": (False, n), "deux": (True, n + 5)})
+
+    def test_un_guillemet_mal_apparie_ne_retourne_pas_la_lecture_du_fichier(self):
+        """Revue de L-0127 : des guillemets imbriqués dans un gabarit, en tête
+        du fichier, faisaient prendre le code entre deux chaînes brutes pour
+        une chaîne."""
+        for gabarit in ('"[${ids.joinToString(",") { "\\"$it\\"" }}]"', "\"${s.trim('\"')}\"",
+                        '"<${s.replace("\\"", "\'")}>"'):
+            for tete in ("() {", "() = runTest {"):
+                with self.subTest(gabarit, tete=tete):
+                    texte = f"private fun corps(ids: List<String>) = {gabarit}\n"
+                    for nom, dit in (("un", "assertEquals(1, lu.code)"), ("deux", "println(lu)"),
+                                     ("trois", "assertEquals(3, lu.code)")):
+                        texte += f'\n@Test\nfun {nom}{tete}\n    val lu = lire("""{{"code": 1}}""")\n    {dit}\n}}\n'
+                    self.assertEqual(self.lus(texte), {"un": (True, 7), "deux": (False, 13), "trois": (True, 19)})
 
     def test_tout_est_public_sauf_private_et_internal(self):
         prive = re.compile(self.ad["code"]["private"])

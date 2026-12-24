@@ -11,3 +11,8 @@ un dans l'empreinte des entrées. T-0405 change un contrôle, T-0406 un format q
 ### Passe 1 — 2026-12-24
 
 Commits : ea58bd7d..a898b761
+
+- Bloquant : des guillemets imbriqués dans un gabarit Kotlin retournaient la lecture du reste du fichier
+- Bloquant : l'installeur disait la section posée dans un `CLAUDE.md` gardé qu'il laissait tel quel
+- Bloquant : la section d'un `CLAUDE.md` gardé passait en double dans l'`AGENTS.md` qui le remplace
+- Ouvre : rien
