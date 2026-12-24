@@ -778,7 +778,10 @@ gagne rien.
   lancerait plus. Des tests qu'un autre workflow du projet lance restent dans le
   dépôt privé, avec leurs minutes.
 - *Ce que cela coûte* : une à deux minutes privées par push, pour les
-  contrôles. Le balayage de mutation, trop long, ne se planifie plus.
+  contrôles. Le balayage de mutation, trop long, ne se planifie plus. La copie
+  part de la CI du dépôt privé : minutes épuisées, ou paiement refusé, elle ne
+  part plus. La page de facturation dit lequel
+  (https://github.com/settings/billing).
 - *Au quotidien* : rien ne change. L'agent lit le verdict des deux moitiés par
   `python3 .socle/socle public-copy result --wait` ; la page de la pull request
   ne montre que les contrôles, pas les tests.

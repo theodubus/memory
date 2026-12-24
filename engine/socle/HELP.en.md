@@ -759,7 +759,10 @@ nothing from it.
   another workflow of the project runs stay in the private repository, with
   their minutes.
 - *What it costs*: one to two private minutes per push, for the checks. The
-  mutation sweep, too long, is no longer scheduled.
+  mutation sweep, too long, is no longer scheduled. The copy leaves from the CI
+  of the private repository: with the minutes used up, or a payment declined, it
+  no longer leaves. The billing page says which
+  (https://github.com/settings/billing).
 - *Day to day*: nothing changes. The agent reads the verdict of both halves
   with `python3 .socle/socle public-copy result --wait`; the page of the pull
   request shows only the checks, not the tests.

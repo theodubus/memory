@@ -95,9 +95,11 @@ déjà ce que fait la mise à jour du socle dans chaque projet.
 - **verte** ou **rouge**, avec la fin du journal et le lien de l'exécution ;
 - **en cours**, tant que la copie a la branche `ci/<arbre>`, ou que les contrôles
   tournent ;
-- **pas partie**, quand le dépôt privé n'a pas lancé son travail : les minutes du
-  mois sont sans doute épuisées, la commande le dit, avec la date de leur retour
-  (le premier du mois, 0 h UTC), et n'attend pas.
+- **pas partie**, quand le dépôt privé n'a pas lancé son travail, et la commande
+  n'attend pas. GitHub donne le même refus pour deux causes : les minutes du mois
+  épuisées, qui reviennent le premier du mois à 0 h UTC, ou un paiement refusé, qui
+  bloque le compte jusqu'à ce qu'il passe. Elle les dit toutes deux, avec la page
+  de facturation, que l'humain seul voit.
 
 L'état du démarrage dit les deux moitiés, et le hook avant push d'un tel projet donne
 cette commande : une moitié seule verte n'est pas une CI verte.

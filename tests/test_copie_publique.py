@@ -915,6 +915,15 @@ class TestRetour(Base):
         self.assertIn("minutes gratuites du mois", sortie)
         self.assertIn(copie._retour_des_minutes(), sortie)
 
+    def test_un_paiement_refuse_se_dit_aussi(self):
+        """GitHub donne le même refus pour un paiement et pour un plafond : le
+        premier du mois ne débloque que le second. Vu chez Alarme."""
+        self.gh({"id": 1, "status": "completed", "conclusion": "failure", "html_url": "https://lien/1"}, [{"steps": []}])
+        _, sortie = self.resultat()
+        self.assertIn("un paiement a été refusé, et rien ne repart avant qu'il passe", sortie)
+        self.assertIn("https://github.com/settings/billing", sortie)
+        self.assertIn("https://lien/1", sortie)
+
     def test_le_premier_du_mois_suivant(self):
         jour = lambda *d: datetime.datetime(*d, tzinfo=datetime.timezone.utc)
         self.assertEqual(copie._retour_des_minutes(jour(2026, 12, 23)), "2027-01-01")
