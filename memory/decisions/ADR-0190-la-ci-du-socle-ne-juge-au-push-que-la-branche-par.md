@@ -17,7 +17,7 @@ qui l'exigeait (D-0376@23d9dd81).
 2. **La branche par défaut y est écrite par son nom**, GitHub n'admettant pas d'expression sous `branches`. L'installeur le
    demande à l'origine (`git ls-remote --symref origin HEAD`) : le clone d'une session cloud n'a pas toujours `origin/HEAD`, et
    git y répond `main` dès qu'une branche de ce nom existe. Sans réponse : le nom du workflow en place, puis celui que lit git,
-   puis la branche d'un dépôt encore sans commit.
+   s'il le tient de l'origine (`origin/HEAD`) ou si le projet n'en a pas, puis la branche d'un dépôt encore sans commit.
 3. **Un nom inconnu ou seulement deviné ne s'écrit pas** : chaque push reste alors jugé, et l'installeur le dit. Un nom faux
    retirerait sa CI à la vraie branche par défaut, quand le doublon ne coûte que des minutes.
 4. **Avec une copie publique, rien ne change** (ADR-0181@b3454be7) : son seul travail part au push.

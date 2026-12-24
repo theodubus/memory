@@ -26,8 +26,8 @@ under a line that names this file. Any other form (“nothing, unless …”,
 Its workflow started for the push and for the pull request, on the same commit: a private project paid its minutes double, and
 one used up a whole month of them. On a push, it now starts only on the default branch, by its name, and for a tag; every pull
 request is still judged on each push to its branch. A branch without a pull request is no longer judged by the CI before it
-opens one, only by the hooks. The installer asks the origin for that name and says it; without its answer, every push is still
-judged. With a public copy, nothing changes. The `socle-batch` skill also says that GitHub starts nothing for a pull request in
+opens one, only by the hooks. The installer asks the origin for that name and says it; when nothing gives it for sure, every push is
+still judged. With a public copy, nothing changes. The `socle-batch` skill also says that GitHub starts nothing for a pull request in
 conflict with its base.
 
 To do: nothing; a default branch that changes name asks for running the installer again.

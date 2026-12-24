@@ -234,8 +234,9 @@ vérifiées.
   n'admet pas d'expression sous `branches` : `installer.branche_des_envois`
   y écrit le nom que donne l'origine
   (`utils.branche_par_defaut_de_l_origine`), sinon celui du workflow en
-  place, sinon celui que lit git, jamais deviné ; inconnu, comme avec une
-  copie publique, chaque push reste jugé, hors des branches jetables.
+  place, sinon celui que lit git, s'il le tient de l'origine ou si le projet
+  n'en a pas ; inconnu, comme avec une copie publique, chaque push reste
+  jugé, hors des branches jetables.
 - **Ce qui est trop long pour une fin de tour attend la CI** (D-0019) : le
   moteur pose `SOCLE_RAPIDE` pendant les étapes rapides, et un test peut
   s'y mettre de côté, avec sa raison écrite ; la CI, qui lance toutes les

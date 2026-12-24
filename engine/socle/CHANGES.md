@@ -28,8 +28,8 @@ avant elles.
 Son workflow se lançait pour le push et pour la pull request, sur le même commit : un projet privé payait ses minutes en
 double, et l'un d'eux y a épuisé celles d'un mois. Il ne se lance plus au push que sur la branche par défaut, par son nom, et pour
 une étiquette ; chaque pull request reste jugée à chaque push de sa branche. Une branche sans pull request ne l'est plus par la
-CI avant d'en ouvrir une, seulement par les hooks. L'installeur demande ce nom à l'origine et le dit ; sans sa réponse, chaque
-push reste jugé. Avec une copie publique, rien ne change. Le skill `socle-batch` dit aussi que GitHub ne lance rien pour une
+CI avant d'en ouvrir une, seulement par les hooks. L'installeur demande ce nom à l'origine et le dit ; quand rien ne le donne
+sûrement, chaque push reste jugé. Avec une copie publique, rien ne change. Le skill `socle-batch` dit aussi que GitHub ne lance rien pour une
 pull request en conflit avec sa base.
 
 À faire : rien ; la branche par défaut qui change de nom demande de relancer l'installeur.

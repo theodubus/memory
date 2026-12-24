@@ -14,5 +14,5 @@ que la CI ne se joue plus deux fois ici non plus (J-2026-12-24-M).
 2. La version d'après la 0.3.3, une fois ces retours traités et deux projets ayant mené un lot sur elle (D-0353@d5e6e896).
 3. Alarme : Théo y répond à la demande de sa mise à jour ; ses minutes de CI reviennent le 1er janvier à 1 h, heure de Paris.
    Puis T-0386, avec l'adaptateur C++.
-4. En usage : B-0507, B-0520, B-0521, B-0525, B-0526, B-0527, B-0528, B-0500.
+4. En usage : B-0507, B-0520, B-0521, B-0525, B-0527, B-0528, B-0500.
 5. JA-0006 clos : la question du socle stable (C-0035@3e1f2526).

@@ -1305,7 +1305,7 @@ def envois_juges(projet: config.Projet, principale: str | None) -> str:
     par défaut est inconnue, un nom faux lui retirant sa CI."""
     if principale is None or copie_publique.declaree(projet):
         return ignorer_aux_envois(projet)
-    motif = re.sub(r"[*?+!\[\]\\]", r"\\\g<0>", principale)
+    motif = re.sub(r"[*?+!\[\\]", r"\\\g<0>", principale)
     return f"    branches: [{json.dumps(motif, ensure_ascii=False)}]\n    tags: [\"**\"]\n"
 
 
@@ -1318,13 +1318,17 @@ def branche_des_envois(cible: Path, demander: bool = False) -> str | None:
     celle que donne l'origine, quand il faut la lui `demander`, puis celle du
     workflow en place, qu'elle a donnée, puis celle que lit git, jamais
     devinée, puis la branche d'un dépôt encore sans commit, qui sera la
-    première poussée. `None` quand rien ne la dit."""
+    première poussée. `None` quand rien ne la dit. Git répond `main` dès que
+    cette branche existe : il n'est cru que s'il tient le nom de l'origine
+    (`origin/HEAD`, l'événement d'une CI), ou si le projet n'en a pas."""
     if demander and (nom := outils.branche_par_defaut_de_l_origine(cible)):
         return nom
     m = BRANCHE_EN_PLACE.search((outils.lire_a(cible, None, CI_DU_SOCLE) or "").replace("\r\n", "\n"))
     if m:
         return re.sub(r"\\(.)", r"\1", json.loads(m.group(1)))
-    nom = outils.branche_par_defaut(cible)
+    su = (outils.rev_existe(cible, "refs/remotes/origin/HEAD") or outils.branche_de_l_evenement()
+          or not outils.git_reussit(cible, "remote", "get-url", "origin"))
+    nom = outils.branche_par_defaut(cible) if su else None
     if nom and not outils.branche_par_defaut_devinee(cible):
         return nom.removeprefix("origin/")
     return None if outils.a_des_commits(cible) else outils.branche_courante(cible)
@@ -1424,11 +1428,13 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
     textes = [texte_adaptateur, *(x for _, x in autres)]
     principale = branche_des_envois(cible, demander=True)
     workflow, garde = ci_du_socle(cible, textes, lg, principale)
-    if principale is None:
+    if copie_publique.declaree(config.Projet.charger(cible)):
+        pass  # chaque push y est jugé, quelle que soit la branche par défaut
+    elif principale is None:
         journal.append(trad("!! branche par défaut inconnue, l'origine ne la donnant pas : la CI du socle se lance à "
                             "chaque push, deux fois pour une branche qui a sa pull request ; relancer l'installeur "
                             "une fois le dépôt poussé"))
-    elif not copie_publique.declaree(config.Projet.charger(cible)):
+    else:
         journal.append(trad("CI du socle lancée par toute pull request, et au push sur `{branche}`, la branche par "
                             "défaut", branche=principale))
     if garde:

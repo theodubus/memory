@@ -138,6 +138,20 @@ class TestEnvoisJuges(unittest.TestCase):
         self.assertTrue(outils.branche_par_defaut_devinee(self.racine))
         self.assertIsNone(installeur.branche_des_envois(self.racine, demander=True))
 
+    def test_un_main_que_l_origine_ne_confirme_pas_ne_s_ecrit_pas(self):
+        # `main` existe sans être la branche par défaut, l'origine se tait et
+        # ce clone n'a pas `origin/HEAD` : git répond `main` sans savoir.
+        nue = self.origine("tronc")
+        shutil.rmtree(nue)
+        self.assertEqual(outils.branche_par_defaut(self.racine), "origin/main")
+        self.assertFalse(outils.branche_par_defaut_devinee(self.racine))
+        self.assertIn("!! branche par défaut inconnue", self.installer())
+        self.assertEqual(self.declencheurs(), [*A_CHAQUE_PUSH, "  pull_request:"])
+        # `origin/HEAD`, que l'origine a donnée à un fetch, suffit.
+        git(self.racine, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/tronc")
+        self.assertNotIn("inconnue", self.installer())
+        self.assertEqual(self.declencheurs(), au_push_sur("tronc"))
+
     def test_un_projet_a_copie_publique_reste_juge_a_chaque_push(self):
         self.origine("tronc")
         sortie = self.installer(publique=("essai/copie", ["calc.py"]))
