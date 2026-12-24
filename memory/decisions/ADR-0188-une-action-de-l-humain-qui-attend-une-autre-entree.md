@@ -23,4 +23,4 @@ lirait une action qu'il ne peut pas faire.
 ## Conséquences
 
 Une action donnée avec un `après` trop large attend plus longtemps qu'il ne faut : l'état le montre, l'agent corrige l'`après`.
-Une entrée `bloqué` ne change pas. Se défait en retirant le tri de `a_faire` et de la feuille de route.
+Une entrée `bloqué` suit la même règle, sur son `après`. Se défait en retirant le tri de `a_faire` et de la feuille de route.

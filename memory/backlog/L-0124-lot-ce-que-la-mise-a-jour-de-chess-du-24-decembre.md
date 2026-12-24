@@ -12,3 +12,5 @@ l'installeur où ses étapes se perdent. Ils touchent ce que l'agent lit avant d
 ### Passe 1 — 2026-12-24
 
 Commits : 0e2561fb..45121ef2
+- Bloquant : le regroupement de `check --short` contredisait la lettre d'ADR-0077, sans l'amender
+- Ouvre : rien

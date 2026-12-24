@@ -87,7 +87,7 @@ def cmd_check(args) -> int:
     titre = trad("socle {version} — contrôles, étage {etage}", version=VERSION, etage=args.stage) + (
         f", base {base[:10]}" if base else trad(", sans base"))
     # En bref, les constats d'une même cause se disent une fois : l'audit de
-    # l'installeur imprimait une ligne par fichier protégé (ADR-0077, B-0528).
+    # l'installeur imprimait une ligne par fichier protégé (ADR-0189).
     court = getattr(args, "court", False)
     rapport.afficher(titre, court=court, regrouper=court)
     return 0 if rapport.reussi else 1
