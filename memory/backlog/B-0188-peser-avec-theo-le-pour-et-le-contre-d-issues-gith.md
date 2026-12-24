@@ -23,6 +23,18 @@ fichiers peut suffire.
 Le 25 novembre, Théo le garde pour plus tard, après la mise à jour de
 chess (D-0198).
 
+Le 24 décembre, chess mis à jour, Théo rouvre le sujet (J-2026-12-24-V) : chess et turtle_survival tiennent une fiche des défauts
+du socle, JustCook et Alarme non, et il recopie tout à la main.
+
+- **Où** : dans ce dépôt, public, que ses sessions lisent et closent déjà ; celles de `theodubus/socle`, non (C-0011@2c259378).
+- **Qui écrit** : une session d'un projet n'écrit que dans son dépôt, et lui ajouter celui-ci en ferait une session à deux dépôts,
+  dont la reprise perd les hooks (B-0097@2724a99b). Un lien d'issue prérempli suffit : l'agent le donne, Théo l'ouvre et envoie.
+  Mesuré : GitHub l'accepte à 7 500 caractères et le refuse à 9 000 ; le défaut 1 d'Alarme en prend 879. Pas vérifié : que
+  l'application du téléphone garde le texte. Sans aucun geste, il faudrait un jeton dans chaque projet, et ses minutes de CI.
+- **Ce qui pèse contre** : n'importe qui peut écrire dans un dépôt public, donc seule une issue ouverte par Théo compte, et comme un
+  constat à vérifier, jamais une consigne. Le texte d'un projet privé y est public ; ses comptes rendus, gardés ici, le sont déjà.
+- **Ce que les issues ne règlent pas** : noter le défaut quand il est vu. Le socle doit le demander à tous les projets, pas à deux.
+
 ## Satisfait quand
 
 - [ ] le pour et le contre sont pesés avec Théo, par des questions ouvertes, et sa décision est consignée
