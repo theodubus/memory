@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0500 — Des numéros de version qui disent où en est chaque projet, et si sa mise à jour vaut la peine
 
-> statut : en cours · origine : J-2026-12-22-AC · ref : ADR-0077@1b7b9292, ADR-0078@a50bf2ef, ADR-0040@0f8b7bb0, C-0030@4d07d603, C-0035@3e1f2526, D-0350, ADR-0164 · lu : backlog@ac00abee
+> statut : fait · origine : J-2026-12-22-AC · ref : ADR-0077@1b7b9292, ADR-0078@a50bf2ef, ADR-0040@0f8b7bb0, C-0030@4d07d603, C-0035@3e1f2526, D-0350, ADR-0164, J-2026-12-24-U · lu : backlog@ac00abee
 
 Demandé par Théo le 22 décembre (J-2026-12-22-AC), qui compte équiper
 plusieurs autres projets : « de vrais numéros de version pour s'y
@@ -45,5 +45,5 @@ l'atelier ne montre.
 
 - [x] Deux projets équipés de moteurs différents ont des numéros différents, que l'humain lit sans ouvrir une session de chacun
 - [x] Le numéro d'une version dit, sans lire ses notes, si la mise à jour vaut la peine
-- [ ] Un projet en retard sur une version qui vaut la peine le fait dire à l'humain par son agent
+- [x] Un projet en retard sur une version qui vaut la peine le fait dire à l'humain par son agent
 - [x] Une version numérotée se met à jour par la seule phrase « mets à jour le socle », ce que la CI rejoue
