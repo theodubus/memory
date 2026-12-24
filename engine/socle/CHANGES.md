@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.4.0 — 2026-12-24
 
 ## 2026-12-24-i — Un projet peut choisir la version d'Ubuntu de sa CI
 
