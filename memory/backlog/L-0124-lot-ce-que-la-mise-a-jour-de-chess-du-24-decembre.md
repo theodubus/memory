@@ -6,3 +6,9 @@
 Deux défauts que chess a relevés en se mettant à jour : ce que l'état donne à Théo sans qu'il puisse le faire, et une sortie de
 l'installeur où ses étapes se perdent. Ils touchent ce que l'agent lit avant d'écrire son récap ou de suivre la marche, dans
 `engine/socle/`, et partent dans la version d'après la 0.3.3.
+
+## Revues
+
+### Passe 1 — 2026-12-24
+
+Commits : 0e2561fb..45121ef2
