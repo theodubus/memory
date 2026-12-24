@@ -5,3 +5,9 @@
 
 Les premières issues reçues (217, 218, 219), triées : cinq défauts étroits, trois dans l'installeur, un dans la lecture des tests,
 un dans l'empreinte des entrées. T-0405 change un contrôle, T-0406 un format que d'autres parties lisent : revue adversariale.
+
+## Revues
+
+### Passe 1 — 2026-12-24
+
+Commits : ea58bd7d..a898b761
