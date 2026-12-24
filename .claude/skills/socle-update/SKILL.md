@@ -54,7 +54,9 @@ ne s'en écrit dans les consignes du projet.
    chaque fichier protégé changé (`python3 .socle/socle new request
    "<décision>" --protected`), et la clé de chaque garde-fou qu'il faut
    assouplir, poussée seule, puis ces fichiers commités et poussés, pour
-   que l'humain les lise dans la pull request avant de répondre.
+   que l'humain les lise dans la pull request avant de répondre. Ce
+   qu'une note a fait faire se commite avec ces fichiers, jamais avec la
+   demande : l'ancien moteur, encore en place, le refuserait en CI.
 6. Ouvrir la pull request s'il n'y en a pas, et donner à l'humain le
    lien de la demande.
 7. Sa réponse consignée et poussée : `python3 .socle/socle ci` passe ;

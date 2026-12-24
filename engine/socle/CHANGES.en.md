@@ -21,6 +21,32 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-d — On an update, what a note makes the agent do is committed with the protected files
+
+Pushed with the approval request, so before the new engine, something a note asked for was refused by the CI, where the old
+engine was still judging. The `socle-update` skill says to commit it with the protected files.
+
+To do: nothing.
+
+## 2026-12-24-c — In a long turn, the pre-commit hook tells the agent that its conversation has become expensive
+
+The size of the context was only given at the end of the turn, and a batch done without the human holds in a single turn: a
+session went from 85,000 to 700,000 tokens with nothing to warn it, each call rereading the whole. Beyond the same threshold,
+each commit by the agent now shows it in one line, with what to do: hand what follows to a subagent, or finish the current task
+and hand over. Nothing is refused. The `socle-batch` skill also says to hand to a subagent a task that looks at many images,
+since each of them stays in the context.
+
+To do: nothing.
+
+## 2026-12-24-b — An update of the socle merged while a handoff is waiting no longer blocks the resumption
+
+The handoff guard refused as soon as the default branch had received memory since: an update of the socle between two sessions
+of a batch was enough, and the human had to decide. It now looks at whether the batch of the handoff and its tasks have moved
+there. If they have not, the resumption starts, and one more step makes it merge the default branch into its own, once the
+handoff is removed. A session that worked on the batch, or a branch not merged yet, still makes it refuse.
+
+To do: nothing.
+
 ## 2026-12-24-a — A private CI that GitHub does not start is no longer blamed on used-up minutes alone
 
 With a public copy, `socle public-copy result` said the free minutes of the month were used up as soon as GitHub refused to

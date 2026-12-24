@@ -37,7 +37,8 @@ The orchestrating agent implements, one task after the other, one commit
 each. **A subagent implements when it pays**: independent tasks that
 move forward in parallel, or a task whose reading would saturate the
 orchestrating conversation (more than 400 lines changed, or long files
-to read).
+to read). And the one that looks at many images, each of which stays in
+the context and is reread on every call.
 
 Under Claude Code: the `Agent` tool, in an isolated copy of the repository
 (`isolation: "worktree"`), in the background; two at a time at most.

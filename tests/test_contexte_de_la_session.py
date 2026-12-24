@@ -2,21 +2,27 @@
 et une fois par session à l'agent, quand le contexte de la session rend un
 tour de travail plus coûteux qu'une session neuve. Chez turtle_survival,
 une session à plus de 395 000 jetons a traité sur place un nouveau tour de
-retours ; rien ne disait la taille du contexte."""
+retours ; rien ne disait la taille du contexte. T-0393 (B-0526) : le hook
+avant commit la dit aussi, dans un lot mené d'un seul tour."""
 
 import contextlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from socle import config, consumption as consommation, hooks, messages
+from socle import config, consumption as consommation, hooks, messages, verification
 from tests import depots_modeles
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
+# Un vrai commit fait tirer de vrais hooks git, qui lancent les contrôles
+# rapides : trop long pour une étape rapide.
+ETAPES_RAPIDES = bool(os.environ.get(verification.RAPIDE))
 RECAP = "J'ai fini la tâche.\n\nPour toi : rien.\nEnsuite : la tâche suivante."
 
 
@@ -127,6 +133,96 @@ class TestLaFinDeTour(unittest.TestCase):
         self.assertIsNone(hooks.mesure_du_contexte({"session_id": "sans"}))
 
 
+class TestLeHookAvantCommit(unittest.TestCase):
+    """T-0393 (B-0526) : chez turtle_survival, le 24 décembre 2026, un lot
+    mené d'un seul tour est passé de 85 000 à 700 000 jetons, l'alerte de la
+    fin de tour venant après lui."""
+
+    SESSION = "session-essai"
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-contexte-"))
+        self.configuration = Path(tempfile.mkdtemp(prefix="socle-contexte-claude-"))
+        for dossier in (self.racine, self.configuration):
+            self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
+
+    def transcrire(self, *contextes: int) -> Path:
+        """La transcription de la session, là où Claude Code la range."""
+        dossier = consommation.dossier_de_claude_code(self.racine, self.configuration)
+        dossier.mkdir(parents=True, exist_ok=True)
+        return transcription(dossier / f"{self.SESSION}.jsonl", list(contextes))
+
+    def ligne(self, **environnement) -> str | None:
+        env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": self.SESSION,
+               "CLAUDE_CONFIG_DIR": str(self.configuration), **environnement}
+        with mock.patch.dict(os.environ, env), messages.dans("fr"):
+            return hooks.ligne_du_contexte(self.racine)
+
+    def test_au_dela_du_seuil_la_ligne_dit_la_taille_et_quoi_faire(self):
+        self.transcrire(85_000, 700_000)
+        ligne = self.ligne()
+        self.assertIn("la conversation principale de la session relit 700 000 jetons à chaque appel, 85 000 à son premier",
+                      ligne)
+        self.assertIn("confier la suite à un sous-agent, ou finir la tâche en cours, ranger et passer la main", ligne)
+        self.assertNotIn("\n", ligne)
+
+    def test_en_deca_ou_sans_transcription_de_la_session_elle_se_tait(self):
+        self.assertIsNone(self.ligne())
+        self.transcrire(85_000, 270_000)
+        self.assertIsNone(self.ligne())
+        self.transcrire(85_000, 700_000)
+        # Le commit de l'humain, une autre session, ou une copie isolée, dont
+        # le chemin n'a pas de transcription : aucune n'a ce contexte.
+        self.assertIsNone(self.ligne(CLAUDECODE=""))
+        self.assertIsNone(self.ligne(CLAUDE_CODE_SESSION_ID=""))
+        self.assertIsNone(self.ligne(CLAUDE_CODE_SESSION_ID="autre"))
+        copie = self.racine / ".claude/worktrees/agent-essai"
+        copie.mkdir(parents=True)
+        self.racine = copie
+        self.assertIsNone(self.ligne())
+
+    def test_une_transcription_etrange_ne_fait_pas_planter_le_commit(self):
+        t = self.transcrire(85_000, 700_000)
+        appel = json.loads(t.read_text().splitlines()[-1])
+        for nom, contenu in (("binaire", b"\xff\xfe\x00"), ("liste", b"[1]\n"), ("coupée", b'{"type": "assis'),
+                             ("texte", json.dumps({**appel, "message": {"usage": {"input_tokens": "x"}}}).encode()),
+                             ("heure", json.dumps({**appel, "timestamp": 12}).encode()),
+                             ("remise", json.dumps({**appel, "quotaLimits": {"resetsAt": 1e300}}).encode())):
+            with self.subTest(nom=nom):
+                t.write_bytes(contenu)
+                self.assertIsNone(self.ligne())
+        t.unlink()
+        t.mkdir()
+        self.assertIsNone(self.ligne())
+
+    @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+    def test_un_commit_d_agent_reussit_et_la_dit(self):
+        depots_modeles.initialiser(self.racine)
+        depots_modeles.installer(self.racine)
+        hooks.installer_hooks_git(self.racine)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+        env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                    "GIT_COMMITTER_EMAIL": "t@t"})
+        subprocess.run(["git", "add", "-A"], cwd=self.racine, check=True, env=env)
+        subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "Projet d'essai"],
+                       cwd=self.racine, check=True, env=env)
+        subprocess.run(["git", "checkout", "-q", "-b", "travail"], cwd=self.racine, check=True, env=env)
+        env.update({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": self.SESSION,
+                    "CLAUDE_CONFIG_DIR": str(self.configuration)})
+        hooks.tracer(self.racine, "SessionStart", self.SESSION, "startup")
+        for contextes, dite in (((85_000, 700_000), True), ((85_000, 270_000), False)):
+            with self.subTest(contextes=contextes):
+                self.transcrire(*contextes)
+                (self.racine / "essai.txt").write_text(f"{contextes}\n")
+                subprocess.run(["git", "add", "essai.txt"], cwd=self.racine, check=True, env=env)
+                hooks.tracer(self.racine, "PreToolUse", self.SESSION, "Bash")
+                r = subprocess.run(["git", "commit", "-q", "-m", "essai"], cwd=self.racine, capture_output=True,
+                                   text=True, env=env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual("relit 700 000 jetons à chaque appel" in r.stderr, dite, r.stderr)
+                self.assertEqual("jetons" in r.stderr, dite, r.stderr)
+
+
 class TestLaRegleDuSkill(unittest.TestCase):
     """Le skill `socle-batch` dit le critère au début d'un tour qui reprend un
     lot ouvert sur un message de l'humain, comme à la fin d'un lot ; la place
@@ -146,6 +242,11 @@ class TestLaRegleDuSkill(unittest.TestCase):
         self.assertIn("otherwise, it changes sessions. Likewise at the start of a turn that resumes an open batch on "
                       "a message from the human, C less what a new session would reread to finish it.",
                       self.texte("SKILL.en.md"))
+
+    def test_une_tache_qui_regarde_beaucoup_d_images_va_a_un_sous_agent(self):
+        self.assertIn("Et celle qui regarde beaucoup d'images, chacune relue à chaque appel.", self.texte("SKILL.md"))
+        self.assertIn("And the one that looks at many images, each of which stays in the context and is reread on "
+                      "every call.", self.texte("SKILL.en.md"))
 
     def test_ce_qui_en_sort_se_dit_ailleurs(self):
         from socle import cli

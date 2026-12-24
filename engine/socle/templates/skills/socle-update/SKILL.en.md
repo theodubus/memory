@@ -52,7 +52,9 @@ directives.
    changed protected file (`python3 .socle/socle new request
    "<decision>" --protected`), and the key of each guardrail that has to be
    loosened, pushed alone, then those files committed and pushed, so that
-   the human reads them in the pull request before answering.
+   the human reads them in the pull request before answering. What a note
+   made you do is committed with those files, never with the request: the
+   old engine, still in place, would refuse it in CI.
 6. Open the pull request if there is none, and give the human the
    request's link.
 7. Once the answer is recorded and pushed: `python3 .socle/socle ci`

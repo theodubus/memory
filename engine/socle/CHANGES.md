@@ -23,6 +23,32 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-d — À la mise à jour, ce qu'une note fait faire se commite avec les fichiers protégés
+
+Poussé avec la demande d'approbation, donc avant le moteur neuf, un geste qu'une note demandait était refusé par la CI, où
+l'ancien moteur jugeait encore. Le skill `socle-update` dit de le commiter avec les fichiers protégés.
+
+À faire : rien.
+
+## 2026-12-24-c — Dans un long tour, le hook avant commit dit à l'agent que sa conversation est devenue chère
+
+La taille du contexte ne se disait qu'en fin de tour, et un lot mené sans l'humain tient en un seul tour : une session est
+passée de 85 000 à 700 000 jetons sans que rien l'avertisse, chaque appel relisant le tout. Au-delà du même seuil, chaque
+commit de l'agent l'affiche maintenant en une ligne, avec quoi faire : confier la suite à un sous-agent, ou finir la tâche en
+cours et passer la main. Rien n'est refusé. Le skill `socle-batch` dit aussi de confier à un sous-agent une tâche qui regarde
+beaucoup d'images, puisque chacune reste dans le contexte.
+
+À faire : rien.
+
+## 2026-12-24-b — Une mise à jour du socle fusionnée pendant qu'une passation attend ne bloque plus la reprise
+
+La garde de la passation refusait dès que la branche par défaut avait reçu de la mémoire depuis : une mise à jour du socle
+entre deux sessions d'un lot suffisait, et l'humain devait trancher. Elle regarde maintenant si le lot de la passation et ses
+tâches y ont bougé. S'ils n'ont pas bougé, la reprise part, et une étape de plus lui fait fusionner la branche par défaut dans la sienne,
+une fois la passation retirée. Une session qui a mené le lot, ou une branche pas encore fusionnée, fait toujours refuser.
+
+À faire : rien.
+
 ## 2026-12-24-a — Une CI privée que GitHub ne lance pas n'est plus mise sur le seul compte des minutes épuisées
 
 Avec une copie publique, `socle public-copy result` disait les minutes gratuites du mois épuisées dès que GitHub refusait de

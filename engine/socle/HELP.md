@@ -396,7 +396,10 @@ supprimer ; la session neuve la trouve et juge sa garde
 (`python3 .socle/socle handoff check`) : elle ne travaille pas si
 quelqu'un a poussé sur sa branche depuis, si une autre session a écrit la
 mémoire du projet depuis, ou si une autre l'a déjà reprise, et le dit ;
-sans passation, elle le dit aussi. Acceptée, elle continue la pull request ouverte de sa branche, qui
+sans passation, elle le dit aussi. Une mise à jour du socle, ou un autre
+travail, déjà fusionnée dans la branche par défaut sans toucher au lot de
+la passation, ne l'arrête pas : elle la fusionne d'abord dans sa branche.
+Acceptée, elle continue la pull request ouverte de sa branche, qui
 devient la sienne : elle la fusionne si la politique le permet à
 l'agent ; sinon, vous la fusionnez.
 
@@ -405,6 +408,8 @@ votre message, en déduisant ce qu'une session neuve relirait pour finir
 le lot : les fichiers que le lot a déjà lus, elle les relirait aussi. La
 fin de tour vous dit la taille du contexte dès qu'un tour de travail y
 coûte plus que dans une session neuve, et le dit une fois à l'agent.
+Un lot mené sans vous tient en un seul tour : au-delà du même seuil, le
+hook avant commit le redit à l'agent à chaque commit, sans rien refuser.
 Le contexte se lit dans la transcription : `get_session` le donne en
 retard.
 
