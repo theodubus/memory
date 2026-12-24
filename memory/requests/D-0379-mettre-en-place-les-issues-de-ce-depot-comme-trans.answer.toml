@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0379-mettre-en-place-les-issues-de-ce-depot-comme-trans.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-24"
+canal = "conversation"
+citation = "Ok pour un seul lien en fin de lot, immédiat si bloquant"
+empreinte = "sha256:3f4303fcd07c57e5cf4b918739f704f9c579ed4e7b002247186db5101b712891"
