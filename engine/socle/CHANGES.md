@@ -21,6 +21,48 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-24-o — Un marqueur effacé de la section du socle se dit avant le commit, et la mise à jour ne pose plus la section deux fois
+
+Un agent qui récrivait la partie du projet d'`AGENTS.md` pouvait effacer la ligne qui ouvre la section du socle : rien ne le disait,
+et la mise à jour suivante ajoutait une seconde section sous l'ancienne. `instructions.source-unique` exige maintenant cette
+section une seule fois, entre ses deux marqueurs. L'installeur la régénère en place quand seul le premier manque ; dans un autre
+cas, il laisse le fichier tel quel et dit quoi remettre.
+
+À faire : rien ; un projet dont la section est déjà en double ou sans marqueur se le voit dire, avec la réparation.
+
+## 2026-12-24-n — Sous Kotlin, `test` et `testClasses` définies à la racine de Gradle font taire l'avertissement des tests sautés
+
+Avec un module multiplateforme ou Android, l'installeur redisait à chaque mise à jour que les commandes JVM de l'adaptateur en
+sautaient les tests, même quand le build de la racine définit ces tâches pour tous les modules. Il lit maintenant les tâches de la
+racine, et son message donne cette issue à côté de l'autre, changer la copie de l'adaptateur.
+
+À faire : rien.
+
+## 2026-12-24-m — L'installeur dit la fenêtre de compactage qu'il pose dans les réglages de Claude Code
+
+Il ajoutait à ce fichier protégé, que l'humain approuve, la fenêtre entière de chaque modèle, sans une ligne pour le dire ; elle ne
+se voyait que dans le diff. Il dit maintenant chaque fenêtre posée et ses modèles, et rien quand il n'en pose aucune.
+
+À faire : rien.
+
+## 2026-12-24-l — Ranger une consigne levée ne change plus son empreinte
+
+`socle archive` baisse d'un niveau les titres de la consigne qu'il range au journal, et son empreinte changeait avec eux : la
+décision qui la lève, si elle la cite comme on le lui demande, était refusée par `memoire.lectures`, et une réponse déjà donnée la
+gelait. Une entrée rangée garde maintenant l'empreinte qu'elle avait ; celle qu'elle portait depuis son rangement reste acceptée.
+
+À faire : rien.
+
+## 2026-12-24-k — Un test qui affirme après une chaîne de plusieurs lignes n'est plus dit sans assertion
+
+En Kotlin, en Java, en C# et en Rust, `tests.creux` comptait les accolades ligne par ligne : un JSON écrit entre guillemets
+triples, son accolade ouvrante sur la ligne des guillemets, fermait la fonction de test avant son assertion, et un test juste
+était refusé. Ces chaînes se lisent maintenant en entier. Un test qui n'affirme rien reste refusé.
+
+À faire : rien.
+
 # 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — Un défaut du socle se note dans le projet, et part par un lien que l'humain envoie

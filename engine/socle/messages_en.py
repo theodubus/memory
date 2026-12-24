@@ -820,17 +820,39 @@ MESSAGES: dict[str, str] = {
         "tenth, rounded up to the next thousand (it can only go down)",
     "!! kotlin : {fichiers} déclare un module multiplateforme ou Android, que les commandes JVM de {copies} ne "
     "servent pas : `./gradlew -q test` ne lance pas les tests d'un module multiplateforme, sautés sans erreur à côté "
-    "d'un module JVM, et `testClasses` n'existe pas sous Android. Mettre dans la copie, par une demande à l'humain, "
-    "les commandes que la section « Kotlin » de {specification} donne pour ces modules : les tests d'un module "
-    "multiplateforme par `allTests`, `test` gardé tant qu'un module JVM ou Android reste ; la compilation par "
-    "`jvmTestClasses`, ou par celle d'une variante sous Android ; la mutation déclarée absente hors JVM":
+    "d'un module JVM, et `testClasses` n'existe pas sous Android. La section « Kotlin » de {specification} donne deux "
+    "issues : définir `test` et `testClasses` dans le build de la racine, chacune dépendant des tâches de tous les "
+    "modules, ce qui fait taire cet avertissement ; ou mettre dans la copie, par une demande à l'humain, les commandes "
+    "de ces modules : les tests d'un module multiplateforme par `allTests`, `test` gardé tant qu'un module JVM ou "
+    "Android reste ; la compilation par `jvmTestClasses`, ou par celle d'une variante sous Android ; la mutation "
+    "déclarée absente hors JVM":
         "!! kotlin: {fichiers} declares a multiplatform or Android module, which the JVM commands of {copies} do not "
         "serve: `./gradlew -q test` does not run the tests of a multiplatform module, skipped without an error next "
-        "to a JVM module, and `testClasses` does not exist under Android. Put in the copy, through a request to the "
-        "human, the commands that the \"Kotlin\" section of {specification} gives for these modules: the tests of a "
+        "to a JVM module, and `testClasses` does not exist under Android. The \"Kotlin\" section of {specification} "
+        "gives two ways out: define `test` and `testClasses` in the root build, each depending on the tasks of every "
+        "module, which silences this warning; or put in the copy, through a request to the human, the commands of "
+        "these modules: the tests of a "
         "multiplatform module through `allTests`, `test` kept while a JVM or Android module remains; compilation "
         "through `jvmTestClasses`, or through that of a variant under Android; mutation declared absent outside the "
         "JVM",
+    "!! {fichier} : la section du socle n'y tient plus entre ses deux marqueurs ({n} de début, {m} de fin) ; "
+    "l'installeur n'y touche pas, pour ne pas la poser en double. N'y garder qu'une section, la ligne `{debut}` juste "
+    "avant « {titre} » et la ligne `{fin}` juste après son texte, puis relancer l'installeur":
+        "!! {fichier}: the socle's section no longer sits between its two markers ({n} opening, {m} closing); the "
+        "installer leaves it alone, so as not to set it twice. Keep one section only, the line `{debut}` right before "
+        "“{titre}” and the line `{fin}` right after its text, then run the installer again",
+    "la section du socle doit y tenir une seule fois, entre `{debut}` et `{fin}`, chacun seul sur sa ligne ; trouvés : "
+    "{n} de début, {m} de fin. Remettre la ligne retirée (`git log -p -- {chemin}` la montre), ou retirer la section en "
+    "double, la plus ancienne ; absente, l'installeur relancé la repose":
+        "the socle's section must sit there exactly once, between `{debut}` and `{fin}`, each alone on its line; found: "
+        "{n} opening, {m} closing. Put the removed line back (`git log -p -- {chemin}` shows it), or remove the "
+        "duplicate section, the older one; if it is missing, running the installer again sets it back",
+    "AGENTS.md dont la ligne qui ouvre la section du socle est retirée":
+        "AGENTS.md whose line that opens the socle's section is removed",
+    "AGENTS.md poussé sans un marqueur de la section du socle, puis réparé par un commit de plus, passe la CI, même si "
+    "une phrase du projet cite les marqueurs":
+        "AGENTS.md pushed without a marker of the socle's section, then repaired by one more commit, passes the CI, "
+        "even if a sentence of the project quotes the markers",
     "Deux issues : lui donner un adaptateur propre au projet, dont les commandes entrent dans {dossiers}, en "
     "relançant l'installeur avec `--adapter <principal> --adapter <fichier.toml>` ; ou déclarer le sous-dossier "
     "tiers, qu'aucun contrôle ne juge alors, par `[thirdparty] paths = [{motifs}]` des garde-fous, une décision de "
@@ -3534,6 +3556,11 @@ MESSAGES: dict[str, str] = {
     "garde, et une session y compacte avant la fenêtre entière de son modèle":
         "!! the project sets Claude Code's automatic compaction window itself ({fenetres}): the installer keeps it, "
         "and a session compacts there before its model's whole window",
+    "fenêtre de compactage automatique de Claude Code posée dans .claude/settings.json, pour qu'une session ne compacte "
+    "qu'à celle, entière, de son modèle : {fenetres}":
+        "Claude Code's automatic compaction window set in .claude/settings.json, so that a session compacts only at the "
+        "whole window of its model: {fenetres}",
+    "tout modèle non nommé": "any model not named",
     "un chemin qui n'existe que dans une rustine suivie du dépôt passe la CI":
         "a path that only exists in a patch tracked by the repository passes the CI",
     "adaptateur : audit impossible ({erreur})":
@@ -4578,6 +4605,10 @@ MESSAGES: dict[str, str] = {
     "CI (B-0372)":
         "a directive added in the range, cited without its fingerprint in the journal of the same commit, passes the "
         "commit and the CI (B-0372)",
+    "une consigne levée par une décision dont le titre la cite avec son empreinte, puis rangée par `socle archive` dans "
+    "le même commit, passe la CI":
+        "a directive lifted by a decision whose title cites it with its fingerprint, then filed by `socle archive` in "
+        "the same commit, passes the CI",
     "une consigne levée par la parole de l'humain, consignée en séance, puis rangée par `socle archive`, passe la CI":
         "a directive lifted by the human's word, recorded in session, then moved by `socle archive`, passes the CI",
     "une consigne nouvelle posée par `socle new directive`, sa source et le texte exact écrits, passe le commit, et "

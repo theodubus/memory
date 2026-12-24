@@ -104,6 +104,104 @@ class TestAdoption(unittest.TestCase):
         self.assertEqual(agents.count(installeur.DEBUT_SOCLE), 1)
         self.assertEqual((self.racine / "CLAUDE.md").read_text().strip(), "@AGENTS.md")
 
+    def relancer(self, texte: str) -> tuple[str, str]:
+        """`AGENTS.md` écrit avec `texte`, l'installeur relancé : ce qu'il dit
+        des instructions, et ce que le fichier est devenu."""
+        (self.racine / "AGENTS.md").write_text(texte, encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as flux:
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        return (next(l for l in flux.getvalue().splitlines() if "section du socle" in l),
+                (self.racine / "AGENTS.md").read_text(encoding="utf-8"))
+
+    def test_sans_le_marqueur_de_debut_la_section_se_regenere_en_place(self):
+        """B-0535, vu chez JustCook : la section était posée une seconde fois,
+        l'ancienne gardée au-dessus."""
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8").rstrip("\n") + "\n\n## À nous\n\nLa fin.\n"
+        self.assertEqual(erreurs_instructions(self.racine), [])
+        casse = sain.replace(installeur.DEBUT_SOCLE + "\n\n", "").replace("## Socle : mémoire, documentation et tests\n",
+                                                                         "## Socle : mémoire, documentation et tests\nVieux.\n")
+        self.assertNotEqual(casse, sain)
+        dit, repare = self.relancer(casse)
+        self.assertIn("section du socle de AGENTS.md régénérée", dit)
+        self.assertEqual(repare, sain)
+        self.assertEqual(erreurs_instructions(self.racine), [])
+
+    def test_une_section_que_rien_ne_borne_reste_telle_quelle_et_se_dit(self):
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+        section = sain[slice(*config.section_du_socle(sain))]
+        for cas, texte, compte in (("sans la fin", sain.replace(installeur.FIN_SOCLE, ""), "1 de début, 0 de fin"),
+                                   ("en double", sain + "\n" + section + "\n", "2 de début, 2 de fin"),
+                                   ("doublée par une mise à jour d'avant",
+                                    sain.replace(installeur.DEBUT_SOCLE + "\n", "") + "\n" + section + "\n",
+                                    "1 de début, 2 de fin")):
+            with self.subTest(cas):
+                dit, apres = self.relancer(texte)
+                self.assertIn("!! AGENTS.md : la section du socle n'y tient plus entre ses deux marqueurs", dit)
+                self.assertIn(compte, dit)
+                self.assertEqual(apres, texte)
+                erreur, = erreurs_instructions(self.racine)
+                self.assertIn(compte, erreur)
+
+    def garde(self) -> str:
+        """Un projet dont l'installeur garde `CLAUDE.md`, qu'un test nomme."""
+        self.racine = depot({"CLAUDE.md": CLAUDE, "tests/test_doc.py": "open('CLAUDE.md').read()\n"})
+        installer(self.racine)
+        self.assertFalse((self.racine / "AGENTS.md").exists())
+        return (self.racine / "CLAUDE.md").read_text(encoding="utf-8")
+
+    def test_un_claude_md_garde_sans_la_fin_de_sa_section_le_dit(self):
+        """Revue de L-0127 : l'installeur affirmait avoir posé la section dans
+        un fichier qu'il laissait tel quel."""
+        casse = self.garde().replace(installeur.FIN_SOCLE, "")
+        (self.racine / "CLAUDE.md").write_text(casse, encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as flux:
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        self.assertIn("!! CLAUDE.md : la section du socle n'y tient plus entre ses deux marqueurs (1 de début, 0 de fin)",
+                      flux.getvalue())
+        self.assertNotIn("section du socle ajoutée à CLAUDE.md", flux.getvalue())
+        self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), casse)
+
+    def test_un_claude_md_garde_puis_repris_ne_double_pas_la_section(self):
+        """Revue de L-0127 : la section qu'il portait passait dans `AGENTS.md`
+        avec le texte du projet, à côté de celle qu'il reçoit ; renommé, faute
+        d'un fichier qui le nomme encore, il la gardait en double."""
+        texte = self.garde()
+        sans_debut = texte.replace(installeur.DEBUT_SOCLE + "\n", "")
+        for cas, fichiers in (("à côté", {"CLAUDE.md": texte, "AGENTS.md": "# Pour les agents\n"}),
+                              ("à côté, sans le début", {"CLAUDE.md": sans_debut, "AGENTS.md": "# Pour les agents\n"}),
+                              ("renommé", {"CLAUDE.md": texte})):
+            with self.subTest(cas):
+                shutil.rmtree(self.racine)
+                self.racine = depot(fichiers)
+                installer(self.racine)
+                agents = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+                self.assertEqual(erreurs_instructions(self.racine), [])
+                self.assertEqual(agents.count("## Socle : mémoire, documentation et tests"), 1)
+                self.assertEqual(agents.count("Les instructions du projet, écrites avant le socle."), 1)
+                self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), "@AGENTS.md\n")
+        # Sans la fin, rien ne la borne : les deux fichiers restent, et il le dit.
+        casse = texte.replace(installeur.FIN_SOCLE, "")
+        (self.racine / "CLAUDE.md").write_text(casse, encoding="utf-8")
+        _, agents = self.relancer("# Pour les agents\n")
+        self.assertIsNotNone(config.section_du_socle(agents))
+        self.assertEqual((self.racine / "CLAUDE.md").read_text(encoding="utf-8"), casse)
+
+    def test_des_marqueurs_cites_dans_une_phrase_ne_comptent_pas(self):
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+        phrase = f"Garder `{installeur.DEBUT_SOCLE}` et `{installeur.FIN_SOCLE}`.\n\n"
+        dit, apres = self.relancer(phrase + sain)
+        self.assertIn("régénérée", dit)
+        self.assertEqual(apres, phrase + sain)
+        self.assertEqual(erreurs_instructions(self.racine), [])
+        self.assertIsNone(config.section_du_socle(phrase))
+        self.assertIsNone(config.section_du_socle(f"{installeur.FIN_SOCLE}\n{installeur.DEBUT_SOCLE}\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -543,6 +641,39 @@ class TestFenetresDeCompactage(unittest.TestCase):
                          ["autoCompactWindow : 300000", "claude-haiku-5-5 : 200000"])
         self.assertEqual(conf, {"autoCompactWindow": 300000,
                                 "modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 200000}}})
+
+    def test_l_installeur_dit_les_fenetres_qu_il_pose(self):
+        """B-0533, vu chez turtle_survival : un réglage d'un fichier protégé,
+        que l'humain approuve, changeait sans un mot."""
+        import json
+
+        def sortie() -> list[str]:
+            with redirect_stdout(io.StringIO()) as flux:
+                installeur.installer(racine, "python", "@essai", source=MOTEUR)
+            return [l for l in flux.getvalue().splitlines() if "fenêtre de compactage" in l]
+
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        neuve, = sortie()
+        self.assertIn("1000000 (tout modèle non nommé, claude-", neuve)
+        self.assertIn("claude-haiku-5-5", neuve)
+        # Relancé, il ne pose rien, et n'en dit rien.
+        self.assertEqual(sortie(), [])
+        chemin = racine / ".claude" / "settings.json"
+        conf = json.loads(chemin.read_text(encoding="utf-8"))
+        del conf["modelSettings"]["claude-haiku-5-5"]
+        chemin.write_text(json.dumps(conf), encoding="utf-8")
+        ajoutee, = sortie()
+        self.assertTrue(ajoutee.rstrip().endswith("1000000 (claude-haiku-5-5)"), ajoutee)
+
+    def test_fenetres_posees_compare_les_reglages_avant_et_apres(self):
+        avant = {"modelSettings": {"a": {"effortLevel": "high"}, "b": {"autoCompactWindow": 5}, "c": "aucun"}}
+        apres = {"autoCompactWindow": 9, "modelSettings": {"a": {"effortLevel": "high", "autoCompactWindow": 9},
+                                                           "b": {"autoCompactWindow": 5}, "c": "aucun",
+                                                           "d": {"autoCompactWindow": 7}}}
+        self.assertEqual(installeur.fenetres_posees(avant, apres), ["9 (tout modèle non nommé, a)", "7 (d)"])
+        self.assertEqual(installeur.fenetres_posees(apres, apres), [])
+        self.assertEqual(installeur.fenetres_posees({"modelSettings": "aucun"}, {"modelSettings": "aucun"}), [])
 
     def test_fenetres_de_compactage_rend_celles_que_le_projet_garde(self):
         modeles = {"claude-opus-5-5": {"autoCompactWindow": 1000000}, "claude-haiku-5-5": {"autoCompactWindow": 1000000}}
@@ -1392,6 +1523,44 @@ class TestKotlinHorsJvm(unittest.TestCase):
         self.assertEqual(len(dit), 1)
         self.assertIn("gradle/libs.versions.toml", dit[0])
         self.assertNotIn("app/build.gradle.kts", dit[0])
+
+    def test_les_taches_definies_a_la_racine_le_font_taire(self):
+        """B-0537, vu chez JustCook à trois mises à jour : `test` et
+        `testClasses`, définies à la racine, dépendent de celles de chaque
+        module, et les commandes JVM de la copie les lancent toutes."""
+        racine = self.depot({"app/build.gradle.kts": 'plugins { id("com.android.application") }\n',
+                             "shared/build.gradle.kts": 'plugins { kotlin("multiplatform") }\n'})
+        self.assertIn("Définir `test` et `testClasses` dans le build de la racine".lower(),
+                      self.installer(racine).lower())
+        for nom, texte in (
+                ("build.gradle.kts", 'tasks.register("testClasses") { dependsOn(":shared:jvmTestClasses") }\n'
+                                     'tasks.register("test") {\n    dependsOn(":shared:jvmTest")\n}\n'),
+                ("build.gradle.kts", 'tasks {\n    register<Task>("test") { }\n    register("testClasses") { }\n}\n'),
+                ("build.gradle.kts", "val test by tasks.registering { }\nval testClasses by tasks.registering { }\n"),
+                ("build.gradle", "task test { dependsOn ':shared:jvmTest' }\ntasks.register('testClasses') { }\n")):
+            with self.subTest(texte):
+                (racine / nom).write_text(texte, encoding="utf-8")
+                self.assertEqual(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL), [])
+                (racine / nom).unlink()
+        self.assertEqual(len(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL)), 1)
+
+    def test_une_tache_absente_de_la_racine_ne_le_fait_pas_taire(self):
+        racine = self.depot({"app/build.gradle.kts": 'plugins { id("com.android.application") }\n',
+                             "shared/build.gradle.kts": 'plugins { kotlin("multiplatform") }\n'})
+        self.installer(racine)
+        for cas, fichier, texte in (
+                ("test seule : la compilation échoue sous Android", "build.gradle.kts", 'tasks.register("test") { }\n'),
+                ("testClasses seule : des tests sont sautés", "build.gradle.kts", 'tasks.register("testClasses") { }\n'),
+                ("en commentaire", "build.gradle.kts", '// tasks.register("test")\n/* tasks.register("testClasses") */\n'),
+                ("dans un module", "lib/build.gradle.kts",
+                 self.JVM + 'tasks.register("test") { }\ntasks.register("testClasses") { }\n'),
+                ("une tâche lue, pas définie", "build.gradle.kts",
+                 'val test by tasks.getting\ntasks.named("testClasses") { }\n')):
+            with self.subTest(cas):
+                avant = (racine / fichier).read_text(encoding="utf-8") if (racine / fichier).is_file() else None
+                (racine / fichier).write_text(texte, encoding="utf-8")
+                self.assertEqual(len(installeur.modules_hors_jvm(racine, config.FORMAT_ACTUEL)), 1)
+                (racine / fichier).write_text(avant or "", encoding="utf-8")
 
     def test_des_modules_jvm_seuls_ne_disent_rien(self):
         racine = self.depot({})

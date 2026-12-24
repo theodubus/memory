@@ -11,6 +11,13 @@ refusé comme une écriture. Le hook ne sait pas ce qu'un tel script fait.
 Le refus du 8 décembre (J-2026-12-08-E), une écriture qui citait la commande du
 socle, était un autre cas. Le prix est le même : un appel refait autrement.
 
+Revu le 24 décembre chez turtle_survival en 0.5.0 (issue 217, turtle_survival-B-0044), et déjà le 8 décembre : un script qui
+remplissait une entrée du backlog, un fichier libre, refusé parce que le texte de l'entrée citait la commande du socle, comme
+presque toute entrée de la mémoire. Même cause, même prix. Le hook ne change que sur un refus qui bloque (ADR-0098), et celui-ci
+ne bloque pas ; mais il revient, dans trois projets et ici. La question reposée à Théo (C-0037@c9dc4351), il laisse le hook comme
+il est (D-0380@0b88f612).
+
 ## Satisfait quand
 
 - [ ] Un script en ligne qui lit un fichier protégé sans l'écrire passe
+- [ ] Un script en ligne qui écrit un fichier libre passe, même si son texte cite la commande du socle

@@ -631,13 +631,26 @@ INDEX_RE = re.compile(r"(?<![\w-])(?P<index>decisions|backlog)@(?P<empreinte>[0-
 INDEX_TYPES = {"decisions": ("ADR",), "backlog": BACKLOG}
 
 
+def _texte_d_avant_rangement(e: Entree) -> str:
+    """Le texte d'une entrée archivée, ses titres remontés au niveau 2 des
+    entrées de son fichier d'origine : ranger au journal les baisse
+    (`archive.ranger_consignes`). Le texte tel quel d'une autre entrée."""
+    baisse = e.niveau - 2 if e.archivee else 0
+    return re.sub(rf"(?m)^#{{{baisse}}}(?=#+\s)", "", e.texte) if baisse > 0 else e.texte
+
+
 def empreinte_entree(e: Entree) -> str:
     """L'empreinte d'une entrée : son titre et son corps, sans sa ligne de
     métadonnées (les lignes `>` qui suivent le titre). Changer un statut, ce
     qu'une entrée attend ou ce qu'elle a lu ne périme plus ses citations, et
     deux entrées qui se citent dans leurs métadonnées ne se périment plus
-    l'une l'autre (D-0086, ADR-0053)."""
-    lignes = e.texte.strip().splitlines()
+    l'une l'autre (D-0086, ADR-0053). Rangée au journal, une entrée garde la
+    sienne (ADR-0194)."""
+    return _empreinte_du_corps(_texte_d_avant_rangement(e))
+
+
+def _empreinte_du_corps(texte: str) -> str:
+    lignes = texte.strip().splitlines()
     j = 1
     while j < len(lignes) and not lignes[j].strip():
         j += 1
@@ -658,8 +671,10 @@ def empreinte_texte_entier(e: Entree) -> str:
 
 
 def empreintes_entree(e: Entree) -> set[str]:
-    """Les empreintes qu'une citation de cette version peut porter."""
-    return {empreinte_entree(e), empreinte_texte_entier(e)}
+    """Les empreintes qu'une citation de cette version peut porter : pour une
+    entrée archivée, aussi celle de son texte tel que le journal le porte,
+    que donnait `socle show` avant ADR-0194."""
+    return {empreinte_entree(e), empreinte_texte_entier(e), _empreinte_du_corps(e.texte)}
 
 
 def lignes_index(mem: "Memoire", index: str, sauf: set[str] = frozenset()) -> list[str]:

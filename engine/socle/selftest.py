@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-from socle import versions
+from socle import config, versions
 from socle.messages import trad
 from socle.report import Rapport, en_echec_dans
 
@@ -3156,6 +3156,12 @@ def _cas() -> list[Cas]:
         a.run(c, "git", "rm", "-q", "AGENTS.md")
         return etage_ci(a, c)
 
+    @defaut("instructions-sans-marqueur", "AGENTS.md dont la ligne qui ouvre la section du socle est retirée", "ci",
+            "instructions.source-unique")
+    def _(a, c):
+        remplacer(c, "AGENTS.md", config.DEBUT_SOCLE + "\n", "")
+        return etage_ci(a, c)
+
     @defaut("memoire-sans-entete", "fichier de mémoire sans son en-tête", "ci", "memoire.format")
     def _(a, c):
         p = c / _sujet(c, "B-0001")
@@ -4080,6 +4086,17 @@ def _temoins() -> list[tuple[str, Callable]]:
         a.run(c, "git", "mv", "AGENTS.md", "CLAUDE.md")
         remplacer(c, ".socle/guardrails.toml", '"AGENTS.md" = { max_bytes = 16000 }',
                   '"AGENTS.md" = { max_bytes = 16000 }\n"CLAUDE.md" = { max_bytes = 16000 }')
+        return etage_ci(a, c)
+
+    @temoin("AGENTS.md poussé sans un marqueur de la section du socle, puis réparé par un commit de plus, passe la "
+            "CI, même si une phrase du projet cite les marqueurs")
+    def _(a, c):
+        remplacer(c, "AGENTS.md", config.DEBUT_SOCLE + "\n", "")
+        pousser(a, c)
+        p = c / "AGENTS.md"
+        section = "## Socle : mémoire, documentation et tests"
+        p.write_text(f"Garder les lignes `{config.DEBUT_SOCLE}` et `{config.FIN_SOCLE}`.\n\n"
+                     + p.read_text().replace(section, f"{config.DEBUT_SOCLE}\n\n{section}", 1))
         return etage_ci(a, c)
 
     @temoin("une assertion reformatée à valeur égale passe la CI (relevé de recul, E)")
@@ -5080,6 +5097,24 @@ def _temoins() -> list[tuple[str, Callable]]:
         sortie = a.socle(c, "show", "C-0001").stdout
         if "archivée dans" not in sortie:
             return f"C-0001 rangée ne se résout pas : {sortie}"
+        return etage_ci(a, c)
+
+    @temoin("une consigne levée par une décision dont le titre la cite avec son empreinte, puis rangée par `socle "
+            "archive` dans le même commit, passe la CI")
+    def _(a, c):
+        _consigne_en_base(a, c)
+        cite = re.search(r"C-0001@[0-9a-f]{8}", a.socle(c, "show", "C-0001").stdout).group(0)
+        (c / "citation.txt").write_text("Le module peut avoir des dépendances, finalement.")
+        r = a.socle(c, "decision", f"Lever {cite}", "--unprompted", "--relayed", "--by", "Théo", "--quote-file",
+                    "citation.txt")
+        (c / "citation.txt").unlink()
+        demande = re.search(r"\bD-\d{4}\b", r.stdout)
+        if r.returncode != 0 or not demande:
+            return r.stdout + r.stderr
+        remplacer(c, "memory/directives.md", "> statut : en vigueur", f"> statut : levée · levée-par : {demande.group(0)}")
+        r = a.socle(c, "archive")
+        if r.returncode != 0 or "C-0001" in (c / "memory/directives.md").read_text():
+            return r.stdout + r.stderr or "C-0001 n'est pas rangée"
         return etage_ci(a, c)
 
     @temoin("une consigne nouvelle posée par `socle new directive`, sa source et le texte exact écrits, passe le "

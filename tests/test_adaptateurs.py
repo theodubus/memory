@@ -54,6 +54,50 @@ class TestAdaptateursMaintenus(unittest.TestCase):
 
 
 
+class TestChainesDePlusieursLignes(unittest.TestCase):
+    """B-0534 : la même accolade, dans les autres langages dont une chaîne
+    tient sur plusieurs lignes."""
+
+    def fins(self, langage: str, texte: str) -> list[tuple[str, bool, int]]:
+        cfg = adaptateurs()[langage]["tests"]
+        assertion = re.compile(cfg["assertion"])
+        return [(f.nom, tests_lecture.affirme(f, assertion, set(), cfg), f.fin)
+                for f in tests_lecture.extraire(texte, "essai", cfg) if f.est_test]
+
+    def test_en_java_et_en_csharp(self):
+        for langage, marque, affirme in (("java", "@Test", "assertEquals(1, lu.code());"),
+                                         ("csharp", "[Fact]", "Assert.Equal(1, lu.Code);")):
+            with self.subTest(langage):
+                texte = (f'{marque}\npublic void Un() {{\n    var lu = Lire("""{{"code": 1,\n    }}""");\n'
+                         f'    {affirme}\n}}\n\n{marque}\npublic void Deux() {{\n    Lire("");\n}}\n')
+                self.assertEqual(self.fins(langage, texte), [("Un", True, 6), ("Deux", False, 11)])
+
+    def test_des_guillemets_triples_dans_une_chaine_longue_ne_prennent_pas_le_voisin(self):
+        """Revue de L-0127 : trois guillemets échappés (Java) ou enfermés entre
+        quatre (C#) retournent la lecture ; les fonctions voisines se lisent
+        comme avant."""
+        for langage, marque, chaine, affirme in (
+                ("java", "@Test", '"""\n    a \\""" b\n    """', "assertEquals(1, s.a());"),
+                ("csharp", "[Fact]", '""""\n    a """ b\n    """"', "Assert.Equal(1, s.A);")):
+            with self.subTest(langage):
+                texte = (f"{marque}\npublic void Un() {{\n    var s = Lire({chaine});\n    Dire(s);\n}}\n\n"
+                         f'{marque}\npublic void Deux() {{\n    var s = Lire("""\n    {{"a": 1}}\n    """);\n    {affirme}\n}}\n')
+                self.assertEqual(self.fins(langage, texte)[0], ("Un", False, 7))
+                if langage == "java":
+                    self.assertEqual(self.fins(langage, texte)[1:], [("Deux", True, 15)])
+
+    def test_en_rust(self):
+        texte = ('#[test]\nfn un() {\n    let lu = lire(r#"{"code": 1,\n    }"#);\n    assert_eq!(lu.code, 1);\n}\n\n'
+                 '#[test]\nfn deux() {\n    lire("");\n}\n')
+        self.assertEqual(self.fins("rust", texte), [("un", True, 6), ("deux", False, 11)])
+
+    def test_le_corps_rendu_reste_celui_du_fichier(self):
+        cfg = adaptateurs()["kotlin"]["tests"]
+        texte = '@Test\nfun un() {\n    val lu = """{"a": 1,\n    }"""\n    assertEquals(1, lu)\n}\n'
+        f, = tests_lecture.extraire(texte, "UnTest.kt", cfg)
+        self.assertEqual(f.lignes_corps, texte.splitlines()[2:])
+
+
 def _desactive(f: tests_lecture.Fonction, cfg: dict) -> tuple[bool, bool]:
     """(désactivé, avec sa raison), comme `tests.creux` le lit."""
     marques = [*f.attributs, f.entete, *f.lignes_corps]
@@ -192,6 +236,38 @@ class TestKotlin(unittest.TestCase):
                          {"un": (False, 4), "deux": (True, 9)})
         self.assertEqual(self.lus("@Test\nfun un() = lire(2) {\n    \"\"\"\n    {\n    \"\"\"\n\n}\n" + suivant),
                          {"un": (False, 5), "deux": (True, 11)})
+
+    def test_une_accolade_d_une_chaine_brute_ne_ferme_pas_la_fonction(self):
+        """B-0534, vu deux fois chez JustCook : un JSON dont l'accolade
+        ouvrante est sur la ligne des guillemets triples ; sa fermante, seule
+        comptée, fermait la fonction avant son assertion."""
+        json = 'val lu = lire("""{"code": 1,\n        "nom": "Lait" // {\n    }""")\n'
+        suivant = "\n@Test\nfun deux() {\n    assertEquals(4, doubler(2))\n}\n"
+        for tete in ("fun un() {", "fun un() = runTest {"):
+            for vide in ("", "\n"):
+                with self.subTest(tete, vide=vide):
+                    avant = f"@Test\n{tete}\n    // dit \"\"\"\n    {json}{vide}"
+                    texte = f"{avant}    assertEquals(\"Lait\", lu.nom)\n}}\n"
+                    n = len(texte.splitlines())
+                    self.assertEqual(self.lus(texte + suivant), {"un": (True, n), "deux": (True, n + 5)})
+                    # Sans assertion, il reste creux : celle du test suivant
+                    # n'est pas la sienne.
+                    creux = f"{avant}    println(lu)\n}}\n"
+                    self.assertEqual(self.lus(creux + suivant), {"un": (False, n), "deux": (True, n + 5)})
+
+    def test_un_guillemet_mal_apparie_ne_retourne_pas_la_lecture_du_fichier(self):
+        """Revue de L-0127 : des guillemets imbriqués dans un gabarit, en tête
+        du fichier, faisaient prendre le code entre deux chaînes brutes pour
+        une chaîne."""
+        for gabarit in ('"[${ids.joinToString(",") { "\\"$it\\"" }}]"', "\"${s.trim('\"')}\"",
+                        '"<${s.replace("\\"", "\'")}>"'):
+            for tete in ("() {", "() = runTest {"):
+                with self.subTest(gabarit, tete=tete):
+                    texte = f"private fun corps(ids: List<String>) = {gabarit}\n"
+                    for nom, dit in (("un", "assertEquals(1, lu.code)"), ("deux", "println(lu)"),
+                                     ("trois", "assertEquals(3, lu.code)")):
+                        texte += f'\n@Test\nfun {nom}{tete}\n    val lu = lire("""{{"code": 1}}""")\n    {dit}\n}}\n'
+                    self.assertEqual(self.lus(texte), {"un": (True, 7), "deux": (False, 13), "trois": (True, 19)})
 
     def test_tout_est_public_sauf_private_et_internal(self):
         prive = re.compile(self.ad["code"]["private"])

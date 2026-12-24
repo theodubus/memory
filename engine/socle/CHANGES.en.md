@@ -19,6 +19,48 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-24-o — A marker erased from the socle's section is said before the commit, and the update no longer sets the section twice
+
+An agent rewriting the project's part of `AGENTS.md` could erase the line that opens the socle's section: nothing said so, and the
+next update added a second section below the old one. `instructions.source-unique` now requires this section exactly once, between
+its two markers. The installer regenerates it in place when only the first one is missing; in any other case, it leaves the file as
+it is and says what to put back.
+
+To do: nothing; a project whose section is already doubled or without a marker is told so, with the repair.
+
+## 2026-12-24-n — Under Kotlin, `test` and `testClasses` defined in the Gradle root silence the warning about skipped tests
+
+With a multiplatform or Android module, the installer said again at each update that the adapter's JVM commands skipped its tests,
+even when the root build defines these tasks for every module. It now reads the tasks of the root, and its message gives this way
+out next to the other one, changing the copy of the adapter.
+
+To do: nothing.
+
+## 2026-12-24-m — The installer says the compaction window it sets in Claude Code's settings
+
+It added to this protected file, which the human approves, the whole window of each model, without a line to say so; it only
+showed in the diff. It now says each window set and its models, and nothing when it sets none.
+
+To do: nothing.
+
+## 2026-12-24-l — Filing a lifted directive no longer changes its fingerprint
+
+`socle archive` lowers by one level the headings of the directive it files in the journal, and its fingerprint changed with them:
+the decision that lifts it, if it cites it as it is asked to, was refused by `memoire.lectures`, and an answer already given froze
+it. A filed entry now keeps the fingerprint it had; the one it carried since it was filed is still accepted.
+
+To do: nothing.
+
+## 2026-12-24-k — A test that asserts after a multi-line string is no longer said to have no assertion
+
+In Kotlin, Java, C# and Rust, `tests.creux` counted braces line by line: a JSON text between triple quotes, its opening brace on
+the line of the quotes, closed the test function before its assertion, and a right test was refused. These strings are now read
+whole. A test that asserts nothing is still refused.
+
+To do: nothing.
+
 # 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — A socle defect is noted in the project, and leaves through a link that the human sends
