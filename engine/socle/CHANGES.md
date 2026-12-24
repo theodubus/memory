@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-l — Ranger une consigne levée ne change plus son empreinte
+
+`socle archive` baisse d'un niveau les titres de la consigne qu'il range au journal, et son empreinte changeait avec eux : la
+décision qui la lève, si elle la cite comme on le lui demande, était refusée par `memoire.lectures`, et une réponse déjà donnée la
+gelait. Une entrée rangée garde maintenant l'empreinte qu'elle avait ; celle qu'elle portait depuis son rangement reste acceptée.
+
+À faire : rien.
+
 ## 2026-12-24-k — Un test qui affirme après une chaîne de plusieurs lignes n'est plus dit sans assertion
 
 En Kotlin, en Java, en C# et en Rust, `tests.creux` comptait les accolades ligne par ligne : un JSON écrit entre guillemets

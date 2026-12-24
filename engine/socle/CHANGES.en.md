@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-l — Filing a lifted directive no longer changes its fingerprint
+
+`socle archive` lowers by one level the headings of the directive it files in the journal, and its fingerprint changed with them:
+the decision that lifts it, if it cites it as it is asked to, was refused by `memoire.lectures`, and an answer already given froze
+it. A filed entry now keeps the fingerprint it had; the one it carried since it was filed is still accepted.
+
+To do: nothing.
+
 ## 2026-12-24-k — A test that asserts after a multi-line string is no longer said to have no assertion
 
 In Kotlin, Java, C# and Rust, `tests.creux` counted braces line by line: a JSON text between triple quotes, its opening brace on

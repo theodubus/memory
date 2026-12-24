@@ -15,7 +15,7 @@ from pathlib import Path
 
 from socle import (archive as archivage, checks_docs as controles_docs, cli, config, context as contexte,
                    checks_memory as controles_memoire,
-                   installer as installeur, language as langue, memory as memoire, state as etat)
+                   installer as installeur, language as langue, memory as memoire, state as etat, utils as outils)
 from socle.report import Rapport
 
 MOTEUR = Path(__file__).resolve().parent.parent / "engine"
@@ -417,6 +417,46 @@ class TestArchive(Depot):
         self.assertEqual(self.constats(controles_memoire.format_memoire, controles_memoire.ajout_seul,
                                        controles_memoire.lectures, controles_memoire.preuves), [])
         self.assertEqual(archivage.ranger_consignes(projet, "2026-11-25"), [])
+
+
+class TestEmpreinteRangee(Depot):
+    """B-0536, vu chez JustCook : ranger une consigne levée changeait son
+    empreinte, et la décision qui la lève en la citant était refusée."""
+
+    consignes = consigne(1, statut="levée · levée-par : D-0007", texte="> Une parole.\n\n### Un titre\n\nSa suite.")
+
+    def test_une_consigne_garde_son_empreinte_une_fois_rangee(self):
+        avant = memoire.Memoire.charger(self.racine).entree("C-0001")
+        attendue = memoire.empreinte_entree(avant)
+        archivage.ranger_consignes(config.Projet.charger(self.racine), "2026-11-25")
+        apres = memoire.Memoire.charger(self.racine).entree("C-0001")
+        self.assertIn("#### Un titre", apres.texte)
+        self.assertEqual(memoire.empreinte_entree(apres), attendue)
+        self.assertIn(attendue, memoire.empreintes_entree(apres))
+
+    def test_l_empreinte_d_avant_adr_0194_reste_acceptee(self):
+        archivage.ranger_consignes(config.Projet.charger(self.racine), "2026-11-25")
+        rangee = memoire.Memoire.charger(self.racine).entree("C-0001")
+        # Ce que `socle show` donnait d'une entrée rangée : son titre et son
+        # corps, tels que le journal les porte.
+        corps = "\n".join(l for l in rangee.texte.splitlines()[1:] if not l.startswith("> statut")).strip()
+        ancienne = outils.sha256(f"### C-0001 — La consigne numéro 1\n{corps}")[:8]
+        self.assertNotEqual(ancienne, memoire.empreinte_entree(rangee))
+        self.assertIn(ancienne, memoire.empreintes_entree(rangee))
+        self.assertEqual(self.lectures(f"Lu C-0001@{ancienne}."), [])
+
+    def test_lever_en_la_citant_puis_ranger_passe(self):
+        h = memoire.empreinte_entree(memoire.Memoire.charger(self.racine).entree("C-0001"))
+        archivage.ranger_consignes(config.Projet.charger(self.racine), "2026-11-25")
+        self.assertEqual(self.lectures(f"Théo lève C-0001@{h} (D-0007)."), [])
+        self.assertEqual(len(self.lectures("Lu C-0001@00000000.")), 1)
+
+    def lectures(self, texte: str) -> list[str]:
+        """Les refus de `memoire.lectures` pour une entrée de journal de plus,
+        écrite après le rangement."""
+        with self.journal.open("a", encoding="utf-8") as f:
+            f.write(f"\n## J-2026-11-26-{'ABC'[self.journal.read_text().count('## J-2026-11-26-')]} — Constat\n\n{texte}\n")
+        return self.constats(controles_memoire.lectures)
 
 
 class TestDemarrage(Depot):

@@ -4578,6 +4578,10 @@ MESSAGES: dict[str, str] = {
     "CI (B-0372)":
         "a directive added in the range, cited without its fingerprint in the journal of the same commit, passes the "
         "commit and the CI (B-0372)",
+    "une consigne levée par une décision dont le titre la cite avec son empreinte, puis rangée par `socle archive` dans "
+    "le même commit, passe la CI":
+        "a directive lifted by a decision whose title cites it with its fingerprint, then filed by `socle archive` in "
+        "the same commit, passes the CI",
     "une consigne levée par la parole de l'humain, consignée en séance, puis rangée par `socle archive`, passe la CI":
         "a directive lifted by the human's word, recorded in session, then moved by `socle archive`, passes the CI",
     "une consigne nouvelle posée par `socle new directive`, sa source et le texte exact écrits, passe le commit, et "
