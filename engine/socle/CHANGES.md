@@ -23,6 +23,16 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-c — Dans un long tour, le hook avant commit dit à l'agent que sa conversation est devenue chère
+
+La taille du contexte ne se disait qu'en fin de tour, et un lot mené sans l'humain tient en un seul tour : une session est
+passée de 85 000 à 700 000 jetons sans que rien l'avertisse, chaque appel relisant le tout. Au-delà du même seuil, chaque
+commit de l'agent l'affiche maintenant en une ligne, avec quoi faire : confier la suite à un sous-agent, ou finir la tâche en
+cours et passer la main. Rien n'est refusé. Le skill `socle-batch` dit aussi de confier à un sous-agent une tâche qui regarde
+beaucoup d'images, puisque chacune reste dans le contexte.
+
+À faire : rien.
+
 ## 2026-12-24-a — Une CI privée que GitHub ne lance pas n'est plus mise sur le seul compte des minutes épuisées
 
 Avec une copie publique, `socle public-copy result` disait les minutes gratuites du mois épuisées dès que GitHub refusait de

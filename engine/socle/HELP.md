@@ -405,6 +405,8 @@ votre message, en déduisant ce qu'une session neuve relirait pour finir
 le lot : les fichiers que le lot a déjà lus, elle les relirait aussi. La
 fin de tour vous dit la taille du contexte dès qu'un tour de travail y
 coûte plus que dans une session neuve, et le dit une fois à l'agent.
+Un lot mené sans vous tient en un seul tour : au-delà du même seuil, le
+hook avant commit le redit à l'agent à chaque commit, sans rien refuser.
 Le contexte se lit dans la transcription : `get_session` le donne en
 retard.
 

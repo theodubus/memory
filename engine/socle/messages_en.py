@@ -4851,6 +4851,12 @@ MESSAGES: dict[str, str] = {
         "Session context: {c} tokens, {b} at its first call. A turn of work would reread some {x} million tokens more "
         "here than in a new session, beyond the {s} million that the handoff and the resumption cost: what follows is "
         "better done in a new session.",
+    "socle — la conversation principale de la session relit {c} jetons à chaque appel, {b} à son premier : confier la "
+    "suite à un sous-agent, ou finir la tâche en cours, ranger et passer la main (skill `socle-handoff`). Un "
+    "sous-agent n'est pas concerné.":
+        "socle — the main conversation of the session rereads {c} tokens on every call, {b} on its first: hand what "
+        "follows to a subagent, or finish the current task, tidy up and hand over (skill `socle-handoff`). A subagent "
+        "is not concerned.",
     "Le contexte de cette session atteint {c} jetons, {b} à son premier appel : un tour de travail de {n} appels y "
     "relirait quelque {x} millions de jetons de plus qu'une session neuve, qui en relirait environ {r} pour reprendre, "
     "et c'est plus que les {s} millions de la passation et de la reprise (`socle-batch`, « La consommation »). S'il "

@@ -21,6 +21,16 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-c — In a long turn, the pre-commit hook tells the agent that its conversation has become expensive
+
+The size of the context was only given at the end of the turn, and a batch done without the human holds in a single turn: a
+session went from 85,000 to 700,000 tokens with nothing to warn it, each call rereading the whole. Beyond the same threshold,
+each commit by the agent now shows it in one line, with what to do: hand what follows to a subagent, or finish the current task
+and hand over. Nothing is refused. The `socle-batch` skill also says to hand to a subagent a task that looks at many images,
+since each of them stays in the context.
+
+To do: nothing.
+
 ## 2026-12-24-a — A private CI that GitHub does not start is no longer blamed on used-up minutes alone
 
 With a public copy, `socle public-copy result` said the free minutes of the month were used up as soon as GitHub refused to
