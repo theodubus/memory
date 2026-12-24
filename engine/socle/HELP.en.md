@@ -382,7 +382,9 @@ finds it and judges its guard
 (`python3 .socle/socle handoff check`): it does not work if someone pushed
 to its branch since, if another session wrote the project's memory
 since, or if another one already resumed it, and says so; without a
-handoff, it says so too. Accepted, it continues
+handoff, it says so too. An update of the socle, or other work, already
+merged into the default branch without touching the batch of the handoff,
+does not stop it: it first merges it into its branch. Accepted, it continues
 the open pull request of its branch, which becomes its own: it merges it
 if the policy allows the agent to; otherwise, you merge it.
 

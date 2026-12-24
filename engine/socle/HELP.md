@@ -396,7 +396,10 @@ supprimer ; la session neuve la trouve et juge sa garde
 (`python3 .socle/socle handoff check`) : elle ne travaille pas si
 quelqu'un a poussé sur sa branche depuis, si une autre session a écrit la
 mémoire du projet depuis, ou si une autre l'a déjà reprise, et le dit ;
-sans passation, elle le dit aussi. Acceptée, elle continue la pull request ouverte de sa branche, qui
+sans passation, elle le dit aussi. Une mise à jour du socle, ou un autre
+travail, déjà fusionnée dans la branche par défaut sans toucher au lot de
+la passation, ne l'arrête pas : elle la fusionne d'abord dans sa branche.
+Acceptée, elle continue la pull request ouverte de sa branche, qui
 devient la sienne : elle la fusionne si la politique le permet à
 l'agent ; sinon, vous la fusionnez.
 

@@ -4432,6 +4432,9 @@ MESSAGES: dict[str, str] = {
         "new session of a handoff while the leaving session pushed after it",
     "session neuve d'une passation alors qu'une autre session a écrit la mémoire sur une autre branche depuis":
         "new session of a handoff while another session has written the memory on another branch since",
+    "session neuve d'une passation dont une autre session a clos une tâche du lot, fusionnée dans la branche par "
+    "défaut":
+        "new session of a handoff while another session closed a task of its batch, merged into the default branch",
     "session neuve d'une passation qu'une autre session a déjà reprise, son retrait poussé sur la branche de la "
     "passation":
         "new session of a handoff that another session has already resumed, its removal pushed on the handoff's "
@@ -4460,6 +4463,10 @@ MESSAGES: dict[str, str] = {
     "fetch` de la session neuve élaguant, passe sa garde, qui place la session neuve sur la branche par défaut":
         "a handoff whose pull request is squash-merged during the wait, its branch deleted and the new session's "
         "`git fetch` pruning, passes its guard, which places the new session on the default branch",
+    "une passation dont la branche par défaut a avancé pendant l'attente, sans toucher à son lot, passe sa garde, qui "
+    "fait fusionner la branche par défaut (B-0525)":
+        "a handoff whose default branch moved on during the wait, without touching its batch, passes its guard, which "
+        "has the default branch merged (B-0525)",
     "la session qui part, sa passation commitée et poussée, la retrouve en attente après son push":
         "the leaving session, its handoff committed and pushed, finds it waiting after its push",
     "une branche de l'agent contenue dans la branche par défaut se supprime par sa commande, le hook avant push "

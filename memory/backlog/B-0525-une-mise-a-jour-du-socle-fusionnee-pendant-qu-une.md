@@ -13,10 +13,16 @@ la branche par défaut y est jugée comme celle de n'importe quelle session.
 1. Quand les commits qui font refuser sont dans la branche par défaut, la garde regarde si le lot de la passation y a bougé :
    l'entrée du lot et celles de ses tâches, comparées à l'ancêtre commun de la passation et de la branche par défaut.
    Inchangées, la passation est acceptée ; sinon, le refus reste, tel quel.
-2. Sans lot dans l'état que porte la passation, rien ne dit que ce qui attend n'a pas été fait : le refus reste.
-3. Une autre branche que celle par défaut refuse comme avant, même pour une mise à jour pas encore fusionnée.
-4. Acceptée ainsi, la reprise imprime une étape de plus, juste après s'être placée : fusionner la branche par défaut dans celle
-   de la session, garder les deux côtés d'un conflit de mémoire, relire l'état et les instructions changées.
+2. Sans lot dans l'état que porte la passation, rien ne dit que ce qui attend n'a pas été fait : le refus reste. De même pour
+   un commit qui continue la branche de la passation, et quand un squash a déjà porté la passation dans la branche par défaut,
+   sa branche encore là. Quand un squash ou un rebase l'y a posée et que sa branche est supprimée, seule la session que nomment
+   les commits dit qui les a faits : la même que celle de la passation, ou aucune, et le refus reste.
+3. Une autre branche que celle par défaut refuse comme avant, même pour une mise à jour pas encore fusionnée ; sauf quand tous
+   ses commits en cause sont déjà dans la branche par défaut : la branche d'une mise à jour fusionnée reste sur l'origine quand
+   GitHub refuse à l'agent de la supprimer.
+4. Acceptée ainsi, la reprise imprime une étape de plus, juste après le premier commit, qui retire la passation et prend la
+   main : fusionner la branche par défaut dans celle de la session, garder les deux côtés d'un conflit de mémoire, relire l'état
+   et les instructions changées.
 
 ## Modèle de menace
 

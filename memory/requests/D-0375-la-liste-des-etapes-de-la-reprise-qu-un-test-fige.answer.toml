@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0375-la-liste-des-etapes-de-la-reprise-qu-un-test-fige.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-24"
+canal = "conversation"
+citation = "1. Ok"
+empreinte = "sha256:73ed43e5c4abd201b9da4047b4cdf31dcaf428faaf26502b20d1a93139d27dcb"

@@ -38,6 +38,15 @@ since each of them stays in the context.
 
 To do: nothing.
 
+## 2026-12-24-b — An update of the socle merged while a handoff is waiting no longer blocks the resumption
+
+The handoff guard refused as soon as the default branch had received memory since: an update of the socle between two sessions
+of a batch was enough, and the human had to decide. It now looks at whether the batch of the handoff and its tasks have moved
+there. If they have not, the resumption starts, and one more step makes it merge the default branch into its own, once the
+handoff is removed. A session that worked on the batch, or a branch not merged yet, still makes it refuse.
+
+To do: nothing.
+
 ## 2026-12-24-a — A private CI that GitHub does not start is no longer blamed on used-up minutes alone
 
 With a public copy, `socle public-copy result` said the free minutes of the month were used up as soon as GitHub refused to

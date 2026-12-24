@@ -820,6 +820,186 @@ class TestLaGarde(Depots):
 
 
 
+class TestLaMiseAJourPendantLAttente(Depots):
+    """T-0392 (B-0525) : chez turtle_survival, le 21 décembre 2026, une mise à
+    jour du socle fusionnée pendant qu'une passation attendait faisait
+    refuser la reprise, comme si une autre session menait son lot."""
+
+    UNE_AUTRE_SESSION = ("{branche} porte 1 commit(s) daté(s) d'après 2026-11-24T10:05:00Z qui touche(nt) memory/ sans "
+                         "être dans {tete} (le dernier : {sha} une autre session) : une autre session travaille sur le "
+                         "projet")
+
+    def poser_le_lot(self, statut: str):
+        """Le lot, sous un autre statut qu'« en cours », dans la branche par
+        défaut et dans celle qui part, avant la passation."""
+        git(self.partante, "checkout", "-q", "main")
+        git(self.partante, "rm", "-q", "memory/backlog/L-0001-essai.md")
+        commiter(self.partante, "le lot", dict([entree("L-0001", statut, meta="après : T-0001, T-0002")]), date=AVANT)
+        git(self.partante, "push", "-q", "origin", "main")
+        git(self.partante, "checkout", "-q", "travail")
+        git(self.partante, "merge", "-q", "--no-edit", "main", date=AVANT)
+        git(self.partante, "push", "-q", "origin", "travail")
+
+    def fusionner_une_autre(self, *entrees: tuple[str, str], garder: bool = False) -> str:
+        """Une autre session, partie de la branche par défaut, y fusionne un
+        commit de mémoire et de moteur, et les `entrees` du backlog qu'elle
+        change ; sa branche reste sur l'origine avec `garder`."""
+        autre = self.clone("autre")
+        git(autre, "checkout", "-q", "-b", "autre")
+        for _, texte in entrees:
+            for ancien in (autre / "memory/backlog").glob(f"{re.search(r'# ([A-Z]+-[0-9]+)', texte)[1]}-*.md"):
+                ancien.unlink()
+        sha = commiter(autre, "une autre session", {"memory/journal/2026-11-24.md": "# Journal\n",
+                                                    ".socle/engine/essai": "2\n", **dict(entrees)}, date=APRES)
+        git(autre, "checkout", "-q", "main")
+        git(autre, "merge", "-q", "--no-ff", "-m", "Merge pull request #2", "autre", date=APRES)
+        git(autre, "push", "-q", "origin", "main", *(["autre"] if garder else []))
+        return sha
+
+    def test_elle_ne_bloque_plus_la_reprise_que_sa_branche_soit_supprimee_ou_non(self):
+        for garder in (False, True):
+            with self.subTest(garder=garder):
+                self.setUp()
+                self.passer()
+                self.fusionner_une_autre(garder=garder)
+                verdict = self.trouver().verdict
+                self.assertEqual((verdict.refus, verdict.place, verdict.sha, verdict.a_fusionner),
+                                 ([], "origin/travail", self.tete, "origin/main"))
+                # La garde seule (`--ref`, `--head`), qui n'imprime aucune
+                # étape, refuse comme avant.
+                self.assertIn("une autre session travaille sur le projet", self.neuve().refus[0])
+
+    def test_une_tache_du_lot_close_ou_le_lot_passe_en_cours_refuse_comme_avant(self):
+        for nom, avant, change in (
+                ("une tâche close", "en cours", entree("T-0002", "fait", meta="besoin : B-0001")),
+                ("le lot en cours", "ouvert", entree("L-0001", "en cours", meta="après : T-0001, T-0002"))):
+            with self.subTest(nom=nom):
+                self.setUp()
+                if avant != "en cours":
+                    self.poser_le_lot(avant)
+                self.passer()
+                sha = self.fusionner_une_autre(change)
+                verdict = self.trouver().verdict
+                self.assertEqual((verdict.refus, verdict.a_fusionner), ([self.UNE_AUTRE_SESSION.format(
+                    branche="origin/main", tete=self.tete[:10], sha=sha[:10])], None))
+
+    def test_sans_lot_elle_refuse_comme_avant(self):
+        self.poser_le_lot("fait")
+        self.passer()
+        sha = self.fusionner_une_autre()
+        self.assertEqual(self.trouver().verdict.refus, [self.UNE_AUTRE_SESSION.format(
+            branche="origin/main", tete=self.tete[:10], sha=sha[:10])])
+
+    def test_la_passation_fusionnee_avant_elle_se_reprend_depuis_la_branche_par_defaut(self):
+        """La mise à jour part alors de la branche par défaut, qui porte la
+        passation : la garde y voyait la session d'avant continuer."""
+        self.passer()
+        self.fusionner()
+        self.fusionner_une_autre()
+        verdict = self.trouver().verdict
+        self.assertEqual((verdict.refus, verdict.place, verdict.a_fusionner), ([], "origin/main", None))
+
+    def nommer(self, message: str, session: str | None) -> str:
+        """Un message de commit, avec le trailer de sa session."""
+        return message + (f"\n\nClaude-Session: https://claude.ai/code/{session}" if session else "")
+
+    def porter(self, branche: str, forme: str, session: str | None):
+        """La pull request de `branche` fusionnée comme GitHub le fait, sous
+        l'une de ses trois formes, sa branche supprimée."""
+        github = self.dossier / "github"
+        if not github.is_dir():
+            github = self.clone("github")
+        git(github, "fetch", "-q", "--prune", "origin")
+        git(github, "checkout", "-q", "-B", "porte", f"origin/{branche}" if forme == "rebase" else "origin/main")
+        if forme == "rebase":
+            git(github, "rebase", "-q", "--force-rebase", "origin/main", commite=APRES)
+        elif forme == "squash":
+            git(github, "merge", "-q", "--squash", f"origin/{branche}")
+            git(github, "commit", "-q", "-m", self.nommer("Le lot (#1)", session), date=APRES)
+        else:
+            git(github, "merge", "-q", "--no-ff", "-m", "Merge pull request", f"origin/{branche}", date=APRES)
+        git(github, "push", "-q", "origin", "porte:main", f":{branche}")
+
+    def passer_nommee(self, session: str | None):
+        """La passation, commitée par `session` et poussée."""
+        passation.ecrire(self.projet(self.partante), maintenant=HEURE)
+        self.tete = commiter(self.partante, self.nommer("la passation", session), {}, date=PASSEE)
+        git(self.partante, "push", "-q", "origin", "travail")
+
+    def test_la_suite_de_la_session_d_avant_rebasee_avec_sa_passation_refuse(self):
+        """La revue de L-0123 : posée par un rebase sur la branche par défaut,
+        la passation et sa suite s'y suivent, et seule la session que nomment
+        leurs commits dit que la session d'avant a continué ; sans ce nom, on
+        ne le sait pas, et le refus reste."""
+        for session in ("session_01Avant", None):
+            with self.subTest(session=session):
+                self.setUp()
+                self.passer_nommee(session)
+                commiter(self.partante, self.nommer("la suite", session), {"memory/journal/suite.md": "# Journal\n"},
+                         date=APRES)
+                git(self.partante, "push", "-q", "origin", "travail")
+                self.porter("travail", "rebase", session)
+                refus = self.trouver().verdict.refus
+                self.assertEqual(len(refus), 1, refus)
+                self.assertIn("la session d'avant a continué après sa passation sans la réécrire", refus[0])
+
+    def test_la_passation_fusionnee_avant_la_mise_a_jour_d_une_autre_session_se_reprend_sous_les_trois_formes(self):
+        """Une fois la passation posée sur la branche par défaut, une mise à
+        jour dont les commits ne nomment aucune session refuse : rien ne dit
+        qu'elle n'est pas la suite de la session d'avant."""
+        for forme in ("fusion", "squash", "rebase"):
+            for session in ("session_01Autre", None):
+                with self.subTest(forme=forme, session=session):
+                    self.setUp()
+                    self.passer_nommee("session_01Avant")
+                    self.porter("travail", forme, "session_01Avant")
+                    autre = self.clone("autre")
+                    git(autre, "checkout", "-q", "-b", "maj")
+                    commiter(autre, self.nommer("la mise à jour du socle", session),
+                             {"memory/journal/2026-11-24.md": "# Journal\n"}, date=APRES)
+                    git(autre, "push", "-q", "origin", "maj")
+                    self.porter("maj", forme, session)
+                    verdict = self.trouver().verdict
+                    if session or forme == "fusion":
+                        self.assertEqual((verdict.refus, verdict.place, verdict.a_fusionner), ([], "origin/main", None))
+                    else:
+                        self.assertIn("la session d'avant a continué", verdict.refus[0])
+
+    def test_la_passation_portee_par_un_squash_sa_branche_encore_la_refuse_comme_avant(self):
+        """Fusionner la branche par défaut rendrait à la session la passation
+        qu'elle vient de retirer."""
+        self.passer()
+        self.fusionner(squash=True)
+        refus = self.trouver().verdict.refus
+        self.assertEqual(len(refus), 1, refus)
+        self.assertIn("une autre session travaille sur le projet", refus[0])
+
+    def test_reprise_puis_fusionnee_la_garde_relancee_dit_seulement_qu_elle_est_reprise(self):
+        """La reprise jusqu'au bout, sur la branche de la passation ou sur la
+        sienne : la passation retirée et poussée, la branche par défaut
+        fusionnée, poussée ou non."""
+        for branche in ("travail", "neuve"):
+            with self.subTest(branche=branche):
+                self.setUp()
+                self.passer()
+                self.fusionner_une_autre(garder=True)
+                neuve = self.clone("neuve")
+                self.assertEqual(self.trouver(neuve).verdict.a_fusionner, "origin/main")
+                git(neuve, "checkout", "-q", "--no-track", "-B", branche, "origin/travail")
+                git(neuve, "rm", "-q", "memory/handoff.md")
+                git(neuve, "commit", "-q", "-m", "la passation reprise", date=APRES)
+                git(neuve, "push", "-q", "origin", f"HEAD:refs/heads/{branche}")
+                git(neuve, "merge", "-q", "--no-edit", "origin/main", date=APRES)
+                self.assertFalse((neuve / "memory/handoff.md").exists())
+                self.assertTrue((neuve / ".socle/engine/essai").is_file())
+                for pousser in (False, True):
+                    if pousser:
+                        git(neuve, "push", "-q", "origin", f"HEAD:refs/heads/{branche}")
+                    refus = self.trouver(neuve).verdict.refus
+                    self.assertEqual(len(refus), 1, refus)
+                    self.assertIn(f"est déjà reprise : origin/{branche} porte son retrait", refus[0])
+
+
 class TestLaCommande(Depots):
     def lancer(self, racine: Path, *args: str) -> tuple[int, str, str]:
         sortie, erreur = io.StringIO(), io.StringIO()
@@ -1142,6 +1322,26 @@ class TestLesEtapes(Depots):
                                   etape("premier-commit", chemin="memory/handoff.md"),
                                   etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
 
+    def test_la_branche_par_defaut_avancee_sans_toucher_au_lot_se_fusionne_la_passation_retiree(self):
+        """T-0392 (B-0525) : l'étape suit le premier commit, qui prend la
+        main ; elle fait relire ce qui change depuis la tête locale, celle
+        que la session a chargée."""
+        self.passer()
+        autre = self.clone("autre")
+        commiter(autre, "une mise à jour du socle", {"memory/journal/2026-11-24.md": "# Journal\n"}, date=APRES)
+        git(autre, "push", "-q", "origin", "main")
+        neuve = self.clone("neuve")
+        tete = git(neuve, "rev-parse", "HEAD").strip()
+        fusionner = etape("fusionner-la-branche-par-defaut", defaut="origin/main", tete=tete[:10],
+                          chemins="AGENTS.md CLAUDE.md .claude/")
+        self.assertEtapes(neuve, [etape("sa-pull-request", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), fusionner, etape("prune"),
+                                  etape("chaine", suite=1)])
+        git(neuve, "checkout", "-q", "-b", "ccr-neuve")
+        self.assertEtapes(neuve, [etape("autre-branche", ref="origin/travail", branche="travail"),
+                                  etape("premier-commit", chemin="memory/handoff.md"), fusionner,
+                                  etape("prune-apres-fusion", branche="travail"), etape("chaine", suite=1)])
+
     def test_une_politique_qui_coupe_la_suppression_des_branches_ne_la_fait_pas_demander(self):
         """T-0362 (B-0511), vu chez JustCook : la reprise demandait
         `prune-branches` sous `prune_branches = false`."""
@@ -1462,8 +1662,8 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
         francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
         self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
                                           "partir-de-la-reference", "autre-branche", "premier-commit",
-                                          "prune-apres-fusion", "prune", "chaine", "chaine-d-avant", "renommer",
-                                          "reveils"])
+                                          "fusionner-la-branche-par-defaut", "prune-apres-fusion", "prune", "chaine",
+                                          "chaine-d-avant", "renommer", "reveils"])
         self.assertEqual(list(anglais), list(francais))
         for cle, texte in francais.items():
             with self.subTest(cle=cle):

@@ -9,3 +9,11 @@ reprise, les skills `socle-batch` et `socle-update`, le workflow. Une seule rela
 
 T-0391 vient en dernier : elle change la valeur attendue d'un test, et attend la réponse de Théo. T-0392 change une garde :
 revue adversariale.
+
+## Revues
+
+### Passe 1 — 2026-12-24
+
+Commits : 111481a0..b3b5c14c
+- Bloquant : une suite de la session d'avant, rebasée avec sa passation, acceptée
+- Ouvre : rien
