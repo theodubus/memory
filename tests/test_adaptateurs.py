@@ -54,6 +54,36 @@ class TestAdaptateursMaintenus(unittest.TestCase):
 
 
 
+class TestChainesDePlusieursLignes(unittest.TestCase):
+    """B-0534 : la même accolade, dans les autres langages dont une chaîne
+    tient sur plusieurs lignes."""
+
+    def fins(self, langage: str, texte: str) -> list[tuple[str, bool, int]]:
+        cfg = adaptateurs()[langage]["tests"]
+        assertion = re.compile(cfg["assertion"])
+        return [(f.nom, tests_lecture.affirme(f, assertion, set(), cfg), f.fin)
+                for f in tests_lecture.extraire(texte, "essai", cfg) if f.est_test]
+
+    def test_en_java_et_en_csharp(self):
+        for langage, marque, affirme in (("java", "@Test", "assertEquals(1, lu.code());"),
+                                         ("csharp", "[Fact]", "Assert.Equal(1, lu.Code);")):
+            with self.subTest(langage):
+                texte = (f'{marque}\npublic void Un() {{\n    var lu = Lire("""{{"code": 1,\n    }}""");\n'
+                         f'    {affirme}\n}}\n\n{marque}\npublic void Deux() {{\n    Lire("");\n}}\n')
+                self.assertEqual(self.fins(langage, texte), [("Un", True, 6), ("Deux", False, 11)])
+
+    def test_en_rust(self):
+        texte = ('#[test]\nfn un() {\n    let lu = lire(r#"{"code": 1,\n    }"#);\n    assert_eq!(lu.code, 1);\n}\n\n'
+                 '#[test]\nfn deux() {\n    lire("");\n}\n')
+        self.assertEqual(self.fins("rust", texte), [("un", True, 6), ("deux", False, 11)])
+
+    def test_le_corps_rendu_reste_celui_du_fichier(self):
+        cfg = adaptateurs()["kotlin"]["tests"]
+        texte = '@Test\nfun un() {\n    val lu = """{"a": 1,\n    }"""\n    assertEquals(1, lu)\n}\n'
+        f, = tests_lecture.extraire(texte, "UnTest.kt", cfg)
+        self.assertEqual(f.lignes_corps, texte.splitlines()[2:])
+
+
 def _desactive(f: tests_lecture.Fonction, cfg: dict) -> tuple[bool, bool]:
     """(désactivé, avec sa raison), comme `tests.creux` le lit."""
     marques = [*f.attributs, f.entete, *f.lignes_corps]
@@ -192,6 +222,24 @@ class TestKotlin(unittest.TestCase):
                          {"un": (False, 4), "deux": (True, 9)})
         self.assertEqual(self.lus("@Test\nfun un() = lire(2) {\n    \"\"\"\n    {\n    \"\"\"\n\n}\n" + suivant),
                          {"un": (False, 5), "deux": (True, 11)})
+
+    def test_une_accolade_d_une_chaine_brute_ne_ferme_pas_la_fonction(self):
+        """B-0534, vu deux fois chez JustCook : un JSON dont l'accolade
+        ouvrante est sur la ligne des guillemets triples ; sa fermante, seule
+        comptée, fermait la fonction avant son assertion."""
+        json = 'val lu = lire("""{"code": 1,\n        "nom": "Lait" // {\n    }""")\n'
+        suivant = "\n@Test\nfun deux() {\n    assertEquals(4, doubler(2))\n}\n"
+        for tete in ("fun un() {", "fun un() = runTest {"):
+            for vide in ("", "\n"):
+                with self.subTest(tete, vide=vide):
+                    avant = f"@Test\n{tete}\n    // dit \"\"\"\n    {json}{vide}"
+                    texte = f"{avant}    assertEquals(\"Lait\", lu.nom)\n}}\n"
+                    n = len(texte.splitlines())
+                    self.assertEqual(self.lus(texte + suivant), {"un": (True, n), "deux": (True, n + 5)})
+                    # Sans assertion, il reste creux : celle du test suivant
+                    # n'est pas la sienne.
+                    creux = f"{avant}    println(lu)\n}}\n"
+                    self.assertEqual(self.lus(creux + suivant), {"un": (False, n), "deux": (True, n + 5)})
 
     def test_tout_est_public_sauf_private_et_internal(self):
         prive = re.compile(self.ad["code"]["private"])

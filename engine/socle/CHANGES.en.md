@@ -19,6 +19,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-24-k — A test that asserts after a multi-line string is no longer said to have no assertion
+
+In Kotlin, Java, C# and Rust, `tests.creux` counted braces line by line: a JSON text between triple quotes, its opening brace on
+the line of the quotes, closed the test function before its assertion, and a right test was refused. These strings are now read
+whole. A test that asserts nothing is still refused.
+
+To do: nothing.
+
 # 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — A socle defect is noted in the project, and leaves through a link that the human sends

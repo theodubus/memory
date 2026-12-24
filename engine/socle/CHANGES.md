@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-24-k — Un test qui affirme après une chaîne de plusieurs lignes n'est plus dit sans assertion
+
+En Kotlin, en Java, en C# et en Rust, `tests.creux` comptait les accolades ligne par ligne : un JSON écrit entre guillemets
+triples, son accolade ouvrante sur la ligne des guillemets, fermait la fonction de test avant son assertion, et un test juste
+était refusé. Ces chaînes se lisent maintenant en entier. Un test qui n'affirme rien reste refusé.
+
+À faire : rien.
+
 # 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — Un défaut du socle se note dans le projet, et part par un lien que l'humain envoie
