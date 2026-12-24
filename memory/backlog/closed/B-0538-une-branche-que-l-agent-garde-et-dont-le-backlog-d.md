@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0538 — Une branche que l'agent garde, et dont le backlog dit pourquoi, est redonnée à l'humain à chaque démarrage
 
-> statut : ouvert · origine : J-2026-12-24-AG · ref : B-0463, ADR-0114, ADR-0188 · lu : backlog@cd241e76
+> statut : fait · origine : J-2026-12-24-AG · ref : B-0463, ADR-0114, ADR-0188, ce commit · lu : backlog@cd241e76
 
 Vu chez chess en 0.5.0 (issue 220, chess-B-0156). L'agent a décidé de garder une branche distante, et une entrée du backlog dit
 pourquoi et ce qui la fera supprimer. Sans activité depuis sept jours, elle sort pourtant à chaque démarrage sous « ce qui revient
@@ -29,5 +29,5 @@ seul fait supprimer celle dont le travail n'est nulle part ailleurs.
 
 ## Satisfait quand
 
-- [ ] Une branche dont une entrée ouverte du backlog dit qu'elle se garde n'est redonnée à l'humain ni au démarrage ni en fin de tour
-- [ ] Cette branche reste visible dans l'état, et revient au tri ordinaire quand l'entrée se clôt
+- [x] Une branche dont une entrée ouverte du backlog dit qu'elle se garde n'est redonnée à l'humain ni au démarrage ni en fin de tour
+- [x] Cette branche reste visible dans l'état, et revient au tri ordinaire quand l'entrée se clôt

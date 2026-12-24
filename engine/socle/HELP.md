@@ -99,16 +99,16 @@ Juste après l'installation :
    L'état vous signale les autres : les vôtres que ces branches contiennent
    déjà, et celles que l'origine a refusé à l'agent de supprimer, à
    supprimer, et celles qui ne bougent plus depuis
-   une semaine sans avoir été fusionnées, à livrer ou à supprimer. Une
-   branche à garder se dit à l'agent : il la nomme dans l'entrée du backlog
-   qui dit pourquoi, et l'état ne vous la redonne plus tant que cette entrée
-   est ouverte. Si une
+   une semaine sans avoir été fusionnées, à livrer ou à supprimer. Si une
    telle branche garde seule un commit que la mémoire cite, l'état donne
    d'abord la commande qui l'étiquette : sans elle, la CI ne le
    retrouverait plus. Il ne propose qu'une branche que l'origine a
    encore, et ne dit une branche gardée par la branche de travail que si
    l'origine a encore celle-ci ; quand l'origine ne répond pas, il dit que sa liste vient du
-   dernier fetch, et que `git fetch --prune origin` la rafraîchit.
+   dernier fetch, et que `git fetch --prune origin` la rafraîchit. Une
+   branche à garder se dit à l'agent : il la nomme dans l'entrée du backlog
+   qui dit pourquoi, et l'état ne vous la redonne plus tant que cette entrée
+   est ouverte.
 5. Ouvrir l'agent dans le projet. Il lit l'état au démarrage, puis donne le
    lien des questions de départ, une demande que `socle init` a posée : y
    répondre dans la conversation, `valider` pour appliquer tous les

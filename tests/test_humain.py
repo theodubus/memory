@@ -447,6 +447,20 @@ class TestBranchesASupprimer(unittest.TestCase):
             self.entree(" · branche : proto/essai", statut)
             self.assertEqual(self.branches_dites("proto/essai"), (["proto/essai"], {}), statut)
 
+    def test_le_backlog_garde_une_branche_de_quelque_liste_qu_elle_vienne(self):
+        """La revue de L-0128 : contenue dans la branche de travail, au contenu
+        déjà dans la branche par défaut, ou gardée par la politique hors des
+        chemins tiers, elle ne revient pas non plus à l'humain."""
+        self.inactive("proto/essai")
+        for liste, valeur in (("branches_contenues_dans_le_travail", [("proto/essai", "origin/travail")]),
+                              ("branches_au_contenu_dans_le_defaut", ["proto/essai"]),
+                              ("branches_gardees_a_supprimer", ["proto/essai"])):
+            with self.subTest(liste=liste), unittest.mock.patch.object(humain, liste, return_value=valeur):
+                self.entree("")
+                self.assertEqual(self.branches_dites("proto/essai")[0], ["proto/essai"])
+                self.entree(" · branche : proto/essai")
+                self.assertEqual(self.branches_dites("proto/essai")[0], [])
+
     def test_une_branche_gardee_par_deux_entrees_attend_les_deux(self):
         self.inactive("proto/essai")
         self.entree(" · branche : proto/essai")
