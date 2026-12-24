@@ -17,3 +17,7 @@ revue adversariale.
 Commits : 111481a0..b3b5c14c
 - Bloquant : une suite de la session d'avant, rebasée avec sa passation, acceptée
 - Ouvre : rien
+
+### Passe 2 — 2026-12-24
+
+Commits : 8a4cbd5f..9dfa115f
