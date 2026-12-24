@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-e — An action the human cannot take yet is no longer given to them as something to do
+
+A `for: human` entry that still waited for another entry, through its `after`, was already listed among what is up to the
+human: the agent gave it back to them at each recap. The state and the roadmap now tell it apart, with what it waits for, and
+it comes back on its own once that wait is over. The same goes when a request without an answer, or its need, holds it back.
+
+To do: nothing.
+
 ## 2026-12-24-d — On an update, what a note makes the agent do is committed with the protected files
 
 Pushed with the approval request, so before the new engine, something a note asked for was refused by the CI, where the old

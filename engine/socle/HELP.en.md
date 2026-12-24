@@ -166,7 +166,8 @@ numbered, each with its needs closed out of their total, between
 brackets of equal width that align the titles; only the first, the next
 step, is unfolded into its needs: the closed ones counted on one ✓
 line, then ▶ served by a batch in progress, · other (`--all` unfolds them all). **For you**: what is up to
-you, the actions to take and the pending requests. **In
+you, the actions to take and the pending requests; a “For you, later” line
+tells the actions you cannot take yet, and what they come after. **In
 reserve**: the needs in no milestone, counted, and how many are to place. A “Warning:” line tells of
 a blocked entry, or of two batches whose order is not deduced. A title
 reads up to its first colon. In the terminal, each title is followed by

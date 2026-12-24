@@ -171,7 +171,9 @@ ordre d'exécution, numérotés, chacun avec ses besoins clos sur leur
 total, entre des crochets de même largeur qui alignent les titres ; seul
 le premier, l'étape suivante, est déplié en ses besoins : les clos
 comptés sur une ligne ✓, puis ▶ servi par un lot en cours, · autre (`--all` les déplie tous). **Pour toi** : ce
-qui vous revient, les gestes à faire et les demandes en attente. **En
+qui vous revient, les gestes à faire et les demandes en attente ; une ligne
+« Pour toi, plus tard » dit les gestes que vous ne pouvez pas encore faire, et
+après quoi ils viendront. **En
 réserve** : les besoins d'aucun jalon, comptés, et combien sont à placer. Une ligne « Attention : »
 dit une entrée bloquée, ou deux lots dont l'ordre n'est pas déduit. Un titre se lit jusqu'à son premier deux-points. Dans le
 terminal, chaque titre est suivi de son identifiant, une ligne passe à

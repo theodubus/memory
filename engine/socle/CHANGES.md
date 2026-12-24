@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-e — Une action que l'humain ne peut pas encore faire ne lui est plus donnée comme à faire
+
+Une entrée `pour : humain` qui attendait encore une autre entrée, par son `après`, figurait déjà parmi ce qui revient à
+l'humain : l'agent la lui redonnait à chaque récap. L'état et la feuille de route la disent maintenant à part, avec ce qu'elle
+attend, et elle revient seule une fois cette attente levée. De même quand c'est une demande sans réponse, ou son besoin, qui la
+retient.
+
+À faire : rien.
+
 ## 2026-12-24-d — À la mise à jour, ce qu'une note fait faire se commite avec les fichiers protégés
 
 Poussé avec la demande d'approbation, donc avant le moteur neuf, un geste qu'une note demandait était refusé par la CI, où
