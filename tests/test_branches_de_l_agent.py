@@ -156,6 +156,26 @@ class TestBranchesDeLAgent(unittest.TestCase):
         self.assertEqual(bilan.supprimees, [])
         self.assertTrue({"agent/gardee", "agent/courante"} <= self.sur_l_origine())
 
+    def test_une_branche_que_le_backlog_garde_reste_tant_que_l_entree_est_ouverte(self):
+        """T-0408 (B-0538) : même contenue dans la branche par défaut, elle
+        n'est ni supprimée ni donnée à l'agent ; l'entrée close, elle l'est."""
+        self.branche("agent/gardee", agent=True)
+        self.branche("agent/fait", agent=True)
+
+        def entree(statut: str):
+            p = self.clone / "memory/backlog/B-0001-essai.md"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("<!-- socle: couche=backlog zone=publique -->\n# B-0001 — Garder l'essai\n\n"
+                         f"> statut : {statut} · origine : fichier:f · branche : agent/gardee\n", encoding="utf-8")
+        entree("ouvert")
+        agent: list[str] = []
+        humain.a_faire(self.projet(), agent)
+        self.assertEqual(agent, ["agent/fait"])
+        self.assertEqual([n for n, _ in branches.elaguer(self.projet()).supprimees], ["agent/fait"])
+        self.assertIn("agent/gardee", self.sur_l_origine())
+        entree("fait")
+        self.assertEqual([n for n, _ in branches.elaguer(self.projet()).supprimees], ["agent/gardee"])
+
     def test_la_commande_ne_perd_pas_la_reference_d_une_branche_que_l_origine_n_a_plus(self):
         """La revue de L-0043 : un `git fetch --prune`, même en `--dry-run`,
         élaguait la référence d'une branche supprimée sur l'origine sans

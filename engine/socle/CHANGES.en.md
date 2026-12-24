@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-p — A branch the agent keeps no longer comes back to the human at every start
+
+A remote branch with no activity for seven days was given to the human, to deliver or delete, even when the backlog said why it is
+kept. The open entry that says so now names it, `branch : proto/trial` on its metadata line: the state lists it apart,
+`socle prune-branches` leaves it, and closing the entry returns it to the ordinary sorting.
+
+To do: if the state gives the human a branch the backlog says is kept, name it in that entry.
+
 ## 2026-12-24-o — A marker erased from the socle's section is said before the commit, and the update no longer sets the section twice
 
 An agent rewriting the project's part of `AGENTS.md` could erase the line that opens the socle's section: nothing said so, and the

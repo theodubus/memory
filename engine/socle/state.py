@@ -416,8 +416,10 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
     # Les actions de l'humain qui attendent encore une autre entrée
     # (ADR-0188).
     plus_tard: list[humain.Element] = []
+    # Les branches qu'une entrée ouverte du backlog garde (ADR-0195).
+    tenues: dict[str, list[str]] = {}
     try:
-        elements = humain.a_faire(projet, pour_l_agent, plus_tard)
+        elements = humain.a_faire(projet, pour_l_agent, plus_tard, tenues)
     except Exception as e:  # l'état ne bloque jamais le démarrage
         erreur = erreur_(e)
     autres, branche, mutation = [], [], []
@@ -474,6 +476,10 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
         ajouter(ACTION, [[trad("branches de l'agent à supprimer : {liste} — déjà contenues ailleurs, l'agent les "
                                "supprime : `{commande}`", liste=", ".join(f"`{b}`" for b in pour_l_agent),
                                commande=branches.COMMANDE)]])
+    if tenues:
+        ajouter(INFO, [[trad("branches gardées par le backlog : {liste} — à la clôture de l'entrée, chacune se juge "
+                             "comme les autres", liste=", ".join(f"`{b}` ({', '.join(ids)})"
+                                                                 for b, ids in tenues.items()))]])
     try:
         ajouter(ACTION, _demandes(projet, plafond, dites=elements is not None))
     except Exception as e:

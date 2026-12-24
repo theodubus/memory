@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-p — Une branche que l'agent garde ne revient plus à l'humain à chaque démarrage
+
+Une branche distante sans activité depuis sept jours était donnée à l'humain, à livrer ou à supprimer, même quand le backlog disait
+pourquoi elle se garde. L'entrée ouverte qui le dit la nomme maintenant, `branche : proto/essai` sur sa ligne de métadonnées :
+l'état la dit à part, `socle prune-branches` la laisse, et la clôture de l'entrée la rend au tri ordinaire.
+
+À faire : si l'état donne à l'humain une branche que le backlog dit gardée, la nommer dans cette entrée.
+
 ## 2026-12-24-o — Un marqueur effacé de la section du socle se dit avant le commit, et la mise à jour ne pose plus la section deux fois
 
 Un agent qui récrivait la partie du projet d'`AGENTS.md` pouvait effacer la ligne qui ouvre la section du socle : rien ne le disait,

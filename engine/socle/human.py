@@ -374,13 +374,16 @@ def specifications_non_soumises(projet: config.Projet, toutes: list | None = Non
 
 
 def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
-            plus_tard: list[Element] | None = None) -> list[Element]:
+            plus_tard: list[Element] | None = None,
+            tenues: dict[str, list[str]] | None = None) -> list[Element]:
     """Ce qui revient à l'humain. Les branches de l'agent déjà contenues
     ailleurs ne lui reviennent pas : l'agent les supprime (`socle
     prune-branches`, ADR-0114) ; `pour_l_agent`, s'il est donné, les reçoit.
     Une action déclarée qui attend encore une autre entrée ou une demande ne
     lui revient pas encore (ADR-0188) ; `plus_tard`, s'il est donné, la
-    reçoit."""
+    reçoit. Une branche distante qu'une entrée ouverte du backlog garde ne
+    revient à personne (ADR-0195) ; `tenues`, s'il est donné, reçoit celles
+    que le dernier fetch montre, avec leurs entrées."""
     from socle import branches, defects as defauts
 
     res = []
@@ -414,10 +417,14 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
                 Element("action", f"{e.id} — {e.titre}", url or trad("(pas encore poussé : pas de lien)"), attend))
     depot = liens.url_depot(projet)
     page = f"{depot}/branches" if depot else ""
-    a_supprimer = branches_a_supprimer(projet)
-    contenues = branches_contenues_dans_le_travail(projet)
-    au_contenu = branches_au_contenu_dans_le_defaut(projet)
-    gardees = branches_gardees_a_supprimer(projet)
+    par_le_backlog = memoire.branches_gardees(mem)
+    if tenues is not None:
+        tenues.update((b, ids) for b, ids in sorted(par_le_backlog.items())
+                      if outils.rev_existe(projet.racine, f"refs/remotes/origin/{b}"))
+    a_supprimer = [b for b in branches_a_supprimer(projet) if b not in par_le_backlog]
+    contenues = [(b, p) for b, p in branches_contenues_dans_le_travail(projet) if b not in par_le_backlog]
+    au_contenu = [b for b in branches_au_contenu_dans_le_defaut(projet) if b not in par_le_backlog]
+    gardees = [b for b in branches_gardees_a_supprimer(projet) if b not in par_le_backlog]
     inactives = branches_inactives(projet)
     # Calculées sur le dernier fetch : l'origine dit celles qu'elle a encore,
     # interrogée seulement s'il y en a une à dire (B-0193).
@@ -467,6 +474,9 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
     if vivantes is not None:
         disparues = [i for i in inactives if i[0] not in vivantes]
         inactives = [i for i in inactives if i[0] in vivantes]
+    # Après `disparues` : une branche gardée que l'origine n'a plus laisse
+    # encore dire d'étiqueter le commit cité qu'elle seule garde.
+    inactives = [i for i in inactives if i[0] not in par_le_backlog]
     for b in a_supprimer:
         res.append(Element("action", trad("supprimer la branche distante `{branche}`, déjà contenue dans la branche "
                                           "par défaut", branche=b) + refusee(b) + note, page))
@@ -499,6 +509,8 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
                 "perd, et la CI ne les retrouve plus",
                 cites=", ".join(seuls), branche=b, commande=outils.etiqueter(seuls)), page))
     for b, absents, age in inactives:
+        garder = trad(" ; à garder, l'agent la nomme dans l'entrée ouverte du backlog qui dit pourquoi "
+                      "(`branche : {branche}`), et elle ne revient plus tant que l'entrée est ouverte", branche=b)
         seuls = commits_cites_seuls(projet, b, cites)
         if seuls:
             res.append(Element("action", trad(
@@ -506,13 +518,13 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
                 "activité depuis {jours} jours, dont {cites}, que la mémoire cite et qu'elle seule garde ; la livrer "
                 "par une pull request si son travail sert, sinon étiqueter d'abord ces commits (`{commande}`), puis "
                 "la supprimer : sans quoi la CI ne les retrouve plus",
-                branche=b, n=absents, jours=age, cites=", ".join(seuls), commande=outils.etiqueter(seuls)) + note,
-                page))
+                branche=b, n=absents, jours=age, cites=", ".join(seuls), commande=outils.etiqueter(seuls)) + garder
+                + note, page))
             continue
         res.append(Element("action", trad("examiner la branche distante `{branche}` : {n} commit(s) absents de la "
                                           "branche par défaut, sans activité depuis {jours} jours ; la livrer par "
                                           "une pull request si son travail sert, sinon la supprimer",
-                                          branche=b, n=absents, jours=age) + note, page))
+                                          branche=b, n=absents, jours=age) + garder + note, page))
     return res
 
 

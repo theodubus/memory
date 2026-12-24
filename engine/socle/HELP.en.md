@@ -94,7 +94,10 @@ Right after the installation:
    `[irreversible]`). The state reports the others to you: yours those
    branches already contain, and those the origin refused to let the agent
    delete, to delete, and those that have not
-   moved for a week without being merged, to deliver or to delete. If such a
+   moved for a week without being merged, to deliver or to delete. Tell the
+   agent about a branch to keep: it names it in the backlog entry that says
+   why, and the state no longer gives it to you while that entry is open. If
+   such a
    branch alone keeps a commit the memory cites, the state first gives the
    command that tags it: without it, CI would no longer find it. It only
    proposes a branch the origin still has, and reports a branch as kept by

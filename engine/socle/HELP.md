@@ -99,7 +99,10 @@ Juste après l'installation :
    L'état vous signale les autres : les vôtres que ces branches contiennent
    déjà, et celles que l'origine a refusé à l'agent de supprimer, à
    supprimer, et celles qui ne bougent plus depuis
-   une semaine sans avoir été fusionnées, à livrer ou à supprimer. Si une
+   une semaine sans avoir été fusionnées, à livrer ou à supprimer. Une
+   branche à garder se dit à l'agent : il la nomme dans l'entrée du backlog
+   qui dit pourquoi, et l'état ne vous la redonne plus tant que cette entrée
+   est ouverte. Si une
    telle branche garde seule un commit que la mémoire cite, l'état donne
    d'abord la commande qui l'étiquette : sans elle, la CI ne le
    retrouverait plus. Il ne propose qu'une branche que l'origine a
