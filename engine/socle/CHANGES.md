@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-o — Un marqueur effacé de la section du socle se dit avant le commit, et la mise à jour ne pose plus la section deux fois
+
+Un agent qui récrivait la partie du projet d'`AGENTS.md` pouvait effacer la ligne qui ouvre la section du socle : rien ne le disait,
+et la mise à jour suivante ajoutait une seconde section sous l'ancienne. `instructions.source-unique` exige maintenant cette
+section une seule fois, entre ses deux marqueurs. L'installeur la régénère en place quand seul le premier manque ; dans un autre
+cas, il laisse le fichier tel quel et dit quoi remettre.
+
+À faire : rien ; un projet dont la section est déjà en double ou sans marqueur se le voit dire, avec la réparation.
+
 ## 2026-12-24-n — Sous Kotlin, `test` et `testClasses` définies à la racine de Gradle font taire l'avertissement des tests sautés
 
 Avec un module multiplateforme ou Android, l'installeur redisait à chaque mise à jour que les commandes JVM de l'adaptateur en

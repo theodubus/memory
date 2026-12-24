@@ -41,7 +41,7 @@ from socle.templates import DOSSIER as MODELES, gabarit
 
 ADAPTATEURS = Path(__file__).resolve().parent / "adapters"
 DEBUT_SOCLE = config.DEBUT_SOCLE
-FIN_SOCLE = "<!-- socle:fin -->"
+FIN_SOCLE = config.FIN_SOCLE
 
 
 def est_un_fichier(nom: str) -> bool:
@@ -1938,10 +1938,8 @@ INSTRUCTIONS = (config.INSTRUCTIONS, "CLAUDE.md")
 def _taille_section(texte: str) -> int:
     """La taille, en octets, de la section du socle d'un fichier
     d'instructions, ses marqueurs compris ; 0 sans elle."""
-    if DEBUT_SOCLE not in texte or FIN_SOCLE not in texte:
-        return 0
-    debut = texte.index(DEBUT_SOCLE)
-    return len(texte[debut:texte.index(FIN_SOCLE, debut) + len(FIN_SOCLE)].encode("utf-8"))
+    bornes = config.section_du_socle(texte)
+    return len(texte[slice(*bornes)].encode("utf-8")) if bornes else 0
 
 
 def _alerte_budget(cible: Path, section_avant: int) -> list[str]:
@@ -1970,12 +1968,26 @@ def _alerte_budget(cible: Path, section_avant: int) -> list[str]:
 
 
 def _section_dans(fichier: Path, bloc: str) -> str:
-    """Pose ou régénère la section du socle entre ses marqueurs."""
+    """Pose la section du socle, ou la régénère entre ses marqueurs. Privée
+    de son seul marqueur de début, elle se retrouve à son titre ; privée d'un
+    autre, ou en double, rien ne dit où finit le texte du projet : le fichier
+    reste tel quel, jamais avec une section de plus (ADR-0193)."""
     texte = fichier.read_text(encoding="utf-8")
-    if DEBUT_SOCLE in texte and FIN_SOCLE in texte:
-        avant, reste = texte.split(DEBUT_SOCLE, 1)
-        apres = reste.split(FIN_SOCLE, 1)[1]
-        fichier.write_text(avant + bloc.rstrip("\n") + apres, encoding="utf-8")
+    bornes = config.section_du_socle(texte)
+    if bornes is None:
+        titre = next(l for l in bloc.splitlines() if l.startswith("## "))
+        debuts, fins, titres = (list(m.finditer(texte)) for m in (
+            config.MARQUEUR_DE_DEBUT, config.MARQUEUR_DE_FIN, re.compile(rf"(?m)^{re.escape(titre)}[ \t]*$")))
+        if not debuts and len(fins) == len(titres) == 1 and titres[0].start() < fins[0].start():
+            bornes = titres[0].start(), fins[0].end()
+        elif debuts or fins or titres:
+            return trad("!! {fichier} : la section du socle n'y tient plus entre ses deux marqueurs ({n} de début, {m} "
+                        "de fin) ; l'installeur n'y touche pas, pour ne pas la poser en double. N'y garder qu'une "
+                        "section, la ligne `{debut}` juste avant « {titre} » et la ligne `{fin}` juste après son "
+                        "texte, puis relancer l'installeur", fichier=fichier.name, n=len(debuts), m=len(fins),
+                        debut=DEBUT_SOCLE, titre=titre.lstrip("# "), fin=FIN_SOCLE)
+    if bornes:
+        fichier.write_text(texte[:bornes[0]] + bloc.rstrip("\n") + texte[bornes[1]:], encoding="utf-8")
         return trad("section du socle de {fichier} régénérée", fichier=fichier.name)
     fichier.write_text(texte.rstrip("\n") + "\n\n" + bloc, encoding="utf-8")
     return trad("section du socle ajoutée à {fichier}", fichier=fichier.name)

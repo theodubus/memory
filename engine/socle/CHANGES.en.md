@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-o — A marker erased from the socle's section is said before the commit, and the update no longer sets the section twice
+
+An agent rewriting the project's part of `AGENTS.md` could erase the line that opens the socle's section: nothing said so, and the
+next update added a second section below the old one. `instructions.source-unique` now requires this section exactly once, between
+its two markers. The installer regenerates it in place when only the first one is missing; in any other case, it leaves the file as
+it is and says what to put back.
+
+To do: nothing; a project whose section is already doubled or without a marker is told so, with the repair.
+
 ## 2026-12-24-n — Under Kotlin, `test` and `testClasses` defined in the Gradle root silence the warning about skipped tests
 
 With a multiplatform or Android module, the installer said again at each update that the adapter's JVM commands skipped its tests,

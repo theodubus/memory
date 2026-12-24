@@ -835,6 +835,24 @@ MESSAGES: dict[str, str] = {
         "multiplatform module through `allTests`, `test` kept while a JVM or Android module remains; compilation "
         "through `jvmTestClasses`, or through that of a variant under Android; mutation declared absent outside the "
         "JVM",
+    "!! {fichier} : la section du socle n'y tient plus entre ses deux marqueurs ({n} de début, {m} de fin) ; "
+    "l'installeur n'y touche pas, pour ne pas la poser en double. N'y garder qu'une section, la ligne `{debut}` juste "
+    "avant « {titre} » et la ligne `{fin}` juste après son texte, puis relancer l'installeur":
+        "!! {fichier}: the socle's section no longer sits between its two markers ({n} opening, {m} closing); the "
+        "installer leaves it alone, so as not to set it twice. Keep one section only, the line `{debut}` right before "
+        "“{titre}” and the line `{fin}` right after its text, then run the installer again",
+    "la section du socle doit y tenir une seule fois, entre `{debut}` et `{fin}`, chacun seul sur sa ligne ; trouvés : "
+    "{n} de début, {m} de fin. Remettre la ligne retirée (`git log -p -- {chemin}` la montre), ou retirer la section en "
+    "double, la plus ancienne ; absente, l'installeur relancé la repose":
+        "the socle's section must sit there exactly once, between `{debut}` and `{fin}`, each alone on its line; found: "
+        "{n} opening, {m} closing. Put the removed line back (`git log -p -- {chemin}` shows it), or remove the "
+        "duplicate section, the older one; if it is missing, running the installer again sets it back",
+    "AGENTS.md dont la ligne qui ouvre la section du socle est retirée":
+        "AGENTS.md whose line that opens the socle's section is removed",
+    "AGENTS.md poussé sans un marqueur de la section du socle, puis réparé par un commit de plus, passe la CI, même si "
+    "une phrase du projet cite les marqueurs":
+        "AGENTS.md pushed without a marker of the socle's section, then repaired by one more commit, passes the CI, "
+        "even if a sentence of the project quotes the markers",
     "Deux issues : lui donner un adaptateur propre au projet, dont les commandes entrent dans {dossiers}, en "
     "relançant l'installeur avec `--adapter <principal> --adapter <fichier.toml>` ; ou déclarer le sous-dossier "
     "tiers, qu'aucun contrôle ne juge alors, par `[thirdparty] paths = [{motifs}]` des garde-fous, une décision de "

@@ -104,6 +104,60 @@ class TestAdoption(unittest.TestCase):
         self.assertEqual(agents.count(installeur.DEBUT_SOCLE), 1)
         self.assertEqual((self.racine / "CLAUDE.md").read_text().strip(), "@AGENTS.md")
 
+    def relancer(self, texte: str) -> tuple[str, str]:
+        """`AGENTS.md` écrit avec `texte`, l'installeur relancé : ce qu'il dit
+        des instructions, et ce que le fichier est devenu."""
+        (self.racine / "AGENTS.md").write_text(texte, encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as flux:
+            installeur.installer(self.racine, "python", "@essai", source=MOTEUR)
+        return (next(l for l in flux.getvalue().splitlines() if "section du socle" in l),
+                (self.racine / "AGENTS.md").read_text(encoding="utf-8"))
+
+    def test_sans_le_marqueur_de_debut_la_section_se_regenere_en_place(self):
+        """B-0535, vu chez JustCook : la section était posée une seconde fois,
+        l'ancienne gardée au-dessus."""
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8").rstrip("\n") + "\n\n## À nous\n\nLa fin.\n"
+        self.assertEqual(erreurs_instructions(self.racine), [])
+        casse = sain.replace(installeur.DEBUT_SOCLE + "\n\n", "").replace("## Socle : mémoire, documentation et tests\n",
+                                                                         "## Socle : mémoire, documentation et tests\nVieux.\n")
+        self.assertNotEqual(casse, sain)
+        dit, repare = self.relancer(casse)
+        self.assertIn("section du socle de AGENTS.md régénérée", dit)
+        self.assertEqual(repare, sain)
+        self.assertEqual(erreurs_instructions(self.racine), [])
+
+    def test_une_section_que_rien_ne_borne_reste_telle_quelle_et_se_dit(self):
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+        section = sain[slice(*config.section_du_socle(sain))]
+        for cas, texte, compte in (("sans la fin", sain.replace(installeur.FIN_SOCLE, ""), "1 de début, 0 de fin"),
+                                   ("en double", sain + "\n" + section + "\n", "2 de début, 2 de fin"),
+                                   ("doublée par une mise à jour d'avant",
+                                    sain.replace(installeur.DEBUT_SOCLE + "\n", "") + "\n" + section + "\n",
+                                    "1 de début, 2 de fin")):
+            with self.subTest(cas):
+                dit, apres = self.relancer(texte)
+                self.assertIn("!! AGENTS.md : la section du socle n'y tient plus entre ses deux marqueurs", dit)
+                self.assertIn(compte, dit)
+                self.assertEqual(apres, texte)
+                erreur, = erreurs_instructions(self.racine)
+                self.assertIn(compte, erreur)
+
+    def test_des_marqueurs_cites_dans_une_phrase_ne_comptent_pas(self):
+        self.racine = depot({"app.py": "print('ok')\n"})
+        installer(self.racine, adoption=False)
+        sain = (self.racine / "AGENTS.md").read_text(encoding="utf-8")
+        phrase = f"Garder `{installeur.DEBUT_SOCLE}` et `{installeur.FIN_SOCLE}`.\n\n"
+        dit, apres = self.relancer(phrase + sain)
+        self.assertIn("régénérée", dit)
+        self.assertEqual(apres, phrase + sain)
+        self.assertEqual(erreurs_instructions(self.racine), [])
+        self.assertIsNone(config.section_du_socle(phrase))
+        self.assertIsNone(config.section_du_socle(f"{installeur.FIN_SOCLE}\n{installeur.DEBUT_SOCLE}\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
