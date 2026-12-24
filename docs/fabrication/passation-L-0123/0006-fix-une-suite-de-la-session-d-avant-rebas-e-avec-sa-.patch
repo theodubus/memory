@@ -1,0 +1,233 @@
+From 0b123adad7ae696a7e811f1fe4790959b3a7d080 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:11:42 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?fix:=20une=20suite=20de=20la=20session=20d'?=
+ =?UTF-8?q?avant,=20rebas=C3=A9e=20avec=20sa=20passation,=20ne=20passe=20p?=
+ =?UTF-8?q?lus=20pour=20le=20travail=20d'une=20autre=20(T-0392)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bloquant de la passe 1 de la revue de L-0123. Quand un squash ou un rebase
+a posé la passation sur la branche par défaut, la session que nomment les
+commits distingue la suite de la session d'avant ; sans nom, le refus
+d'avant reste (ADR-0187, point 3).
+
+test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres reste
+rouge : il fige la liste des étapes, que Théo doit valider.
+
+Corrige: T-0392
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JeB7oWchFjBsTdS9zYRUqG
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=2 PreToolUse=238 Stop=12
+Socle-Hooks-Since-Commit: PreToolUse=56
+---
+ docs/fabrication/architecture.md              |  2 +-
+ engine/socle/handoff.py                       |  8 ++-
+ ...-jour-du-socle-fusionnee-pendant-qu-une.md |  4 +-
+ ...ise-apres-une-mise-a-jour-du-socle-la-s.md |  2 +
+ ...par-defaut-avancee-pendant-l-attente-ne.md | 12 ++--
+ memory/journal/2026-12-8.md                   | 14 ++++
+ tests/test_passation.py                       | 66 +++++++++++++++++++
+ 7 files changed, 100 insertions(+), 8 deletions(-)
+
+diff --git a/docs/fabrication/architecture.md b/docs/fabrication/architecture.md
+index 0ee7dfa4..533f8d9f 100644
+--- a/docs/fabrication/architecture.md
++++ b/docs/fabrication/architecture.md
+@@ -63,7 +63,7 @@ vérifiées.
+ | `language.py` | la langue de la mémoire : le vocabulaire du format par langue, ramené à des clés internes à la lecture, et celui du projet à l'écriture |
+ | `review.py` | le dossier de la revue adversariale d'un lot (ADR-0042) : la consigne, qui dit au relecteur de n'écrire que dans un dossier temporaire créé hors du dépôt (B-0141), le diff du lot depuis l'ancêtre commun de HEAD et de sa base, la branche distante, sinon la branche par défaut, ou, si la branche distante contient déjà le lot ou est restée en arrière de la branche par défaut après une fusion par écrasement, l'ancêtre commun avec la branche par défaut, en le disant, comme ce que la branche distante porte déjà du lot ou de ceux d'avant (ADR-0075, ADR-0081), la mémoire mise à part et tronqué au-delà d'un plafond ; une référence inconnue, un `--since` qui n'est pas un ancêtre de HEAD ou une base sans ancêtre commun avec lui refusés ; les sujets dont le lot change le statut ou le « Fait quand », avec leur critère, ceux qu'il ouvre par leur titre, les décisions et les demandes qu'il écrit, puis celles que citent ses sujets et ces décisions, une fois chacune (B-0273) ; trois classes de constats, bloquant, pour le backlog ou écarté (D-0112, D-0116) ; une case qui livre une demande, un relevé ou une entrée de la mémoire, jugée par ce qu'elle produit (ADR-0088), dans le dossier complet comme dans le court ; le moteur ne lance pas le relecteur, et le skill `socle-review` fait écrire le dossier dans un fichier hors du dépôt, dont le relecteur ne reçoit que le chemin (B-0277) ; avec `--request`, le dossier de la relecture à froid d'une demande : une consigne, puis son seul texte, pour un lecteur dans le rôle de l'humain qui revient sur le projet (ADR-0046), que le skill `socle-request` lance sur le modèle le plus capable jusqu'à Opus, donné à son lancement, comme le relecteur d'un lot (ADR-0102) ; l'historique des passes d'un lot dans sa section « Revues » : `socle review` y écrit la passe du lot en cours ou de celui que `--batch` nomme, redonne la même tant que rien ne change hors de la mémoire, ni le commit relu ni les changements de l'arbre de travail dont la passe garde l'empreinte (`+ arbre de travail`, T-0054), et écrit sinon la suivante, sans exiger de recul de la précédente, chaque passe recevant le même dossier (ADR-0100) ; le fichier qu'approuve une décision de séance que citent les entrées du lot (son `sujet`), ou son chemin seul au-delà de 20 000 octets, un fichier hors du dépôt, jugé sur son chemin normalisé (`./` ou `..` compris), jamais donné (B-0286, B-0297) ; avec `--short`, le dossier court d'un petit lot, la consigne de ne juger que le diff et les fichiers touchés, le diff et les critères de ses tâches, refusé, en le disant, pour un lot qui touche la politique, les garde-fous, un chemin protégé ou l'outillage (B-0288) |
+ | `direction.py` | le dossier de la revue de cap (B-0466) : la fenêtre depuis la dernière revue, l'entrée du journal qui nomme le plus haut lot dans son champ `revue-de-cap` et le commit qui a écrit son titre, introuvable dans un clone superficiel, en le disant ; les lots clos depuis, les dix derniers nommés ; la part calculée (T-0326), la mémoire du commit de la dernière revue, vide pour la première ou si ce commit est introuvable, comparée à celle de l'arbre : les entrées du backlog ouvertes et closes par forme, les besoins rouverts, les lots repoussés, les tâches passées d'un lot à un autre, la réserve alors et aujourd'hui (`part_calculee`) ; les fichiers où le projet écrit son but (le fichier d'instructions, la mémoire canonique, les jalons ouverts, `memory/archives/`) ; les entrées propres au projet, que déclarent ses adaptateurs (`[[direction_review.inputs]]`, T-0327, D-0336), dans leur ordre, le principal d'abord : la sortie d'une `command` lancée à la racine sans entrée standard, ses deux flux mêlés, coupée à 4 000 octets, son échec ou son délai dépassé (60 secondes par défaut) dit avec ses dernières lignes, sans empêcher le dossier ; un `path` nommé, ou dit manquant ; une entrée mal formée dite, avec son fichier, et non lancée (`entrees_propres`, `defauts_de_l_entree`) ; sans entrée, le dossier d'avant à l'octet près ; les commandes du reste, sans leur sortie ; ce que rend le relecteur et la valeur du champ que l'entrée de la revue écrira ; le moteur ne lance pas le relecteur, le skill `socle-direction-review` dit comment |
+-| `handoff.py` | la passation à une session neuve (`socle handoff`, B-0259, D-0174, puis B-0346, D-0190) : `write` l'écrit dans la mémoire (`handoff.md`), son estampille, l'heure `écrite` en UTC et la branche que suit la branche courante (hors de la branche par défaut) ou son nom, qui l'identifient quel que soit le commit qui la porte, puis la chaîne (les lots menés sans message de l'humain) et ce qui attend ; réécrite, une heure nouvelle ; avec `--scheduled`, les bornes d'une chaîne sans l'humain (deux lots, ou rien que l'agent mène sans lui : ni tâche du prochain lot à reprendre, ni ce lot qui n'attend plus que sa revue et sa livraison, ni tâche prête hors de lui, une tâche pour l'humain ne comptant pas, B-0473) refusent de l'écrire, et l'humain fait reprendre ; `check`, sans argument, dans la session neuve sur une demande de reprendre, après `git fetch`, ou dans celle qui part, après son push : parmi les passations connues des branches distantes (à leur tête, ou qu'un commit a retirées, lues dans un seul `git log -p`), la plus récente ; reprise, refusée tant que son retrait n'est pas dans la branche par défaut, sinon aucune n'attend ; puis sa garde, `--ref` sa branche, `--head` le dernier commit qui a écrit l'estampille, sa branche supprimée celui de la branche par défaut qui l'y a portée, dont la garde juge alors, s'il vient d'un squash ou d'un rebase et non d'un commit de fusion, les ancêtres écrits (date d'auteur) après l'heure par une autre session que la sienne (B-0523, ADR-0184), `--since` l'heure `écrite`, le refus disant, quand les commits d'une autre branche descendent tous du commit de la passation, que la session d'avant a continué sans la réécrire, au lieu d'une autre session (`_descendent`, B-0412, seulement ici, ADR-0130) ; la passation de ce clone non commitée, non poussée ou suivie d'un commit absent de l'origine refuse ; avec `--ref` et `--head`, la garde seule, que la reprise après une limite d'usage donne : refusée si la tête de la branche a changé, ou si une autre branche distante porte un commit, hors des fusions, daté d'après l'heure, qui touche la mémoire sans être un ancêtre de la tête passée, le refus disant qu'une autre session travaille ; pour une passation, les commits que la branche par défaut a déjà reçus passent, là comme dans une autre branche qui les porte encore, quand le lot de la passation et ses tâches ont le même texte dans leur ancêtre commun et dans la branche par défaut (`_lot_inchange`) et qu'ils ne viennent pas de la branche de la passation (`_de_sa_branche`), et le verdict porte la branche à fusionner (`a_fusionner`, B-0525, ADR-0187) ; une pull request fusionnée par un commit de fusion place la session sur la branche par défaut ; la ligne de l'état, et l'alerte d'une tête locale en retard sur la passation, ancêtre strict de la branche qui la porte, qui nomme ce qui change entre les deux dans `AGENTS.md`, `CLAUDE.md` et `.claude/`, chargés au démarrage (`retard`, B-0374) ; acceptée, `check` imprime chaque étape de la reprise, numérotée, que la session neuve suit sans charger le skill `socle-handoff` (`etapes`, T-0267, D-0269, ADR-0131) : lire ce qui change si la tête locale est en retard, la pull request selon la branche courante (la sienne, la branche par défaut, ou celle d'une autre session, ADR-0129, et, si la politique permet la fusion à l'agent, celle de la session, qui porte ses commits, ouverte et fusionnée, ADR-0149, T-0316, et, sans pull request ouverte sur elle, celle de la session ouverte aussitôt, T-0271), le premier commit, `prune-branches`, sauf sous une politique qui coupe la suppression des branches (B-0511), la chaîne, dont le texte fait archiver à la session réveillée par la tâche programmée les sessions terminées de sa chaîne, celles qui ont passé la main même en attente d'une CI ou d'un rappel (ADR-0139, B-0441, ADR-0184, ADR-0185), l'archivage, à une reprise que l'humain demande, de la session qui a écrit la passation, que nomme le trailer `Claude-Session` du commit qui l'a écrite, puis de ses créatrices (`chaine-d-avant`, B-0469, ADR-0148), le passage à ✅ des sessions terminées du projet dont le nom dit encore ✋ ou ▶️, imprimé quand l'adresse du dépôt se déduit, que leurs sources doivent porter, avec le dépôt que portent les noms, toute session qui ne travaille pas, `blocked` comprise (`renommer`, B-0446, ADR-0141, ADR-0142), et les réveils de reprise sur les remises à zéro encore à venir d'une passation programmée (`reveils_de_reprise`) ; le module choisit chaque étape, par sa clé, et ses paramètres, et lit leur texte dans le gabarit `templates/handoff-steps.md`, ou sa traduction, une section `## <clé>` par étape (`textes_des_etapes`, T-0275) : ses tests attendent les clés, et le texte change sans les changer ; une passation en attente que des commits poussés après elle, sans la réécrire, rendent caduque, la fin de tour en avertit sans rien refuser (`caduque`, `alerte_caduque`, B-0412, D-0268) ; le moteur ne connaît que git et la mémoire, ne lance pas `git fetch` et ne programme rien ; avec `--scheduled`, `write` exige l'utilisation de chaque fenêtre et sa remise à zéro (`--usage`), estime le coût du prochain lot sur les trois derniers lots clos mesurés (ou `--cost`), le coût d'une fenêtre dont les remises à zéro notées au départ et à la clôture du lot diffèrent restant inconnu (`lire_mesure`, `cout_mesure`, B-0417), comme le skill `socle-batch` fait donner ces remises à `socle start` et `socle close`, et calcule l'heure de départ (`juger_depart`) : la minute qui suit si le lot tient sous 90 % des cinq heures et sous le plafond de la semaine, que règle la politique (`[handoff] week_ceiling`, 75 % sans réglage ; à 100, la semaine ne borne pas ; une autre valeur hors de 0 à 100 refuse, B-0419), sinon la remise à zéro de la fenêtre qui bloque plus cinq minutes, le motif d'une semaine qui recule nommant la clé ; la passation l'écrit avec ses chiffres, et le plafond quand la politique le règle, et `check` l'imprime pour le `run_once_at` (ADR-0120, B-0389) ; avec lui, le nom ⏳ de la session à créer (`sessions.py`, B-0442) et la consigne qu'elle reçoit en `append_system_prompt`, de ne pas rendre compte à sa créatrice, que la plateforme réveillerait pour rien (`consigne_de_la_session_creee`, B-0444) ; l'agent passe les chiffres que la plateforme lui donne, et `socle start` puis `socle close` d'un lot inscrivent l'utilisation à son début et à sa fin (`archive.py`) ; l'auto-test le prouve par six défauts et deux témoins ; deux valeurs sous 1 dont l'une décimale, la fraction `utilization` de la plateforme passée telle quelle, sont refusées (`Fraction`, revue de L-0059), et les gabarits de `socle-handoff` et `socle-batch` disent de la multiplier par 100, ce que prouve un septième défaut ; un huitième, un plafond de la semaine hors de 0 à 100, et un troisième témoin, une semaine à 90 % sous un plafond de 100 qui part sans attendre |
++| `handoff.py` | la passation à une session neuve (`socle handoff`, B-0259, D-0174, puis B-0346, D-0190) : `write` l'écrit dans la mémoire (`handoff.md`), son estampille, l'heure `écrite` en UTC et la branche que suit la branche courante (hors de la branche par défaut) ou son nom, qui l'identifient quel que soit le commit qui la porte, puis la chaîne (les lots menés sans message de l'humain) et ce qui attend ; réécrite, une heure nouvelle ; avec `--scheduled`, les bornes d'une chaîne sans l'humain (deux lots, ou rien que l'agent mène sans lui : ni tâche du prochain lot à reprendre, ni ce lot qui n'attend plus que sa revue et sa livraison, ni tâche prête hors de lui, une tâche pour l'humain ne comptant pas, B-0473) refusent de l'écrire, et l'humain fait reprendre ; `check`, sans argument, dans la session neuve sur une demande de reprendre, après `git fetch`, ou dans celle qui part, après son push : parmi les passations connues des branches distantes (à leur tête, ou qu'un commit a retirées, lues dans un seul `git log -p`), la plus récente ; reprise, refusée tant que son retrait n'est pas dans la branche par défaut, sinon aucune n'attend ; puis sa garde, `--ref` sa branche, `--head` le dernier commit qui a écrit l'estampille, sa branche supprimée celui de la branche par défaut qui l'y a portée, dont la garde juge alors, s'il vient d'un squash ou d'un rebase et non d'un commit de fusion, les ancêtres écrits (date d'auteur) après l'heure par une autre session que la sienne (B-0523, ADR-0184), `--since` l'heure `écrite`, le refus disant, quand les commits d'une autre branche descendent tous du commit de la passation, que la session d'avant a continué sans la réécrire, au lieu d'une autre session (`_descendent`, B-0412, seulement ici, ADR-0130) ; la passation de ce clone non commitée, non poussée ou suivie d'un commit absent de l'origine refuse ; avec `--ref` et `--head`, la garde seule, que la reprise après une limite d'usage donne : refusée si la tête de la branche a changé, ou si une autre branche distante porte un commit, hors des fusions, daté d'après l'heure, qui touche la mémoire sans être un ancêtre de la tête passée, le refus disant qu'une autre session travaille ; pour une passation, les commits que la branche par défaut a déjà reçus passent, là comme dans une autre branche qui les porte encore, quand le lot de la passation et ses tâches ont le même texte dans leur ancêtre commun et dans la branche par défaut (`_lot_inchange`) et qu'ils ne viennent pas de la branche de la passation (`_de_sa_branche`, par le trailer `Claude-Session` quand un squash ou un rebase l'a posée sur la branche par défaut), et le verdict porte la branche à fusionner (`a_fusionner`, B-0525, ADR-0187) ; une pull request fusionnée par un commit de fusion place la session sur la branche par défaut ; la ligne de l'état, et l'alerte d'une tête locale en retard sur la passation, ancêtre strict de la branche qui la porte, qui nomme ce qui change entre les deux dans `AGENTS.md`, `CLAUDE.md` et `.claude/`, chargés au démarrage (`retard`, B-0374) ; acceptée, `check` imprime chaque étape de la reprise, numérotée, que la session neuve suit sans charger le skill `socle-handoff` (`etapes`, T-0267, D-0269, ADR-0131) : lire ce qui change si la tête locale est en retard, la pull request selon la branche courante (la sienne, la branche par défaut, ou celle d'une autre session, ADR-0129, et, si la politique permet la fusion à l'agent, celle de la session, qui porte ses commits, ouverte et fusionnée, ADR-0149, T-0316, et, sans pull request ouverte sur elle, celle de la session ouverte aussitôt, T-0271), le premier commit, `prune-branches`, sauf sous une politique qui coupe la suppression des branches (B-0511), la chaîne, dont le texte fait archiver à la session réveillée par la tâche programmée les sessions terminées de sa chaîne, celles qui ont passé la main même en attente d'une CI ou d'un rappel (ADR-0139, B-0441, ADR-0184, ADR-0185), l'archivage, à une reprise que l'humain demande, de la session qui a écrit la passation, que nomme le trailer `Claude-Session` du commit qui l'a écrite, puis de ses créatrices (`chaine-d-avant`, B-0469, ADR-0148), le passage à ✅ des sessions terminées du projet dont le nom dit encore ✋ ou ▶️, imprimé quand l'adresse du dépôt se déduit, que leurs sources doivent porter, avec le dépôt que portent les noms, toute session qui ne travaille pas, `blocked` comprise (`renommer`, B-0446, ADR-0141, ADR-0142), et les réveils de reprise sur les remises à zéro encore à venir d'une passation programmée (`reveils_de_reprise`) ; le module choisit chaque étape, par sa clé, et ses paramètres, et lit leur texte dans le gabarit `templates/handoff-steps.md`, ou sa traduction, une section `## <clé>` par étape (`textes_des_etapes`, T-0275) : ses tests attendent les clés, et le texte change sans les changer ; une passation en attente que des commits poussés après elle, sans la réécrire, rendent caduque, la fin de tour en avertit sans rien refuser (`caduque`, `alerte_caduque`, B-0412, D-0268) ; le moteur ne connaît que git et la mémoire, ne lance pas `git fetch` et ne programme rien ; avec `--scheduled`, `write` exige l'utilisation de chaque fenêtre et sa remise à zéro (`--usage`), estime le coût du prochain lot sur les trois derniers lots clos mesurés (ou `--cost`), le coût d'une fenêtre dont les remises à zéro notées au départ et à la clôture du lot diffèrent restant inconnu (`lire_mesure`, `cout_mesure`, B-0417), comme le skill `socle-batch` fait donner ces remises à `socle start` et `socle close`, et calcule l'heure de départ (`juger_depart`) : la minute qui suit si le lot tient sous 90 % des cinq heures et sous le plafond de la semaine, que règle la politique (`[handoff] week_ceiling`, 75 % sans réglage ; à 100, la semaine ne borne pas ; une autre valeur hors de 0 à 100 refuse, B-0419), sinon la remise à zéro de la fenêtre qui bloque plus cinq minutes, le motif d'une semaine qui recule nommant la clé ; la passation l'écrit avec ses chiffres, et le plafond quand la politique le règle, et `check` l'imprime pour le `run_once_at` (ADR-0120, B-0389) ; avec lui, le nom ⏳ de la session à créer (`sessions.py`, B-0442) et la consigne qu'elle reçoit en `append_system_prompt`, de ne pas rendre compte à sa créatrice, que la plateforme réveillerait pour rien (`consigne_de_la_session_creee`, B-0444) ; l'agent passe les chiffres que la plateforme lui donne, et `socle start` puis `socle close` d'un lot inscrivent l'utilisation à son début et à sa fin (`archive.py`) ; l'auto-test le prouve par six défauts et deux témoins ; deux valeurs sous 1 dont l'une décimale, la fraction `utilization` de la plateforme passée telle quelle, sont refusées (`Fraction`, revue de L-0059), et les gabarits de `socle-handoff` et `socle-batch` disent de la multiplier par 100, ce que prouve un septième défaut ; un huitième, un plafond de la semaine hors de 0 à 100, et un troisième témoin, une semaine à 90 % sous un plafond de 100 qui part sans attendre |
+ | `sessions.py` | le nom d'une session cloud, que l'agent pose par `set_session_title` (`socle session-title`, B-0442, ADR-0138), et que l'état du démarrage lui demande avec sa première action (`a_nommer`, ADR-0180) : `<statut> <JJ/MM HHhMM> · <dépôt> · <lot> · <sujet>`, le format que l'humain a choisi chez chess ; quatre statuts qui disent ce que l'humain doit faire (⏳ programmée, ▶️ le travail continue sans lui, ✋ rien ne repart sans lui, ✅ terminée, `→ <heure>` d'une suite programmée) ; l'heure de départ de la session, lue dans le premier enregistrement de sa transcription (celle que nomme `CLAUDE_CODE_SESSION_ID`, sinon la plus récente du projet), dans le fuseau de l'humain (`--tz`, `[sessions] timezone` des garde-fous, celui de la machine) ; le lot en cours, sinon le dernier clos depuis le départ de la session (rangé dans l'arbre, ou par un commit daté d'après lui), ou le prochain pour une session programmée, et le sujet tiré de son titre ; la garde d'une passation programmée imprime le nom ⏳ de la session à créer, à son heure de départ ; le skill `socle-resume` fait nommer la session ▶️ dès la première action de son premier tour qui agit, puis la renommer à la fin de chaque tour qui agit (B-0447, ADR-0141) ; la session cloud qui a fait un commit, lue dans son trailer `Claude-Session`, sauf la session en cours (`du_commit`, B-0469) ; le moteur calcule, la plateforme seule renomme |
+ | `versions.py` | le numéro d'une version, ce qu'il dit (`X` ou `Y` monté, la mise à jour vaut la peine ; `Z`, des corrections qui peuvent attendre), la dernière que le dépôt public a publiée, lue sur ses étiquettes par `git ls-remote`, et la ligne que l'état d'un projet en retard en tire : parmi ce qui demande d'agir, à dire à l'humain, si elle vaut la peine, sinon parmi ce qui informe ; aucune requête en mode amont ni sans origine en ligne (ADR-0164) |
+ | `branches.py` | la suppression par l'agent de ses branches distantes déjà contenues ailleurs (`socle prune-branches`, B-0351, D-0202, ADR-0114) : parmi les branches que l'état donne à supprimer, celles dont le dernier commit porte un motif de `[agents] markers` ; après `git fetch origin`, sans `--prune`, qui perdrait le commit que seule garde la référence d'une branche disparue, chacune vérifiée par `git ls-remote` à la tête que le fetch connaît, et contenue sur l'origine dans la branche qui la garde (la branche par défaut, ou la branche de travail courante), une branche que la branche par défaut ne contient pas restant si une pull request de l'origine a sa tête (`refs/pull/<n>/head`, que l'état lit de même, B-0491, ADR-0157), puis supprimée sous bail (`--force-with-lease=refs/heads/<b>:<sha>`), la commande qui la recrée imprimée ; un bail refusé la laisse, un refus de l'origine se garde avec sa tête et ses seules lignes d'erreur, hors de la négociation du push (`.git/socle/prune-refused.json`, B-0436) et la rend à l'humain tant qu'un fetch ne la montre pas changée ; `prune_branches = false`, dans `[irreversible]` de la politique, ou toute valeur autre qu'un booléen vrai, la coupe ; `--dry-run` |
+diff --git a/engine/socle/handoff.py b/engine/socle/handoff.py
+index 2794f4f7..68403488 100644
+--- a/engine/socle/handoff.py
++++ b/engine/socle/handoff.py
+@@ -610,11 +610,15 @@ def _de_sa_branche(projet: config.Projet, tete: str, defaut: str, shas: list[str
+     descend de `tete`, sans descendre du commit qui l'a fait entrer dans la
+     branche par défaut, d'où partent les sessions d'après ; ou un squash ou
+     un rebase y a porté la passation même, que la fusion rendrait à la
+-    session qui vient de la retirer."""
++    session qui vient de la retirer. Quand `tete` est ce squash ou ce rebase,
++    posé sur la branche par défaut, seule la session que nomment les commits
++    distingue la suite de la session d'avant (ADR-0184) : la même, ou un
++    commit sans nom, et l'on tient la passation pour continuée."""
+     racine, chemin = projet.racine, projet.chemins.passation
+     droite = outils.git(racine, "rev-list", "--first-parent", defaut, check=False).split()
+     if tete in droite:
+-        return False
++        partie = sessions.nommee_par(racine, tete)
++        return partie is None or any(sessions.nommee_par(racine, sha) in (None, partie) for sha in shas)
+     suite = set(outils.git(racine, "rev-list", "--ancestry-path", f"{tete}..{defaut}", check=False).split())
+     entree = next((sha for sha in reversed(droite) if sha in suite), None)
+     if entree is None:
+diff --git a/memory/backlog/B-0525-une-mise-a-jour-du-socle-fusionnee-pendant-qu-une.md b/memory/backlog/B-0525-une-mise-a-jour-du-socle-fusionnee-pendant-qu-une.md
+index 4032d506..bcbb9e07 100644
+--- a/memory/backlog/B-0525-une-mise-a-jour-du-socle-fusionnee-pendant-qu-une.md
++++ b/memory/backlog/B-0525-une-mise-a-jour-du-socle-fusionnee-pendant-qu-une.md
+@@ -14,7 +14,9 @@ la branche par défaut y est jugée comme celle de n'importe quelle session.
+    l'entrée du lot et celles de ses tâches, comparées à l'ancêtre commun de la passation et de la branche par défaut.
+    Inchangées, la passation est acceptée ; sinon, le refus reste, tel quel.
+ 2. Sans lot dans l'état que porte la passation, rien ne dit que ce qui attend n'a pas été fait : le refus reste. De même pour
+-   un commit qui continue la branche de la passation, et quand un squash a déjà porté la passation dans la branche par défaut.
++   un commit qui continue la branche de la passation, et quand un squash a déjà porté la passation dans la branche par défaut,
++   sa branche encore là. Quand un squash ou un rebase l'y a posée et que sa branche est supprimée, seule la session que nomment
++   les commits dit qui les a faits : la même que celle de la passation, ou aucune, et le refus reste.
+ 3. Une autre branche que celle par défaut refuse comme avant, même pour une mise à jour pas encore fusionnée ; sauf quand tous
+    ses commits en cause sont déjà dans la branche par défaut : la branche d'une mise à jour fusionnée reste sur l'origine quand
+    GitHub refuse à l'agent de la supprimer.
+diff --git a/memory/backlog/L-0123-lot-la-reprise-apres-une-mise-a-jour-du-socle-la-s.md b/memory/backlog/L-0123-lot-la-reprise-apres-une-mise-a-jour-du-socle-la-s.md
+index 470c84cc..faebf955 100644
+--- a/memory/backlog/L-0123-lot-la-reprise-apres-une-mise-a-jour-du-socle-la-s.md
++++ b/memory/backlog/L-0123-lot-la-reprise-apres-une-mise-a-jour-du-socle-la-s.md
+@@ -15,3 +15,5 @@ revue adversariale.
+ ### Passe 1 — 2026-12-24
+ 
+ Commits : 111481a0..b3b5c14c
++- Bloquant : une suite de la session d'avant, rebasée avec sa passation, acceptée
++- Ouvre : rien
+diff --git a/memory/decisions/ADR-0187-la-branche-par-defaut-avancee-pendant-l-attente-ne.md b/memory/decisions/ADR-0187-la-branche-par-defaut-avancee-pendant-l-attente-ne.md
+index d8e0bc58..a62e45d2 100644
+--- a/memory/decisions/ADR-0187-la-branche-par-defaut-avancee-pendant-l-attente-ne.md
++++ b/memory/decisions/ADR-0187-la-branche-par-defaut-avancee-pendant-l-attente-ne.md
+@@ -1,11 +1,11 @@
+ <!-- socle: couche=decisions zone=publique -->
+ # ADR-0187 — La branche par défaut avancée pendant l'attente ne refuse plus une passation dont le lot n'a pas bougé ; la reprise la fusionne, sitôt la passation retirée
+ 
+-> statut : acceptée · date : 2026-12-24 · source : B-0525@342a1fc6, T-0392@ba6c5983, ADR-0130@56d5a577, ADR-0184@79cec73b, J-2026-12-24-D@d1e71341 · lu : decisions@1fdc0692
++> statut : acceptée · date : 2026-12-24 · source : B-0525@88dda8a9, T-0392@ba6c5983, ADR-0130@56d5a577, ADR-0184@79cec73b, J-2026-12-24-D@d1e71341 · lu : decisions@1fdc0692
+ 
+ ## Contexte
+ 
+-Une mise à jour du socle fusionnée entre deux sessions d'un lot faisait refuser la reprise (B-0525@342a1fc6). La garde sert à
++Une mise à jour du socle fusionnée entre deux sessions d'un lot faisait refuser la reprise (B-0525@88dda8a9). La garde sert à
+ empêcher deux sessions de faire le même lot ; un commit de mémoire dans la branche par défaut ne dit pas cela à lui seul.
+ 
+ Rejoué sur de vrais dépôts, avant le correctif, trois cas ordinaires refusent : la mise à jour fusionnée, sa branche supprimée ;
+@@ -20,7 +20,10 @@ défaut, où la garde disait à tort que la session d'avant avait continué.
+    par défaut ne refuse plus. Une seule écriture qui n'y est pas la fait refuser comme avant.
+ 3. **Ce qui vient de la branche de la passation refuse toujours** : un commit qui la continue, la session d'avant n'ayant pas
+    réécrit sa passation ; et un squash ou un rebase qui a porté la passation même dans la branche par défaut, sa branche encore
+-   là, parce que la fusion rendrait à la session la passation qu'elle vient de retirer, ce que le rejeu a montré.
++   là, parce que la fusion rendrait à la session la passation qu'elle vient de retirer, ce que le rejeu a montré. Quand un
++   squash ou un rebase a posé la passation sur la branche par défaut même, sa suite et le travail d'une autre session s'y
++   suivent de la même façon : le trailer `Claude-Session` les distingue, comme au point 4 d'ADR-0184, et un commit qui nomme la
++   même session, ou une passation ou un commit qui n'en nomme aucune, refuse.
+ 4. **La garde seule (`--ref`, `--head`) n'en profite pas** (ADR-0130@56d5a577) : elle juge la tête d'une session coupée, pas le
+    commit d'une passation, et n'imprime aucune étape ; accepter sans dire de fusionner laisserait un travail en retard.
+ 5. **La fusion suit le premier commit**, qui retire la passation et la pousse : la fenêtre où deux sessions reprendraient la
+@@ -34,4 +37,5 @@ fusion pas poussé.
+ 
+ Passe encore ce que dit le modèle de menace du besoin : un lot fait et fusionné sans toucher à aucune de ses entrées. Restent
+ refusés, du côté strict : la passation fusionnée par squash ou rebase après la mise à jour (ADR-0184@79cec73b, point 4), ou avant,
+-tant que sa branche existe. Se défait dans `juger`, en vidant `recus`, et en retirant l'étape des deux gabarits.
++tant que sa branche existe ; et, posée ainsi sur la branche par défaut, toute avance que ses commits ne signent pas, dont
++celle d'un agent qui ne nomme pas sa session. Se défait dans `juger`, en vidant `recus`, et en retirant l'étape des deux gabarits.
+diff --git a/memory/journal/2026-12-8.md b/memory/journal/2026-12-8.md
+index 9ea4aef1..306fff2d 100644
+--- a/memory/journal/2026-12-8.md
++++ b/memory/journal/2026-12-8.md
+@@ -947,3 +947,17 @@ points 2, 3 et 4.
+   fusion ramenait la passation retirée. Ce cas garde son refus.
+ - **Un test reste rouge** : `test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres`, qui fige la liste des étapes.
+   La question de l'étape de plus est posée à Théo ; la liste n'a pas été touchée.
++
++## J-2026-12-24-H — La revue de L-0123 : un bloquant sur T-0392, une suite rebasée avec sa passation, corrigé
++
++> ref : L-0123, T-0392, B-0525, ADR-0187, ADR-0184
++
++La passe 1, par un relecteur sans contexte (Opus 5.6), rend un bloquant, rejoué sur de vrais dépôts. Après un « Rebase and
++merge », une suite de la session d'avant, commitée sans réécrire la passation, était acceptée quand elle ne touchait pas au
++lot : la garde tenait pour le travail d'une autre session tout ce qui suit une passation posée sur la branche par défaut.
++
++Corrigé : la session que nomment les commits tranche, et sans nom le refus d'avant reste. Son rejeu refuse maintenant. La mise
++à jour d'une autre session, fusionnée après la passation, reste acceptée sous les neuf combinaisons des trois formes de fusion.
++
++Neuf autres constats sont écartés, aucun vu en usage. Deux à nommer : un lot clos sur la branche de la passation puis refait par
++une autre session, imaginé, et qu'un conflit à la fusion rend visible ; `active.md` changé des deux côtés, que git montre.
+diff --git a/tests/test_passation.py b/tests/test_passation.py
+index 0bd55fcc..ca10e0cb 100644
+--- a/tests/test_passation.py
++++ b/tests/test_passation.py
+@@ -899,6 +899,72 @@ class TestLaMiseAJourPendantLAttente(Depots):
+         verdict = self.trouver().verdict
+         self.assertEqual((verdict.refus, verdict.place, verdict.a_fusionner), ([], "origin/main", None))
+ 
++    def nommer(self, message: str, session: str | None) -> str:
++        """Un message de commit, avec le trailer de sa session."""
++        return message + (f"\n\nClaude-Session: https://claude.ai/code/{session}" if session else "")
++
++    def porter(self, branche: str, forme: str, session: str | None):
++        """La pull request de `branche` fusionnée comme GitHub le fait, sous
++        l'une de ses trois formes, sa branche supprimée."""
++        github = self.dossier / "github"
++        if not github.is_dir():
++            github = self.clone("github")
++        git(github, "fetch", "-q", "--prune", "origin")
++        git(github, "checkout", "-q", "-B", "porte", f"origin/{branche}" if forme == "rebase" else "origin/main")
++        if forme == "rebase":
++            git(github, "rebase", "-q", "--force-rebase", "origin/main", commite=APRES)
++        elif forme == "squash":
++            git(github, "merge", "-q", "--squash", f"origin/{branche}")
++            git(github, "commit", "-q", "-m", self.nommer("Le lot (#1)", session), date=APRES)
++        else:
++            git(github, "merge", "-q", "--no-ff", "-m", "Merge pull request", f"origin/{branche}", date=APRES)
++        git(github, "push", "-q", "origin", "porte:main", f":{branche}")
++
++    def passer_nommee(self, session: str | None):
++        """La passation, commitée par `session` et poussée."""
++        passation.ecrire(self.projet(self.partante), maintenant=HEURE)
++        self.tete = commiter(self.partante, self.nommer("la passation", session), {}, date=PASSEE)
++        git(self.partante, "push", "-q", "origin", "travail")
++
++    def test_la_suite_de_la_session_d_avant_rebasee_avec_sa_passation_refuse(self):
++        """La revue de L-0123 : posée par un rebase sur la branche par défaut,
++        la passation et sa suite s'y suivent, et seule la session que nomment
++        leurs commits dit que la session d'avant a continué ; sans ce nom, on
++        ne le sait pas, et le refus reste."""
++        for session in ("session_01Avant", None):
++            with self.subTest(session=session):
++                self.setUp()
++                self.passer_nommee(session)
++                commiter(self.partante, self.nommer("la suite", session), {"memory/journal/suite.md": "# Journal\n"},
++                         date=APRES)
++                git(self.partante, "push", "-q", "origin", "travail")
++                self.porter("travail", "rebase", session)
++                refus = self.trouver().verdict.refus
++                self.assertEqual(len(refus), 1, refus)
++                self.assertIn("la session d'avant a continué après sa passation sans la réécrire", refus[0])
++
++    def test_la_passation_fusionnee_avant_la_mise_a_jour_d_une_autre_session_se_reprend_sous_les_trois_formes(self):
++        """Une fois la passation posée sur la branche par défaut, une mise à
++        jour dont les commits ne nomment aucune session refuse : rien ne dit
++        qu'elle n'est pas la suite de la session d'avant."""
++        for forme in ("fusion", "squash", "rebase"):
++            for session in ("session_01Autre", None):
++                with self.subTest(forme=forme, session=session):
++                    self.setUp()
++                    self.passer_nommee("session_01Avant")
++                    self.porter("travail", forme, "session_01Avant")
++                    autre = self.clone("autre")
++                    git(autre, "checkout", "-q", "-b", "maj")
++                    commiter(autre, self.nommer("la mise à jour du socle", session),
++                             {"memory/journal/2026-11-24.md": "# Journal\n"}, date=APRES)
++                    git(autre, "push", "-q", "origin", "maj")
++                    self.porter("maj", forme, session)
++                    verdict = self.trouver().verdict
++                    if session or forme == "fusion":
++                        self.assertEqual((verdict.refus, verdict.place, verdict.a_fusionner), ([], "origin/main", None))
++                    else:
++                        self.assertIn("la session d'avant a continué", verdict.refus[0])
++
+     def test_la_passation_portee_par_un_squash_sa_branche_encore_la_refuse_comme_avant(self):
+         """Fusionner la branche par défaut rendrait à la session la passation
+         qu'elle vient de retirer."""
+-- 
+2.43.0
+
