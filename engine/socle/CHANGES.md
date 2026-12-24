@@ -23,6 +23,24 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-i — Un projet peut choisir la version d'Ubuntu de sa CI
+
+Les workflows du socle tournent sur la dernière Ubuntu que GitHub propose, passée à la 26.04 en décembre 2026 : un projet dont les
+outils dépendent de cette version ne pouvait pas la choisir, ces fichiers étant récrits par l'installeur. La clé `ci_runner` de
+l'adaptateur, par exemple `ci_runner = "ubuntu-24.04"`, la fixe pour la CI, le balayage de mutation et la copie publique ; la
+spécification des adaptateurs la décrit. Sans elle, rien ne change.
+
+À faire : rien ; l'adaptateur est un fichier protégé, que seul l'humain fait changer.
+
+## 2026-12-24-h — Une apostrophe dans un commentaire ne fait plus passer une fonction testée pour sans test
+
+Dans un fichier de test, l'apostrophe d'un commentaire ouvrait une chaîne que fermait celle de la docstring suivante, et le code
+jusqu'à la docstring d'après disparaissait : `tests.code-teste` refusait une fonction pourtant testée. Un guillemet ou une
+ouverture de bloc dans un commentaire faisait de même en JavaScript et en Rust. Les commentaires de fin de ligne se sautent
+maintenant en entier.
+
+À faire : rien.
+
 ## 2026-12-24-g — La CI du socle ne se joue plus deux fois à chaque push d'une branche qui a sa pull request
 
 Son workflow se lançait pour le push et pour la pull request, sur le même commit : un projet privé payait ses minutes en

@@ -878,6 +878,26 @@ class TestCopiesEnRetard(unittest.TestCase):
         self.assertNotIn("@@", workflow)
         self.assertIsNone(garde)
 
+    def test_la_machine_d_un_adaptateur_vaut_pour_chaque_workflow(self):
+        """B-0531 : `ubuntu-latest` change de version d'elle-même ; un projet
+        dont les outils en dépendent fixe la sienne."""
+        rust = installeur.charger_adaptateur("rust")[0]
+        fixe = 'ci_runner = "ubuntu-24.04"\n' + rust
+        autre = 'language = "c"\nci_runner = "ubuntu-22.04"\n'
+
+        def machines(modele, textes):
+            return re.findall(r"(?m)^    runs-on: (.*)$", installeur.workflow_adapte(modele, textes))
+
+        for nom in ("socle.yml", "socle-with-copy.yml", "socle-copy.yml", "mutation.yml"):
+            for lg in ("fr", "en"):
+                with self.subTest(nom=nom, lg=lg):
+                    modele = installeur.gabarit(nom, lg)
+                    self.assertEqual(machines(modele, [rust]), ["ubuntu-latest"])
+                    self.assertEqual(machines(modele, [fixe, autre]), ['"ubuntu-24.04"'])
+                    self.assertEqual(machines(modele, [rust, autre]), ['"ubuntu-22.04"'])
+        self.assertIn('    runs-on: "ubuntu-24.04"\n', installeur.ci_du_socle(self.projet(), [fixe])[0])
+        self.assertIn('    runs-on: "ubuntu-24.04"\n', installeur.workflow_de_balayage([fixe]))
+
     def test_rien_en_mode_projet(self):
         """Une mise à jour y pose chaque copie, et `protege.fichiers` juge
         leur changement."""

@@ -1358,17 +1358,29 @@ def etapes_traduites(textes: list[str]) -> str:
     return setup.strip("\n") + "\n" if setup.strip() else ""
 
 
+def workflow_adapte(modele: str, textes: list[str]) -> str:
+    """Le gabarit de workflow `modele` rendu pour les adaptateurs `textes` :
+    leurs étapes de CI à la place de leur marque, et la machine que nomme le
+    `ci_runner` du premier d'entre eux qui en déclare un, le principal
+    d'abord. Sans lui, celle du gabarit, la dernière Ubuntu de GitHub, qui
+    change de version d'elle-même (B-0531)."""
+    machine = next((m for x in textes if (m := tomllib.loads(x).get("ci_runner"))), None)
+    if machine:
+        modele = modele.replace("    runs-on: ubuntu-latest\n", f"    runs-on: {json.dumps(machine)}\n", 1)
+    return modele.replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
+
+
 def ci_du_socle(cible: Path, textes: list[str], lg: str = "fr",
                 principale: str | None = None) -> tuple[str, str | None]:
     """Le workflow de CI du socle tel que l'installeur le pose dans `cible` :
-    les étapes des adaptateurs `textes`, les envois qu'il juge, d'après la
-    branche par défaut `principale` (à défaut, celle que `cible` donne sans
-    interroger l'origine), dans la langue de la mémoire ; et le nom du
-    travail en place, quand il le garde au lieu du sien (`None` sinon)."""
+    les étapes et la machine des adaptateurs `textes`, les envois qu'il juge,
+    d'après la branche par défaut `principale` (à défaut, celle que `cible`
+    donne sans interroger l'origine), dans la langue de la mémoire ; et le nom
+    du travail en place, quand il le garde au lieu du sien (`None` sinon)."""
     projet = config.Projet.charger(cible)
     # Un projet à copie publique n'en joue ici que la moitié (ADR-0181).
     nom = "socle-with-copy.yml" if copie_publique.declaree(projet) else "socle.yml"
-    workflow = gabarit(nom, lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
+    workflow = workflow_adapte(gabarit(nom, lg), textes)
     workflow = workflow.replace("@@ENVOIS@@", envois_juges(projet, principale or branche_des_envois(cible)))
     # Le nom du travail est celui qu'une protection de branche exige : une
     # mise à jour garde celui qui est en place, quelle que soit la langue.
@@ -1467,8 +1479,7 @@ def workflow_de_balayage(textes: list[str], lg: str = "fr") -> str:
     # En bloc littéral : la commande peut porter ce que YAML lirait autrement.
     etape = "".join(f"      - name: {trad('Outil de mutation')}\n        run: |\n          {i}\n"
                     for i in dict.fromkeys(installations))
-    return (gabarit("mutation.yml", lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes_traduites(textes))
-            .replace("@@INSTALLATION@@\n", etape))
+    return workflow_adapte(gabarit("mutation.yml", lg), textes).replace("@@INSTALLATION@@\n", etape)
 
 
 def empreinte_du_texte(texte: str) -> str:

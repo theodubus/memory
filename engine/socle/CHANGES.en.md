@@ -21,6 +21,23 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-i — A project can choose the Ubuntu version of its CI
+
+The socle's workflows run on the latest Ubuntu that GitHub offers, which moved to 26.04 in December 2026: a project whose tools
+depend on that version could not choose it, since the installer rewrites these files. The adapter's `ci_runner` key, for instance
+`ci_runner = "ubuntu-24.04"`, sets it for the CI, the mutation sweep and the public copy; the adapters' specification describes
+it. Without it, nothing changes.
+
+To do: nothing; the adapter is a protected file, which only the human has changed.
+
+## 2026-12-24-h — An apostrophe in a comment no longer makes a tested function look untested
+
+In a test file, the apostrophe of a comment opened a string that the one of the next docstring closed, and the code up to the
+docstring after it disappeared: `tests.code-teste` refused a function that was tested. A quote or the opening of a block in a
+comment did the same in JavaScript and Rust. End-of-line comments are now skipped whole.
+
+To do: nothing.
+
 ## 2026-12-24-g — The socle's CI no longer runs twice on every push to a branch that has its pull request
 
 Its workflow started for the push and for the pull request, on the same commit: a private project paid its minutes double, and

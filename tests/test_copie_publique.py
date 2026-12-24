@@ -167,6 +167,14 @@ class TestCeQuiPart(Base):
         # Le lanceur garde son droit d'exécution, comme dans le projet.
         self.assertIn("100755", git(self.racine, "ls-tree", arbre, ".socle/socle"))
 
+    def test_la_copie_tourne_sur_la_machine_que_nomme_l_adaptateur(self):
+        # Vu chez Alarme (B-0531) : `ubuntu-latest` y est passé à la 26.04.
+        self.assertIn("    runs-on: ubuntu-latest\n", copie.workflow(self.projet, "HEAD"))
+        chemin = self.projet.chemins.adaptateur
+        self.ecrire(chemin, 'ci_runner = "ubuntu-24.04"\n' + (self.racine / chemin).read_text())
+        self.commit()
+        self.assertIn('    runs-on: "ubuntu-24.04"\n', copie.workflow(self.projet, "HEAD"))
+
     def test_l_index_du_projet_ne_bouge_pas(self):
         self.ecrire("calc.py", "def double(x):\n    return x + x\n")
         git(self.racine, "add", "calc.py")
