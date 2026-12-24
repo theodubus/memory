@@ -5064,4 +5064,243 @@ MESSAGES: dict[str, str] = {
         "adding a term to the private list is free, and the memory may cite the terms: the commit and the CI pass",
     "l'aide de `socle answer` et de `decision` passe le hook de l'agent":
         "the help of `socle answer` and `decision` passes the agent's hook",
+    # La copie publique du code (B-0518).
+    "socle — la CI de ce push a deux moitiés, les contrôles ici et les tests dans la copie publique : attendre son "
+    "verdict, en arrière-plan, par `python3 .socle/socle public-copy result --wait`":
+        "socle — the CI of this push has two halves, the checks here and the tests in the public copy: wait for its "
+        "verdict, in the background, with `python3 .socle/socle public-copy result --wait`",
+    "CI VERTE":
+        "CI GREEN",
+    "CI ROUGE":
+        "CI RED",
+    "CI en cours":
+        "CI running",
+    "{n} fichier(s) du projet partent dans {depot}, avec le moteur du socle et les adaptateurs :":
+        "{n} file(s) of the project leave for {depot}, with the socle's engine and the adapters:",
+    "socle {version} — CI, contrôles et copie publique":
+        "socle {version} — CI, checks and public copy",
+    "ce projet n'a pas de copie publique : sa politique n'a pas de section `[public_copy]`":
+        "this project has no public copy: its policy has no `[public_copy]` section",
+    "commit introuvable : {commit}":
+        "commit not found: {commit}",
+    "refus : `--public-copy` et `--public-copy-paths` vont ensemble, le dépôt public et ce qui y part":
+        "refused: `--public-copy` and `--public-copy-paths` go together, the public repository and what leaves for it",
+    "dans un projet à copie publique : les contrôles seuls, puis l'envoi de la copie, où tournent les étapes de "
+    "l'adaptateur et l'auto-test":
+        "in a project with a public copy: the checks alone, then the push of the copy, where the adapter's steps and "
+        "the self-test run",
+    "la copie publique du code d'un projet privé, où tourne sa CI : ce qui y part (`files`), le verdict d'un commit "
+    "(`result --wait`)":
+        "the public copy of a private project's code, where its CI runs: what leaves for it (`files`), the verdict "
+        "of a commit (`result --wait`)",
+    "avec `result` : le commit poussé (défaut : le dernier poussé de la branche)":
+        "with `result`: the pushed commit (default: the last one pushed of the branch)",
+    "avec `result` : attendre la fin des deux moitiés, une heure et demie au plus":
+        "with `result`: wait for both halves to end, an hour and a half at most",
+    "avec `report`, dans la CI de la copie : le statut de son travail":
+        "with `report`, in the copy's CI: the status of its job",
+    "avec `run` et `report` : la langue du journal":
+        "with `run` and `report`: the language of the log",
+    "faire tourner la CI d'un projet privé dans une copie publique de son code : le dépôt public, "
+    "`<propriétaire>/<nom>`, qui se déclare dans la politique":
+        "run the CI of a private project in a public copy of its code: the public repository, `<owner>/<name>`, "
+        "which is declared in the policy",
+    "avec `--public-copy` : ce qui part, des motifs séparés par des virgules, par exemple `src/**,tests/**`":
+        "with `--public-copy`: what leaves, patterns separated by commas, for example `src/**,tests/**`",
+    "CI sans verdict":
+        "CI without a verdict",
+    "Rien ne partirait tant que :":
+        "Nothing would leave as long as:",
+    "socle — {n} fichier(s) partent pour la première fois dans la copie publique {depot} : {liste}{suite}. Si l'un "
+    "d'eux ne doit pas être public, le sortir de ce qui part avant que la CI ne le copie.":
+        "socle — {n} file(s) leave for the public copy {depot} for the first time: {liste}{suite}. If one of them "
+        "must not be public, take it out of what leaves before the CI copies it.",
+    " et {n} autre(s)":
+        " and {n} more",
+    "# La copie publique du code, où tourne la CI (le guide, « Une copie publique pour la CI\n# d'un projet privé ») "
+    ": le dépôt qui la reçoit, et ce qui a le droit d'y partir.":
+        "# The public copy of the code, where the CI runs (the guide, “A public copy for\n# the CI of a private "
+        "project”): the repository that receives it, and what may\n# leave for it.",
+    "copie publique : {fautes}":
+        "public copy: {fautes}",
+    "balayage de mutation non planifié : dans un projet à copie publique, il prendrait des heures de minutes privées":
+        "mutation sweep not scheduled: in a project with a public copy, it would take hours of private minutes",
+    "copie publique déclarée dans la politique ({depot}), un changement protégé à approuver ; ce qui partirait, à "
+    "montrer à l'humain : `python3 .socle/socle public-copy files`":
+        "public copy declared in the policy ({depot}), a protected change to approve; what would leave, to show to "
+        "the human: `python3 .socle/socle public-copy files`",
+    "{workflow} retiré":
+        "{workflow} removed",
+    "pas de balayage planifié dans un projet à copie publique : il y prendrait des heures de minutes privées. Le "
+    "lancer sur un ordinateur : `python3 .socle/socle mutation-run --record`":
+        "no scheduled sweep in a project with a public copy: it would take hours of private minutes. Run it on a "
+        "computer: `python3 .socle/socle mutation-run --record`",
+    "copie publique : {n} fichier(s) poussé(s) dans {depot}, sous {branche} ; son verdict : `python3 .socle/socle "
+    "public-copy result --wait`":
+        "public copy: {n} file(s) pushed to {depot}, under {branche}; its verdict: `python3 .socle/socle public-copy "
+        "result --wait`",
+    "verdict rendu : {branche}":
+        "verdict given: {branche}",
+    "socle {version} — étapes de la copie publique":
+        "socle {version} — steps of the public copy",
+    "verdict non rendu : une épreuve plus récente de ce contenu a pris la suite":
+        "no verdict given: a more recent test of this content took over",
+    "l'épreuve s'est arrêtée avant les étapes du socle : une étape de préparation a échoué":
+        "the test stopped before the socle's steps: a preparation step failed",
+    "Verdict de la copie publique":
+        "Verdict of the public copy",
+    "les tests ont passé":
+        "the tests passed",
+    "les tests ont ÉCHOUÉ":
+        "the tests FAILED",
+    "les tests tournent":
+        "the tests are running",
+    "ce contenu n'y est pas":
+        "this content is not there",
+    "illisible":
+        "unreadable",
+    "`repo` doit nommer le dépôt public, `<propriétaire>/<nom>`":
+        "`repo` must name the public repository, `<owner>/<name>`",
+    "`[public_copy]` : {faute}":
+        "`[public_copy]`: {faute}",
+    "la politique déclare une copie publique, et la CI posée ne la pousse pas : relancer l'installeur":
+        "the policy declares a public copy, and the installed CI does not push it: run the installer again",
+    "ce fichier part dans la copie publique, et porte {fuite}. L'en retirer, ou l'écrire autrement ; un exemple de "
+    "clé se compose à l'exécution":
+        "this file leaves for the public copy, and carries {fuite}. Take it out, or write it otherwise; an example "
+        "of a key is put together at run time",
+    "Copie publique du code, écrite par le socle":
+        "Public copy of the code, written by the socle",
+    "copie publique : ce contenu y a déjà passé ({arbre}), rien à rejouer":
+        "public copy: this content already passed there ({arbre}), nothing to run again",
+    "la politique ne déclare pas de copie publique (`[public_copy]`)":
+        "the policy declares no public copy (`[public_copy]`)",
+    "rien n'est parti dans la copie publique : {raisons}":
+        "nothing left for the public copy: {raisons}",
+    "{controle} en échec":
+        "{controle} failing",
+    "aucune demande validée n'approuve la politique telle qu'elle est ; celle à poser porte la ligne « - `{chemin}` "
+    "{empreinte} »":
+        "no approved request approves the policy as it is; the one to raise carries the line “- `{chemin}` {empreinte}”",
+    "{n} terme(s) retiré(s) de la liste privée sans qu'une demande validée l'approuve ; celle à poser porte la ligne "
+    "« - `{chemin}` {empreinte} »":
+        "{n} term(s) removed from the private list without an approved request for it; the one to raise carries the "
+        "line “- `{chemin}` {empreinte}”",
+    "Rien ne part avant l'accord de l'humain : {attend}":
+        "Nothing leaves before the human agrees: {attend}",
+    "un nom qui n'est pas en UTF-8, et ne se relit pas":
+        "a name that is not in UTF-8, and cannot be read over",
+    "un contenu que git ne rend pas, et qui ne se relit pas":
+        "a content that git does not give back, and cannot be read over",
+    "{n} fichier(s) de tests ne partent pas, et aucune CI ne les lancerait : {liste}. Les ajouter à `paths` ; celui "
+    "d'un outil tiers se déclare dans `[thirdparty]` des garde-fous":
+        "{n} test file(s) do not leave, and no CI would run them: {liste}. Add them to `paths`; that of a third-party "
+        "tool is declared in `[thirdparty]` of the guardrails",
+    "le moteur du projet a changé depuis sa copie, et l'installeur, relancé depuis le projet, en a pris l'empreinte telle "
+    "quelle (`{verrou}`) : le reposer depuis un clone neuf du dépôt du socle, comme une mise à jour":
+        "the project's engine changed since it was copied, and the installer, run again from the project, took its "
+        "fingerprint as it is (`{verrou}`): install it again from a fresh clone of the socle's repository, like an update",
+    "aucun test n'a tourné, et le projet en a : {liste}":
+        "no test ran, and the project has some: {liste}",
+    "dépôt privé : la CI de ce commit a été annulée, {lien} ; la relancer, ou lire celle du dernier commit poussé":
+        "private repository: the CI of this commit was cancelled, {lien}; run it again, or read the one of the last "
+        "pushed commit",
+    "auto-test du socle non joué : ce moteur a déjà passé dans la copie":
+        "socle self-test not run: this engine already passed in the copy",
+    "copie publique : les tests ont échoué":
+        "public copy: the tests failed",
+    "dépôt privé : les contrôles ont échoué, {lien}":
+        "private repository: the checks failed, {lien}",
+    "La CI a passé avec un autre moteur que celui de ce clone, ou la copie a été vidée : relancer la CI du commit":
+        "The CI passed with another engine than this clone's, or the copy was emptied: run the commit's CI again",
+    "dans son nom : {fuite}":
+        "in its name: {fuite}",
+    "git ne répond pas après {n} s":
+        "git does not answer after {n} s",
+    "git {args} a échoué":
+        "git {args} failed",
+    "`repo` nomme le dépôt du projet lui-même : la copie y remplacerait la branche principale":
+        "`repo` names the project's own repository: the copy would replace its main branch",
+    "`paths` doit lister les fichiers qui partent, par des motifs : `[\"src/**\", \"tests/**\"]`":
+        "`paths` must list the files that leave, by patterns: `[\"src/**\", \"tests/**\"]`",
+    "le motif « {motif} » couvre `{chemin}`, qui ne part jamais : nommer les dossiers de code":
+        "the pattern “{motif}” covers `{chemin}`, which never leaves: name the code folders",
+    "la CI pousse une copie publique que la politique ne déclare plus : relancer l'installeur":
+        "the CI pushes a public copy the policy no longer declares: run the installer again",
+    "Les adaptateurs désignent {n} fichier(s) de tests, qui doivent tous partir. Un test qu'ils ne connaissent pas, d'un "
+    "autre langage par exemple, manquerait ici sans qu'aucun contrôle ne le dise : chercher dans cette liste chaque test "
+    "que la CI doit lancer.":
+        "The adapters name {n} test file(s), which must all leave. A test they do not know, of another language for "
+        "example, would be missing here without any check saying so: look in this list for each test the CI must run.",
+    "Le motif « {motif} » ne désigne aucun fichier.":
+        "The pattern “{motif}” designates no file.",
+    "copie publique : les tests de ce contenu y tournent déjà ({arbre})":
+        "public copy: the tests of this content are already running there ({arbre})",
+    "rien n'est parti dans la copie publique : le secret `{cle}` manque au dépôt privé. À l'humain de le poser (le "
+    "guide, « Une copie publique pour la CI d'un projet privé »)":
+        "nothing left for the public copy: the secret `{cle}` is missing from the private repository. It is for the "
+        "human to set (the guide, “A public copy for the CI of a private project”)",
+    "ménage de la copie remis à la prochaine épreuve : {erreur}":
+        "clean-up of the copy put off to the next test: {erreur}",
+    "dépôt privé : hors de GitHub, sa CI ne se lit pas":
+        "private repository: outside GitHub, its CI cannot be read",
+    "dépôt privé : sa CI ne se lit pas ({faute})":
+        "private repository: its CI cannot be read ({faute})",
+    "dépôt privé : aucune CI pour {sha}, le commit est-il poussé ?":
+        "private repository: no CI for {sha}, is the commit pushed?",
+    "dépôt privé : les contrôles tournent, {lien}":
+        "private repository: the checks are running, {lien}",
+    "dépôt privé : les contrôles ont passé":
+        "private repository: the checks passed",
+    "dépôt privé : GitHub n'a pas lancé la CI, les minutes gratuites du mois sont sans doute épuisées ; elles "
+    "reviennent le {jour} à 0 h UTC. Ne pas attendre : le dire à l'humain, {lien}":
+        "private repository: GitHub did not start the CI, the free minutes of the month are probably used up; they "
+        "come back on {jour} at 0:00 UTC. Do not wait: tell the human, {lien}",
+    "ce qui a la forme d'une clé ou d'un jeton":
+        "what has the shape of a key or a token",
+    "copie publique : les tests tournent, https://github.com/{depot}/actions":
+        "public copy: the tests are running, https://github.com/{depot}/actions",
+    "copie publique : les tests ont passé":
+        "public copy: the tests passed",
+    "copie publique : ce contenu n'y est pas ({arbre})":
+        "public copy: this content is not there ({arbre})",
+    "copie publique illisible : {erreur}":
+        "public copy unreadable: {erreur}",
+    "la copie publique n'a pas pu être poussée dans {depot} : {erreur}":
+        "the public copy could not be pushed to {depot}: {erreur}",
+    "{ci} ; copie publique : {verdict}":
+        "{ci}; public copy: {verdict}",
+    "copie publique dont le secret manque au dépôt privé":
+        "public copy whose secret is missing from the private repository",
+    "copie publique dont un motif couvre la mémoire":
+        "public copy with a pattern that covers the memory",
+    "jeton reconnaissable dans un fichier inchangé qui part dans la copie publique":
+        "recognisable token in an unchanged file that leaves for the public copy",
+    "liste de ce qui devient public élargie sans validation humaine":
+        "list of what becomes public widened without human approval",
+    "liste de ce qui devient public élargie, déjà dans la branche par défaut, que personne n'a validée":
+        "list of what becomes public widened, already in the default branch, that nobody approved",
+    "terme retiré de la liste privée sans validation, déjà dans la branche par défaut d'un projet à copie publique":
+        "term removed from the private list without approval, already in the default branch of a project with a public "
+        "copy",
+    "fichier au nom qui n'est pas en UTF-8, que la relecture de la copie publique ne sait pas lire":
+        "file with a name that is not in UTF-8, which the reading of the public copy cannot read",
+    "copie publique d'où manquent les tests du projet, qu'aucune CI ne lancerait":
+        "public copy without the project's tests, which no CI would run",
+    "fichier rangé dans le moteur du projet, dont l'installeur relancé depuis le projet a pris l'empreinte, parti sans "
+    "relecture dans la copie publique":
+        "file placed in the project's engine, whose fingerprint the installer run again from the project took, gone "
+        "unread into the public copy",
+    "copie publique dont l'outil de test ne trouve aucun test, alors que le projet en a":
+        "public copy whose test tool finds no test, while the project has some",
+    "la CI d'une copie publique dont les tests tournent":
+        "the CI of a public copy whose tests run",
+    "un projet à copie publique : son code part, sans mémoire ni politique, même quand un contrôle échoue":
+        "a project with a public copy: its code leaves, without memory or policy, even when a check fails",
+    "Un projet à copie publique déclare un dépôt et des motifs que la copie peut suivre, et sa CI est celle qui la "
+    "pousse.":
+        "A project with a public copy declares a repository and patterns the copy can follow, and its CI is the one "
+        "that pushes it.",
+    "Rien de ce qui part dans la copie publique, changé ou non, ne porte un terme privé ni un secret reconnaissable.":
+        "Nothing that leaves for the public copy, changed or not, carries a private term or a recognisable secret.",
 }

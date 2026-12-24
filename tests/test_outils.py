@@ -39,6 +39,27 @@ class TestBaseDeTravail(unittest.TestCase):
         self.assertEqual(outils.branche_par_defaut(local), "origin/travail")
         self.assertEqual(outils.base_de_travail(local), git(local, "rev-parse", "HEAD").strip())
 
+    def test_origin_head_vers_une_branche_disparue_ne_compte_qu_apres_les_autres(self):
+        """Un `git fetch` récent (2.48 et après) pose `origin/HEAD`, que rien
+        ne corrige quand la branche par défaut change de nom : le moteur
+        rendait une branche qui n'existe plus, et `git log` échouait dessus."""
+        amont = self.dossier / "amont"
+        amont.mkdir()
+        git(amont, "init", "-q", "-b", "master")
+        (amont / "a").write_text("a")
+        git(amont, "add", "a")
+        git(amont, "commit", "-qm", "a")
+        git(amont, "branch", "travail")
+        local = self.dossier / "local"
+        git(self.dossier, "clone", "-q", "-b", "travail", str(amont), str(local))
+        git(local, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/ancienne")
+        self.assertEqual(outils.branche_par_defaut(local), "origin/master")
+        # Seule à en parler, elle vaut mieux que deviner : le nom est bon, dans
+        # un clone qui n'a pas récupéré la branche par défaut.
+        git(local, "update-ref", "-d", "refs/remotes/origin/master")
+        self.assertEqual(outils.branche_par_defaut(local), "origin/ancienne")
+        self.assertFalse(outils.branche_par_defaut_devinee(local))
+
     def test_un_clone_de_sa_seule_branche_de_travail_devine_la_branche_par_defaut(self):
         """B-0080 : le dépôt distant a `main`, mais le clone n'a récupéré que
         sa branche de travail ; il la prenait pour la branche par défaut, et

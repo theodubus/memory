@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0373-sortir-la-0-3-3-une-fois-tous-les-correctifs-dedan.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Mais pourquoi pas juste mettre TOUS les correctifs, sortir la 0.3.3 puis tout mettre a jour d'un coup, tant qu'à faire une exception ?\n\nPar tous les correctifs, j'entends ceux qu'il restent a faire genre le nécessaire pour alarme par ex"
+empreinte = "sha256:2d080a7105e2baed801d1c76e9f28e3565bfd96fd8108537adb29dd52855c724"

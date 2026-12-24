@@ -19,7 +19,42 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.3.3 — 2026-12-24
+
+## 2026-12-23-p — A renamed default branch no longer misleads the engine under a recent git
+
+Since its version 2.48, `git fetch` notes the default branch of the remote repository by itself, but does not correct that
+note when the branch changes its name. The engine believed it, and its checks failed on a branch that was gone. It now takes
+a branch that exists.
+
+To do: nothing.
+
+## 2026-12-23-o — The session that handed over no longer stays in the list, and the guard no longer takes its commits for another's
+
+Two defects of the handoff, seen by a human. The session that had written the handoff stayed in their list when the
+platform wrongly credited it with unpushed work, or when it still waited for a CI or a reminder: the next one now takes
+over that wait and archives it, with all the earlier ones that handed over. Only a turn or a computation still running there
+keeps them, until it finishes, a recurring task the human gave them, or work they asked of them since.
+
+And a request to resume could be refused as if another session had worked: it was enough that the previous session had
+committed between writing its handoff and committing it, once its branch was merged and deleted.
+
+To do: nothing.
+
+## 2026-12-23-n — The CI of a private project can run in a public copy of its code
+
+GitHub counts the CI minutes of a private repository, not those of a public one. A project can now
+stay private, memory and history included, and push its code alone to a public repository, where
+its tests and the socle's self-test run; the private repository only runs the checks, one to two
+minutes per push. The human says what may leave, in the policy, and nothing leaves without their
+approval; everything else stays, and what leaves is read again before it does. The agent reads the
+verdict of both halves with `socle public-copy result --wait`. The guide says when to choose this
+way and its steps, “A public copy for the CI of a private project”.
+
+The CI of a project whose default branch is named neither `main` nor `master` now recognises it too:
+it judges the first push of a branch from there, instead of without a base.
+
+To do: nothing; a project that declares no copy keeps its CI as it is.
 
 ## 2026-12-23-m — A fix is judged before it leaves, and an approved request always admits it
 

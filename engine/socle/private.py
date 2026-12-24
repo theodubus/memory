@@ -36,7 +36,8 @@ VERROU_RETIRE = config.DOSSIER + "/private.lock"
 
 
 def peut_partir(chemin: str) -> bool:
-    """Ce fichier peut-il devenir public ?"""
+    """Ce fichier peut-il devenir public, d'un dépôt privé qui ne dit pas ce
+    qu'il publie ?"""
     return chemin.startswith(ADAPTATEURS) or not chemin.startswith(JAMAIS_PUBLICS)
 
 
@@ -113,14 +114,17 @@ def _frontiere(texte: str, i: int, j: int) -> bool:
 def controle_fuites(ctx, r):
     """Aucun terme de la liste privée dans un fichier modifié qui peut
     devenir public, ni dans le nom d'un fichier nouveau. Le terme trouvé n'est
-    jamais écrit."""
+    jamais écrit. Un projet qui déclare une copie publique dit ce qui part :
+    le reste se lit librement."""
+    from socle import public_copy as copie
+
     liste = termes(ctx.racine, ctx.tete)
     if not liste:
         return
     moteur = ctx.projet.dossier_moteur.rstrip("/") + "/"
     presents, anciens = set(ctx.fichiers), set(ctx.fichiers_base)
     for c in ctx.changes:
-        if c not in presents or not peut_partir(c) or c.startswith(moteur):
+        if c not in presents or not copie.peut_devenir_public(ctx.projet, c) or c.startswith(moteur):
             continue
         if c not in anciens:
             # Le nom d'un fichier nouveau part avec son contenu.
@@ -153,6 +157,31 @@ def controle_termes(ctx, r):
         r.erreur("prive.termes", trad("{n} terme(s) retiré(s) de la liste privée sans validation humaine : une "
                                       "demande validée doit citer `{chemin}` et `{cite}`",
                                       n=len(retires), chemin=chemin, cite=cite), chemin)
+
+
+def retires_sans_accord(racine: Path, rev: str = "HEAD") -> int:
+    """Combien de termes la branche par défaut a portés, que la liste de cette
+    révision n'a plus, sans qu'une demande validée depuis cite une version de
+    la liste qui ne les a pas. Une demande d'avant leur arrivée n'en dit rien,
+    même si la liste a retrouvé le texte qu'elle citait. `prive.termes`
+    compare à la base de la plage : fusionné malgré lui, ou sans base, un
+    retrait n'y paraît plus."""
+    from socle import requests as demandes
+
+    chemin, defaut = config.FORMAT_ACTUEL.termes, outils.branche_par_defaut(racine)
+    depart = outils.git(racine, "merge-base", rev, defaut, check=False).strip() if defaut else ""
+    commits = outils.git(racine, "log", "--first-parent", "--format=%H", depart or defaut or rev, "--", chemin).split()
+    versions = [(c, texte, _lire(texte)) for c in [rev, *commits] for texte in [outils.lire_a(racine, c, chemin) or ""]]
+    manquent = {t for _, _, liste in versions for t in liste} - set(versions[0][2])
+    accords = [d for d in demandes.validations(racine, rev) if chemin in d.texte] if manquent else []
+    res = 0
+    for terme in manquent:
+        # La plus récente qui le portait : `git log` les donne de la dernière à la première.
+        porteuse = next(c for c, _, liste in versions if terme in liste)
+        deja = {demandes.identite(d) for d in demandes.validations(racine, porteuse)}
+        sans = ["sha256:" + outils.sha256(texte)[:16] for _, texte, liste in versions if terme not in liste]
+        res += not any(demandes.identite(d) not in deja and any(x in d.texte for x in sans) for d in accords)
+    return res
 
 
 def modes_retires(projet: config.Projet) -> str | None:

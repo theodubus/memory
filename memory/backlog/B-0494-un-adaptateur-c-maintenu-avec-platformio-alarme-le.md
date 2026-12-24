@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0494 — Un adaptateur C++ maintenu, avec PlatformIO : Alarme, le quatrième projet équipé, est en C++ sous l'adaptateur Python
 
-> statut : ouvert · origine : J-2026-12-22-H · lu : backlog@2764a8a0 · réserve : attend l'adaptateur qu'Alarme écrit et éprouve chez lui · trié : L-0106
+> statut : ouvert · origine : J-2026-12-22-H · lu : backlog@2764a8a0 · réserve : attend l'adaptateur qu'Alarme écrit et éprouve chez lui · trié : L-0122
 
 Alarme, équipé en décembre, est en C++ ; il a pris l'adaptateur Python,
 détecté sur des fichiers annexes, pour ses constructions par PlatformIO

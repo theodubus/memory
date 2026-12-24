@@ -2882,9 +2882,11 @@ def _fuites_dans(projet: config.Projet, texte: str) -> str | None:
 
 
 def _fuite_outil(projet: config.Projet, outil: str, args: dict) -> str | None:
+    from socle import public_copy as copie
+
     if outil in OUTILS_ECRITURE:
         rel = _relatif(projet.racine, args.get("file_path") or args.get("notebook_path") or "")
-        if not rel or not prive.peut_partir(rel) or not prive.termes(projet.racine):
+        if not rel or not copie.peut_devenir_public(projet, rel) or not prive.termes(projet.racine):
             return None
         avant, apres = contenu_apres(projet.racine, outil, args, rel)
         if apres is None:
@@ -4232,6 +4234,7 @@ def git_pre_push(projet: config.Projet) -> int:
         return 1
     garder_pousses(projet.racine, lignes)
     _dire_avertissements(rapport, (verification.CONTROLE_DUREE, "tests.regression"))
+    _dire_la_copie_publique(projet, base, tete)
     return 0
 
 
@@ -4283,6 +4286,31 @@ def correctifs_qui_partent(projet: config.Projet, lignes: list[str], base: str, 
             "qui le rejuge sans limite de temps. Repoussé tel quel, il part, et la CI tranche : à ne faire que si elle "
             "seule peut le prouver, ou si une demande posée à l'humain nomme déjà ce commit"))
     return rapport
+
+
+# Au-delà, le hook ne nomme plus un à un les fichiers qui partent.
+PREMIERS_DEPARTS_DITS = 15
+
+
+def _dire_la_copie_publique(projet: config.Projet, base: str | None, tete: str | None) -> None:
+    """Avant le push d'un projet à copie publique, les fichiers qui y
+    partiraient pour la première fois : le dernier moment où l'agent peut les
+    relire, un fichier publié ne se reprenant pas. Puis comment lire sa CI,
+    dont GitHub ne montre ici que la moitié."""
+    from socle import public_copy as copie
+
+    if not copie.declaree(projet) or not tete:
+        return
+    nouveaux = copie.premiers_departs(projet, base, tete)
+    if nouveaux:
+        reste = len(nouveaux) - PREMIERS_DEPARTS_DITS
+        print(trad("socle — {n} fichier(s) partent pour la première fois dans la copie publique {depot} : {liste}{suite}. "
+                   "Si l'un d'eux ne doit pas être public, le sortir de ce qui part avant que la CI ne le copie.",
+                   n=len(nouveaux), depot=copie.depot(projet), liste=", ".join(nouveaux[:PREMIERS_DEPARTS_DITS]),
+                   suite=trad(" et {n} autre(s)", n=reste) if reste > 0 else ""), file=sys.stderr)
+    print(trad("socle — la CI de ce push a deux moitiés, les contrôles ici et les tests dans la copie publique : "
+               "attendre son verdict, en arrière-plan, par `python3 .socle/socle public-copy result --wait`"),
+          file=sys.stderr)
 
 
 def _avertissements(rapport, controles) -> list[str]:

@@ -4,6 +4,7 @@ Spécification de B-0518, sur le choix de Théo (D-0366) : un projet privé gard
 son dépôt, sa mémoire et son travail, et fait tourner sa CI sans plafond dans un
 dépôt public qui ne reçoit que son code. L'étude qui a départagé les voies :
 `docs/fabrication/memoire-privee-voies.md` (ses faits E1 à E15 sont cités ici).
+ADR-0181 dit ce que le code en a précisé, ADR-0183 ce que sa revue y a changé, repris ici.
 
 ## Ce que voit chacun
 
@@ -20,7 +21,7 @@ dépôt public qui ne reçoit que son code. L'étude qui a départagé les voies
 
 | | Dépôt privé | Copie publique |
 | --- | --- | --- |
-| Ce qui tourne | tous les contrôles du socle, `tests.regression` compris, puis la copie | les étapes de l'adaptateur (format, compilation, tests), et l'auto-test du socle quand le moteur a changé |
+| Ce qui tourne | tous les contrôles du socle, `tests.regression` compris, puis la copie (`socle ci --copy`) | les étapes de l'adaptateur (format, compilation, tests), et l'auto-test du socle pour un moteur que la copie n'a pas encore éprouvé |
 | Pourquoi là | ils lisent la mémoire, l'historique et les messages de commit | c'est ce qui dure, et rien de cela ne lui sert |
 | Durée mesurée ici | 33 secondes de contrôles, 6 de préparation (J-2026-12-23-AC) | 21 minutes |
 | Prix | une à deux minutes privées par push | aucun |
@@ -28,7 +29,8 @@ dépôt public qui ne reçoit que son code. L'étude qui a départagé les voies
 - **Un seul travail** dans le dépôt privé, contrôles et copie ensemble : GitHub
   arrondit chaque travail à la minute du dessus (E6).
 - **Au push seulement**, pas aussi à la pull request : les deux événements
-  feraient payer chaque push deux fois.
+  feraient payer chaque push deux fois. Hors de la branche par défaut, il juge
+  toute la branche, comme la pull request l'aurait fait.
 - **`tests.regression` reste en privé.** Il compare au commit parent et lit les
   demandes : il lui faut l'historique et la mémoire. Il ne lance, pour un commit de
   correctif, que les tests que ce commit touche. Si un projet y perd trop de
@@ -45,38 +47,60 @@ dépôt public qui ne reçoit que son code. L'étude qui a départagé les voies
 2. **Ce qui ne part jamais**, même couvert par un motif : la mémoire
    (`memory/`), les instructions de l'agent (`AGENTS.md`, `CLAUDE.md`,
    `.claude/`), la politique, les fichiers privés de `.socle/`, et tout workflow
-   du dépôt privé. Un motif qui les couvre est refusé par un contrôle, pas ignoré.
-3. **Ce qui s'ajoute** : le moteur et l'adaptateur, dont la copie a besoin pour
-   lancer les étapes, et un seul workflow, que le moteur écrit.
+   du dépôt privé. Un motif qui les couvre est refusé par un contrôle ; les
+   instructions d'un sous-dossier qui part (`src/CLAUDE.md`), seules, s'écartent
+   sans le dire.
+3. **Ce qui s'ajoute** : le moteur, tel que son empreinte le couvre, et les
+   adaptateurs, dont la copie a besoin pour lancer les étapes, et un seul workflow,
+   que le moteur écrit. Un autre fichier rangé dans leurs dossiers ne part pas.
 4. **Un commit sans parent**, d'auteur et de message fixes, sur la branche
-   `ci/<commit privé>`. L'empreinte d'un commit privé ne dit rien à qui n'a pas le
-   dépôt ; un nom de branche, si. Un push de la branche par défaut remplace aussi
-   celle de la copie.
+   `ci/<arbre>` : l'empreinte du contenu qui part, que l'agent recalcule dans son
+   clone. Un contenu déjà éprouvé ne se rejoue pas : un push de mémoire seule, une
+   fusion. Un push de la branche par défaut remplace aussi celle de la copie ; dans
+   un dépôt vide, elle part la première, GitHub prenant celle-là par défaut.
 5. **Le contrôle des fuites** passe sur l'arbre exact qui part, avant le push :
    la liste des termes privés quand le projet en a une, et une clé ou un jeton
-   reconnaissable. Une fuite arrête la copie et fait échouer la CI.
+   reconnaissable. Une fuite arrête la copie et fait échouer la CI ; un fichier que
+   la relecture ne sait pas lire, un nom hors de l'UTF-8 compris, en est une.
+6. **Rien ne part sans une preuve.** Un contrôle qui compare à une base peut se
+   taire : elle est mal devinée, le changement est déjà fusionné, l'adoption le
+   tolère. L'envoi demande donc, sans base, une demande validée qui cite la politique
+   telle qu'elle est, et une autre pour tout terme privé que la branche par défaut a
+   porté et que la liste n'a plus. Il demande un moteur que l'installeur a copié
+   (`copied` du verrou), et rejoue lui-même le périmètre, les fuites et l'empreinte. Un
+   autre contrôle rouge n'arrête pas la copie : les deux verdicts viennent d'un seul push.
+7. **Tous les tests partent.** Un test qu'un adaptateur désigne et que la liste
+   oublie arrête la copie, puisqu'aucune CI ne le lancerait ; dans la copie, une étape
+   de tests qui n'en trouve aucun, quand le projet en a, est un échec, si l'adaptateur
+   sait le reconnaître (`no_tests`, les deux de Python aujourd'hui). Celui d'un outil
+   tiers (`[thirdparty]` des garde-fous) ne compte pas.
 
 ## Le retour du résultat
 
-Le workflow de la copie écrit son verdict et la fin de son journal sur une branche
-`resultat/<commit privé>` de la copie, puis supprime `ci/<commit privé>`. Il le
+Le workflow de la copie écrit la fin de son journal sur une branche `green/<arbre>` ou
+`red/<arbre>` de la copie, dont le nom dit le verdict, puis supprime `ci/<arbre>`. Il le
 fait avec le jeton que GitHub donne à toute exécution, limité à la copie : **aucun
-secret n'est posé dans le dépôt public**.
+secret n'est posé dans le dépôt public**. Il retire les branches de plus de quatorze
+jours.
 
-La session le lit par git, pas par l'API, que GitHub refuse à une session pour un
+Un commit a plusieurs exécutions dans le dépôt privé quand deux branches y sont
+passées : la pire compte.
+
+La session lit la copie par git, pas par l'API, que GitHub refuse à une session pour un
 dépôt qui ne lui est pas attaché (E2). Un dépôt public se clone sans cela : c'est
 déjà ce que fait la mise à jour du socle dans chaque projet.
 
 `socle public-copy result [<commit>] [--wait]` rend :
 
 - **verte** ou **rouge**, avec la fin du journal et le lien de l'exécution ;
-- **en cours**, tant que la copie a la branche `ci/<commit>` ;
+- **en cours**, tant que la copie a la branche `ci/<arbre>`, ou que les contrôles
+  tournent ;
 - **pas partie**, quand le dépôt privé n'a pas lancé son travail : les minutes du
   mois sont sans doute épuisées, la commande le dit, avec la date de leur retour
   (le premier du mois, 0 h UTC), et n'attend pas.
 
-L'état du démarrage et le skill `socle-batch` lisent les deux moitiés par elle : une
-moitié seule verte n'est pas une CI verte.
+L'état du démarrage dit les deux moitiés, et le hook avant push d'un tel projet donne
+cette commande : une moitié seule verte n'est pas une CI verte.
 
 **Ce qui change pour l'humain** : la page de la pull request privée ne montre que la
 première moitié. Y faire paraître la seconde demanderait un jeton de GitHub, posé
@@ -93,7 +117,8 @@ Ce que la porte arrête :
 - **un dossier nouveau** : il ne part pas, la liste dit ce qui part et tout le reste
   reste ;
 - **la liste élargie par l'agent** : elle est dans la politique, que l'humain seul
-  change ;
+  change, et la copie attend la demande qui la valide, quel que soit le chemin par
+  lequel elle a changé ;
 - **ce que disent les commits** : ni message, ni auteur, ni branche, ni historique ;
 - **un inconnu qui propose du code à la copie** : son workflow ne part que d'un push
   sur `ci/**`, que seule la clé permet, et la copie n'a aucun secret à prendre.
@@ -103,6 +128,7 @@ Ce qu'elle laisse passer, et que l'humain accepte en choisissant cette voie :
 - **un contenu privé écrit dans un fichier de code** d'un dossier qui part : le
   contrôle ne reconnaît que des termes déclarés et des formes de secret. Avant
   chaque push, le hook dit les fichiers qui partiraient pour la première fois ;
+- **un binaire** : une clé s'y cherche, pas un terme privé ;
 - **ce qu'un test imprime**, dans un journal que tout compte GitHub lit (E9) ;
 - **une fuite déjà partie** : supprimer la copie ne rattrape pas ce qui a été lu.
 
@@ -135,6 +161,6 @@ L'agent les donne un par un, avec leur lien, et vérifie chacun avant le suivant
    fuites, avec leurs défauts injectés.
 2. La CI en deux moitiés : `socle ci` sait n'en jouer qu'une, l'installeur pose les
    deux workflows quand la politique nomme une copie.
-3. Le retour : le verdict sur sa branche, `socle public-copy result`, l'état et
-   `socle-batch` qui s'en servent.
+3. Le retour : le verdict sur sa branche, `socle public-copy result`, l'état et le
+   hook avant push qui s'en servent.
 4. Le guide, les gestes donnés un par un, puis l'essai sur Alarme.

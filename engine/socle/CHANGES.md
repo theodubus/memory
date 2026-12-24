@@ -21,7 +21,43 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.3.3 — 2026-12-24
+
+## 2026-12-23-p — Une branche par défaut renommée ne trompe plus le moteur sous un git récent
+
+Depuis sa version 2.48, `git fetch` note de lui-même la branche par défaut du dépôt distant, mais ne corrige pas cette note
+quand la branche change de nom. Le moteur la croyait, et ses contrôles échouaient sur une branche disparue. Il prend
+maintenant une branche qui existe.
+
+À faire : rien.
+
+## 2026-12-23-o — La session qui a passé la main ne reste plus dans la liste, et la garde ne prend plus ses commits pour ceux d'une autre
+
+Deux défauts de la passation, vus par un humain. La session qui avait écrit la passation restait dans sa liste quand la
+plateforme lui prêtait à tort du travail non poussé, ou quand elle attendait encore une CI ou un rappel : la suivante
+reprend maintenant cette attente et l'archive, elle et toutes celles d'avant qui ont passé la main. Seuls les retiennent un
+tour ou un calcul qui y tourne encore, le temps qu'il finisse, une tâche récurrente que l'humain leur a donnée, ou un travail
+qu'il leur a demandé depuis.
+
+Et une demande de reprendre pouvait être refusée comme si une autre session avait travaillé : il suffisait que la session
+d'avant ait commité entre l'écriture de sa passation et son commit, sa branche une fois fusionnée et supprimée.
+
+À faire : rien.
+
+## 2026-12-23-n — La CI d'un projet privé peut tourner dans une copie publique de son code
+
+GitHub compte les minutes de CI d'un dépôt privé, pas celles d'un dépôt public. Un projet peut
+maintenant rester privé, mémoire et historique compris, et pousser son code seul dans un dépôt
+public, où tournent ses tests et l'auto-test du socle ; le dépôt privé ne joue que les contrôles,
+une à deux minutes par push. L'humain dit ce qui a le droit de partir, dans la politique, et rien
+ne part sans son accord ; tout le reste reste, et ce qui part est relu avant de partir. L'agent lit
+le verdict des deux moitiés par `socle public-copy result --wait`. Le guide dit quand choisir cette
+voie et ses gestes, « Une copie publique pour la CI d'un projet privé ».
+
+La CI d'un projet dont la branche par défaut ne s'appelle ni `main` ni `master` la reconnaît aussi :
+elle y juge le premier push d'une branche depuis elle, au lieu de le juger sans base.
+
+À faire : rien ; un projet qui ne déclare pas de copie garde sa CI telle quelle.
 
 ## 2026-12-23-m — Un correctif se juge avant de partir, et une demande validée l'admet toujours
 

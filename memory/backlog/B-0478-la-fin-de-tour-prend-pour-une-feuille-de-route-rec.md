@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0478 — La fin de tour prend pour une feuille de route recopiée un message qui cite un compte d'avancement et un identifiant sur une même ligne, comme une liste de tests à valider
 
-> statut : ouvert · origine : commit:32c800d9 · ref : B-0392, ADR-0151@ca898639, L-0091 · lu : backlog@76668b61 · réserve : les relevés attendus n'en montrent aucun cas ; revient s'il est vu · trié : L-0107
+> statut : ouvert · origine : commit:32c800d9 · ref : B-0392, ADR-0151@ca898639, L-0091 · lu : backlog@76668b61 · réserve : les relevés attendus n'en montrent aucun cas ; revient s'il est vu · trié : L-0122
 
 Vu en usage réel le 20 décembre, noté au chantier actif au commit
 32c800d9 : la question à Théo qui nommait les tests de T-0322 avec leur

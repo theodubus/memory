@@ -19,7 +19,7 @@ from itertools import accumulate
 from pathlib import Path
 from typing import Callable
 
-from socle import config, requests as demandes, memory as memoire, utils as outils
+from socle import config, requests as demandes, memory as memoire, public_copy as copie, utils as outils
 from socle.messages import a_traduire, trad
 
 
@@ -930,7 +930,11 @@ def _git(racine, projet, borne: bool = False) -> list[tuple[int, list[str]]]:
         res.append((INFO, [trad("base     : aucune branche par défaut connue")]))
     # La CI du commit de tête, pas la dernière de la branche (B-0334).
     tete = outils.git(racine, "rev-parse", "HEAD").strip()
-    res.append((INFO, [trad("CI       : {ci}", ci=_ligne_ci(racine, tete))]))
+    ci = _ligne_ci(racine, tete)
+    if copie.declaree(projet):
+        # L'autre moitié de la CI : elle tourne dans le dépôt public.
+        ci = trad("{ci} ; copie publique : {verdict}", ci=ci, verdict=copie.en_un_mot(projet))
+    res.append((INFO, [trad("CI       : {ci}", ci=ci)]))
     return res
 
 

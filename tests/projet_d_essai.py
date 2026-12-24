@@ -42,7 +42,8 @@ def git(cwd, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_"))}
     env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
                 "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_NOSYSTEM": "1", "HOME": str(cwd)})
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, env=env,
+                          stdin=subprocess.DEVNULL).stdout
 
 
 class Projet(unittest.TestCase):
