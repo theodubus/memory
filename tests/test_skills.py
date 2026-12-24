@@ -2004,6 +2004,17 @@ class TestLaMiseAJour(unittest.TestCase):
                     self.assertIn(phrase, plat)
             self.assertNotIn(" 9. ", plat, lg)  # c'est bien la dernière étape
 
+    def test_ce_qu_une_note_fait_faire_se_commite_avec_les_fichiers_proteges(self):
+        """T-0394 (B-0507) : chez turtle_survival, le 22 décembre 2026, le
+        geste d'une note est parti avec la demande, avant le moteur neuf, et
+        l'ancien l'a refusé en CI."""
+        for lg, phrase in (("fr", "avant de répondre. Ce qu'une note a fait faire se commite avec ces fichiers, jamais "
+                                  "avec la demande"),
+                           ("en", "before answering. What a note made you do is committed with those files, never with "
+                                  "the request")):
+            with self.subTest(langue=lg):
+                self.assertIn(phrase, " ".join(self.lire(lg).split()))
+
     def test_la_pull_request_d_une_autre_session_pose_d_emblee_la_question(self):
         """T-0300 (B-0451) : la pull request ouverte d'une autre session,
         où l'agent cloud ne peut pas pousser, fait poser d'emblée la

@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-d — On an update, what a note makes the agent do is committed with the protected files
+
+Pushed with the approval request, so before the new engine, something a note asked for was refused by the CI, where the old
+engine was still judging. The `socle-update` skill says to commit it with the protected files.
+
+To do: nothing.
+
 ## 2026-12-24-c — In a long turn, the pre-commit hook tells the agent that its conversation has become expensive
 
 The size of the context was only given at the end of the turn, and a batch done without the human holds in a single turn: a

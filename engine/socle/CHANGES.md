@@ -23,6 +23,13 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-d — À la mise à jour, ce qu'une note fait faire se commite avec les fichiers protégés
+
+Poussé avec la demande d'approbation, donc avant le moteur neuf, un geste qu'une note demandait était refusé par la CI, où
+l'ancien moteur jugeait encore. Le skill `socle-update` dit de le commiter avec les fichiers protégés.
+
+À faire : rien.
+
 ## 2026-12-24-c — Dans un long tour, le hook avant commit dit à l'agent que sa conversation est devenue chère
 
 La taille du contexte ne se disait qu'en fin de tour, et un lot mené sans l'humain tient en un seul tour : une session est
