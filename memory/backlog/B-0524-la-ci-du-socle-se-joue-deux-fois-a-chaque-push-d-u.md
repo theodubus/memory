@@ -28,5 +28,5 @@ et chaque commit de la branche par défaut. Ce qui passe : un commit poussé sur
 
 ## Satisfait quand
 
-- [ ] Un push sur une branche qui a sa pull request ouverte ne lance la CI du socle qu'une fois
+- [x] Un push sur une branche qui a sa pull request ouverte ne lance la CI du socle qu'une fois
 - [ ] Une pull request et la branche par défaut restent jugées à chaque push

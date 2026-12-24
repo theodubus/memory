@@ -2672,6 +2672,12 @@ MESSAGES: dict[str, str] = {
         "pytest and mutmut",
     "Toolchain Rust":
         "Rust toolchain",
+    "!! branche par défaut inconnue, l'origine ne la donnant pas : la CI du socle se lance à chaque push, deux fois "
+    "pour une branche qui a sa pull request ; relancer l'installeur une fois le dépôt poussé":
+        "!! default branch unknown, the origin does not give it: the socle's CI starts on every push, twice for a "
+        "branch that has its pull request; run the installer again once the repository is pushed",
+    "CI du socle lancée par toute pull request, et au push sur `{branche}`, la branche par défaut":
+        "socle CI started by every pull request, and on a push to `{branche}`, the default branch",
     "nom du travail de CI gardé : « {nom} », celui qu'une protection de branche exige peut-être":
         "CI job name kept: “{nom}”, the one a branch protection may require",
     "mesuré le {date} : {n} survivant(s)":

@@ -8,7 +8,7 @@ name: Versions de Python
 
 on:
   push:
-    branches-ignore: ["proto/**"]
+    branches: ["main"]
     tags: ["**"]
   pull_request:
 

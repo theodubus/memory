@@ -839,7 +839,7 @@ class TestCopiesEnRetard(unittest.TestCase):
 
         racine = self.projet()
         self.changer(racine, self.SKILL, "\n", "\nUne ligne que le gabarit n'a plus.\n")
-        self.changer(racine, installeur.CI_DU_SOCLE, "branches-ignore", "branches-ignored")
+        self.changer(racine, installeur.CI_DU_SOCLE, "cancel-in-progress: true", "cancel-in-progress: false")
         (racine / config.GIT_HOOKS / "pre-push").unlink()
         attendus = [self.SKILL, f"{config.GIT_HOOKS}/pre-push", installeur.CI_DU_SOCLE]
         self.assertEqual(sorted(self.retard(racine)), sorted(attendus))

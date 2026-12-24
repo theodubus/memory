@@ -907,6 +907,19 @@ imprime les durées, sans seuil : elle tourne sur une autre machine.
 Baisser le seuil est libre ; le relever, ou y écrire `nan`, qu'aucun
 ordre ne compare, exige une demande validée.
 
+**Quand la CI tourne.** Le workflow du socle juge chaque pull request, à
+chaque push de sa branche, et chaque push sur la branche par défaut ou
+d'une étiquette. Une branche sans pull request n'est donc jugée que par les
+hooks, jusqu'à ce qu'elle en ouvre une : la juger aussi au push jouait la CI
+deux fois sur le même commit, et un projet privé en payait les minutes en
+double. GitHub ne lance rien pour une pull request en conflit avec sa base,
+tant que le conflit reste. Il n'admet pas d'expression pour la branche par
+défaut : l'installeur en écrit le nom, que l'origine lui donne. Si elle
+change de nom, relancer l'installeur ; d'ici là, un push direct sur elle
+n'est pas jugé. L'installeur qui ne peut pas connaître ce nom le dit, et
+laisse la CI juger chaque push. De même avec une copie publique, dont le
+seul travail part au push.
+
 **L'auto-test en CI.** L'auto-test du socle injecte des défauts connus dans
 un projet d'essai, et vérifie que les contrôles les attrapent : son verdict
 ne dépend pas du projet. La CI le joue donc quand le moteur, son verrou ou

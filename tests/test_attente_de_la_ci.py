@@ -23,12 +23,14 @@ class TestLAttenteDeLaCi(unittest.TestCase):
         # guide, « Pourquoi ces règles ».
         for rel, section, mots, anciens, guide, raison in (
                 ("templates/skills/socle-batch/SKILL.md", "## Intégrer, pousser, livrer",
-                 ("Attendre la CI du commit poussé (`gh run list --commit <sha>`).",),
+                 ("Attendre la CI du commit poussé (`gh run list --commit <sha>`).",
+                  "Une pull request en conflit avec sa base n'en a aucune."),
                  ("Attendre `success` sur le SHA court du commit de tête",), "HELP.md",
                  "L'agent attend la CI du commit poussé (`gh run list --commit <sha>`) : la ligne « CI » de l'état "
                  "suit la tête."),
                 ("templates/skills/socle-batch/SKILL.en.md", "## Integrating, pushing, delivering",
-                 ("Wait for the CI of the pushed commit (`gh run list --commit <sha>`).",),
+                 ("Wait for the CI of the pushed commit (`gh run list --commit <sha>`).",
+                  "A pull request in conflict with its base has none."),
                  ("Wait for the CI of the head commit",), "HELP.en.md",
                  "The agent waits for the CI of the pushed commit (`gh run list --commit <sha>`): the \"CI\" line of "
                  "the state follows the head.")):

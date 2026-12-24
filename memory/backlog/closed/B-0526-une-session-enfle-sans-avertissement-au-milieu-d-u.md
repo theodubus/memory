@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0526 — Une session enfle sans avertissement au milieu d'un long tour : l'alerte n'arrive qu'à la fin de tour
 
-> statut : ouvert · origine : J-2026-12-24-D · lu : backlog@ffac9497
+> statut : fait · origine : J-2026-12-24-D · lu : backlog@ffac9497 · ref : J-2026-12-24-O
 
 Vu chez turtle_survival le 24 décembre (`docs/fabrication/turtle_survival/mise-a-jour-2026-12-24.md`, gêne 2) : de 85 000 à 700 000 jetons en un lot, environ 90 images regardées dans la
 conversation. L'alerte d'ADR-0140@ef24a788 est à la fin du tour, et un lot mené sans l'humain tient en un seul tour : elle arrive
@@ -21,5 +21,5 @@ jetons (ADR-0156@74d0ff90).
 
 ## Satisfait quand
 
-- [ ] Dans un lot mené d'un seul tour, l'agent apprend que sa session coûte trop avant la fin du lot
-- [ ] Le skill dit de confier à un sous-agent une tâche qui regarde beaucoup d'images
+- [x] Dans un lot mené d'un seul tour, l'agent apprend que sa session coûte trop avant la fin du lot
+- [x] Le skill dit de confier à un sous-agent une tâche qui regarde beaucoup d'images

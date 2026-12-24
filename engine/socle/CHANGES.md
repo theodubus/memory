@@ -23,6 +23,17 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-g — La CI du socle ne se joue plus deux fois à chaque push d'une branche qui a sa pull request
+
+Son workflow se lançait pour le push et pour la pull request, sur le même commit : un projet privé payait ses minutes en
+double, et l'un d'eux y a épuisé celles d'un mois. Il ne se lance plus au push que sur la branche par défaut, par son nom, et pour
+une étiquette ; chaque pull request reste jugée à chaque push de sa branche. Une branche sans pull request ne l'est plus par la
+CI avant d'en ouvrir une, seulement par les hooks. L'installeur demande ce nom à l'origine et le dit ; quand rien ne le donne
+sûrement, chaque push reste jugé. Avec une copie publique, rien ne change. Le skill `socle-batch` dit aussi que GitHub ne lance rien pour une
+pull request en conflit avec sa base.
+
+À faire : rien ; la branche par défaut qui change de nom demande de relancer l'installeur.
+
 ## 2026-12-24-f — L'installeur dit en une ligne les fichiers protégés d'une mise à jour, et ses étapes se lisent
 
 Son audit imprimait une longue ligne par fichier protégé, une soixantaine à chaque mise à jour, plus de la moitié de sa
