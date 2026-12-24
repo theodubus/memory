@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — A socle defect is noted in the project, and leaves through a link that the human sends
 

@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.5.0 — 2026-12-24
 
 ## 2026-12-24-j — Un défaut du socle se note dans le projet, et part par un lien que l'humain envoie
 
