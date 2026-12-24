@@ -205,6 +205,18 @@ class Demarrage(unittest.TestCase):
         self.assertIn("demandes humaines en attente : 1 — sous « ce qui revient à l'humain », avec leur lien", sortie)
         self.assertIn("  décision : D-0001 — La demande numéro 1, en attente de l'humain", sortie)
 
+    def test_l_action_de_l_humain_qui_attend_se_dit_a_part(self):
+        """T-0395 (B-0527) : l'état la compte hors de ce qui revient à
+        l'humain, avec ce qu'elle attend, et dit de ne pas la redonner."""
+        (self.racine / "memory/backlog/T-0050-copier.md").write_text(
+            "<!-- socle: couche=backlog zone=publique -->\n# T-0050 — Copier les données\n\n> statut : ouvert · "
+            "origine : fichier:calc.py · besoin : B-0100 · pour : humain · après : T-0001\n")
+        lignes = self.etat_derive(self.sortie()).splitlines()
+        self.assertIn("ce qui revient à l'humain : 1", lignes)
+        i = lignes.index("plus tard pour l'humain : 1 — il ne peut pas encore le faire ; ne pas le mettre dans "
+                         "« Pour toi » avant")
+        self.assertEqual(lignes[i + 1], "  action : T-0050 — Copier les données ; attend T-0001")
+
     def test_les_listes_de_l_etat_derive_sont_plafonnees_et_ses_lignes_bornees(self):
         for n in range(2, 8):
             self.demande(n)

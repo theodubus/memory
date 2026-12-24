@@ -2015,6 +2015,15 @@ class TestLaMiseAJour(unittest.TestCase):
             with self.subTest(langue=lg):
                 self.assertIn(phrase, " ".join(self.lire(lg).split()))
 
+    def test_la_demande_s_ecrit_par_l_outil_d_edition(self):
+        """T-0396 (B-0528) : chez chess et chez turtle_survival, le 24
+        décembre 2026, la demande écrite par le shell vers un chemin
+        retrouvé par `ls` a été refusée par le hook."""
+        for lg, phrase in (("fr", "écrite par l'outil d'édition, au chemin que la commande imprime"),
+                           ("en", "written with the editing tool, at the path the command prints")):
+            with self.subTest(langue=lg):
+                self.assertIn(phrase, " ".join(self.lire(lg).split()))
+
     def test_la_pull_request_d_une_autre_session_pose_d_emblee_la_question(self):
         """T-0300 (B-0451) : la pull request ouverte d'une autre session,
         où l'agent cloud ne peut pas pousser, fait poser d'emblée la

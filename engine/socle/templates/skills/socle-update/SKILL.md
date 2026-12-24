@@ -52,7 +52,8 @@ ne s'en écrit dans les consignes du projet.
 5. Suivre les étapes « Et maintenant » de l'installeur, dans leur
    ordre, et le cas du projet : en session cloud, la demande qui cite
    chaque fichier protégé changé (`python3 .socle/socle new request
-   "<décision>" --protected`), et la clé de chaque garde-fou qu'il faut
+   "<décision>" --protected`), écrite par l'outil d'édition, au chemin
+   que la commande imprime, et la clé de chaque garde-fou qu'il faut
    assouplir, poussée seule, puis ces fichiers commités et poussés, pour
    que l'humain les lise dans la pull request avant de répondre. Ce
    qu'une note a fait faire se commite avec ces fichiers, jamais avec la

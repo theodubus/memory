@@ -1,8 +1,8 @@
-# La mise à jour de chess du 24 décembre 2026
+# La mise à jour de chess du 24 décembre 2026, et son tri
 
 Théo a collé ce compte rendu dans la conversation de l'atelier
 (J-2026-12-24-I). Le texte est celui de chess, tel quel, dans un bloc : ses
-chemins et ses identifiants sont ceux de chess. Son tri reste à faire.
+chemins et ses identifiants sont ceux de chess.
 
 ````text
 COMPTE RENDU — mise à jour du socle, chess, 24 déc. 2026
@@ -41,3 +41,30 @@ RETOURS AU SOCLE PAS ENCORE TRANSMIS : 1
   Cas vécu : T-0108, copier des données qu'une séance d'entraînement était encore en train de lire, y figurait avec « après : T-0107 », ouverte. L'agent l'a donc redonnée à Théo à chaque récap, qui a répondu : « C'est deja fait pour les données (sauf les données du reseau en cours, qui ne sont pas encore sur le disque dur) ».
   Proposé : que l'état range à part, sous « plus tard », les actions dont l'« après » est ouvert, avec ce qu'elles attendent, et que « Pour toi » ne les reprenne pas.
 ````
+
+## Le tri
+
+Revu de façon critique (C-0029@4ec7bc8f), par
+`docs/fabrication/but-et-tri.md`, contre le code de l'atelier
+(J-2026-12-24-J). Le dépôt de chess n'a pas été lu.
+
+1. **L'action redonnée trop tôt** (constat 31) : fondé, lu dans `a_faire`
+   (`engine/socle/human.py`), et vrai aussi de la feuille de route, que le constat
+   ne nommait pas. Une gêne de Théo, qui a dû répondre. Entre dans JA-0006
+   (B-0527), selon ce que chess propose.
+2. **L'audit de l'installeur, une ligne par fichier protégé** : fondé, et mesuré
+   sur une mise à jour rejouée de la 0.3.0 à la tête : 16 377 des 25 469 octets
+   de la sortie. Le rapport savait déjà les dire en une ligne. Entre dans JA-0006
+   (B-0528).
+3. **Le refus du hook sur `$F`** : le refus est voulu, comme chez
+   turtle_survival le même jour. Vu deux fois à la même étape, il vaut une phrase
+   du skill `socle-update` (T-0396), pas un changement du hook
+   (ADR-0098@3081a5ed).
+4. **Les commentaires périmés de la politique de chess** sur la mémoire privée :
+   écarté. Rien n'en dépend, le compte rendu le dit, et les reconnaître
+   demanderait à l'installeur de juger des commentaires que l'humain a pu écrire.
+   Revient si un agent les suit.
+
+Aucune des deux gênes de B-0507 n'est revenue. Cela ne prouve pas sa
+correction : chess partait de la 0.3.0, dont le skill ne l'avait pas encore. Elle
+se jugera à une mise à jour partie de la 0.3.1 ou d'après.

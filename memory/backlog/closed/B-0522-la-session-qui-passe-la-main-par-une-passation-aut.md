@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0522 — La session qui passe la main par une passation automatique n'est pas archivée par la suivante, un signe de travail non poussé la retenant à tort
 
-> statut : ouvert · origine : J-2026-12-23-AT · lu : backlog@02573b67
+> statut : fait · origine : J-2026-12-23-AT · lu : backlog@02573b67 · ref : J-2026-12-24-K
 
 Théo l'a vu lui-même (J-2026-12-23-AT) : la session qui avait écrit la passation, terminée et passée à ✅, n'a pas été
 archivée par celle qu'elle avait programmée. L'étape de la garde écarte une session dont la plateforme dit
@@ -24,5 +24,5 @@ plus la sienne : la passation dit ce qui attend, et la session qui reprend le re
 
 ## Satisfait quand
 
-- [ ] Après une passation automatique, au milieu d'un lot ou non, la session qui l'a écrite n'est plus dans la liste de l'humain une fois la suivante partie, sans qu'il le demande
-- [ ] De même quand celle qui a passé la main attendait encore un travail : la suivante reprend cette attente, et rien de ce qui n'était pas poussé ne se perd
+- [x] Après une passation automatique, au milieu d'un lot ou non, la session qui l'a écrite n'est plus dans la liste de l'humain une fois la suivante partie, sans qu'il le demande
+- [x] De même quand celle qui a passé la main attendait encore un travail : la suivante reprend cette attente, et rien de ce qui n'était pas poussé ne se perd

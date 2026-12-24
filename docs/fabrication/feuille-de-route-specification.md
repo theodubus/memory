@@ -67,8 +67,10 @@ lot en cours, `·` autre. `--all` déplie tous les jalons. Un projet sans
 jalon n'a pas cette partie.
 
 **Pour toi.** Une ligne par geste de l'humain : chaque entrée `pour :
-humain` ouverte et chaque demande en attente, par son titre. Rien à
-faire : la ligne ne paraît pas.
+humain` ouverte et chaque demande en attente, par son titre. Celle qui
+attend encore une autre entrée ou une demande vient dessous, sous « Pour
+toi, plus tard », avec ce qu'elle attend (ADR-0188). Rien à faire : la
+ligne ne paraît pas.
 
 **En réserve.** Les besoins ouverts hors de tout jalon, comptés, et
 parmi eux ceux de priorité haute ; ni ceux qu'un lot en cours sert,

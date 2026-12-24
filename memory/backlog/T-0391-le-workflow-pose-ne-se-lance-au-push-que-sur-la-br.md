@@ -8,7 +8,7 @@ La spécification de B-0524, dans le gabarit `engine/socle/templates/socle.yml`,
 
 Un test change de valeur attendue : `test_la_ci_posee_ecarte_les_branches_jetables_des_envois`
 (`tests/test_branches_jetables.py`) attend `branches-ignore: ["proto/**"]` sous `push:` ; il attendrait `branches: ["main"]`.
-La question est posée à Théo le 24 décembre : rien ne s'écrit avant sa réponse.
+Théo l'accepte le 24 décembre, pour ce test et cette valeur (D-0376).
 
 ## Fait quand
 

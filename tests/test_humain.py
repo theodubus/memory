@@ -405,6 +405,40 @@ class TestBranchesASupprimer(unittest.TestCase):
         self.assertTrue(actions[0].lien.startswith("https://github.com/essai/calc/blob/"), actions[0].lien)
         self.assertIn("/memory/backlog/B-0001-entrainer-le-reseau.md", actions[0].lien)
 
+    def test_une_action_qui_attend_encore_ne_revient_pas_a_l_humain(self):
+        """T-0395 (B-0527) : chez chess, copier des données qu'une séance
+        d'entraînement lisait encore était redonné à Théo à chaque récap."""
+        def poser(ident: str, titre: str, meta: str, statut: str = "ouvert"):
+            p = self.clone / f"memory/backlog/{ident}-essai.md"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(f"<!-- socle: couche=backlog zone=publique -->\n# {ident} — {titre}\n\n"
+                         f"> statut : {statut} · origine : fichier:f{meta}\n")
+
+        def lire() -> tuple[list[str], dict[str, tuple[str, ...]]]:
+            plus_tard: list[humain.Element] = []
+            res = [e.quoi[:6] for e in humain.a_faire(self.projet, None, plus_tard) if e.quoi[1:2] == "-"]
+            # Sans la liste, comme au rappel de fin de tour : rien de plus.
+            self.assertEqual(res, [e.quoi[:6] for e in humain.a_faire(self.projet) if e.quoi[1:2] == "-"])
+            return res, {e.quoi[:6]: e.attend for e in plus_tard}
+
+        demandes = self.clone / "memory/requests"
+        demandes.mkdir(parents=True)
+        (demandes / "D-0001-essai.md").write_text("<!-- socle: couche=demandes zone=publique -->\n"
+                                                  "# D-0001 — Une question\n\n> date : 2026-12-24\n")
+        poser("B-0001", "Le réseau", "")
+        poser("B-0002", "Le disque", " · après : B-0001")
+        poser("T-0107", "Entraîner", " · besoin : B-0001")
+        poser("T-0108", "Copier les données", " · besoin : B-0001 · pour : humain · après : T-0107")
+        poser("T-0109", "Payer le disque", " · besoin : B-0001 · pour : humain · après : D-0001")
+        poser("T-0110", "Brancher le disque", " · besoin : B-0002 · pour : humain")
+        poser("T-0111", "Ouvrir le compte", " · besoin : B-0001 · pour : humain")
+        # Ce qu'attend son besoin compte aussi, comme pour une tâche prête.
+        attendu = {"T-0108": ("T-0107",), "T-0109": ("D-0001",), "T-0110": ("B-0001",)}
+        self.assertEqual(lire(), (["D-0001", "T-0111"], attendu))
+        poser("T-0107", "Entraîner", " · besoin : B-0001 · ref : fichier:f", "fait")
+        attendu.pop("T-0108")
+        self.assertEqual(lire(), (["D-0001", "T-0108", "T-0111"], attendu))
+
 
 FAUX_GH = """#!/usr/bin/env python3
 import os, sys

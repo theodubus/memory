@@ -23,6 +23,24 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-f — L'installeur dit en une ligne les fichiers protégés d'une mise à jour, et ses étapes se lisent
+
+Son audit imprimait une longue ligne par fichier protégé, une soixantaine à chaque mise à jour, plus de la moitié de sa
+sortie : les étapes « Et maintenant », en dessous, s'y perdaient. `socle check --short`, qu'il lance, les dit maintenant en
+une ligne, avec leur nombre et la commande qui les liste. Le skill `socle-update` dit aussi d'écrire la demande par l'outil
+d'édition, au chemin que sa commande imprime : le hook refuse un chemin que le shell calcule.
+
+À faire : rien.
+
+## 2026-12-24-e — Une action que l'humain ne peut pas encore faire ne lui est plus donnée comme à faire
+
+Une entrée `pour : humain` qui attendait encore une autre entrée, par son `après`, figurait déjà parmi ce qui revient à
+l'humain : l'agent la lui redonnait à chaque récap. L'état et la feuille de route la disent maintenant à part, avec ce qu'elle
+attend, et elle revient seule une fois cette attente levée. De même quand c'est une demande sans réponse, ou son besoin, qui la
+retient.
+
+À faire : rien.
+
 ## 2026-12-24-d — À la mise à jour, ce qu'une note fait faire se commite avec les fichiers protégés
 
 Poussé avec la demande d'approbation, donc avant le moteur neuf, un geste qu'une note demandait était refusé par la CI, où

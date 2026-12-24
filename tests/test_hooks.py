@@ -1224,6 +1224,15 @@ class TestFinDeTourApresUneMiseAJour(unittest.TestCase):
         for chemin in poses:
             self.assertIn(f"{chemin} — fichier protégé posé par la mise à jour du socle", liste)
         self.assertEqual(cli.fichiers_a_approuver(config.Projet.charger(self.racine)), poses)
+        # T-0396 (B-0528) : l'audit de l'installeur, lui, les dit comme la fin
+        # de tour ; une ligne chacun noyait ses étapes, 66 chez chess.
+        audit = io.StringIO()
+        with contextlib.redirect_stdout(audit), contextlib.redirect_stderr(io.StringIO()):
+            code, echecs = installeur._audit(self.racine)
+        self.assertEqual((code, echecs), (1, ["protege.fichiers"]))
+        self.assertEqual(audit.getvalue().count(self.COMMUNE), 1)
+        self.assertIn("5 fichier(s) protégé(s) qu'elle a posé(s)", audit.getvalue())
+        self.assertNotIn("fichier protégé posé par la mise à jour du socle", audit.getvalue())
         # Le verrou nomme ce que l'installeur a posé hors du moteur.
         installes = config.Projet.charger(self.racine).lock["installed"]
         self.assertEqual(sorted(installes), sorted([self.HOOK, self.SKILL]))

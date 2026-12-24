@@ -1774,6 +1774,10 @@ MESSAGES: dict[str, str] = {
         "have GitHub refuse {quoi} of the branch `{nom}`: tick {cases} in its ruleset; outside the agent's hook, nothing else refuses them",
     "branche  : protection inconnue ({detail})":
         "branch   : protection unknown ({detail})",
+    "plus tard pour l'humain : {n} — il ne peut pas encore le faire ; ne pas le mettre dans « Pour toi » avant":
+        "later for the human: {n} — they cannot do it yet; do not put it in “For you” before that",
+    " ; attend {liste}":
+        "; waits for {liste}",
     "ce qui revient à l'humain : incalculable ({erreur})":
         "what falls to the human: cannot be computed ({erreur})",
     "écrit par l'humain lui-même depuis le dernier commit de l'agent : {n} — à lui citer, avec le lien":
@@ -4071,6 +4075,10 @@ MESSAGES: dict[str, str] = {
         '{n} needs closed',
     'Ensuite':
         'Next',
+    'Pour toi, plus tard :':
+        'For you, later:',
+    '{geste}, après : {attendus}':
+        '{geste}, after: {attendus}',
     'Pour toi :':
         'For you:',
     'En réserve : {compte}':

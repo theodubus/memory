@@ -53,6 +53,10 @@ Vu deux fois, sur la 203 puis la 206 : Claude Code refuse dans une session où T
 laisse passer la même demande après un message de lui. Un lot qui attend déjà sa réponse se fusionne donc
 ensuite sans geste de sa part ; un lot qui n'attend rien de lui se heurte encore au refus.
 
+**Le 24 décembre** (J-2026-12-24-L) : la 212 s'est fusionnée du premier coup, par la commande directe, dans une session programmée où
+Théo n'avait rien écrit. Une seule fois, et un message de lui, relayé par une autre session, venait d'arriver. Le besoin se
+ferme si la fusion suivante passe de même.
+
 ## Modèle de menace
 
 La porte est celle d'ADR-0126, étendue à la fusion automatique (ADR-0177), sous une politique qui

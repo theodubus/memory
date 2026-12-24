@@ -126,6 +126,27 @@ class TestCalcul(unittest.TestCase):
         self.assertNotIn("B-0002", texte)
         self.assertEqual(suite.markdown(s), f"```diff\n{suite.texte(s, largeur=None, sous_jalon=3)}\n```\n")
 
+    def test_une_action_qui_attend_se_dit_plus_tard(self):
+        """T-0395 (B-0527) : une action que l'humain ne peut pas encore
+        faire quitte « Pour toi », et se dit à part, avec ce qu'elle attend."""
+        def lire(statut: str) -> list[str]:
+            mem = demande(memoire_de(
+                entree("B-0001", meta=RAISON), entree("T-0001", statut, meta="besoin : B-0001"),
+                entree("T-0002", meta="besoin : B-0001 · pour : humain · après : T-0001, D-0001"),
+                entree("B-0002", meta="pour : humain · après : B-0001")))
+            return suite.texte(suite.calculer(mem), largeur=None).splitlines()
+
+        lignes = lire("ouvert")
+        i = lignes.index("Pour toi : Une demande")
+        self.assertEqual(lignes[i + 1:i + 4], [
+            "Pour toi, plus tard : L'entrée B-0002 (B-0002), après : L'entrée B-0001 (B-0001)",
+            "                      L'entrée T-0002 (T-0002), après : L'entrée T-0001 (T-0001), Une demande",
+            # Rien n'y disparaît, et rien n'y est compté deux fois.
+            "En réserve : 1 besoin"])
+        # Une demande ne s'y dit pas par son identifiant, comme plus haut.
+        self.assertNotIn("D-0001", "\n".join(lignes))
+        self.assertIn("                      L'entrée T-0002 (T-0002), après : Une demande", lire("fait"))
+
     def test_les_lots_et_les_jalons_dans_leur_ordre_avec_leur_avancement(self):
         s = suite.calculer(backlog_d_essai())
         self.assertEqual([(j.entree.id, j.clos, j.total) for j in s.jalons], [("JA-0001", 0, 2), ("JA-0002", 0, 1)])
