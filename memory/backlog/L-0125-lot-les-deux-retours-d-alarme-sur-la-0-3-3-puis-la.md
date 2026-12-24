@@ -6,3 +6,9 @@
 Ce qu'Alarme a rendu de sa mise à jour, deux défauts étroits que la version d'après la 0.3.3 doit porter : la lecture des
 tests, et les workflows que rend l'installeur. Chess et turtle_survival ont mené chacun un lot sur la 0.3.3 (Théo,
 J-2026-12-24-S) : la condition de D-0353@d5e6e896 est tenue, et le lot publie cette version avec ce qui l'attendait.
+
+## Revues
+
+### Passe 1 — 2026-12-24
+
+Commits : f986e8c9..5ced5468
