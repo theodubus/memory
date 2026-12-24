@@ -19,6 +19,18 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-24-a — A private CI that GitHub does not start is no longer blamed on used-up minutes alone
+
+With a public copy, `socle public-copy result` said the free minutes of the month were used up as soon as GitHub refused to
+start the CI of the private repository, and gave the day they come back. GitHub gives the same refusal when a payment did
+not go through, and nothing then starts again on the first of the month. The command names both causes, and sends the human
+to the billing page of their account, the only one that tells them apart. The guide also says that the copy leaves from the
+private CI: once that has stopped, it no longer leaves.
+
+To do: nothing.
+
 # 0.3.3 — 2026-12-24
 
 ## 2026-12-23-p — A renamed default branch no longer misleads the engine under a recent git

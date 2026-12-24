@@ -5252,10 +5252,12 @@ MESSAGES: dict[str, str] = {
         "private repository: the checks are running, {lien}",
     "dépôt privé : les contrôles ont passé":
         "private repository: the checks passed",
-    "dépôt privé : GitHub n'a pas lancé la CI, les minutes gratuites du mois sont sans doute épuisées ; elles "
-    "reviennent le {jour} à 0 h UTC. Ne pas attendre : le dire à l'humain, {lien}":
-        "private repository: GitHub did not start the CI, the free minutes of the month are probably used up; they "
-        "come back on {jour} at 0:00 UTC. Do not wait: tell the human, {lien}",
+    "dépôt privé : GitHub n'a pas lancé la CI, {lien}. Ou bien les minutes gratuites du mois sont épuisées, et "
+    "reviennent le {jour} à 0 h UTC ; ou bien un paiement a été refusé, et rien ne repart avant qu'il passe. Ne pas "
+    "attendre : demander à l'humain ce que dit la page de facturation du compte, {facturation}":
+        "private repository: GitHub did not start the CI, {lien}. Either the free minutes of the month are used up, and "
+        "come back on {jour} at 0:00 UTC; or a payment was declined, and nothing starts again before it goes through. Do "
+        "not wait: ask the human what the billing page of the account says, {facturation}",
     "ce qui a la forme d'une clé ou d'un jeton":
         "what has the shape of a key or a token",
     "copie publique : les tests tournent, https://github.com/{depot}/actions":

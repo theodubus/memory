@@ -21,6 +21,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-24-a — Une CI privée que GitHub ne lance pas n'est plus mise sur le seul compte des minutes épuisées
+
+Avec une copie publique, `socle public-copy result` disait les minutes gratuites du mois épuisées dès que GitHub refusait de
+lancer la CI du dépôt privé, et donnait le jour de leur retour. GitHub donne le même refus quand un paiement n'est pas passé,
+et rien ne repart alors au premier du mois. La commande dit les deux causes, et renvoie l'humain à la page de facturation de
+son compte, qui seule les départage. Le guide dit aussi que la copie part de la CI privée : arrêtée, elle ne part plus.
+
+À faire : rien.
+
 # 0.3.3 — 2026-12-24
 
 ## 2026-12-23-p — Une branche par défaut renommée ne trompe plus le moteur sous un git récent
