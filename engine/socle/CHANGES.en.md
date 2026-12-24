@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-f — The installer says the protected files of an update in one line, and its steps can be read
+
+Its audit printed a long line per protected file, about sixty at each update, more than half of its output: the "What now"
+steps, below, got lost there. `socle check --short`, which it runs, now says them in one line, with their number and the
+command that lists them. The `socle-update` skill also says to write the request with the editing tool, at the path its
+command prints: the hook refuses a path that the shell computes.
+
+To do: nothing.
+
 ## 2026-12-24-e — An action the human cannot take yet is no longer given to them as something to do
 
 A `for: human` entry that still waited for another entry, through its `after`, was already listed among what is up to the
