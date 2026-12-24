@@ -23,7 +23,7 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 ## 2026-12-24-i — A project can choose the Ubuntu version of its CI
 
-The socle's workflows run on the latest Ubuntu that GitHub offers, which moved to 26.04 in December 2026: a project whose tools
+The socle's workflows run on the latest Ubuntu that GitHub offers, which moved to 26.04 in late 2026: a project whose tools
 depend on that version could not choose it, since the installer rewrites these files. The adapter's `ci_runner` key, for instance
 `ci_runner = "ubuntu-24.04"`, sets it for the CI, the mutation sweep and the public copy; the adapters' specification describes
 it. Without it, nothing changes.

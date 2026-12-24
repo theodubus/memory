@@ -6,7 +6,7 @@
 ## Contexte
 
 Les workflows que pose le socle tournent sur `ubuntu-latest`, que GitHub fait passer d'une version d'Ubuntu à l'autre sans que
-le projet n'y touche : la 26.04 en décembre 2026. Alarme, dont les outils dépendent de cette version, ne pouvait pas la choisir :
+le projet n'y touche : la 26.04 le 24 décembre 2026, dans une CI d'ici. Alarme, dont les outils dépendent de cette version, ne pouvait pas la choisir :
 ces fichiers sont protégés, et l'installeur les récrit.
 
 ## Décision

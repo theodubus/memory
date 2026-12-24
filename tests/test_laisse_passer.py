@@ -142,6 +142,23 @@ class TestSansCommentaires(unittest.TestCase):
                 cfg = tomllib.loads((installeur.ADAPTATEURS / f"{adaptateur}.toml").read_text())["tests"]
                 self.assertEqual(tests_lecture.sans_commentaires(texte, cfg), attendu)
 
+    def test_une_chaine_de_plusieurs_lignes_garde_son_url(self):
+        # Revue de L-0125 : le `//` d'une URL y passait pour un commentaire, et
+        # le reste du fichier se lisait à l'envers, dans les deux sens.
+        import tomllib
+
+        triple = '"""\n  {"url": "https://x"}\n"""'
+        for adaptateur, chaine in (("kotlin", triple), ("java", triple), ("csharp", triple), ("csharp", f'"{triple}"'),
+                                   ("rust", 'r#"\n  {"url": "https://x"}\n"#')):
+            with self.subTest(adaptateur=adaptateur, chaine=chaine):
+                cfg = tomllib.loads((installeur.ADAPTATEURS / f"{adaptateur}.toml").read_text())["tests"]
+                # Du code entre deux chaînes qui ressemblent à un bloc.
+                code = f'a = {chaine};\nm = "/*";\nlire(1);\nn = "*/";'
+                self.assertEqual(tests_lecture.sans_commentaires(code, cfg), code)
+                # Un bloc, suivi d'une chaîne.
+                bloc = f'a = {chaine};\n/* lire(1); */\nz = "z";'
+                self.assertEqual(tests_lecture.sans_commentaires(bloc, cfg), bloc.replace("/* lire(1); */", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

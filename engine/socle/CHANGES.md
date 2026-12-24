@@ -25,7 +25,7 @@ avant elles.
 
 ## 2026-12-24-i — Un projet peut choisir la version d'Ubuntu de sa CI
 
-Les workflows du socle tournent sur la dernière Ubuntu que GitHub propose, passée à la 26.04 en décembre 2026 : un projet dont les
+Les workflows du socle tournent sur la dernière Ubuntu que GitHub propose, passée à la 26.04 à la fin de 2026 : un projet dont les
 outils dépendent de cette version ne pouvait pas la choisir, ces fichiers étant récrits par l'installeur. La clé `ci_runner` de
 l'adaptateur, par exemple `ci_runner = "ubuntu-24.04"`, la fixe pour la CI, le balayage de mutation et la copie publique ; la
 spécification des adaptateurs la décrit. Sans elle, rien ne change.
