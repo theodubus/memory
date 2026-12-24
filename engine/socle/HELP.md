@@ -735,6 +735,16 @@ clone du socle :
 Mets à jour le socle de ce dépôt : clone son dépôt public sans l'ajouter à la session (git clone --depth 1 https://github.com/theodubus/socle /tmp/socle), puis lis /tmp/socle/socle/templates/skills/socle-update/SKILL.md et suis-le.
 ```
 
+**Signaler un défaut du socle.** Ce que le socle fait mal dans votre projet,
+l'agent le note dans le backlog dès qu'il le voit (`python3 .socle/socle new
+defect "…"`), ou quand vous le lui dites. À la fin du lot ou d'une mise à
+jour, tout de suite si le défaut bloque, il vous donne sous « Pour toi » un
+seul lien, qui ouvre une issue déjà remplie dans le dépôt où le socle se
+corrige : relisez-la, elle est publique, envoyez-la, puis dites-le à
+l'agent, qui la note envoyée. D'ici là, l'état la redonne à chaque session.
+Un nom de la liste privée du projet n'entre dans aucun lien. Si rien n'a
+gêné, il n'y a rien à transmettre.
+
 **Remplacer l'adaptateur.** L'adaptateur principal, `.socle/adapter.toml`,
 est protégé. Relancé sur un projet équipé avec `--adapter <fichier.toml>`
 de son langage et d'un autre texte, l'installeur le garde, et dit chaque

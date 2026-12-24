@@ -721,6 +721,13 @@ def pour_l_humain(e: Entree) -> bool:
     return langue.valeur(nettoyer(e.meta.get("pour", ""))) == "humain"
 
 
+def pour_le_socle(e: Entree) -> bool:
+    """Un défaut du socle vu dans ce projet (`pour : socle`), noté pour être
+    envoyé au dépôt où le socle se corrige : le projet ne le découpe pas, et
+    il n'est pas de sa réserve (ADR-0192)."""
+    return est_besoin(e) and langue.valeur(nettoyer(e.meta.get("pour", ""))) == "socle"
+
+
 def type_d_id(ident: str) -> str | None:
     """Le type d'un identifiant (`T`, `JA`…), `None` s'il n'en est pas un."""
     morceaux = decouper_id(ident)
@@ -1109,7 +1116,7 @@ def ordre_de(g: Graphe) -> Ordre:
             a_fermer.append(i)
         elif g.attend(i):
             attendent.append(i)
-        elif entrees[i].statut == "ouvert" and not pour_l_humain(entrees[i]):
+        elif entrees[i].statut == "ouvert" and not pour_l_humain(entrees[i]) and not pour_le_socle(entrees[i]):
             a_decouper.append(i)
     # Ce qu'attendent celles qui ne sont pas prêtes : une entrée du backlog,
     # une demande, ou les deux (B-0153).
@@ -1135,7 +1142,7 @@ def _sans_rien(g: "Graphe", restants: list[str], taches: dict[str, list[Entree]]
         return False
     for b in besoins:
         e = g.entrees[b]
-        if pour_l_humain(e) or e.statut != "ouvert" or any(d in g.demandes for d in g.attend(b)):
+        if pour_l_humain(e) or pour_le_socle(e) or e.statut != "ouvert" or any(d in g.demandes for d in g.attend(b)):
             return False
         for t in taches.get(b, []):
             if t.statut in BACKLOG_CLOS:
@@ -1173,10 +1180,12 @@ def attendus_des_jalons(g: Graphe) -> set[str]:
 
 def reserve(g: Graphe) -> list[Entree]:
     """Les besoins de la réserve, par identifiant : ouverts, qu'aucun jalon
-    ouvert ne nomme dans son `après`. La seule définition : la feuille de
-    route, l'état et le contrôle de la réserve la lisent."""
+    ouvert ne nomme dans son `après`. Un défaut du socle, que l'humain
+    envoie, n'en est pas. La seule définition : la feuille de route, l'état
+    et le contrôle de la réserve la lisent."""
     attendus = attendus_des_jalons(g)
-    return [g.entrees[i] for i in g.ouverts if est_besoin(g.entrees[i]) and i not in attendus]
+    return [g.entrees[i] for i in g.ouverts
+            if est_besoin(g.entrees[i]) and i not in attendus and not pour_le_socle(g.entrees[i])]
 
 
 def raison_de_reserve(e: Entree) -> str:

@@ -714,6 +714,16 @@ clone of the socle:
 Update the socle of this repository: clone its public repository without adding it to the session (git clone --depth 1 https://github.com/theodubus/socle /tmp/socle), then read /tmp/socle/socle/templates/skills/socle-update/SKILL.en.md and follow it.
 ```
 
+**Reporting a socle defect.** What the socle does wrong in your project, the
+agent notes in the backlog as soon as it sees it (`python3 .socle/socle new
+defect "…"`), or when you tell it. At the end of the batch or of an update,
+right away if the defect blocks, it gives you under "For you" a single link,
+which opens an issue already filled in, in the repository where the socle is
+fixed: read it over, it is public, send it, then tell the agent, which notes
+it as sent. Until then, the state gives it again in every session. A name
+from the project's private list goes into no link. If nothing got in the way,
+there is nothing to pass on.
+
 **Replacing the adapter.** The main adapter, `.socle/adapter.toml`, is
 protected. Run again on an equipped project with `--adapter <file.toml>`
 of its language and of another text, the installer keeps it, and names
