@@ -544,6 +544,39 @@ class TestFenetresDeCompactage(unittest.TestCase):
         self.assertEqual(conf, {"autoCompactWindow": 300000,
                                 "modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 200000}}})
 
+    def test_l_installeur_dit_les_fenetres_qu_il_pose(self):
+        """B-0533, vu chez turtle_survival : un réglage d'un fichier protégé,
+        que l'humain approuve, changeait sans un mot."""
+        import json
+
+        def sortie() -> list[str]:
+            with redirect_stdout(io.StringIO()) as flux:
+                installeur.installer(racine, "python", "@essai", source=MOTEUR)
+            return [l for l in flux.getvalue().splitlines() if "fenêtre de compactage" in l]
+
+        racine = depot({"calc.py": "X = 1\n"})
+        self.addCleanup(shutil.rmtree, racine, ignore_errors=True)
+        neuve, = sortie()
+        self.assertIn("1000000 (tout modèle non nommé, claude-", neuve)
+        self.assertIn("claude-haiku-5-5", neuve)
+        # Relancé, il ne pose rien, et n'en dit rien.
+        self.assertEqual(sortie(), [])
+        chemin = racine / ".claude" / "settings.json"
+        conf = json.loads(chemin.read_text(encoding="utf-8"))
+        del conf["modelSettings"]["claude-haiku-5-5"]
+        chemin.write_text(json.dumps(conf), encoding="utf-8")
+        ajoutee, = sortie()
+        self.assertTrue(ajoutee.rstrip().endswith("1000000 (claude-haiku-5-5)"), ajoutee)
+
+    def test_fenetres_posees_compare_les_reglages_avant_et_apres(self):
+        avant = {"modelSettings": {"a": {"effortLevel": "high"}, "b": {"autoCompactWindow": 5}, "c": "aucun"}}
+        apres = {"autoCompactWindow": 9, "modelSettings": {"a": {"effortLevel": "high", "autoCompactWindow": 9},
+                                                           "b": {"autoCompactWindow": 5}, "c": "aucun",
+                                                           "d": {"autoCompactWindow": 7}}}
+        self.assertEqual(installeur.fenetres_posees(avant, apres), ["9 (tout modèle non nommé, a)", "7 (d)"])
+        self.assertEqual(installeur.fenetres_posees(apres, apres), [])
+        self.assertEqual(installeur.fenetres_posees({"modelSettings": "aucun"}, {"modelSettings": "aucun"}), [])
+
     def test_fenetres_de_compactage_rend_celles_que_le_projet_garde(self):
         modeles = {"claude-opus-5-5": {"autoCompactWindow": 1000000}, "claude-haiku-5-5": {"autoCompactWindow": 1000000}}
         conf = {"modelSettings": {"claude-haiku-5-5": {"autoCompactWindow": 300000}}}

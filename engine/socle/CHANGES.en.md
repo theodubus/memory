@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-24-m — The installer says the compaction window it sets in Claude Code's settings
+
+It added to this protected file, which the human approves, the whole window of each model, without a line to say so; it only
+showed in the diff. It now says each window set and its models, and nothing when it sets none.
+
+To do: nothing.
+
 ## 2026-12-24-l — Filing a lifted directive no longer changes its fingerprint
 
 `socle archive` lowers by one level the headings of the directive it files in the journal, and its fingerprint changed with them:

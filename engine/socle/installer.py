@@ -1996,6 +1996,11 @@ def _settings(cible: Path) -> list[str]:
     res = [trad("hooks de Claude Code déclarés dans .claude/settings.json")]
     if fusion:
         res.append(fusion)
+    posees = fenetres_posees(avant or {}, conf)
+    if posees:
+        res.append(trad("fenêtre de compactage automatique de Claude Code posée dans .claude/settings.json, pour "
+                        "qu'une session ne compacte qu'à celle, entière, de son modèle : {fenetres}",
+                        fenetres=" ; ".join(posees)))
     if gardees:
         res.append(trad("!! le projet règle lui-même la fenêtre de compactage automatique de Claude Code ({fenetres}) : "
                         "l'installeur la garde, et une session y compacte avant la fenêtre entière de son modèle",
@@ -2093,6 +2098,24 @@ def fenetres_de_compactage(conf: dict, modeles: dict, generale: int | None = Non
         if fenetre != voulu["autoCompactWindow"]:
             gardees.append(f"{nom} : {fenetre}")
     return gardees
+
+
+def fenetres_posees(avant: dict, apres: dict) -> list[str]:
+    """Les fenêtres de compactage que l'installeur a posées, `avant` et
+    `apres` étant les réglages de Claude Code avant et après lui : chaque
+    valeur une fois, avec les modèles qui la reçoivent, « 1000000 (tout modèle
+    non nommé, claude-…) » (B-0533). Vide quand il n'en a posé aucune."""
+    def fenetres(conf: dict) -> dict:
+        reglages = conf.get("modelSettings")
+        res = {nom: r.get("autoCompactWindow") for nom, r in reglages.items() if isinstance(r, dict)} \
+            if isinstance(reglages, dict) else {}
+        return {None: conf.get("autoCompactWindow"), **res}
+
+    deja, modeles = fenetres(avant), {}
+    for nom, valeur in fenetres(apres).items():
+        if valeur is not None and deja.get(nom) is None:
+            modeles.setdefault(valeur, []).append(nom or trad("tout modèle non nommé"))
+    return [f"{valeur} ({', '.join(noms)})" for valeur, noms in modeles.items()]
 
 
 def _sans_le_socle(bloc: dict) -> dict | None:

@@ -3534,6 +3534,11 @@ MESSAGES: dict[str, str] = {
     "garde, et une session y compacte avant la fenêtre entière de son modèle":
         "!! the project sets Claude Code's automatic compaction window itself ({fenetres}): the installer keeps it, "
         "and a session compacts there before its model's whole window",
+    "fenêtre de compactage automatique de Claude Code posée dans .claude/settings.json, pour qu'une session ne compacte "
+    "qu'à celle, entière, de son modèle : {fenetres}":
+        "Claude Code's automatic compaction window set in .claude/settings.json, so that a session compacts only at the "
+        "whole window of its model: {fenetres}",
+    "tout modèle non nommé": "any model not named",
     "un chemin qui n'existe que dans une rustine suivie du dépôt passe la CI":
         "a path that only exists in a patch tracked by the repository passes the CI",
     "adaptateur : audit impossible ({erreur})":

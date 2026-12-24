@@ -23,6 +23,13 @@ avant elles.
 
 # À venir
 
+## 2026-12-24-m — L'installeur dit la fenêtre de compactage qu'il pose dans les réglages de Claude Code
+
+Il ajoutait à ce fichier protégé, que l'humain approuve, la fenêtre entière de chaque modèle, sans une ligne pour le dire ; elle ne
+se voyait que dans le diff. Il dit maintenant chaque fenêtre posée et ses modèles, et rien quand il n'en pose aucune.
+
+À faire : rien.
+
 ## 2026-12-24-l — Ranger une consigne levée ne change plus son empreinte
 
 `socle archive` baisse d'un niveau les titres de la consigne qu'il range au journal, et son empreinte changeait avec eux : la
