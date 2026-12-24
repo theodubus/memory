@@ -5,9 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0125, les deux retours d'Alarme sur la 0.3.3 : les tests qu'une apostrophe de commentaire cachait (T-0398), la machine de la CI
-au choix du projet (T-0399). Sa pull request publie la version suivante, la 0.4.0 : chess et turtle_survival ont mené un lot sur
-la 0.3.3 (D-0353@d5e6e896), et elle arrête la CI en double que paient les projets privés.
+La 0.4.0 part avec la pull request de L-0125, relue et close : elle publie, à sa fusion, tout ce qui attendait depuis la 0.3.3.
+Aucun autre correctif n'est prêt ; la suite vient de l'usage, ou de Théo.
 
 ## Prochaines étapes
 
