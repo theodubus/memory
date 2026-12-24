@@ -290,7 +290,11 @@ def sans_commentaires(texte: str, cfg: dict) -> str:
     ni n'affirme rien."""
     litteraux = cfg.get("strings", LITTERAUX)
     if cfg.get("block_comment"):
-        texte = re.sub(f"(?:{cfg['block_comment']})|({litteraux})", lambda m: m.group(1) or "", texte)
+        # Un commentaire de fin de ligne se saute ici en entier, comme un
+        # littéral : une apostrophe y ouvrirait une chaîne fantôme jusqu'à la
+        # suivante, et le code entre deux docstrings partirait avec elles.
+        gardes = f"{litteraux}|(?m:{cfg['line_comment']})" if cfg.get("line_comment") else litteraux
+        texte = re.sub(f"(?:{cfg['block_comment']})|({gardes})", lambda m: m.group(1) or "", texte)
     comm_re = re.compile(cfg["comment"]) if cfg.get("comment") else None
     fin = re.compile(f"({litteraux})|(?:{cfg['line_comment']})") if cfg.get("line_comment") else None
     res = []
