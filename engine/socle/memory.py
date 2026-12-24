@@ -791,8 +791,11 @@ def section_de(e: Entree) -> re.Pattern:
 
 def criteres(e: Entree, section: re.Pattern | None = None) -> list[tuple[bool, str]]:
     """Les critères de la section d'une entrée (D-0064, ADR-0083), ou de
-    `section` : (coché, texte), dans l'ordre ; vide sans section."""
-    m = (section or section_de(e)).search(e.corps)
+    `section` : (coché, texte), dans l'ordre ; vide sans section. Un titre
+    cité dans un bloc de code n'en ouvre pas."""
+    cites = {n for n, _, code in lignes_hors_code(e.corps) if code}
+    m = next((m for m in (section or section_de(e)).finditer(e.corps)
+              if len(e.corps[:m.start()].splitlines()) + 1 not in cites), None)
     if not m:
         return []
     res = []

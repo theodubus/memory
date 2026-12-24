@@ -139,6 +139,52 @@ class TestLesLiens(Defauts):
         self.assertEqual("".join("".join(textes).split()), "".join("".join(lignes).split()))
         self.assertTrue(textes[0].splitlines()[-1] in lignes, "coupé au milieu d'une ligne")
 
+    def test_un_exemple_qui_cite_la_section_part_entier(self):
+        """La revue de L-0126 : la première section trouvée, même citée dans un
+        bloc de code, emportait tout ce qui la suivait."""
+        texte = ("Lancé sur cette entrée :\n\n```md\n## Satisfait quand\n\n- [ ] le premier\n- [x] le second\n```\n\n"
+                 "Attendu : un refus. Obtenu : « clos ».")
+        apres = "Un paragraphe ajouté.\n\n## Autres cas\n\n- [ ] sous Windows"
+        self.defaut("B-0001", f"{texte}\n\n## Satisfait quand\n\n- [ ] l'humain a envoyé l'issue\n\n{apres}")
+        [(_, recu)] = self.issues()
+        self.assertEqual(recu.split("\n\n", 1)[1], f"{texte}\n\n{apres}")
+        self.commiter("un défaut")
+        code, sortie = self.socle("defects", "--sent", "B-0001")
+        self.assertEqual(code, 0, sortie)
+        e = self.mem().entree("B-0001")
+        self.assertEqual(memoire.criteres(e), [(True, "l'humain a envoyé l'issue")])
+        for intact in (texte, apres):
+            self.assertIn(intact, e.corps)
+
+    def test_un_titre_demesure_ne_fait_pas_tourner_sans_fin(self):
+        self.poser("B-0001", "pour : socle", corps="abc", titre="é" * 1300)
+        liste = defauts.envois(self.projet, defauts.a_envoyer(self.mem()))
+        self.assertEqual({e.ids for e in liste}, {("B-0001",)})
+
+    def test_plusieurs_liens_chacun_sa_reponse(self):
+        """La revue de L-0126, sur les listes de chess : une seule commande
+        closait tous les défauts, un seul lien envoyé."""
+        for n in range(1, 5):
+            self.defaut(f"B-000{n}", "é" * 550 + "\n\n" + ENVOI)
+        code, sortie = self.socle("defects")
+        self.assertEqual(code, 0)
+        self.assertIn("2 liens, une issue chacun, à envoyer toutes", sortie)
+        premier, second = sortie.split("](https://")[1:]
+        self.assertIn("(1 sur 2) : B-0001, B-0002]", sortie)
+        self.assertIn("--sent B-0001 B-0002`", premier)
+        self.assertIn("--sent B-0003 B-0004`", second)
+
+    def test_un_defaut_coupe_ne_se_clot_qu_avec_tous_ses_liens(self):
+        self.defaut("B-0001", "\n".join(f"ligne {n} : é" for n in range(400)) + "\n\n" + ENVOI)
+        self.defaut("B-0002")
+        code, sortie = self.socle("defects")
+        n = sortie.count("](https://")
+        self.assertGreater(n, 1)
+        self.assertIn(f"({n} sur {n}) : suite de B-0001, B-0002]", sortie)
+        self.assertEqual(sortie.count("--sent B-0001"), 1)
+        self.assertIn("`B-0001` est coupé entre les liens " + ", ".join(map(str, range(1, n + 1))), sortie)
+        self.assertIn("--sent B-0002`", sortie)
+
     def test_un_titre_trop_long_pour_une_issue_se_raccourcit_son_texte_le_garde_entier(self):
         long = "Un titre " + "très " * 60 + "long"
         self.defaut("B-0001", titre=long)

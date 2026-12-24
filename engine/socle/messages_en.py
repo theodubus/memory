@@ -5349,6 +5349,16 @@ MESSAGES: dict[str, str] = {
         "public, and send it.",
     "Envoyer au dépôt du socle : {ids}":
         "Send to the socle's repository: {ids}",
+    "À donner à l'humain tels quels, sous « Pour toi » : {n} liens, une issue chacun, à envoyer toutes ; il relit chacune, "
+    "qui sera publique.":
+        "To give to the human as they are, under “For you”: {n} links, one issue each, all to be sent; they read each one, "
+        "which will be public.",
+    "suite de {id}":
+        "{id} continued",
+    "Envoyer au dépôt du socle ({k} sur {n}) : {ids}":
+        "Send to the socle's repository ({k} of {n}): {ids}",
+    "`{id}` est coupé entre les liens {liens} ; quand il dit les avoir tous envoyés : `{commande}`, puis le commiter":
+        "`{id}` is split between links {liens}; when they say they have sent them all: `{commande}`, then commit it",
     "Quand il dit l'avoir envoyée : `{commande}`, puis le commiter":
         "When they say they have sent it: `{commande}`, then commit it",
     "`{id}` n'entre dans aucun lien, l'issue étant publique : {fuites} ; le récrire sans, puis relancer la commande":

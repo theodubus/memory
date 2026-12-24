@@ -21,7 +21,7 @@ les mêmes fichiers, garde-fous ou tests.
    tâches, et un lot ouvert seulement s'il doit être clos avant lui ; son
    corps dit ce qui les réunit. Un ensemble
    qu'une session ne mène pas se forme en jalon, ses lots dessous.
-2. Lire chaque tâche (`python3 .socle/socle show <ID>`) et estimer le
+2. Lire chaque tâche (`socle show <ID>`) et estimer le
    coût du lot : s'il ne tient pas dans ce qui reste de la fenêtre, le
    découper, commencer par un lot plus petit ou attendre la remise à zéro.
    Annoncer le lot à l'humain (les tâches, leur taille, le jalon servi, le
@@ -39,7 +39,7 @@ chacune. **Un sous-agent implémente quand il paie** : des tâches
 indépendantes qui avancent en parallèle, ou une tâche dont la lecture
 saturerait la conversation qui orchestre (plus de 400 lignes changées,
 ou des fichiers longs à lire). Et celle qui regarde beaucoup d'images,
-relues à chaque appel.
+chacune relue à chaque appel.
 
 Sous Claude Code : `Agent`, copie isolée
 (`isolation: "worktree"`), en arrière-plan ; deux à la fois au plus.
@@ -94,7 +94,7 @@ s'il dit d'arrêter.
    closes puis lui, chacun par `python3 .socle/socle close <ID>`, lui avec
    `--usage`, chaque fenêtre avec sa remise à zéro comme au départ, dont la
    sortie donne le coût du lot, noté au journal, puis
-   `socle archive` range les consignes levées ; donner le lien de
+   `python3 .socle/socle archive` range les consignes levées ; donner le lien de
    `socle defects` ; la réserve
    se trie quand l'état le dit ; une tâche que sa revue ouvre rejoint le
    prochain lot dont la règle s'applique, sinon un lot neuf dans le jalon

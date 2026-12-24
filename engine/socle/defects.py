@@ -64,13 +64,25 @@ def a_envoyer(mem: memoire.Memoire) -> list[memoire.Entree]:
                    and memoire.pour_le_socle(e)), key=lambda e: e.id)
 
 
+def _section_de_l_envoi(texte: str) -> tuple[int, int]:
+    """Où vit, dans un défaut, ce qui dit quand il est envoyé : du dernier
+    titre « Satisfait quand » hors d'un bloc de code, qui en citerait un autre
+    en exemple, à la dernière de ses cases. Vide, à la fin, sans lui."""
+    lignes = texte.splitlines(keepends=True)
+    titres = [n - 1 for n, ligne, code in memoire.lignes_hors_code(texte)
+              if not code and memoire.SECTION_SATISFAIT_QUAND.match(ligne)]
+    if not titres:
+        return len(texte), len(texte)
+    fin = titres[-1] + 1
+    while fin < len(lignes) and (not lignes[fin].strip() or memoire.CASE.match(lignes[fin])):
+        fin += 1
+    return sum(map(len, lignes[:titres[-1]])), sum(map(len, lignes[:fin]))
+
+
 def _corps(e: memoire.Entree) -> str:
     """Le texte d'un défaut, sans la section qui dit quand il est envoyé."""
-    m = memoire.SECTION_SATISFAIT_QUAND.search(e.corps)
-    if not m:
-        return e.corps.strip()
-    suite = re.search(r"^#", e.corps[m.end():], re.M)
-    return (e.corps[:m.start()].rstrip() + "\n\n" + (e.corps[m.end() + suite.start():] if suite else "")).strip()
+    debut, fin = _section_de_l_envoi(e.corps)
+    return (e.corps[:debut].rstrip() + "\n\n" + e.corps[fin:]).strip()
 
 
 def retenus(projet: config.Projet, defauts: list[memoire.Entree]) -> dict[str, list[str]]:
@@ -108,7 +120,8 @@ def _coupe(texte: str, place: int) -> int:
     for i, c in enumerate(texte):
         taille += len(quote(c, safe=""))
         if taille > place:
-            return texte.rfind("\n", 0, i) + 1 or texte.rfind(" ", 0, i) + 1 or i
+            # Un caractère au moins : un titre démesuré ne laisse aucune place.
+            return texte.rfind("\n", 0, i) + 1 or texte.rfind(" ", 0, i) + 1 or max(i, 1)
     return len(texte)
 
 
@@ -147,6 +160,36 @@ def pour_l_humain(mem: memoire.Memoire) -> str | None:
                 ids=", ".join(e.id for e in defauts))
 
 
+def _donner_les_liens(liste: list[Envoi]) -> None:
+    """Chaque lien, puis la commande qui clôt les défauts qu'il porte en
+    entier : plusieurs liens s'envoient un par un, et « envoyée » ne vaut que
+    pour le sien. Un défaut coupé entre deux ne se clôt qu'une fois les deux
+    envoyés."""
+    n = len(liste)
+    porteurs: dict[str, list[int]] = {}
+    for k, envoi in enumerate(liste, 1):
+        for ident in envoi.ids:
+            porteurs.setdefault(ident, []).append(k)
+    print(trad("À donner à l'humain tel quel, sous « Pour toi » : il ouvre le lien, relit l'issue déjà remplie, qui "
+               "sera publique, et l'envoie.") if n == 1 else
+          trad("À donner à l'humain tels quels, sous « Pour toi » : {n} liens, une issue chacun, à envoyer toutes ; il "
+               "relit chacune, qui sera publique.", n=n))
+    for k, envoi in enumerate(liste, 1):
+        ids = ", ".join(trad("suite de {id}", id=i) if porteurs[i][0] < k else i for i in envoi.ids)
+        libelle = trad("Envoyer au dépôt du socle : {ids}", ids=ids) if n == 1 else \
+            trad("Envoyer au dépôt du socle ({k} sur {n}) : {ids}", k=k, n=n, ids=ids)
+        print(f"\n[{libelle}]({envoi.url})")
+        entiers = [i for i in envoi.ids if porteurs[i] == [k]]
+        if entiers:
+            print("\n" + trad("Quand il dit l'avoir envoyée : `{commande}`, puis le commiter",
+                              commande=f"{COMMANDE} --sent " + " ".join(entiers)))
+    for ident, ou in porteurs.items():
+        if len(ou) > 1:
+            print("\n" + trad("`{id}` est coupé entre les liens {liens} ; quand il dit les avoir tous envoyés : "
+                              "`{commande}`, puis le commiter", id=ident, liens=", ".join(map(str, ou)),
+                              commande=f"{COMMANDE} --sent {ident}"))
+
+
 def donner(projet: config.Projet) -> int:
     """`socle defects` : les liens à donner à l'humain, puis ce que l'agent
     fait de sa réponse. 1 quand un défaut n'entre dans aucun lien."""
@@ -157,12 +200,7 @@ def donner(projet: config.Projet) -> int:
     prives = retenus(projet, defauts)
     prets = [e for e in defauts if e.id not in prives]
     if prets:
-        print(trad("À donner à l'humain tel quel, sous « Pour toi » : il ouvre le lien, relit l'issue déjà remplie, qui "
-                   "sera publique, et l'envoie."))
-        for envoi in envois(projet, prets):
-            print("\n[" + trad("Envoyer au dépôt du socle : {ids}", ids=", ".join(envoi.ids)) + f"]({envoi.url})")
-        print("\n" + trad("Quand il dit l'avoir envoyée : `{commande}`, puis le commiter",
-                          commande=f"{COMMANDE} --sent " + " ".join(e.id for e in prets)))
+        _donner_les_liens(envois(projet, prets))
     for ident, fuites in prives.items():
         print(trad("`{id}` n'entre dans aucun lien, l'issue étant publique : {fuites} ; le récrire sans, puis relancer "
                    "la commande", id=ident, fuites=", ".join(fuites)), file=sys.stderr)
@@ -186,9 +224,9 @@ def envoyes(projet: config.Projet, idents: list[str]) -> int:
         fichier = projet.racine / ouverts[ident].fichier
         avant = fichier.read_text(encoding="utf-8")
         # Les cases de sa section, pas celles de son texte.
-        section = memoire.SECTION_SATISFAIT_QUAND.search(avant)
-        debut = section.end() if section else len(avant)
-        fichier.write_text(avant[:debut] + re.sub(r"(?m)^(\s*[-*]\s+)\[ \]", r"\1[x]", avant[debut:]), encoding="utf-8")
+        debut, fin = _section_de_l_envoi(avant)
+        cochee = re.sub(r"(?m)^(\s*[-*]\s+)\[ \]", r"\1[x]", avant[debut:fin])
+        fichier.write_text(avant[:debut] + cochee + avant[fin:], encoding="utf-8")
         try:
             _, apres, _ = archivage.clore(projet, ident)
         except archivage.ClotureRefusee as refus:

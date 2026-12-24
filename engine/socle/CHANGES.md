@@ -32,8 +32,8 @@ tout de suite si l'un bloque. L'état le redonne à chaque session tant que l'hu
 un terme de la liste privée n'entre dans aucun lien. Le skill `socle-update` ne demande plus de compte rendu.
 
 À faire : si le projet tient déjà sa liste de défauts du socle (un fichier, une section, des entrées du backlog), le nouveau
-moteur en place, noter par `socle new defect` chacun de ceux qui n'ont pas encore été transmis, son texte repris ; dans le doute,
-le noter, un doublon se reconnaît à l'arrivée. Puis retirer la liste, avec ce qui demande de la tenir dans les instructions et
+moteur en place, noter par `socle new defect` chacun de ceux qui n'ont pas encore été transmis, son texte repris et sa ligne « Vu
+avec le socle … » corrigée à la version où il l'a été ; dans le doute, le noter, un doublon se reconnaît à l'arrivée. Puis retirer la liste, avec ce qui demande de la tenir dans les instructions et
 les skills du projet, et donner le lien à l'humain à la fin de la mise à jour. Si une consigne de l'humain demande cette liste,
 lui proposer de la lever. Sans liste, rien.
 

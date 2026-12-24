@@ -30,8 +30,8 @@ update, right away if one of them blocks. The state gives it again in every sess
 carries a term of the private list goes into no link. The `socle-update` skill no longer asks for a report.
 
 To do: if the project already keeps its own list of socle defects (a file, a section, backlog entries), once the new engine is in
-place, note with `socle new defect` each one that has not been passed on yet, its text carried over; when in doubt, note it, a
-duplicate is recognised on arrival. Then remove the list, with whatever asks to keep it in the project's instructions and skills,
+place, note with `socle new defect` each one that has not been passed on yet, its text carried over and its
+line “Seen with socle …” corrected to the version where it was seen; when in doubt, note it, a duplicate is recognised on arrival. Then remove the list, with whatever asks to keep it in the project's instructions and skills,
 and give the human the link at the end of the update. If a directive of the human's asks for that list, offer to lift it. Without
 a list, nothing.
 
