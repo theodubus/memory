@@ -1960,14 +1960,14 @@ class TestLaMiseAJour(unittest.TestCase):
                                                "sans redonner `--owner` ni l'adaptateur",
                                                "Lire les notes imprimées en entier, et faire ce que chacune demande",
                                                "« Et maintenant »", "--protected", "Ouvrir la pull request",
-                                               "`python3 .socle/socle ci` passe", "## Le compte rendu"]),
+                                               "`python3 .socle/socle ci` passe", "## Un défaut du socle"]),
             "en": ('"update the socle"', ["git fetch --unshallow",
                                           "git clone --depth 1 https://github.com/theodubus/socle /tmp/socle",
                                           "PYTHONPATH=/tmp/socle python3 -m socle install --target .",
                                           "without giving `--owner` or the adapter again",
                                           "Read the notes printed in full, and do what each asks",
                                           '"What now"', "--protected", "Open the pull request",
-                                          "`python3 .socle/socle ci` passes", "## The report"]),
+                                          "`python3 .socle/socle ci` passes", "## A socle defect"]),
         }
         for lg, (demande, etapes) in attendus.items():
             texte = self.lire(lg)
@@ -1985,21 +1985,21 @@ class TestLaMiseAJour(unittest.TestCase):
             self.assertEqual(juger(self.racine), {"skills.contrat": [], "skills.commandes": []}, lg)
 
     def test_il_finit_par_le_compte_rendu_entier_en_un_bloc(self):
-        """T-0358 (B-0506) : aucune étape ne disait quand donner le compte
-        rendu, et Théo devait le réclamer. T-0359 (B-0507) : chess tenait pour
-        une faute la ligne « !! coupé » que son état imprimait déjà, et lisait
-        les notes par un script que le hook refuse."""
+        """Le nom date de T-0358 (B-0506). T-0401 (B-0532, D-0379) : la
+        dernière étape donne le lien des défauts notés, à la place du compte
+        rendu que Théo recopiait. T-0359
+        (B-0507) : chess tenait pour une faute la ligne « !! coupé » que son
+        état imprimait déjà, et lisait les notes par un script que le hook
+        refuse."""
         attendus = {
-            "fr": (["8. Finir par le compte rendu, dans le message qui clôt la mise à jour, sans que l'humain ait à le "
-                    "demander : entier, en un seul bloc à copier"],
-                   ["« !! coupé » nouvelle", "jamais par un script en ligne"], "## Le compte rendu Un seul bloc de code"),
-            "en": (["8. End with the report, in the message that closes the update, without the human having to ask for "
-                    "it: whole, in a single block to copy"],
-                   ['a new "!! cut" line', "never with an inline script"], "## The report A single code block"),
+            "fr": ("8. Finir, dans le message qui clôt la mise à jour, par le lien des défauts du socle notés en route",
+                   "« !! coupé » nouvelle", "jamais par un script en ligne"),
+            "en": ("8. End, in the message that closes the update, with the link of the socle defects noted along the way",
+                   'a new "!! cut" line', "never with an inline script"),
         }
-        for lg, (derniere, lecture, section) in attendus.items():
+        for lg, phrases in attendus.items():
             plat = " ".join(self.lire(lg).split())
-            for phrase in (*derniere, *lecture, section):
+            for phrase in phrases:
                 with self.subTest(langue=lg, phrase=phrase):
                     self.assertIn(phrase, plat)
             self.assertNotIn(" 9. ", plat, lg)  # c'est bien la dernière étape

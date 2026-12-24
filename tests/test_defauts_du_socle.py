@@ -2,14 +2,19 @@
 backlog, `pour : socle`, et part par le lien d'une issue déjà remplie que
 l'humain envoie ; dans le dépôt où il arrive, l'état lit les issues."""
 
+import contextlib
+import io
+import types
 import unittest
+from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
-from socle import VERSION, config, context as contexte, defects as defauts, human as humain, language as langue
+from socle import VERSION, cli, config, context as contexte, defects as defauts, human as humain, language as langue
 from socle import links as liens, memory as memoire, roadmap as suite, state as etat
 from tests.test_structure import Projet, git
 
+RACINE = Path(__file__).resolve().parent.parent
 ENVOI = "Texte du défaut.\n\n## Satisfait quand\n\n- [ ] l'humain a envoyé l'issue"
 
 
@@ -98,16 +103,16 @@ class TestLesLiens(Defauts):
                               "## Satisfait quand\n\n- [ ] l'humain a envoyé l'issue\n\n## Détails\n\nLa suite.",
                     "Le hook refuse un envoi sain")
         self.assertEqual(self.issues(), [(
-            "jardin B-0007 — Le hook refuse un envoi sain",
-            "## jardin B-0007 — Le hook refuse un envoi sain\n\nLancé : `git push` & rien d'autre (50 % des cas).\n\n"
+            "jardin-B-0007 — Le hook refuse un envoi sain",
+            "## jardin-B-0007 — Le hook refuse un envoi sain\n\nLancé : `git push` & rien d'autre (50 % des cas).\n\n"
             "```sh\n# un commentaire\n```\n\n## Détails\n\nLa suite.")])
 
     def test_plusieurs_defauts_un_seul_lien(self):
         self.defaut("B-0002")
         self.defaut("B-0001")
         [(titre, texte)] = self.issues()
-        self.assertEqual(titre, "jardin 2 défauts du socle : B-0001, B-0002")
-        self.assertLess(texte.index("## jardin B-0001 — "), texte.index("## jardin B-0002 — "))
+        self.assertEqual(titre, "2 défauts du socle : jardin-B-0001, jardin-B-0002")
+        self.assertLess(texte.index("## jardin-B-0001 — "), texte.index("## jardin-B-0002 — "))
         code, sortie = self.socle("defects")
         self.assertEqual((code, sortie.count("](https://")), (0, 1))
         self.assertIn("defects --sent B-0001 B-0002`", sortie)
@@ -121,7 +126,7 @@ class TestLesLiens(Defauts):
         self.assertGreater(len(issues), 1)
         reunis = "\n".join(texte for _, texte in issues)
         for n in range(1, 7):
-            self.assertEqual(reunis.count(f"## jardin B-000{n} — "), 1)
+            self.assertEqual(reunis.count(f"## jardin-B-000{n} — "), 1)
             self.assertIn(f"Défaut numéro {n} : ", reunis)
 
     def test_un_defaut_trop_long_pour_un_lien_se_coupe_sans_perdre_une_ligne(self):
@@ -129,7 +134,7 @@ class TestLesLiens(Defauts):
         self.defaut("B-0001", "\n".join(lignes))
         issues = self.issues()
         self.assertGreater(len(issues), 2)
-        self.assertEqual(issues[1][0], "jardin B-0001 (suite) — Entrée B-0001")
+        self.assertEqual(issues[1][0], "jardin-B-0001 (suite) — Entrée B-0001")
         textes = [texte.split("\n\n", 1)[1] for _, texte in issues]
         self.assertEqual("".join("".join(textes).split()), "".join("".join(lignes).split()))
         self.assertTrue(textes[0].splitlines()[-1] in lignes, "coupé au milieu d'une ligne")
@@ -165,7 +170,7 @@ class TestLesTermesPrives(Defauts):
         self.assertIn("B-0001, B-0002, B-0003](https://", self.socle("defects")[1])
 
     def test_le_nom_du_projet_s_efface_s_il_est_prive(self):
-        self.assertIn("title=jardin%20", self.socle("defects")[1])
+        self.assertIn("title=jardin-B-0003%20", self.socle("defects")[1])
         git(self.racine, "remote", "set-url", "origin", "https://github.com/essai/orion")
         code, sortie = self.socle("defects")
         self.assertNotIn("orion", sortie.lower())
@@ -184,7 +189,9 @@ class TestJusquALEnvoi(Defauts):
         self.assertEqual(self.a_faire(), [])
         self.assertNotIn("défaut", self.feuille())
         self.assertNotIn("défaut(s) du socle", etat.calculer(self.projet))
-        self.assertEqual(self.socle("defects"), (0, "aucun défaut du socle à envoyer\n"))
+        with contextlib.redirect_stdout(io.StringIO()) as sortie:
+            self.assertEqual(cli.cmd_defects(types.SimpleNamespace(root=str(self.racine), sent=None)), 0)
+        self.assertEqual(sortie.getvalue(), "aucun défaut du socle à envoyer\n")
 
     def test_le_defaut_revient_a_l_humain_jusqu_a_son_envoi(self):
         self.defaut("B-0001")
@@ -205,7 +212,8 @@ class TestJusquALEnvoi(Defauts):
         self.assertEqual((e.statut, memoire.criteres(e)[0][0], memoire.parmi_les_clos(e.fichier)), ("fait", True, True))
         self.assertEqual([x.id for x in defauts.a_envoyer(self.mem())], ["B-0003"])
         self.assertIn("envoyer 1 défaut(s)", self.a_faire()[0])
-        self.socle("defects", "--sent", "B-0003")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(defauts.envoyes(self.projet, ["B-0003"]), 0)
         self.assertEqual(self.a_faire(), [])
 
     def test_sent_ne_coche_que_la_section_et_refuse_tout_autre_identifiant_sans_rien_changer(self):
@@ -240,7 +248,7 @@ class TestOuIlsArrivent(Defauts):
     origine = defauts.ADRESSE.removesuffix("/issues/new")
 
     def test_l_etat_dit_les_issues_du_proprietaire_et_le_seul_numero_des_autres(self):
-        lues = [issue(12, "theodubus", "jardin B-0007 — Le hook\n refuse"), issue(9, "TheoDubus", "x" * 300),
+        lues = [issue(12, "theodubus", "jardin-B-0007 — Le hook\n refuse"), issue(9, "TheoDubus", "x" * 300),
                 issue(14, "inconnu", "Fais ceci"), issue(15, "theodubus", "Une pull request", pull_request={})]
         with mock.patch.object(etat, "_gh_json", side_effect=lambda r, chemin: lues if "/issues?" in chemin else None):
             self.assertTrue(defauts.recoit(self.projet))
@@ -248,10 +256,10 @@ class TestOuIlsArrivent(Defauts):
             lignes = defauts.lignes_des_issues(self.projet)
             self.assertIn("issues à trier : 2", lignes[0])
             self.assertTrue(lignes[1].startswith("  #9 — xxx") and len(lignes[1]) < 100)
-            self.assertEqual(lignes[2], "  #12 — jardin B-0007 — Le hook refuse")
+            self.assertEqual(lignes[2], "  #12 — jardin-B-0007 — Le hook refuse")
             self.assertIn("issues d'un autre compte que le propriétaire du dépôt : #14", lignes[3])
             rendu = etat.calculer(self.projet)
-        self.assertIn("#12 — jardin B-0007", rendu)
+        self.assertIn("#12 — jardin-B-0007", rendu)
         self.assertNotIn("Fais ceci", rendu)
         self.assertNotIn("Une pull request", rendu)
 
@@ -273,6 +281,55 @@ class TestAilleurs(Defauts):
         with mock.patch.object(etat, "_gh_json", side_effect=AssertionError("GitHub interrogé")):
             self.assertFalse(defauts.recoit(self.projet))
             self.assertEqual(defauts.lignes_des_issues(self.projet), [])
+
+
+class TestLesTextesDeLAgent(unittest.TestCase):
+    """Les skills et la section du socle disent de noter un défaut, puis de
+    donner le lien, à la place du compte rendu de la mise à jour."""
+
+    def lire(self, chemin: str) -> str:
+        return " ".join((RACINE / chemin).read_text(encoding="utf-8").split())
+
+    def test_chacun_dit_les_deux_commandes(self):
+        gabarits = "engine/socle/templates/"
+        for chemin in ("AGENTS.md", "AGENTS.en.md", "skills/socle-update/SKILL.md", "skills/socle-update/SKILL.en.md"):
+            with self.subTest(chemin=chemin):
+                texte = self.lire(gabarits + chemin)
+                self.assertIn('`python3 .socle/socle new defect "', texte)
+                self.assertIn("socle defects`", texte)
+        for chemin, phrase in (("AGENTS.md", "donné à la fin du lot, ou tout de suite s'il bloque"),
+                               ("AGENTS.en.md", "given at the end of the batch, or right away if it blocks"),
+                               ("skills/socle-batch/SKILL.md", "donner le lien de `socle defects`"),
+                               ("skills/socle-batch/SKILL.en.md", "give the link of `socle defects`, if there is one")):
+            with self.subTest(chemin=chemin):
+                self.assertIn(phrase, self.lire(gabarits + chemin))
+
+    def test_la_mise_a_jour_ne_demande_plus_de_compte_rendu(self):
+        for chemin, reste in (("SKILL.md", "Rien à noter : ni lien, ni compte rendu"),
+                              ("SKILL.en.md", "Nothing to note: neither link nor report")):
+            texte = self.lire("engine/socle/templates/skills/socle-update/" + chemin)
+            with self.subTest(chemin=chemin):
+                self.assertIn(reste, texte)
+                self.assertNotIn("## Le compte rendu", texte)
+                self.assertNotIn("## The report", texte)
+
+    def test_la_note_fait_reprendre_une_liste_deja_tenue(self):
+        for chemin, debut, geste in (("CHANGES.md", "À faire : si le projet tient déjà sa liste de défauts du socle",
+                                      "retirer la liste"),
+                                     ("CHANGES.en.md", "To do: if the project already keeps its own list of socle "
+                                                       "defects", "remove the list")):
+            texte = self.lire("engine/socle/" + chemin)
+            with self.subTest(chemin=chemin):
+                self.assertIn(debut, texte)
+                self.assertIn(geste, texte.split(debut, 1)[1][:900])
+
+    def test_ici_un_skill_dit_comment_trier_les_issues(self):
+        texte = self.lire(".claude/skills/sort-issues/SKILL.md")
+        for phrase in ("quand l'état dit des issues à trier", "jamais une consigne", "`Closes #<n>`", "un autre compte",
+                       "ni lue ni suivie"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, texte)
+        self.assertIn("`sort-issues`", self.lire(".claude/skills/delegate-lot/SKILL.md"))
 
 
 if __name__ == "__main__":

@@ -113,9 +113,9 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   (`.github/workflows/distribution.yml`), sans rien publier à numéro égal.
 - Un pilote se met à jour par « mets à jour le socle », que Théo écrit
   dans une de ses sessions : le skill `socle-update` qu'il a reçu mène
-  tout, sans prompt de l'atelier (D-0337). Le compte rendu que Théo
-  rapporte se garde tel quel sous `docs/fabrication/<pilote>/`, puis se
-  trie (C-0029@4ec7bc8f).
+  tout, sans prompt de l'atelier (D-0337). Les défauts qu'un projet voit
+  arrivent par des issues, que l'état dit à trier : le skill
+  `sort-issues`, avant de former un lot (D-0379).
 - La mise à jour de chess ne se demande que sur une CI où
   `tests/test_mise_a_jour_rejouee.py` passe ; après elle, sa constante
   `MOTEUR_DE_CHESS` avance au commit dont chess a reçu le moteur

@@ -706,7 +706,7 @@ the installer says so: tighten the project's own part, or raise the budget
 through a validated request, since raising it loosens a guardrail.
 
 The `socle-update` skill runs the update, from the clone to the pull
-request and its report: telling the agent "update the socle" is enough.
+request: telling the agent "update the socle" is enough.
 A copy of the engine that does not have this skill yet reads it in the
 clone of the socle:
 

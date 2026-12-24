@@ -39,7 +39,7 @@ chacune. **Un sous-agent implémente quand il paie** : des tâches
 indépendantes qui avancent en parallèle, ou une tâche dont la lecture
 saturerait la conversation qui orchestre (plus de 400 lignes changées,
 ou des fichiers longs à lire). Et celle qui regarde beaucoup d'images,
-chacune relue à chaque appel.
+relues à chaque appel.
 
 Sous Claude Code : `Agent`, copie isolée
 (`isolation: "worktree"`), en arrière-plan ; deux à la fois au plus.
@@ -94,7 +94,8 @@ s'il dit d'arrêter.
    closes puis lui, chacun par `python3 .socle/socle close <ID>`, lui avec
    `--usage`, chaque fenêtre avec sa remise à zéro comme au départ, dont la
    sortie donne le coût du lot, noté au journal, puis
-   `python3 .socle/socle archive` range les consignes levées ; la réserve
+   `socle archive` range les consignes levées ; donner le lien de
+   `socle defects` ; la réserve
    se trie quand l'état le dit ; une tâche que sa revue ouvre rejoint le
    prochain lot dont la règle s'applique, sinon un lot neuf dans le jalon
    de son besoin ; le récap de la clôture colle, dans son bloc de code,
@@ -123,7 +124,7 @@ s'il dit d'arrêter.
   sinon 40 par tâche de l'agent, 10 par sous-agent, 40 pour la revue et
   la livraison.
 - Les coûts se mesurent : l'utilisation de chaque fenêtre, avant chaque
-  lancement et à chaque compte rendu (skill `socle-resume`). La clôture note au journal le coût de chaque
+  lancement et à chaque compte rendu. La clôture note au journal le coût de chaque
   sous-agent, du relecteur, de chaque demande et du rangement, et les
   appels de la conversation : celui d'un lot s'estime sur ces mesures.
 - Un sous-agent se lance si ce qui reste de chaque fenêtre couvre son coût mesuré et celui

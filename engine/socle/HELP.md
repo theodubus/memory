@@ -726,8 +726,8 @@ régénère, fait dépasser à `AGENTS.md` son budget, l'installeur le dit :
 resserrer la partie propre au projet, ou relever le budget par une demande
 validée, puisque le relever assouplit un garde-fou.
 
-Le skill `socle-update` mène la mise à jour, du clone à la pull request
-et son compte rendu : il suffit de dire à l'agent « mets à jour le
+Le skill `socle-update` mène la mise à jour, du clone à la pull
+request : il suffit de dire à l'agent « mets à jour le
 socle ». Une copie du moteur qui n'a pas encore ce skill le lit dans le
 clone du socle :
 

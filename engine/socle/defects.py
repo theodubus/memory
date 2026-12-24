@@ -90,14 +90,15 @@ def _nom(projet: config.Projet) -> str:
 
 def _url(nom: str, morceaux: list[Morceau]) -> str:
     """Le lien de l'issue qui porte ces morceaux, le titre et le texte
-    remplis."""
-    ids = list(dict.fromkeys(m.ident for m in morceaux))
-    if len(ids) == 1:
-        titre = f"{nom} {morceaux[0].titre}"
-    else:
-        titre = nom + " " + trad("{n} défauts du socle : {ids}", n=len(ids), ids=", ".join(ids))
-    corps = "\n\n".join(f"## {f'{nom} {m.titre}'.strip()}\n\n{m.texte}" for m in morceaux)
-    return f"{ADRESSE}?title={quote(outils.raccourcir(titre.strip(), TITRE_MAX), safe='')}&body={quote(corps, safe='')}"
+    remplis. Le nom du projet se colle à l'identifiant (`jardin-B-0007`) : cité
+    ailleurs, il ne se prend pas pour une entrée de là-bas, et un défaut envoyé
+    deux fois s'y reconnaît."""
+    prefixe = f"{nom}-" if nom else ""
+    ids = list(dict.fromkeys(prefixe + m.ident for m in morceaux))
+    titre = prefixe + morceaux[0].titre if len(ids) == 1 else \
+        trad("{n} défauts du socle : {ids}", n=len(ids), ids=", ".join(ids))
+    corps = "\n\n".join(f"## {prefixe}{m.titre}\n\n{m.texte}" for m in morceaux)
+    return f"{ADRESSE}?title={quote(outils.raccourcir(titre, TITRE_MAX), safe='')}&body={quote(corps, safe='')}"
 
 
 def _coupe(texte: str, place: int) -> int:
