@@ -91,10 +91,13 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   authentifié, l'état le dit : un réveil à l'heure probable de la fin,
   revérifié à chaque tour.
 - **Une fusion que Claude Code refuse revient à Théo** (B-0516,
-  J-2026-12-23-AG), avec le lien de la pull request : aucune autre commande
-  ne la tente. Vu deux fois dans une session programmée : la 203, directe,
-  et la 206, automatique. L'annonce du lot y dit que la fusion peut lui
-  revenir, et la suite se prépare sans elle.
+  J-2026-12-23-AG) : aucune autre commande ne la tente. Le tour finit là,
+  la commande refusée pour dernier appel : Claude Code la soumet alors à
+  Théo, et son accord vaut pour elle seule (J-2026-12-24-AB). Le récap
+  donne le lien de la pull request, et annonce cette demande, un
+  `gh api -X PUT … /merge`. Vu trois fois dans une session programmée : la
+  203, la 206 et la 216. L'annonce du lot dit que la fusion peut lui
+  revenir.
 - Avant la fusion comme après, l'attente laisse de côté le travail
   « Socle sous Python 3.14 » de `python-versions.yml` (C-0033,
   ADR-0124) : de ce workflow, elle attend le travail sous 3.11
