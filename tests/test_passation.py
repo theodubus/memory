@@ -1709,10 +1709,12 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
 
     def test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres(self):
         francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
-        self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
-                                          "partir-de-la-reference", "autre-branche", "premier-commit",
-                                          "fusionner-la-branche-par-defaut", "prune-apres-fusion", "prune", "chaine",
-                                          "chaine-d-avant", "renommer", "reveils"])
+        # Ces quatorze, dans cet ordre ; une étape ajoutée passe (D-0384).
+        connues = ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
+                   "partir-de-la-reference", "autre-branche", "premier-commit",
+                   "fusionner-la-branche-par-defaut", "prune-apres-fusion", "prune", "chaine",
+                   "chaine-d-avant", "renommer", "reveils"]
+        self.assertEqual([cle for cle in francais if cle in connues], connues)
         self.assertEqual(list(anglais), list(francais))
         for cle, texte in francais.items():
             with self.subTest(cle=cle):

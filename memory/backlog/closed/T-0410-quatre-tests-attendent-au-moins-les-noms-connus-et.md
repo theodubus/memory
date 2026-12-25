@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0410 — Quatre tests attendent au moins les noms connus, et refusent toujours un retrait
 
-> statut : ouvert · origine : J-2026-12-24-AF · besoin : B-0540 · ref : D-0384 · lu : backlog@3fcfcbbe
+> statut : fait · origine : J-2026-12-24-AF · besoin : B-0540 · ref : D-0384, ce commit · lu : backlog@3fcfcbbe
 
 Un commit, ces quatre changements validés par Théo (D-0384@0d3b010b) : la question d'avant ne nommait pas les tests, et
 `tests.attendus` exige une décision qui les nomme. Avant, puis après :
@@ -17,4 +17,4 @@ Un commit, ces quatre changements validés par Théo (D-0384@0d3b010b) : la ques
 ## Fait quand
 
 - [x] Théo a validé les quatre changements, sa réponse consignée
-- [ ] Un nom ajouté passe les quatre tests ; un nom retiré, ou deux étapes échangées, en fait échouer un, essayé à la main
+- [x] Un nom ajouté passe les quatre tests ; un nom retiré, ou deux étapes échangées, en fait échouer un, essayé à la main
