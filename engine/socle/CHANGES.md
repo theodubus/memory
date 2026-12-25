@@ -23,6 +23,23 @@ avant elles.
 
 # À venir
 
+## 2026-12-25-b — La fin de tour ne dit plus caduque une passation déjà fusionnée
+
+Une session cloud ouverte après la fusion garde une référence locale de la branche que GitHub a supprimée, posée sur la branche par
+défaut. La fin de tour prenait alors la fusion pour un commit poussé après la passation, et conseillait de la réécrire ;
+`socle session-title running` disait qu'aucune passation n'attendait. Un commit vraiment poussé après elle se dit toujours.
+
+À faire : rien.
+
+## 2026-12-25-a — L'index des décisions se lit en entier quel que soit leur nombre, par pages
+
+Claude Code ne montre que les 2 premiers Ko d'une sortie de plus de 30 000 caractères. Au-delà de quelque 200 décisions, `socle show
+--index decisions` et `socle new adr` y arrivaient : l'agent décidait sans avoir lu l'index, sous une empreinte qui disait le contraire.
+Un index trop long coupe maintenant ses titres, puis s'imprime par pages ; la fin de chacune donne la commande de la suivante. Un index
+plus court ne change pas, et les empreintes déjà citées restent valides.
+
+À faire : rien.
+
 ## 2026-12-24-p — Une branche que l'agent garde ne revient plus à l'humain à chaque démarrage
 
 Une branche distante sans activité depuis sept jours était donnée à l'humain, à livrer ou à supprimer, même quand le backlog disait

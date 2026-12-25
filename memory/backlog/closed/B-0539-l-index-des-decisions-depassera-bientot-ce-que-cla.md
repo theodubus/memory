@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0539 — L'index des décisions dépassera bientôt ce que Claude Code montre d'une commande : l'agent déciderait sans l'avoir lu
 
-> statut : ouvert · origine : J-2026-12-24-AF · ref : D-0382 · lu : backlog@3fcfcbbe
+> statut : fait · origine : J-2026-12-24-AF · ref : D-0382, ce commit · lu : backlog@3fcfcbbe
 
 Suggestion 2 de la revue de cap 28, que Théo a retenue (D-0382). `socle show --index decisions` rend 28 103 caractères pour 194
 décisions, 155 par ligne sur les trente dernières. Au-delà de 30 000, Claude Code range la sortie dans un fichier et n'en montre que
@@ -14,5 +14,5 @@ fonction.
 
 ## Satisfait quand
 
-- [ ] Avant de prendre une décision, l'agent voit toutes celles que l'index lui donne pour lues, quel que soit leur nombre
-- [ ] Ce que l'index coupe se dit, avec la commande qui le lit
+- [x] Avant de prendre une décision, l'agent voit toutes celles que l'index lui donne pour lues, quel que soit leur nombre
+- [x] Ce que l'index coupe se dit, avec la commande qui le lit

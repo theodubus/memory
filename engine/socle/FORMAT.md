@@ -873,6 +873,9 @@ niveau d'avant. Chaque index a aussi une empreinte (`decisions@…`
 pour toutes les décisions, `backlog@…` pour le backlog ouvert).
 `socle show <ID>` et
 `socle show --index decisions|backlog` les impriment avec le texte.
+Un index trop long pour être montré en entier à l'agent s'imprime par
+pages, ses titres coupés : la fin de chaque page donne la commande de la
+suivante (`--page N`), et l'empreinte reste celle des titres entiers.
 L'empreinte d'index que `socle new` et `socle show --index` font citer
 est celle du dernier commit, sous les lignes de l'arbre : un changement
 pas encore commité, un statut passé à « en cours », ne la périme pas.

@@ -1194,6 +1194,15 @@ class TestLaSessionSansPassation(Depots):
         self.assertEqual(self.nommer(neuve, depart=PASSEE)[1], "")
         self.assertIn("aucune passation", self.nommer(neuve, session="s2", depart=APRES + timedelta(hours=1))[1])
 
+    def test_une_passation_fusionnee_dont_la_reference_locale_est_perimee_attend(self):
+        """T-0411 (B-0541) : la session réveillée par sa passation recevait
+        la règle de celles qui n'en reprennent aucune."""
+        self.passer()
+        self.fusionner(supprimer=True)
+        neuve = self.ouvrir()
+        git(neuve, "update-ref", "refs/remotes/origin/travail", "refs/remotes/origin/main")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE)[1], "")
+
     def test_une_passation_caduque_que_la_garde_refuse_n_attend_pas(self):
         self.passer()
         commiter(self.partante, "après elle", {"app.py": "print('encore')\n"}, date=APRES)
@@ -1230,6 +1239,65 @@ class TestLaPassationCaduque(Depots):
         commiter(self.partante, "la passation réécrite", {}, date=APRES + timedelta(minutes=1))
         git(self.partante, "push", "-q", "origin", "travail")
         self.assertIsNone(passation.caduque(projet))
+
+    def reference_perimee(self) -> Path:
+        """Le clone d'une session cloud ouverte après la fusion : GitHub a
+        supprimé la branche, et sa référence locale est sur `main`."""
+        neuve = self.dossier / "neuve"
+        if not neuve.is_dir():
+            neuve = self.clone("neuve")
+        git(neuve, "fetch", "-q", "--prune", "origin")
+        git(neuve, "update-ref", "refs/remotes/origin/travail", "refs/remotes/origin/main")
+        return neuve
+
+    def test_la_reference_d_une_branche_supprimee_posee_sur_main_ne_la_rend_pas_caduque(self):
+        """T-0411 (B-0541) : la fin de tour prenait la fusion pour un commit
+        poussé après la passation, et conseillait de la réécrire."""
+        self.passer()
+        self.fusionner(supprimer=True)
+        projet = self.projet(self.reference_perimee())
+        self.assertIn("en attente sur origin/travail", passation.ligne_etat(projet))
+        self.assertIsNone(passation.caduque(projet))
+        self.assertIsNone(passation.alerte_caduque(projet))
+        # La branche par défaut avance encore, la référence avec elle ou non.
+        github = self.dossier / "github"
+        commiter(github, "un autre lot", {"app.py": "print('autre')\n"}, date=APRES + timedelta(minutes=5))
+        git(github, "push", "-q", "origin", "main")
+        git(projet.racine, "fetch", "-q", "origin", "main")
+        self.assertIsNone(passation.caduque(projet))
+        self.assertIsNone(passation.caduque(self.projet(self.reference_perimee())))
+
+    def test_un_commit_pousse_apres_elle_puis_fusionne_la_rend_toujours_caduque(self):
+        """T-0411 : la branche encore sur l'origine, ou supprimée et sa
+        référence posée sur `main`."""
+        self.passer()
+        apres = commiter(self.partante, "après elle", {"app.py": "print('encore')\n"}, date=APRES)
+        git(self.partante, "push", "-q", "origin", "travail")
+        self.fusionner()
+        neuve = self.clone("neuve")
+        self.assertEqual(passation.caduque(self.projet(neuve)), ("origin/travail", self.tete, apres))
+        fusion = git(neuve, "rev-parse", "origin/main").strip()
+        self.assertEqual(passation.caduque(self.projet(self.reference_perimee())),
+                         ("origin/travail", self.tete, fusion))
+
+    def test_la_branche_repoussee_sur_main_apres_la_fusion_la_rend_caduque(self):
+        """T-0411, revue de L-0129 : la session repart de `main` et pousse sa
+        branche sans commit de plus, vu deux fois (J-2026-11-19-AB). La
+        branche est vraiment là sur l'origine, et la garde refusera."""
+        for supprimer in (False, True):
+            with self.subTest(supprimer=supprimer):
+                self.setUp()
+                self.passer()
+                self.fusionner(supprimer=supprimer)
+                git(self.partante, "fetch", "-q", "--prune", "origin")
+                git(self.partante, "checkout", "-q", "-B", "travail", "origin/main")
+                git(self.partante, "push", "-q", "origin", "travail")
+                fusion = git(self.partante, "rev-parse", "origin/main").strip()
+                self.assertEqual(passation.caduque(self.projet(self.partante)),
+                                 ("origin/travail", self.tete, fusion))
+                neuve = self.clone("neuve")
+                self.assertTrue(passation.juger(self.projet(neuve), "origin/travail", self.tete, HEURE,
+                                                passation=True).refus)
 
     def test_reprise_ou_absente_rien_n_est_caduc(self):
         self.assertIsNone(passation.caduque(self.projet(self.partante)))
@@ -1660,10 +1728,12 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
 
     def test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres(self):
         francais, anglais = passation.textes_des_etapes("fr"), passation.textes_des_etapes("en")
-        self.assertEqual(list(francais), ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
-                                          "partir-de-la-reference", "autre-branche", "premier-commit",
-                                          "fusionner-la-branche-par-defaut", "prune-apres-fusion", "prune", "chaine",
-                                          "chaine-d-avant", "renommer", "reveils"])
+        # Ces quatorze, dans cet ordre ; une étape ajoutée passe (D-0384).
+        connues = ["retard", "branche-par-defaut", "sa-pull-request", "autre-branche-fusion",
+                   "partir-de-la-reference", "autre-branche", "premier-commit",
+                   "fusionner-la-branche-par-defaut", "prune-apres-fusion", "prune", "chaine",
+                   "chaine-d-avant", "renommer", "reveils"]
+        self.assertEqual([cle for cle in francais if cle in connues], connues)
         self.assertEqual(list(anglais), list(francais))
         for cle, texte in francais.items():
             with self.subTest(cle=cle):

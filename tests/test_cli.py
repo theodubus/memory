@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from socle import cli, config, hooks, human as humain, links as liens, memory as memoire, messages, report as rapport
+from socle import (cli, config, hooks, human as humain, links as liens, memory as memoire, messages, report as rapport,
+                   utils as outils)
 
 DEPOT = "https://github.com/essai/memoire"
 
@@ -104,6 +106,93 @@ class TestCommandes(unittest.TestCase):
         mem = memoire.Memoire.charger(self.racine)
         self.assertEqual(memoire.lignes_index(mem, "backlog"), [])
         self.assertNotEqual(memoire.empreinte_index(mem, "backlog"), avant)
+
+    # Ce que Claude Code montre en entier de la sortie d'une commande,
+    # mesuré le 24 décembre 2026 (B-0539).
+    MONTRE_EN_ENTIER = 30_000
+
+    def decisions_longues(self, nombre: int) -> dict[str, str]:
+        """Des décisions de plus, aux titres longs, à la base du travail :
+        leurs titres par identifiant, la première du projet comprise."""
+        titres = {"ADR-0001": "Une seule constante de multiplication"}
+        for n in range(2, nombre + 1):
+            titres[f"ADR-{n:04d}"] = f"Décision {n} : " + "un titre qui dit tout ce qu'elle décide, " * 4 + f"fin {n}"
+            (self.racine / f"memory/decisions/ADR-{n:04d}-longue.md").write_text(
+                f"<!-- socle: couche=decisions zone=publique -->\n# ADR-{n:04d} — {titres[f'ADR-{n:04d}']}\n\n"
+                "> statut : acceptée · date : 2026-10-10\n\n## Décision\n\nElle.\n")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "décisions")
+        # Déjà sur la branche par défaut : la plage jugée part d'elles.
+        self.pousse = git(self.racine, "rev-parse", "HEAD").strip()
+        git(self.racine, "update-ref", "refs/remotes/origin/main", self.pousse)
+        return titres
+
+    def test_l_index_trop_long_se_lit_par_pages_que_l_agent_voit_en_entier(self):
+        """T-0409 (B-0539, ADR-0196) : au-delà de ce que Claude Code montre
+        d'une commande, l'index se coupait en silence, et son empreinte
+        prouvait une lecture qui n'avait pas eu lieu. Chaque page tient, dit
+        la commande de la suivante, et toutes ensemble rendent chaque
+        décision."""
+        titres = self.decisions_longues(400)
+        mem = memoire.Memoire.charger(self.racine)
+        entieres = [f"{i} — {t} (acceptee)" for i, t in titres.items()]
+        self.assertGreater(len("\n".join(entieres)), self.MONTRE_EN_ENTIER)
+        # L'empreinte reste celle des titres entiers : une citation d'avant
+        # les pages vaut encore.
+        lu = outils.sha256("\n".join(entieres))[:8]
+        self.assertEqual(memoire.empreinte_index(mem, "decisions"), lu)
+        vues, page, pages = [], 1, 0
+        while page:
+            code, texte = sortie(cli.cmd_show, root=str(self.racine), ids=[], index="decisions", page=page)
+            pages += 1
+            with self.subTest(page=page):
+                self.assertEqual(code, 0)
+                self.assertLessEqual(len(texte), memoire.PAGE_INDEX)
+                self.assertIn(f"--- index decisions@{lu} — à citer", texte)
+                self.assertIn("!! titres coupés à 100 octets ; un titre entier : `python3 .socle/socle show <ID>`",
+                              texte)
+            vues += re.findall(r"^(ADR-\d{4}) — ", texte, re.M)
+            suite = re.search(r"^!! page (\d+) sur (\d+) ; .*`python3 \.socle/socle show --index decisions "
+                              r"--page (\d+)`$", texte, re.M)
+            page = int(suite[3]) if suite else 0
+        self.assertGreater(pages, 1)
+        self.assertEqual(vues, list(titres))
+        self.assertTrue(texte.endswith(f"\npage {pages} sur {pages}, la dernière\n"), texte[-200:])
+        # Le titre que l'index coupe, la commande donnée le rend.
+        self.assertNotIn(titres["ADR-0400"], texte)
+        self.assertIn(titres["ADR-0400"], sortie(cli.cmd_show, root=str(self.racine), ids=["ADR-0400"], index=None)[1])
+        for absente in (0, pages + 1):
+            with self.subTest(absente=absente):
+                self.assertEqual(sortie(cli.cmd_show, root=str(self.racine), ids=[], index="decisions", page=absente),
+                                 (2, ""))
+        with messages.dans("en"):
+            texte = cli._texte_index(mem, "decisions")
+        self.assertIn(f"!! page 1 of {pages}; the rest, to read before relying on the index: `python3 .socle/socle show "
+                      "--index decisions --page 2`", texte)
+
+    def test_new_adr_tient_sous_ce_que_l_agent_voit_et_dit_ou_lire_le_reste(self):
+        """T-0409 : la même page, et l'empreinte écrite avant les pages passe
+        toujours `memoire.lectures`."""
+        titres = self.decisions_longues(400)
+        code, texte = sortie(cli.cmd_new, root=str(self.racine), type="adr", title="Garder la constante")
+        self.assertEqual(code, 0)
+        self.assertLessEqual(len(texte), self.MONTRE_EN_ENTIER)
+        self.assertRegex(texte, r"\n!! page 1 sur \d+ ; la suite, à lire avant de s'appuyer sur l'index : `python3 "
+                                r"\.socle/socle show --index decisions --page 2`\nADR-0401\t")
+        lu = outils.sha256("\n".join(f"{i} — {t} (acceptee)" for i, t in titres.items()))[:8]
+        self.assertIn(f"lu : decisions@{lu}", (self.racine / "memory/decisions/ADR-0401-garder-la-constante.md")
+                      .read_text())
+        self.assertEqual(self.lectures(), [])
+
+    def test_un_index_qui_tient_en_une_page_garde_ses_titres_entiers(self):
+        """T-0409 : rien ne change pour lui, ni coupe ni ligne de plus."""
+        titres = self.decisions_longues(100)
+        lignes = [f"{i} — {t} (acceptee)" for i, t in titres.items()]
+        mem = memoire.Memoire.charger(self.racine)
+        self.assertEqual(memoire.pages_index(mem, "decisions"), ([lignes], False))
+        self.assertEqual(memoire.lignes_index(mem, "decisions", titre=20)[1], "ADR-0002 — Décision 2 : un… (acceptee)")
+        texte = sortie(cli.cmd_show, root=str(self.racine), ids=[], index="decisions", page=1)[1]
+        self.assertEqual(texte.splitlines()[1:], lignes)
 
     def test_url_donne_le_permalien(self):
         code, texte = sortie(cli.cmd_url, root=str(self.racine), cibles=["B-0001", "ADR-0001", "absent.md"])
