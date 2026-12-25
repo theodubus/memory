@@ -842,6 +842,22 @@ def alerte_retard(projet: config.Projet, toutes: dict[tuple[datetime, str], Conn
                 "(`socle handoff check`, après `git fetch`).", tete=tete[:10], ref=ref, lus=lus)
 
 
+def _posee_sur_la_branche_par_defaut(projet: config.Projet, ref: str, ecrite: str, actuelle: str) -> bool:
+    """Si `actuelle`, la tête locale de `ref`, n'est que la branche par défaut
+    après la fusion de la passation, dont `ecrite` est le commit (B-0541) :
+    le clone d'une session cloud garde une référence de la branche que la
+    fusion a supprimée, et la pose là. Faux quand la fusion a aussi porté un
+    commit poussé après la passation, qui la rend bien caduque."""
+    racine = projet.racine
+    defaut = outils.branche_par_defaut(racine)
+    if not defaut or defaut == ref:
+        return False
+    if actuelle not in outils.git(racine, "rev-list", "--first-parent", f"{ecrite}..{defaut}", check=False).split():
+        return False
+    apres = outils.git(racine, "rev-list", "--no-merges", f"{ecrite}..{actuelle}", check=False).split()
+    return not _de_sa_branche(projet, ecrite, defaut, apres)
+
+
 def caduque(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue] | None = None
             ) -> tuple[str, str, str] | None:
     """La passation en attente que des commits poussés après elle, sans la
@@ -858,7 +874,7 @@ def caduque(projet: config.Projet, toutes: dict[tuple[datetime, str], Connue] | 
         return None
     ecrite = _ecrite_par(racine, ref, c.passation, projet.chemins.passation)
     actuelle = outils.resoudre(racine, ref)
-    if ecrite is None or ecrite == actuelle:
+    if ecrite is None or ecrite == actuelle or _posee_sur_la_branche_par_defaut(projet, ref, ecrite, actuelle):
         return None
     return ref, ecrite, actuelle
 

@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-25-b — The end of turn no longer calls stale a handoff that is already merged
+
+A cloud session opened after the merge keeps a local reference to the branch GitHub deleted, set on the default branch. The end of
+turn then took the merge for a commit pushed after the handoff, and advised rewriting it; `socle session-title running` said that no
+handoff was waiting. A commit really pushed after it is still reported.
+
+To do: nothing.
+
 ## 2026-12-25-a — The index of decisions can be read whole however many there are, by pages
 
 Claude Code shows only the first 2 KB of an output over 30,000 characters. Beyond some 200 decisions, `socle show --index decisions`
