@@ -1,9 +1,9 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0410 — Quatre tests attendent au moins les noms connus, et refusent toujours un retrait
 
-> statut : bloqué · origine : J-2026-12-24-AF · besoin : B-0540 · lu : backlog@3fcfcbbe
+> statut : ouvert · origine : J-2026-12-24-AF · besoin : B-0540 · ref : D-0384 · lu : backlog@3fcfcbbe
 
-Un commit, une fois ces quatre changements validés par Théo : la question posée le 24 décembre ne nommait pas les tests, et
+Un commit, ces quatre changements validés par Théo (D-0384@0d3b010b) : la question d'avant ne nommait pas les tests, et
 `tests.attendus` exige une décision qui les nomme. Avant, puis après :
 
 - `test_les_deux_langues_ont_les_memes_etapes_et_les_memes_parametres` (`tests/test_passation.py`) : la liste exacte des quatorze
@@ -16,5 +16,5 @@ Un commit, une fois ces quatre changements validés par Théo : la question pos�
 
 ## Fait quand
 
-- [ ] Théo a validé les quatre changements, sa réponse consignée
+- [x] Théo a validé les quatre changements, sa réponse consignée
 - [ ] Un nom ajouté passe les quatre tests ; un nom retiré, ou deux étapes échangées, en fait échouer un, essayé à la main
