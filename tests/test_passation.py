@@ -1280,6 +1280,25 @@ class TestLaPassationCaduque(Depots):
         self.assertEqual(passation.caduque(self.projet(self.reference_perimee())),
                          ("origin/travail", self.tete, fusion))
 
+    def test_la_branche_repoussee_sur_main_apres_la_fusion_la_rend_caduque(self):
+        """T-0411, revue de L-0129 : la session repart de `main` et pousse sa
+        branche sans commit de plus, vu deux fois (J-2026-11-19-AB). La
+        branche est vraiment là sur l'origine, et la garde refusera."""
+        for supprimer in (False, True):
+            with self.subTest(supprimer=supprimer):
+                self.setUp()
+                self.passer()
+                self.fusionner(supprimer=supprimer)
+                git(self.partante, "fetch", "-q", "--prune", "origin")
+                git(self.partante, "checkout", "-q", "-B", "travail", "origin/main")
+                git(self.partante, "push", "-q", "origin", "travail")
+                fusion = git(self.partante, "rev-parse", "origin/main").strip()
+                self.assertEqual(passation.caduque(self.projet(self.partante)),
+                                 ("origin/travail", self.tete, fusion))
+                neuve = self.clone("neuve")
+                self.assertTrue(passation.juger(self.projet(neuve), "origin/travail", self.tete, HEURE,
+                                                passation=True).refus)
+
     def test_reprise_ou_absente_rien_n_est_caduc(self):
         self.assertIsNone(passation.caduque(self.projet(self.partante)))
         self.passer()

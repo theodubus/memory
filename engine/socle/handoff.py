@@ -846,11 +846,16 @@ def _posee_sur_la_branche_par_defaut(projet: config.Projet, ref: str, ecrite: st
     """Si `actuelle`, la tête locale de `ref`, n'est que la branche par défaut
     après la fusion de la passation, dont `ecrite` est le commit (B-0541) :
     le clone d'une session cloud garde une référence de la branche que la
-    fusion a supprimée, et la pose là. Faux quand la fusion a aussi porté un
-    commit poussé après la passation, qui la rend bien caduque."""
+    fusion a supprimée, et la pose là. Faux quand ce clone a lui-même poussé
+    la branche à cet endroit (son journal de références le dit) : l'origine
+    l'a vraiment, et la garde refusera. Faux aussi quand la fusion a porté un
+    commit poussé après la passation."""
     racine = projet.racine
     defaut = outils.branche_par_defaut(racine)
     if not defaut or defaut == ref:
+        return False
+    if outils.git(racine, "reflog", "show", "-1", "--format=%gs", f"refs/remotes/{ref}", "--",
+                  check=False).strip() == "update by push":
         return False
     if actuelle not in outils.git(racine, "rev-list", "--first-parent", f"{ecrite}..{defaut}", check=False).split():
         return False
