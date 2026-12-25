@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-25-a — The index of decisions can be read whole however many there are, by pages
+
+Claude Code shows only the first 2 KB of an output over 30,000 characters. Beyond some 200 decisions, `socle show --index decisions`
+and `socle new adr` got there: the agent decided without having read the index, under a fingerprint that said otherwise. An index that
+is too long now cuts its titles, then prints by pages; the end of each gives the command for the next. A shorter index does not change,
+and the fingerprints already cited stay valid.
+
+To do: nothing.
+
 ## 2026-12-24-p — A branch the agent keeps no longer comes back to the human at every start
 
 A remote branch with no activity for seven days was given to the human, to deliver or delete, even when the backlog said why it is

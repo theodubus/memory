@@ -1928,6 +1928,18 @@ MESSAGES: dict[str, str] = {
         "the lines are those of the working tree ---",
     "(vide)":
         "(empty)",
+    "!! titres coupés à {n} octets ; un titre entier : `python3 .socle/socle show <ID>`":
+        "!! titles cut at {n} bytes; a whole title: `python3 .socle/socle show <ID>`",
+    "!! page {page} sur {total} ; la suite, à lire avant de s'appuyer sur l'index : `python3 .socle/socle show "
+    "--index {index} --page {suivante}`":
+        "!! page {page} of {total}; the rest, to read before relying on the index: `python3 .socle/socle show "
+        "--index {index} --page {suivante}`",
+    "page {page} sur {total}, la dernière":
+        "page {page} of {total}, the last",
+    "`--page {page}` : l'index `{index}` n'a pas cette page":
+        "`--page {page}`: the `{index}` index has no such page",
+    "avec `--index` : la page à lire, quand l'index en a plusieurs":
+        "with `--index`: the page to read, when the index has several",
     "demande introuvable : {demande}":
         "request not found: {demande}",
     "refus : une réponse relayée nomme l'humain qui l'a donnée (--by), à moins que la politique ne le nomme "
