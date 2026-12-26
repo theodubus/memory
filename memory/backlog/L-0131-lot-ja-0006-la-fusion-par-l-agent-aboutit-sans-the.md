@@ -7,3 +7,9 @@ Les deux tâches que Théo vient d'autoriser (D-0385, D-0386), dans la même fon
 (`engine/socle/hooks.py`), et ses tests (`tests/test_garde.py`). T-0416 d'abord, quelques lignes ; T-0415 ensuite, avec son modèle de
 menace avant son code. Le lot change le hook : revue adversariale, qui vérifie que rien ne casse et ne cherche pas de contournement
 (ADR-0098, `delegate-lot`).
+
+## Revues
+
+### Passe 1 — 2026-12-26
+
+Commits : 2341b6f8..564fe6eb
