@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-26-b — A word of the human that holds only for the session no longer becomes a directive
+
+The instructions filed as a directive any word that holds beyond the turn: "for this session" stayed in force there, to be lifted by
+hand, and applied to the following sessions if the agent forgot it. It is now written, dated, in the active work, which every
+compaction gives back, and in the journal; it leaves the active work with the session.
+
+To do: if a directive in force held only for one session, offer the human to lift it.
+
 ## 2026-12-26-a — A socle defect already sent is no longer asked of the human again, even if they do not say so
 
 The agent gave the link to an issue again until the human said they had sent it. The socle's repository now marks each defect it

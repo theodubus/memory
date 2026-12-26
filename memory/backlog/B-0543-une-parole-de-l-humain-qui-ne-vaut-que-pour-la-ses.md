@@ -17,4 +17,4 @@ redonne après un compactage.
 
 ## Satisfait quand
 
-- [ ] Les instructions et le skill des demandes disent où va une parole bornée à la session, et quand elle s'en va
+- [x] Les instructions et le skill des demandes disent où va une parole bornée à la session, et quand elle s'en va

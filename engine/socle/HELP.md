@@ -523,7 +523,9 @@ la lève, et `socle archive` la range ensuite dans le journal. Une consigne
 que vous changez en devient une nouvelle, et votre parole lève l'ancienne.
 Une décision sur le projet s'écrit en décision, une attente en besoin
 `bloqué` (skill `socle-request`) : rangée en consigne, elle pèserait sur
-chaque démarrage, et ne se lèverait que par une parole de plus.
+chaque démarrage, et ne se lèverait que par une parole de plus. De même ce
+que vous dites « pour cette session » : l'agent le tient jusqu'à sa fin, au
+chantier actif, puis le retire ; seul le journal le garde.
 
 **La question d'intention.** Quand la conception d'un besoin n'est pas
 tranchée, l'agent vous pose d'abord, dans la conversation, en quelques

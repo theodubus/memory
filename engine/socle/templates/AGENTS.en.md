@@ -27,8 +27,11 @@ An instruction from the human given in the conversation, that holds beyond
 the turn (a rule, a preference, a prohibition), is written into the memory
 before going on, in the directives (`socle new directive`), with its exact
 text, and in the journal; a decision is written as a decision, an
-expectation as a `blocked` need. Before relying on a directive, its exact
-text is read.
+expectation as a `blocked` need. A word that holds only for the session is
+written, dated, in the active work and in the journal, never as a
+directive; the session removes it from the active work when it ends, and one
+that finds another's removes it without applying it. Before relying on a
+directive, its exact text is read.
 
 ### The memory, in `memory/`
 

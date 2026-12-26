@@ -510,7 +510,9 @@ decision that lifts it (`lifted-by`); only your word lifts it, and
 becomes a new one, and your word lifts the old one. A decision about the
 project is written as a decision, an expectation as a `blocked` need
 (`socle-request` skill): filed as a directive, it would weigh on every
-start, and would only be lifted by one more word.
+start, and would only be lifted by one more word. Likewise what you say "for
+this session": the agent holds to it until the session ends, in the active
+work, then removes it; only the journal keeps it.
 
 **The question of intent.** When a need's design is not settled, the
 agent first asks you, in the conversation, in a few lines, the need as it

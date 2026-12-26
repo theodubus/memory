@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-26-b — Une parole de l'humain qui ne vaut que pour la session ne devient plus une consigne
+
+Les instructions rangeaient en consigne toute parole qui vaut au-delà du tour : « pour cette session » y restait en vigueur, à lever à
+la main, et s'appliquait aux sessions suivantes si l'agent l'oubliait. Elle s'écrit maintenant, datée, au chantier actif, que chaque
+compactage redonne, et au journal ; elle quitte le chantier actif avec la session.
+
+À faire : si une consigne en vigueur ne valait que pour une session, proposer à l'humain de la lever.
+
 ## 2026-12-26-a — Un défaut du socle déjà envoyé n'est plus redemandé à l'humain, même s'il ne le dit pas
 
 L'agent redonnait le lien d'une issue tant que l'humain ne disait pas l'avoir envoyée. Le dépôt du socle marque maintenant chaque

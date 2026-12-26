@@ -30,6 +30,9 @@ Une consigne de l'humain donnée dans la conversation, qui vaut au-delà du tour
 (une règle, une préférence, une interdiction), s'écrit dans la mémoire avant de
 continuer, dans les consignes (`socle new directive`), avec son texte exact, et
 au journal ; une décision s'écrit en décision, une attente en besoin `bloqué`.
+Une parole qui ne vaut que pour la session s'écrit, datée, au chantier actif et
+au journal, jamais en consigne ; la session la retire du chantier actif en
+finissant, et celle qui en trouve une d'une autre la retire sans l'appliquer.
 Avant de s'appuyer sur une consigne, son texte exact se lit.
 
 ### La mémoire, dans `memory/`
