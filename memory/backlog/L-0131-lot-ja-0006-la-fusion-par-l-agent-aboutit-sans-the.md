@@ -22,3 +22,8 @@ imaginés, sans régression, ou de libellé.
 ### Passe 2 — 2026-12-26
 
 Commits : d510d364..bd45613c
+
+T-0415 seule. Aucun bloquant, dix constats écartés : une phrase inexacte du modèle de menace, corrigée ; l'attente de Python 3.14 sans
+message de Théo, dite à Théo ; les autres imaginés, du côté sûr, ou d'avant le lot.
+
+- Ouvre : rien

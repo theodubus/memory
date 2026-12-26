@@ -31,8 +31,8 @@ Ce que la porte arrête, en gardant le silence :
   absente, illisible ou coupée.
 - **Un mode où l'humain a voulu décider.** Hors du mode automatique, le hook se tait : la demande de Claude Code reste.
 
-Ce qu'elle laisse passer, que D-0385 a dit à Théo : une revue pas faite, une demande en attente sur le contenu, dont l'agent répond
-seul ; et, dans ce dépôt, un hook que l'agent aurait changé, puisqu'il en écrit le code. Le hook lit GitHub avec le `gh` de la session,
+Ce qu'elle laisse passer : une revue pas faite, et, dans ce dépôt, un hook que l'agent aurait changé, puisqu'il en écrit le code, ce que
+D-0385 a dit à Théo ; une demande en attente sur le contenu, qu'elle ne disait pas, et que le guide dit. L'agent en répond seul. Le hook lit GitHub avec le `gh` de la session,
 comme la fusion elle-même : un `gh` détourné tromperait les deux, ici comme avec toute règle d'autorisation. Les règles `deny` et `ask` des
 réglages, que l'humain écrit, restent évaluées par Claude Code après un « autorisé » (sa documentation, lue le 26 décembre).
 

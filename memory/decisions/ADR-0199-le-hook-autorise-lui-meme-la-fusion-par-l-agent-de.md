@@ -1,13 +1,13 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0199 — Le hook autorise lui-même la fusion par l'agent de sa pull request, en mode automatique, quand GitHub dit tous les contrôles de son commit réussis (amende ADR-0166)
 
-> statut : acceptée · date : 2026-12-26 · validation : D-0385@8e38c577 · source : B-0544@00a8e4e5, T-0415@b324d884, ADR-0166@011a5b4e, ADR-0126@5547db05, ADR-0198@9c275544, ADR-0124@2dc00192, ADR-0098@3081a5ed, J-2026-12-26-F@b2718e2b · lu : decisions@3911bc57
+> statut : acceptée · date : 2026-12-26 · validation : D-0385@8e38c577 · source : B-0544@347673a7, T-0415@b324d884, ADR-0166@011a5b4e, ADR-0126@5547db05, ADR-0198@9c275544, ADR-0124@2dc00192, ADR-0098@3081a5ed, J-2026-12-26-F@b2718e2b · lu : decisions@3911bc57
 
 ## Contexte
 
 Sous une politique qui permet la fusion à l'agent, le juge du mode automatique de Claude Code la refuse encore parfois
 dans une session où l'humain n'a rien écrit, et la session s'arrête là : trois fois ici, deux fois chez turtle_survival
-(B-0544@00a8e4e5). La règle d'autorisation d'ADR-0166@011a5b4e n'est pas lue en session cloud. Restait la voie qu'elle gardait en
+(B-0544@347673a7). La règle d'autorisation d'ADR-0166@011a5b4e n'est pas lue en session cloud. Restait la voie qu'elle gardait en
 réserve, un « autorisé » rendu par le hook du dépôt. Elle retire une vérification de Claude Code : Théo l'a validée (D-0385), puis
 a accepté dans Claude Code l'écriture de son code, que le mode automatique avait refusée à l'agent (J-2026-12-26-F).
 
