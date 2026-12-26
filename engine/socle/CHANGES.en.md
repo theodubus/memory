@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-26-c — The instructions say in advance that a commit runs in its own command
+
+The pre-commit hook refuses a second commit in the same command, `git revert` included: the agent's filter runs only once per command.
+Nothing said so before the refusal, which one project met thirteen times in twenty-one batches. The socle's section says it.
+
+To do: nothing.
+
 ## 2026-12-26-b — A word of the human that holds only for the session no longer becomes a directive
 
 The instructions filed as a directive any word that holds beyond the turn: "for this session" stayed in force there, to be lifted by

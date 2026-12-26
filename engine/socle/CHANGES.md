@@ -23,6 +23,13 @@ avant elles.
 
 # À venir
 
+## 2026-12-26-c — Les instructions disent d'avance qu'un commit se lance dans sa propre commande
+
+Le hook avant commit refuse un second commit dans la même commande, `git revert` compris : le filtre de l'agent ne passe qu'une fois
+par commande. Rien ne le disait avant le refus, qu'un projet a pris treize fois en vingt et un lots. La section du socle le dit.
+
+À faire : rien.
+
 ## 2026-12-26-b — Une parole de l'humain qui ne vaut que pour la session ne devient plus une consigne
 
 Les instructions rangeaient en consigne toute parole qui vaut au-delà du tour : « pour cette session » y restait en vigueur, à lever à

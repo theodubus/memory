@@ -434,6 +434,16 @@ class TestHooksNonCharges(unittest.TestCase):
         self.assertIn("un second commit dans la même commande", sortie.getvalue())
         self.assertNotIn("ne sont pas chargés", sortie.getvalue())
 
+    def test_la_section_installee_dit_la_regle_avant_le_refus(self):
+        """T-0414 (B-0546) : treize refus chez chess, que rien n'annonçait."""
+        from socle.templates import gabarit
+
+        for lg, regle in (("fr", "- Un seul commit par commande du shell, celui d'un `git revert` compris : le hook avant "
+                                 "commit refuse le second."),
+                          ("en", "- A single commit per shell command, that of a `git revert` included: the pre-commit hook "
+                                 "refuses the second.")):
+            self.assertIn(regle, gabarit("AGENTS.md", lg).splitlines(), lg)
+
     def test_un_commit_dans_un_autre_worktree_n_est_pas_un_second_commit(self):
         """B-0136 : la trace est commune aux worktrees ; un commit dans l'un,
         puis un autre dans un second, dans la même commande, passent. Deux

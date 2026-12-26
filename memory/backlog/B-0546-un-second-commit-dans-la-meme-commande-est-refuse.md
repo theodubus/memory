@@ -12,4 +12,4 @@ La dire coûte une ligne ; l'assouplir, comme chess le propose, rendrait muet di
 
 ## Satisfait quand
 
-- [ ] Les instructions que lit chaque session disent qu'un commit se lance dans sa propre commande
+- [x] Les instructions que lit chaque session disent qu'un commit se lance dans sa propre commande
