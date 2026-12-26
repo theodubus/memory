@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0546 — Un second commit dans la même commande est refusé à chaque fois, et aucune instruction ne le dit d'avance
 
-> statut : ouvert · origine : J-2026-12-26-A · ref : B-0078, ADR-0121 · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · ref : B-0078, ADR-0121, ce commit · lu : backlog@c6045062
 
 Mesuré chez chess en 0.5.0 (issue 226, chess-B-0161) : treize refus de `hooks.filtre` en vingt et un lots, deux commits dans une même
 commande, ou un script qui commite puis révoque. Le refus est voulu (B-0078) : le filtre de l'agent ne passe qu'une fois par commande,

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0543 — Une parole de l'humain qui ne vaut que pour la session devient une consigne permanente
 
-> statut : ouvert · origine : J-2026-12-26-A · ref : B-0377 · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · ref : B-0377, ce commit · lu : backlog@c6045062
 
 Vu chez turtle_survival en 0.5.0 (issues 225 et 227, turtle_survival-B-0047) : Théo écrit « Ignore le quota hebdo pour cette session ».
 Les instructions rangent en consigne toute parole « qui vaut au-delà du tour » ; l'agent en a fait une consigne en vigueur, que chaque
