@@ -18,6 +18,9 @@ donc à Théo (D-0385).
 décision vient du hook (`source: hook`), quand ses autres commandes passent par le juge (`classifier`). Première des trois. Théo y avait
 accepté un appel une demi-heure avant ; la fusion n'a pourtant pas consulté le juge, que sa présence influençait.
 
+**Le deuxième** (J-2026-12-26-J) : la 230 se fusionne du premier coup, dans une session programmée où Théo n'a rien écrit ; l'accord vient du
+hook. Reste la troisième, dans un autre dépôt passé à la 0.6.0 : elle se lit dans ses retours.
+
 ## Modèle de menace
 
 Écrit avant le code de T-0415 ; Théo a validé la porte (D-0385). Un « autorisé » du hook remplace le juge du mode automatique : il ne se

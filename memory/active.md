@@ -5,13 +5,14 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0132, mené par la session programmée : la version 0.6.0 (T-0417) est dans sa pull request. Restent sa fusion et sa publication.
+Rien en cours. L-0132 est clos : la 0.6.0 est publiée, et le hook a autorisé sa fusion sans message de Théo (J-2026-12-26-J).
 
 ## Prochaines étapes
 
-1. La fusion de cette pull request, à tous ses contrôles verts, par la commande exacte du guide. Autorisée par le hook : T-0417 et L-0132 se
-   closent dans la suivante. Refusée par Claude Code : le dire à Théo, et rouvrir la question d'ADR-0199.
-2. Théo lance ensuite ses mises à jour quand il veut. B-0544 se ferme après trois fusions de suite, dont une dans un autre dépôt.
+1. Théo met ses projets à jour quand il veut, par « mets à jour le socle » dans une session de chacun. Leurs retours arrivent par des issues :
+   les trier d'abord (`sort-issues`), puis former le lot.
+2. B-0544 se ferme à la prochaine fusion d'une session programmée dans un autre dépôt, sur la 0.6.0, sans rien demander à Théo. Un refus :
+   rouvrir la question d'ADR-0199.
 3. Alarme : la fusion et l'essai (T-0386) attendent le 1er janvier à 1 h, heure de Paris (J-2026-12-24-P).
 4. Ouverts jusqu'à être vus en usage (D-0381) : B-0507, B-0520, B-0521, B-0527, B-0528, B-0532.
 5. JA-0006 clos : la question du socle stable (C-0035@3e1f2526).
