@@ -326,7 +326,7 @@ de tête, qu'il donne ; la revue du dernier lot faite et ses constats
 traités ; aucune demande en attente sur son contenu. Après la fusion, il
 vérifie les workflows qu'elle lance sur la branche par défaut (un
 déploiement, une publication…), et son récap dit s'ils ont réussi. Il
-fusionne par l'outil GitHub de sa session, ou, sans lui, par `gh api -X
+fusionne par l'outil GitHub de sa session, ou, mieux, par `gh api -X
 PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>` : le
 dépôt de l'origine, en toutes lettres, et le commit de tête de sa pull
 request, qu'il a poussé, même s'il a commité le travail suivant depuis ;
@@ -342,7 +342,14 @@ repos/<propriétaire>/<dépôt>/pulls/<n>`, avec les seuls champs `title` et
 `body`. Sous cette politique, l'installeur autorise aussi cette seule
 commande de fusion, pour ce dépôt, dans les réglages de Claude Code, dont le
 mode automatique la redemanderait parfois à l'humain ; la politique changée
-après l'installation, la mise à jour suivante l'ajoute ou la retire. La ligne
+après l'installation, la mise à jour suivante l'ajoute ou la retire. Une
+session cloud ne lit pas ces réglages : en mode automatique, le hook autorise
+donc lui-même la fusion, à la place du juge de Claude Code, quand cette
+commande est seule dans son appel, sous cette forme exacte, au plus suivie de
+`-f merge_method=<méthode>`, et que GitHub dit finis et réussis tous les
+contrôles du commit. Au moindre doute, un contrôle en cours, sauté ou
+illisible, il se tait, et Claude Code juge comme sans lui. Ni la revue ni les
+demandes en attente ne se vérifient là : l'agent en répond. La ligne
 fige la liste : un outil que le moteur ajoutera à la sienne n'est pas refusé au
 projet tant que vous ne l'avez pas recopié dans la ligne, ce que dira la
 note de version qui l'ajoute. Retirer la ligne rend la fusion à

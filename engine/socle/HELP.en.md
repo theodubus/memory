@@ -314,7 +314,7 @@ which it gives; the review of the last batch done and its findings
 handled; no request pending on its content. After the merge, it checks the
 workflows the merge starts on the default branch (a deployment, a
 publication…), and its recap says whether they succeeded. It merges
-through its session's GitHub tool, or, without it, with `gh api -X PUT
+through its session's GitHub tool, or, better, with `gh api -X PUT
 repos/<owner>/<repo>/pulls/<n>/merge -f sha=<its head>`: the origin's
 repository, written out, and the head commit of its pull request, which it
 has pushed, even if it has committed the next work since; GitHub then
@@ -329,7 +329,14 @@ allowed under any policy: `gh api -X PATCH repos/<owner>/<repo>/pulls/<n>`,
 with only the `title` and `body` fields. Under this policy, the installer
 also allows this one merge command, for this repository, in Claude Code's
 settings, whose auto mode would sometimes ask the human for it again; when the
-policy changes after the installation, the next update adds or removes it. The
+policy changes after the installation, the next update adds or removes it. A
+cloud session does not read these settings: in auto mode, the hook therefore
+allows the merge itself, in place of Claude Code's judge, when this command is
+alone in its call, in this exact form, followed at most by
+`-f merge_method=<method>`, and GitHub says all the commit's checks finished
+and succeeded. At the slightest doubt, a check running, skipped or unreadable,
+it stays silent, and Claude Code judges as without it. Neither the review nor
+the pending requests are checked there: the agent answers for them. The
 line freezes the list: a tool the engine later adds to its own is not refused in the project until you have
 copied it into the line, which the release note that adds it will say.
 Removing the line gives the merge back to the human.

@@ -5,6 +5,7 @@ refusées à tort."""
 
 import contextlib
 import io
+import json
 import os
 import posixpath
 import re
@@ -17,7 +18,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from socle import commands as commandes, config, hooks
+from socle import commands as commandes, config, hooks, state as etat
 from socle.templates import DOSSIER as GABARITS
 from tests import depots_modeles
 
@@ -2073,6 +2074,146 @@ class TestLaFusionParLApi(unittest.TestCase):
             self.assertIn("que ce clone a poussés", raison)
         finally:
             self.git("reset", "-q", "--keep", self.tete)
+
+    # T-0415 (B-0544, ADR-0199) : le hook autorise lui-même la fusion qu'il
+    # vient de juger, la CI lue verte ; au moindre doute, il se tait.
+
+    ACTIONS = {"app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success",
+               "latest_check_runs_count": 1}
+    # L'application `claude` laisse une suite vide, en attente pour toujours,
+    # sur chaque commit de tête (mesuré le 26 décembre).
+    MUETTE = {"app": {"slug": "claude"}, "status": "queued", "conclusion": None, "latest_check_runs_count": 0}
+    FINI = {"name": "Socle", "status": "completed", "conclusion": "success"}
+
+    @contextlib.contextmanager
+    def ci(self, travaux=None, suites=None, statuts=None, **reponses):
+        """`gh`, simulé : les travaux, les suites et le statut du commit, tous
+        verts par défaut ; `reponses` remplace une réponse entière
+        (`check_runs`, `check_suites`, `status`). Rend les chemins demandés."""
+        travaux = [self.FINI] if travaux is None else travaux
+        suites = [self.MUETTE, self.ACTIONS] if suites is None else suites
+        rendues = {"check_runs": {"total_count": len(travaux), "check_runs": travaux},
+                   "check_suites": {"total_count": len(suites), "check_suites": suites},
+                   "status": statuts or {"state": "pending", "total_count": 0}, **reponses}
+        demandes = []
+
+        def repondre(racine, chemin):
+            demandes.append(chemin)
+            return rendues[chemin.rsplit("/", 1)[-1].split("?")[0].replace("-", "_")]
+
+        with unittest.mock.patch("socle.state._gh_json", side_effect=repondre):
+            yield demandes
+
+    def rendu(self, commande: str, projet: config.Projet | None = None, mode: str | None = "auto", outil: str = "Bash",
+              **reglages) -> dict:
+        """Ce que le hook rend à Claude Code pour cet appel, `{}` s'il se tait."""
+        entree = {"session_id": "accord", "tool_name": outil, "tool_input": {"command": commande, **reglages}}
+        if mode is not None:
+            entree["permission_mode"] = mode
+        flux = io.StringIO()
+        with contextlib.redirect_stdout(flux):
+            hooks.pre_tool_use(projet or self.permise, entree)
+        return json.loads(flux.getvalue())["hookSpecificOutput"] if flux.getvalue() else {}
+
+    @property
+    def fusion(self) -> str:
+        return f"gh api -X PUT repos/Proprio/Depot/pulls/7/merge -f sha={self.tete}"
+
+    def test_la_fusion_a_la_ci_verte_est_autorisee_et_tracee(self):
+        commit = f"repos/Proprio/Depot/commits/{self.tete}"
+        for cmd in (self.fusion, f"  {self.fusion}\n", f"{self.fusion} -f merge_method=squash"):
+            with self.subTest(cmd), self.ci() as demandes:
+                rendu = self.rendu(cmd, description="Fusionner", timeout=60000, run_in_background=False)
+                self.assertEqual(rendu["permissionDecision"], "allow")
+                self.assertIn("tous ses contrôles réussis", rendu["permissionDecisionReason"])
+                self.assertEqual(sorted(demandes), [f"{commit}/check-runs?per_page=100",
+                                                    f"{commit}/check-suites?per_page=100", f"{commit}/status"])
+        self.assertIn("\tAutorisation\taccord\t", "\n".join(config.lire_trace(self.racine)))
+
+    def test_controles_reussis_exige_tous_les_controles_finis_et_reussis(self):
+        """Chaque réponse de GitHub qui n'est pas verte en entier : le hook se
+        tait, et Claude Code juge."""
+        def travail(status, conclusion):
+            return {"name": "Autre", "status": status, "conclusion": conclusion}
+
+        for quoi, reponses in {
+                "un travail en cours": {"travaux": [self.FINI, travail("in_progress", None)]},
+                "un travail en attente": {"travaux": [self.FINI, travail("queued", None)]},
+                "un travail en échec": {"travaux": [self.FINI, travail("completed", "failure")]},
+                "un travail annulé": {"travaux": [self.FINI, travail("completed", "cancelled")]},
+                "un travail sauté": {"travaux": [self.FINI, travail("completed", "skipped")]},
+                "un travail relancé, sa conclusion d'avant encore là": {
+                    "travaux": [self.FINI, travail("in_progress", "success")]},
+                "aucun travail": {"travaux": []},
+                "une exécution qui attend encore un travail pas créé": {
+                    "suites": [self.ACTIONS, {**self.ACTIONS, "status": "in_progress", "conclusion": None}]},
+                "une exécution sans travail encore": {
+                    "suites": [self.ACTIONS, {**self.ACTIONS, "status": "queued", "conclusion": None,
+                                              "latest_check_runs_count": 0}]},
+                "la suite d'une autre application, pas finie": {
+                    "suites": [self.ACTIONS, {**self.MUETTE, "latest_check_runs_count": 1}]},
+                "un statut externe en échec": {"statuts": {"state": "failure", "total_count": 1}},
+                "un statut externe en attente": {"statuts": {"state": "pending", "total_count": 1}},
+                "des travaux coupés à la page": {"check_runs": {"total_count": 101, "check_runs": [self.FINI]}},
+                "des suites coupées à la page": {"check_suites": {"total_count": 101, "check_suites": [self.ACTIONS]}},
+                "des travaux illisibles": {"check_runs": {"total_count": 1, "check_runs": ["?"]}},
+                "les travaux sans réponse": {"check_runs": None},
+                "les suites sans réponse": {"check_suites": None},
+                "les statuts sans réponse": {"status": None}}.items():
+            with self.subTest(quoi), self.ci(**reponses):
+                self.assertFalse(etat.controles_reussis(self.racine, "Proprio/Depot", self.tete))
+                self.assertEqual(self.rendu(self.fusion), {})
+        with self.ci(statuts={"state": "success", "total_count": 2}):
+            self.assertTrue(etat.controles_reussis(self.racine, "Proprio/Depot", self.tete))
+
+    def test_fusion_autorisee_ne_vaut_que_pour_la_fusion_seule_sous_sa_forme_exacte(self):
+        """Un « autorisé » vaut pour tout l'appel : une commande de plus, une
+        autre option ou un autre réglage, et GitHub n'est même pas lu."""
+        f = self.fusion
+        with self.ci() as demandes:
+            for cmd in (f"{f} && echo fait", f"{f}; ls", f"ls; {f}", f"{f} | cat", f"{f} > sortie.txt", f"{f} 2>&1",
+                        f"{f} &", f"{f}\nls", f"{f} -f commit_title=\"$(id)\"", f"{f} -q .merged",
+                        f"{f} --hostname ailleurs.example", f"{f} --input corps.json", f"GH_HOST=ailleurs.example {f}",
+                        f"command {f}", f"./{f}", f.replace("7/merge", "$N/merge"), f.replace("-X PUT", "-XPUT"),
+                        f"{f} -f merge_method=force", "ls", "git push origin travail"):
+                with self.subTest(cmd):
+                    self.assertNotEqual(self.rendu(cmd).get("permissionDecision"), "allow")
+            for reglages in ({"run_in_background": True}, {"dangerouslyDisableSandbox": True}, {"_host": "portable"}):
+                with self.subTest(reglages):
+                    self.assertEqual(self.rendu(f, **reglages), {})
+            self.assertIsNone(hooks.fusion_autorisee(self.permise, {
+                "tool_name": "mcp__shell__run", "permission_mode": "auto", "tool_input": {"command": f}}))
+            self.assertEqual(demandes, [])
+
+    def test_hors_du_mode_automatique_la_demande_de_claude_code_reste(self):
+        with self.ci() as demandes:
+            for mode in ("default", "plan", "acceptEdits", "dontAsk", "bypassPermissions", None):
+                with self.subTest(mode):
+                    self.assertEqual(self.rendu(self.fusion, mode=mode), {})
+            self.assertEqual(demandes, [])
+
+    def test_une_fusion_que_le_hook_refuse_n_est_jamais_autorisee(self):
+        """Les conditions d'ADR-0126 et d'ADR-0198 passent d'abord, la CI verte
+        ou non."""
+        with self.ci() as demandes:
+            for quoi, cmd, projet in (
+                    ("la politique garde la fusion à l'humain", self.fusion, self.defaut),
+                    ("un autre dépôt", self.fusion.replace("Proprio", "Autre"), self.permise),
+                    ("un commit pas poussé", self.fusion.replace(self.tete, "a" * 40), self.permise)):
+                with self.subTest(quoi):
+                    self.assertEqual(self.rendu(cmd, projet)["permissionDecision"], "deny")
+                    self.assertIsNone(hooks.fusion_autorisee(projet, {
+                        "tool_name": "Bash", "permission_mode": "auto", "tool_input": {"command": cmd}}))
+            self.assertEqual(demandes, [])
+
+    def test_la_fusion_autorisee_rend_aussi_les_liens_gardes(self):
+        hooks.garder_les_liens(self.racine, "accord", "un lien mort")
+        with self.ci():
+            rendu = self.rendu(self.fusion)
+        self.assertEqual((rendu["permissionDecision"], rendu["additionalContext"]), ("allow", "un lien mort"))
+        hooks.garder_les_liens(self.racine, "accord", "un lien mort")
+        with self.ci(travaux=[]):
+            self.assertEqual(self.rendu(self.fusion), {"hookEventName": "PreToolUse", "additionalContext": "un lien mort"})
 
 
 class TestDecoupage(unittest.TestCase):
