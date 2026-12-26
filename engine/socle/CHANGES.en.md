@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — In auto mode, the hook itself allows the agent to merge its pull request, once the CI is read green
 

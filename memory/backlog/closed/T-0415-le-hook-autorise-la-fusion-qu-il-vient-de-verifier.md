@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0415 — Le hook autorise la fusion qu'il vient de vérifier, CI verte comprise, et l'essai se fait en session programmée
 
-> statut : ouvert · origine : J-2026-12-26-A · besoin : B-0544 · après : D-0385 · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · besoin : B-0544 · après : D-0385 · lu : backlog@c6045062 · ref : J-2026-12-26-H
 
 Sous une politique qui permet la fusion, la commande de fusion directe déjà jugée (ADR-0126) reçoit « autorisé » quand GitHub dit
 conclus et réussis tous les contrôles du commit ; un contrôle en cours, en échec ou illisible : le hook se tait, et Claude Code juge
@@ -21,4 +21,4 @@ Claude Code avait refusé que l'agent écrive ce code (J-2026-12-26-F) ; Théo a
 
 - [x] Le modèle de menace est dans B-0544
 - [x] Un test par condition : chacune manquante, le hook ne rend pas « autorisé », avec un défaut injecté et son témoin
-- [ ] L'essai d'une fusion en session programmée est au journal
+- [x] L'essai d'une fusion en session programmée est au journal

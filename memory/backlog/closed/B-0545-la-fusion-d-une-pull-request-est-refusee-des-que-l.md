@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0545 — La fusion d'une pull request est refusée dès que l'agent a un commit d'avance sur elle, le travail suivant
 
-> statut : ouvert · origine : J-2026-12-26-A · ref : ADR-0126@5547db05, ADR-0098@3081a5ed · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · ref : ADR-0126@5547db05, ADR-0098@3081a5ed, J-2026-12-26-H · lu : backlog@c6045062
 
 Mesuré chez chess en 0.5.0 (issue 226, chess-B-0161) : huit refus en vingt et un lots, tous à tort. L'agent attend la CI en continuant
 le travail, comme le skill `socle-batch` le demande ; quand elle est verte, sa tête locale a un commit de plus, et le hook refuse la
@@ -15,5 +15,5 @@ La question lui est donc posée (D-0386).
 
 ## Satisfait quand
 
-- [ ] L'agent fusionne sa pull request, CI verte, avec un commit d'avance pas encore poussé
-- [ ] Un commit que ce clone n'a pas poussé, ou un autre dépôt, reste refusé
+- [x] L'agent fusionne sa pull request, CI verte, avec un commit d'avance pas encore poussé
+- [x] Un commit que ce clone n'a pas poussé, ou un autre dépôt, reste refusé
