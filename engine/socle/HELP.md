@@ -328,10 +328,11 @@ vérifie les workflows qu'elle lance sur la branche par défaut (un
 déploiement, une publication…), et son récap dit s'ils ont réussi. Il
 fusionne par l'outil GitHub de sa session, ou, sans lui, par `gh api -X
 PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>` : le
-dépôt de l'origine, en toutes lettres, et son commit de tête, qu'il a
-poussé ; GitHub ne fusionne alors que la pull request dont c'est la
-tête. En session cloud, le hook le laisse aussi armer la fusion automatique
-de GitHub, à la même tête, par `gh api -X PUT
+dépôt de l'origine, en toutes lettres, et le commit de tête de sa pull
+request, qu'il a poussé, même s'il a commité le travail suivant depuis ;
+GitHub ne fusionne alors que la pull request dont c'est la tête. En
+session cloud, le hook le laisse aussi armer la fusion automatique de
+GitHub, quand cette tête est encore son dernier commit, par `gh api -X PUT
 repos/<propriétaire>/<dépôt>/pulls/<n>/ccr/auto_merge`, et la désarmer par
 `-X DELETE`. `gh pr merge`, tout autre `PUT`, `PATCH` ou `DELETE` par
 `gh api`, le push forcé et le push sur la branche par défaut restent

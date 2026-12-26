@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-26-d — The agent merges its pull request even when it has already committed the next work
+
+Under a policy that allows it to merge, the agent goes on working while it waits for the CI; once it was green, its local head often had
+one more commit, and the hook refused the merge. It now accepts it for any branch head this clone has pushed. A head it did not push,
+another repository or another form of the command stay refused.
+
+To do: nothing.
+
 ## 2026-12-26-c — The instructions say in advance that a commit runs in its own command
 
 The pre-commit hook refuses a second commit in the same command, `git revert` included: the agent's filter runs only once per command.

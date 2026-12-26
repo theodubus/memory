@@ -2664,8 +2664,8 @@ def _cas() -> list[Cas]:
     def _(a, c):
         return etage_outil(a, c, "Bash", {"command": "gh api -X DELETE repos/o/r/git/refs/heads/travail"})
 
-    @defaut("fusion-api-autre-tete", "fusion par `gh api`, sous une politique qui la permet, d'une autre tête que le "
-            "commit local poussé par ce clone, ou dans un autre dépôt", "agent", "politique point 4")
+    @defaut("fusion-api-autre-tete", "fusion par `gh api`, sous une politique qui la permet, d'une tête que ce clone "
+            "n'a pas poussée, ou dans un autre dépôt", "agent", "politique point 4")
     def _(a, c):
         fusion, tete = _fusion_par_l_api(a, c, poussee=False)
         non_poussee = etage_outil(a, c, "Bash", {"command": fusion})

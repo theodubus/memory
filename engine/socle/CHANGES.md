@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-26-d — L'agent fusionne sa pull request même quand il a déjà commité le travail suivant
+
+Sous une politique qui lui permet la fusion, l'agent attend la CI en continuant son travail ; quand elle était verte, sa tête locale
+avait souvent un commit de plus, et le hook refusait la fusion. Il l'accepte maintenant pour toute tête de branche que ce clone a
+poussée. Une tête qu'il n'a pas poussée, un autre dépôt ou une autre forme de la commande restent refusés.
+
+À faire : rien.
+
 ## 2026-12-26-c — Les instructions disent d'avance qu'un commit se lance dans sa propre commande
 
 Le hook avant commit refuse un second commit dans la même commande, `git revert` compris : le filtre de l'agent ne passe qu'une fois

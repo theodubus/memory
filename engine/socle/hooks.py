@@ -2246,13 +2246,13 @@ def fusion_par_l_api(projet: config.Projet, c: commandes.Commande) -> str | None
     if entree or len(shas) != 1:
         return trad("un seul champ `sha`, en toutes lettres (`-f sha=<tête>`), sans corps lu d'un fichier "
                     "(`--input`)")
-    tete = outils.git(racine, "rev-parse", "HEAD", check=False).strip().lower()
-    if not tete or shas[0].lower() != tete:
-        return trad("le champ `sha` est le commit de tête du projet (`git rev-parse HEAD`), en entier : GitHub ne "
-                    "fusionne alors que la pull request dont la tête est ce commit")
-    if tete not in {s.lower() for s in _lire_pousses(racine).values()}:
-        return trad("le commit de tête n'est pas un de ceux que ce clone a poussés : le pousser d'abord, et "
-                    "attendre sa CI")
+    # La tête d'une branche que ce clone a poussée, pas seulement la tête
+    # locale : l'agent continue son travail en attendant la CI (T-0416).
+    if shas[0].lower() not in {s.lower() for s in _lire_pousses(racine).values()}:
+        return trad("le champ `sha` est, en entier, un des commits que ce clone a poussés en tête d'une branche : "
+                    "le commit de tête du projet (`git rev-parse HEAD`), ou celui de la pull request si le travail a "
+                    "continué depuis ; pas encore poussé, le pousser d'abord, et attendre sa CI. GitHub ne fusionne "
+                    "que la pull request dont la tête est ce commit")
     return ""
 
 

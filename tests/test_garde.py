@@ -1827,8 +1827,8 @@ class TestLaFusionParLAgent(unittest.TestCase):
 
 class TestLaFusionParLApi(unittest.TestCase):
     """T-0247 (B-0406, ADR-0126) : sous une politique qui permet la fusion,
-    le hook laisse passer `gh api -X PUT …/pulls/<n>/merge` sur la tête
-    locale que ce clone a poussée, dans le dépôt de l'origine ; rien d'autre."""
+    le hook laisse passer `gh api -X PUT …/pulls/<n>/merge` sur une tête
+    que ce clone a poussée, dans le dépôt de l'origine ; rien d'autre."""
 
     @classmethod
     def setUpClass(cls):
@@ -2050,6 +2050,19 @@ class TestLaFusionParLApi(unittest.TestCase):
                     "gh api -X PUT repos/Proprio/Depot/pulls/7 -f body=x"):
             with self.subTest(cmd):
                 self.assertIn("commande irréversible ou externe", self.raison(cmd, self.defaut))
+
+    def test_la_tete_poussee_fusionne_avec_un_commit_local_d_avance(self):
+        """T-0416 (B-0545) : l'agent continue son travail en attendant la CI ;
+        la tête poussée fusionne, le commit d'avance reste refusé."""
+        fusion = "gh api -X PUT repos/Proprio/Depot/pulls/7/merge -f sha="
+        (self.racine / "calc.py").write_text("x = 4\n")
+        self.git("commit", "-qam", "le travail suivant", "--no-verify")
+        try:
+            self.assertEqual(self.raison(fusion + self.tete, self.permise), "")
+            self.assertIn("que ce clone a poussés", self.raison(fusion + self.git("rev-parse", "HEAD"), self.permise))
+            self.assertIn("commande irréversible ou externe", self.raison(fusion + self.tete, self.defaut))
+        finally:
+            self.git("reset", "-q", "--keep", self.tete)
 
     def test_une_tete_que_ce_clone_n_a_pas_poussee_est_refusee(self):
         (self.racine / "calc.py").write_text("x = 2\n")
