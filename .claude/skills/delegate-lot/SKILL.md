@@ -91,14 +91,14 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   commit fait pendant l'attente déplace (J-2026-11-24-AS). Sans `gh`
   authentifié, l'état le dit : un réveil à l'heure probable de la fin,
   revérifié à chaque tour.
-- **Une fusion que Claude Code refuse revient à Théo** (B-0516,
-  J-2026-12-23-AG) : aucune autre commande ne la tente. Le tour finit là,
-  la commande refusée pour dernier appel : Claude Code la soumet alors à
-  Théo, et son accord vaut pour elle seule (J-2026-12-24-AB). Le récap
-  donne le lien de la pull request, et annonce cette demande, un
-  `gh api -X PUT … /merge`. Vu trois fois dans une session programmée : la
-  203, la 206 et la 216. L'annonce du lot dit que la fusion peut lui
-  revenir.
+- **Le hook autorise lui-même la fusion** (ADR-0199) : `gh api -X PUT
+  repos/theodubus/memory/pulls/<n>/merge -f sha=<sa tête>`, seule dans son
+  appel, tous les contrôles du commit réussis, Python 3.14 compris. Sans
+  message de Théo, attendre aussi ce travail.
+- **Une fusion que Claude Code refuse revient à Théo** (B-0516) :
+  aucune autre commande ne la tente. Le tour finit là, la commande refusée
+  pour dernier appel : Claude Code la soumet alors à Théo, et son accord
+  vaut pour elle seule. Le récap donne son lien.
 - Avant la fusion comme après, l'attente laisse de côté le travail
   « Socle sous Python 3.14 » de `python-versions.yml` (C-0033,
   ADR-0124) : de ce workflow, elle attend le travail sous 3.11

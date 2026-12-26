@@ -79,6 +79,37 @@ def _gh_json(racine, chemin: str):
         return None
 
 
+def controles_reussis(racine, depot: str, sha: str) -> bool:
+    """GitHub dit-il finis et réussis tous les contrôles du commit `sha` de
+    `depot` ? Faux dès qu'il en manque un, ou que GitHub ne le dit pas en
+    entier : un travail en cours, en échec, annulé ou sauté, une exécution
+    pas finie, dont un travail qui en attend un autre n'existe pas encore,
+    un statut externe pas réussi, aucun travail. Trois lectures à la fois,
+    cinq secondes au plus (T-0415)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    commit = f"repos/{depot}/commits/{sha}"
+    chemins = [f"{commit}/check-runs?per_page=100", f"{commit}/check-suites?per_page=100", f"{commit}/status"]
+    with ThreadPoolExecutor(len(chemins)) as lecteurs:
+        travaux, suites, statuts = lecteurs.map(lambda chemin: _gh_json(racine, chemin), chemins)
+
+    def liste(reponse, cle: str) -> list | None:
+        elements = reponse.get(cle) if isinstance(reponse, dict) else None
+        entiere = isinstance(elements, list) and reponse.get("total_count") == len(elements)
+        return elements if entiere and all(isinstance(x, dict) for x in elements) else None
+
+    travaux, suites = liste(travaux, "check_runs"), liste(suites, "check_suites")
+    if not travaux or suites is None or not isinstance(statuts, dict):
+        return False
+    if statuts.get("total_count") != 0 and statuts.get("state") != "success":
+        return False
+    # Une application installée qui ne juge rien laisse une suite vide, en
+    # attente pour toujours ; celles de GitHub Actions sont ses exécutions.
+    suites = [s for s in suites if s.get("latest_check_runs_count") != 0
+              or (s.get("app") or {}).get("slug") == "github-actions"]
+    return all(x.get("status") == "completed" and x.get("conclusion") == "success" for x in travaux + suites)
+
+
 def nom_de_la_ci(projet: config.Projet) -> str:
     """Le nom du travail de la CI du socle, tel que GitHub l'exige."""
     return outils.nom_du_travail(outils.lire_a(projet.racine, None, ".github/workflows/socle.yml") or "") or "Socle"

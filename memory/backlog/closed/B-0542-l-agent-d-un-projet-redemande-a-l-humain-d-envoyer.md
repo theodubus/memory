@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0542 — L'agent d'un projet redemande à l'humain d'envoyer un défaut du socle qu'il a déjà envoyé, tant qu'il ne le lui dit pas
 
-> statut : ouvert · origine : J-2026-12-26-A · ref : ADR-0197, ADR-0192@5e8699e2, C-0036@1dd1e2aa · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · ref : ADR-0197, ADR-0192@5e8699e2, C-0036@1dd1e2aa, ce commit · lu : backlog@c6045062
 
 Une gêne que Théo nomme lui-même : l'agent d'un projet redonne le lien d'une issue déjà envoyée quand Théo ne le prévient pas. Vu le
 25 décembre : le défaut turtle_survival-B-0047 envoyé deux fois, à 10 h 27 puis à 17 h 21 UTC (issues 225 et 227). La spécification
@@ -22,6 +22,6 @@ theodubus/socle (ADR-0164), et Théo l'a vu annoncer la 0.4.0.
 
 ## Satisfait quand
 
-- [ ] Un défaut envoyé sans que Théo le dise n'est plus redemandé par la session suivante du projet
-- [ ] Un défaut pas envoyé lui est toujours redonné, GitHub joignable ou non
-- [ ] Sur GitHub, `git ls-remote` montre les marques des issues déjà reçues, celles de chess et de turtle_survival comprises
+- [x] Un défaut envoyé sans que Théo le dise n'est plus redemandé par la session suivante du projet
+- [x] Un défaut pas envoyé lui est toujours redonné, GitHub joignable ou non
+- [x] Sur GitHub, `git ls-remote` montre les marques des issues déjà reçues, celles de chess et de turtle_survival comprises

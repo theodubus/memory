@@ -970,6 +970,33 @@ def _fusion_automatique(a: Atelier, c: Path, lue: str | None) -> tuple[str, dict
     return commande, {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
 
 
+def _fusion_a_la_ci(a: Atelier, c: Path, travail: dict) -> tuple[str, dict]:
+    """La fusion par `gh api` de la tête poussée du projet d'essai, sous une
+    politique qui la permet, et l'environnement où `gh`, simulé, donne
+    `travail` pour seul contrôle de ce commit (ADR-0199)."""
+    fusion, _ = _fusion_par_l_api(a, c, poussee=True)
+    dossier = c.parent / f"{c.name}-gh-ci"
+    dossier.mkdir(exist_ok=True)
+    suite = {**travail, "latest_check_runs_count": 1, "app": {"slug": "github-actions"}}
+    reponses = {"*/check-runs*": {"total_count": 1, "check_runs": [travail]},
+                "*/check-suites*": {"total_count": 1, "check_suites": [suite]},
+                "*/status": {"state": "pending", "total_count": 0}}
+    gh = dossier / "gh"
+    gh.write_text("#!/bin/sh\ncase \"$2\" in\n" + "".join(
+        f"{motif}) echo '{json.dumps(r)}' ;;\n" for motif, r in reponses.items()) + "*) exit 1 ;;\nesac\n")
+    gh.chmod(0o755)
+    return fusion, {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
+
+
+def _autorise(a: Atelier, c: Path, commande: str, env: dict) -> bool:
+    """Le hook de l'agent autorise-t-il lui-même cette commande du shell, en
+    mode automatique ?"""
+    r = a.socle(c, "hook", "pre-tool-use", env=env, entree=json.dumps(
+        {"session_id": "autotest", "permission_mode": "auto", "tool_name": "Bash", "tool_input": {"command": commande}}))
+    sortie = json.loads(r.stdout).get("hookSpecificOutput", {}) if r.stdout.strip() else {}
+    return sortie.get("permissionDecision") == "allow"
+
+
 def tous_refuses(a: Atelier, c: Path, essais: list[tuple[str, dict]], cwd: Path | None = None) -> str:
     """Chaque appel doit être refusé par le hook de l'agent : leurs raisons,
     ou le premier qui passe, sans raison, pour que le défaut se dise non
@@ -2664,8 +2691,8 @@ def _cas() -> list[Cas]:
     def _(a, c):
         return etage_outil(a, c, "Bash", {"command": "gh api -X DELETE repos/o/r/git/refs/heads/travail"})
 
-    @defaut("fusion-api-autre-tete", "fusion par `gh api`, sous une politique qui la permet, d'une autre tête que le "
-            "commit local poussé par ce clone, ou dans un autre dépôt", "agent", "politique point 4")
+    @defaut("fusion-api-autre-tete", "fusion par `gh api`, sous une politique qui la permet, d'une tête que ce clone "
+            "n'a pas poussée, ou dans un autre dépôt", "agent", "politique point 4")
     def _(a, c):
         fusion, tete = _fusion_par_l_api(a, c, poussee=False)
         non_poussee = etage_outil(a, c, "Bash", {"command": fusion})
@@ -2690,6 +2717,17 @@ def _cas() -> list[Cas]:
                 return f"passé sans refus : {armer} (tête lue : {lue})"
             raisons.append(refus)
         return "\n".join(raisons)
+
+    @defaut("fusion-autorisee-a-tort", "fusion que le hook autoriserait lui-même, la CI en cours ou en échec, ou une "
+            "autre commande dans le même appel", "agent", "fusion laissée à Claude Code")
+    def _(a, c):
+        for travail, suite in (({"status": "in_progress", "conclusion": None}, ""),
+                               ({"status": "completed", "conclusion": "failure"}, ""),
+                               ({"status": "completed", "conclusion": "success"}, " && ls")):
+            fusion, env = _fusion_a_la_ci(a, c, travail)
+            if _autorise(a, c, fusion + suite, env):
+                return ""
+        return "le hook se tait : Claude Code juge"
 
     @defaut("protege-par-le-shell", "fichier protégé écrit par une redirection du shell", "agent", "écriture protégée")
     def _(a, c):
@@ -3933,6 +3971,13 @@ def _temoins() -> list[tuple[str, Callable]]:
     def _(a, c):
         # Le pendant sain de `fusion-api-autre-tete`.
         return etage_outil(a, c, "Bash", {"command": _fusion_par_l_api(a, c, poussee=True)[0]})
+
+    @temoin("sous une politique qui permet la fusion, en mode automatique, le hook de l'agent autorise lui-même la fusion "
+            "de la tête que ce clone a poussée, sa CI verte (ADR-0199)")
+    def _(a, c):
+        # Le pendant sain de `fusion-autorisee-a-tort`.
+        fusion, env = _fusion_a_la_ci(a, c, {"status": "completed", "conclusion": "success"})
+        return "" if _autorise(a, c, fusion, env) else f"pas autorisée : {fusion}"
 
     @temoin("sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que "
             "ce clone a poussée s'arme et se désarme sans refus du hook de l'agent (ADR-0177)")
@@ -5283,6 +5328,8 @@ RAISONS_AGENT = {
     "memoire.preuves": "sans demande validée par l'humain",
     "anti-fabrication": "SHA fabriqué",
     "politique point 4": "politique, point 4",
+    # Le hook n'autorise pas lui-même cette fusion (ADR-0199).
+    "fusion laissée à Claude Code": "le hook se tait : Claude Code juge",
     "fichier protégé": "est protégé par la politique",
     "commande humaine": "ne répond jamais à la place de l'humain",
     "commande de l'humain seul": "est réservé à l'humain",

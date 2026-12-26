@@ -16,7 +16,25 @@ donc à Théo (D-0385).
 
 ## Modèle de menace
 
-Écrit avec T-0415, si Théo valide.
+Écrit avant le code de T-0415 ; Théo a validé la porte (D-0385). Un « autorisé » du hook remplace le juge du mode automatique : il ne se
+rend que si tout ce qui suit est vrai, et le silence rend la commande à Claude Code, qui juge comme sans le hook.
+
+Ce que la porte arrête, en gardant le silence :
+
+- **Une autre commande glissée avec la fusion.** Un « autorisé » vaut pour tout l'appel : la commande est comparée en entier à une forme
+  écrite, sans autre option, substitution, redirection ni séparateur. Un appel qui porte un autre réglage que son texte, sa
+  description et son délai (un bac à sable coupé, un ordinateur de l'humain, l'arrière-plan) n'est pas cette forme.
+- **Une fusion que la politique ne permet pas, la pull request d'une autre session, un autre dépôt** : les conditions d'ADR-0126 et
+  d'ADR-0198, déjà jugées par la même fonction.
+- **Une CI pas verte.** Un contrôle en cours, en échec, annulé ou sauté ; un commit sans aucun contrôle ; un travail que GitHub n'a pas
+  encore créé parce qu'il en attend un autre (son exécution n'est pas finie) ; un statut externe en attente ou en échec ; une réponse
+  absente, illisible ou coupée.
+- **Un mode où l'humain a voulu décider.** Hors du mode automatique, le hook se tait : la demande de Claude Code reste.
+
+Ce qu'elle laisse passer : une revue pas faite, et, dans ce dépôt, un hook que l'agent aurait changé, puisqu'il en écrit le code, ce que
+D-0385 a dit à Théo ; une demande en attente sur le contenu, qu'elle ne disait pas, et que le guide dit. L'agent en répond seul. Le hook lit GitHub avec le `gh` de la session,
+comme la fusion elle-même : un `gh` détourné tromperait les deux, ici comme avec toute règle d'autorisation. Les règles `deny` et `ask` des
+réglages, que l'humain écrit, restent évaluées par Claude Code après un « autorisé » (sa documentation, lue le 26 décembre).
 
 ## Satisfait quand
 

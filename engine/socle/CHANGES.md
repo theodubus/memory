@@ -23,6 +23,24 @@ avant elles.
 
 # À venir
 
+## 2026-12-26-e — En mode automatique, le hook autorise lui-même la fusion par l'agent de sa pull request, la CI lue verte
+
+Sous une politique qui permet la fusion à l'agent, le juge du mode automatique de Claude Code la refusait encore parfois en session
+cloud, sans humain pour répondre, et le travail s'arrêtait là. Le hook l'autorise maintenant à sa place, pour la seule commande du
+guide, seule dans son appel, sur une tête que ce clone a poussée, quand GitHub dit finis et réussis tous les contrôles de ce commit.
+Au moindre doute, il se tait, et Claude Code juge comme avant. Sous une politique qui garde la fusion à l'humain, rien ne change.
+
+À faire : si la politique permet la fusion à l'agent, le dire à l'humain : Claude Code ne vérifie plus lui-même cette fusion ; pour la
+reprendre, il remet la fusion à l'humain dans la politique (le guide, « La fusion par l'agent »).
+
+## 2026-12-26-d — L'agent fusionne sa pull request même quand il a déjà commité le travail suivant
+
+Sous une politique qui lui permet la fusion, l'agent attend la CI en continuant son travail ; quand elle était verte, sa tête locale
+avait souvent un commit de plus, et le hook refusait la fusion. Il l'accepte maintenant pour toute tête de branche que ce clone a
+poussée. Une tête qu'il n'a pas poussée, un autre dépôt ou une autre forme de la commande restent refusés.
+
+À faire : rien.
+
 ## 2026-12-26-c — Les instructions disent d'avance qu'un commit se lance dans sa propre commande
 
 Le hook avant commit refuse un second commit dans la même commande, `git revert` compris : le filtre de l'agent ne passe qu'une fois

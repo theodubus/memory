@@ -21,6 +21,24 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-26-e — In auto mode, the hook itself allows the agent to merge its pull request, once the CI is read green
+
+Under a policy that allows the agent to merge, the judge of Claude Code's auto mode still refused it at times in a cloud session, with no
+human to answer, and the work stopped there. The hook now allows it in its place, for the guide's command only, alone in its call, on a
+head this clone has pushed, when GitHub says all the checks of that commit finished and succeeded. At the slightest doubt, it stays silent,
+and Claude Code judges as before. Under a policy that keeps the merge for the human, nothing changes.
+
+To do: if the policy allows the agent to merge, tell the human: Claude Code no longer checks this merge itself; to take it back, they give
+the merge back to the human in the policy (the guide, “Merging by the agent”).
+
+## 2026-12-26-d — The agent merges its pull request even when it has already committed the next work
+
+Under a policy that allows it to merge, the agent goes on working while it waits for the CI; once it was green, its local head often had
+one more commit, and the hook refused the merge. It now accepts it for any branch head this clone has pushed. A head it did not push,
+another repository or another form of the command stay refused.
+
+To do: nothing.
+
 ## 2026-12-26-c — The instructions say in advance that a commit runs in its own command
 
 The pre-commit hook refuses a second commit in the same command, `git revert` included: the agent's filter runs only once per command.

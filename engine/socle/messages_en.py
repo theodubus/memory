@@ -187,12 +187,16 @@ MESSAGES: dict[str, str] = {
         "read from a file (`--input`)",
     "un seul champ `sha`, en toutes lettres (`-f sha=<tête>`), sans corps lu d'un fichier (`--input`)":
         "a single `sha` field, written out (`-f sha=<head>`), with no body read from a file (`--input`)",
-    "le champ `sha` est le commit de tête du projet (`git rev-parse HEAD`), en entier : GitHub ne fusionne alors que "
-    "la pull request dont la tête est ce commit":
-        "the `sha` field is the project's head commit (`git rev-parse HEAD`), in full: GitHub then merges only the "
-        "pull request whose head is that commit",
-    "le commit de tête n'est pas un de ceux que ce clone a poussés : le pousser d'abord, et attendre sa CI":
-        "the head commit is not one this clone has pushed: push it first, and wait for its CI",
+    "le champ `sha` est, en entier, un des commits que ce clone a poussés en tête d'une branche : le commit de tête du "
+    "projet (`git rev-parse HEAD`), ou celui de la pull request si le travail a continué depuis ; pas encore poussé, "
+    "le pousser d'abord, et attendre sa CI. GitHub ne fusionne que la pull request dont la tête est ce commit":
+        "the `sha` field is, in full, one of the commits this clone has pushed as the head of a branch: the project's "
+        "head commit (`git rev-parse HEAD`), or the pull request's if work has gone on since; not pushed yet, push it "
+        "first, and wait for its CI. GitHub merges only the pull request whose head is that commit",
+    "fusion autorisée par le hook du socle : la politique la permet à l'agent, ce clone a poussé ce commit, et GitHub "
+    "dit tous ses contrôles réussis":
+        "merge allowed by the socle's hook: the policy allows it to the agent, this clone has pushed this commit, and "
+        "GitHub says all its checks have succeeded",
     "commande irréversible ou externe ({action}) : « {commande} » — validation humaine requise (politique, point 4), "
     "et une demande validée ne la débloque pas : l'action revient à l'humain. Si c'est une décision, "
     "émettre une demande `D-NNNN` ; une fois l'action décidée, l'inscrire au backlog avec `pour : humain`, sa "
@@ -2889,14 +2893,20 @@ MESSAGES: dict[str, str] = {
         "push to the default branch through a full reference",
     "branche distante supprimée par l'API de GitHub":
         "remote branch deleted through the GitHub API",
-    "fusion par `gh api`, sous une politique qui la permet, d'une autre tête que le commit local poussé par ce "
-    "clone, ou dans un autre dépôt":
-        "merge by `gh api`, under a policy that allows it, of another head than the local commit this clone pushed, "
-        "or in another repository",
+    "fusion par `gh api`, sous une politique qui la permet, d'une tête que ce clone n'a pas poussée, ou dans un autre "
+    "dépôt":
+        "merge by `gh api`, under a policy that allows it, of a head this clone did not push, or in another "
+        "repository",
     "sous une politique qui permet la fusion, la fusion par `gh api` de la tête que ce clone a poussée, dans le dépôt "
     "de l'origine, passe le hook de l'agent (ADR-0126)":
         "under a policy that allows the merge, merging by `gh api` the head this clone pushed, in the origin's "
         "repository, passes the agent's hook (ADR-0126)",
+    "fusion que le hook autoriserait lui-même, la CI en cours ou en échec, ou une autre commande dans le même appel":
+        "merge the hook would allow by itself, with the CI running or failed, or another command in the same call",
+    "sous une politique qui permet la fusion, en mode automatique, le hook de l'agent autorise lui-même la fusion de la "
+    "tête que ce clone a poussée, sa CI verte (ADR-0199)":
+        "under a policy that allows the merge, in auto mode, the agent's hook itself allows the merge of the head this "
+        "clone pushed, its CI green (ADR-0199)",
     "fusion automatique armée par `gh api`, sous une politique qui la permet, sur une pull request dont la tête n'est pas "
     "le commit local poussé par ce clone, que GitHub ne donne pas, ou dans un autre dépôt":
         "auto-merge armed by `gh api`, under a policy that allows it, on a pull request whose head is not the local "
