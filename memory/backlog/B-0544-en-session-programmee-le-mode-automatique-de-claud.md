@@ -14,6 +14,10 @@ de B-0516. Mais elle lance les hooks du dépôt quand il est seul dans la sessio
 « can skip the classifier ». C'est la voie qu'ADR-0166 gardait en réserve : elle retire une vérification de Claude Code, et se demande
 donc à Théo (D-0385).
 
+**L'essai du 26 décembre** (J-2026-12-26-H) : la 229 se fusionne du premier coup, dans la session programmée. Claude Code note que la
+décision vient du hook (`source: hook`), quand ses autres commandes passent par le juge (`classifier`). Première des trois. Théo y avait
+accepté un appel une demi-heure avant ; la fusion n'a pourtant pas consulté le juge, que sa présence influençait.
+
 ## Modèle de menace
 
 Écrit avant le code de T-0415 ; Théo a validé la porte (D-0385). Un « autorisé » du hook remplace le juge du mode automatique : il ne se
