@@ -6,3 +6,9 @@
 Les trois tâches nées du tri des issues 224 à 227 qui n'attendent aucune réponse. T-0412 change `engine/socle/defects.py`, l'état et un
 workflow de l'atelier ; T-0413 et T-0414 changent la même section des gabarits d'`AGENTS.md`. T-0415 et T-0416 attendent D-0385 et
 D-0386 : elles forment le lot suivant.
+
+## Revues
+
+### Passe 1 — 2026-12-26
+
+Commits : 3fc8f55d..82c895c5
