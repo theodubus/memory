@@ -31,8 +31,8 @@ fichier publié dans le dépôt public du socle, un commit par issue dans le pro
 - **Arrêté** : une issue d'un autre compte ne marque rien. Son texte, comme celui du propriétaire, ne passe jamais par le shell : seuls
   un identifiant d'une forme fixe et un numéro en sortent.
 - **Ce qui passe** : une marque posée à la main par qui peut écrire ici ferait clore un défaut jamais envoyé ; un défaut renuméroté
-  après son envoi est redemandé, et un autre défaut qui prendrait ensuite son numéro passerait pour reçu. L'agent voit le numéro de
-  l'issue avant de clore.
+  après son envoi est redemandé, et un autre défaut qui prendrait ensuite son numéro passerait pour reçu. Un texte complété, ou raccourci,
+  après l'envoi est clos tel quel, son ajout jamais transmis. L'agent voit l'issue avant de clore.
 
 ## Conséquences
 

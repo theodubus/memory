@@ -536,6 +536,18 @@ class TestLesTextesDeLAgent(unittest.TestCase):
             with self.subTest(chemin=chemin):
                 self.assertIn(phrase, self.lire(gabarits + chemin))
 
+    def test_le_guide_ne_demande_plus_a_l_humain_de_dire_qu_il_a_envoye(self):
+        """La revue de L-0130 : le guide disait encore « dites-le à
+        l'agent », ce que la marque rend inutile (ADR-0197)."""
+        for chemin, phrase, ancienne in (
+                ("HELP.md", "Vous n'avez pas à le lui dire : ce dépôt marque chaque défaut reçu", "puis dites-le à l'agent"),
+                ("HELP.en.md", "You do not have to tell the agent: that repository marks each defect it receives",
+                 "then tell the agent")):
+            texte = self.lire("engine/socle/" + chemin)
+            with self.subTest(chemin=chemin):
+                self.assertIn(phrase, texte)
+                self.assertNotIn(ancienne, texte)
+
     def test_la_mise_a_jour_ne_demande_plus_de_compte_rendu(self):
         for chemin, reste in (("SKILL.md", "Rien à noter : ni lien, ni compte rendu"),
                               ("SKILL.en.md", "Nothing to note: neither link nor report")):

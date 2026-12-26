@@ -1495,7 +1495,7 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
 
     s = sp.add_parser("defects", help=trad("les défauts du socle vus dans ce projet (`new defect`) et pas encore envoyés : "
                                            "le lien d'une issue déjà remplie, que l'humain ouvre et envoie"))
-    s.add_argument("--sent", nargs="+", metavar="B-NNNN", help=trad("clôt ces défauts, que l'humain dit avoir envoyés"))
+    s.add_argument("--sent", nargs="+", metavar="B-NNNN", help=trad("clôt ces défauts, que l'humain dit avoir envoyés ou que l'état dit reçus"))
     s.set_defaults(f=cmd_defects)
 
     s = sp.add_parser("public-copy", help=trad("la copie publique du code d'un projet privé, où tourne sa CI : ce qui y "

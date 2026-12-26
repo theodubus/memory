@@ -5443,8 +5443,8 @@ MESSAGES: dict[str, str] = {
     "l'humain ouvre et envoie":
         "the socle defects seen in this project (`new defect`) and not sent yet: the link to an issue already filled in, "
         "which the human opens and sends",
-    "clôt ces défauts, que l'humain dit avoir envoyés":
-        "closes these defects, which the human says they have sent",
+    "clôt ces défauts, que l'humain dit avoir envoyés ou que l'état dit reçus":
+        "closes these defects, which the human says they have sent or the state says are received",
     "défaut du socle qui porte un terme privé, dans l'issue publique que l'humain envoie":
         "socle defect that carries a private term, in the public issue that the human sends",
     "un défaut du socle sans terme privé a son lien, et l'état le donne à l'humain jusqu'à son envoi":

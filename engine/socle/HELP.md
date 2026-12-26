@@ -745,9 +745,11 @@ l'agent le note dans le backlog dès qu'il le voit (`python3 .socle/socle new
 defect "…"`), ou quand vous le lui dites. À la fin du lot ou d'une mise à
 jour, tout de suite si le défaut bloque, il vous donne sous « Pour toi » un
 seul lien, qui ouvre une issue déjà remplie dans le dépôt où le socle se
-corrige : relisez-la, elle est publique, envoyez-la, puis dites-le à
-l'agent, qui la note envoyée. D'ici là, l'état la redonne à chaque session.
-Un nom de la liste privée du projet n'entre dans aucun lien. Si rien n'a
+corrige : relisez-la, elle est publique, et envoyez-la. Vous n'avez pas à le
+lui dire : ce dépôt marque chaque défaut reçu, et l'agent le voit ; d'ici
+là, l'état redonne le lien à chaque session. Dites-le-lui seulement si le
+défaut tenait en plusieurs liens, si votre projet n'est pas en ligne ou si
+son nom est privé. Un nom de la liste privée du projet n'entre dans aucun lien. Si rien n'a
 gêné, il n'y a rien à transmettre.
 
 **Remplacer l'adaptateur.** L'adaptateur principal, `.socle/adapter.toml`,

@@ -723,9 +723,11 @@ agent notes in the backlog as soon as it sees it (`python3 .socle/socle new
 defect "…"`), or when you tell it. At the end of the batch or of an update,
 right away if the defect blocks, it gives you under "For you" a single link,
 which opens an issue already filled in, in the repository where the socle is
-fixed: read it over, it is public, send it, then tell the agent, which notes
-it as sent. Until then, the state gives it again in every session. A name
-from the project's private list goes into no link. If nothing got in the way,
+fixed: read it over, it is public, and send it. You do not have to tell the
+agent: that repository marks each defect it receives, and the agent sees it;
+until then, the state gives the link again in every session. Tell it only if
+the defect took several links, if your project is not online or if its name
+is private. A name from the project's private list goes into no link. If nothing got in the way,
 there is nothing to pass on.
 
 **Replacing the adapter.** The main adapter, `.socle/adapter.toml`, is

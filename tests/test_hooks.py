@@ -438,10 +438,8 @@ class TestHooksNonCharges(unittest.TestCase):
         """T-0414 (B-0546) : treize refus chez chess, que rien n'annonçait."""
         from socle.templates import gabarit
 
-        for lg, regle in (("fr", "- Un seul commit par commande du shell, celui d'un `git revert` compris : le hook avant "
-                                 "commit refuse le second."),
-                          ("en", "- A single commit per shell command, that of a `git revert` included: the pre-commit hook "
-                                 "refuses the second.")):
+        for lg, regle in (("fr", "- Un seul commit par commande, `git revert` compris : le second est refusé."),
+                          ("en", "- A single commit per command, `git revert` included: the second is refused.")):
             self.assertIn(regle, gabarit("AGENTS.md", lg).splitlines(), lg)
 
     def test_un_commit_dans_un_autre_worktree_n_est_pas_un_second_commit(self):

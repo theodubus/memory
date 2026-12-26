@@ -718,13 +718,11 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
 
         for lg, section, nature, guide, tenue in (
                 ("fr", "Une parole qui ne vaut que pour la session s'écrit, datée, au chantier actif et au journal, jamais "
-                       "en consigne ; la session la retire du chantier actif en finissant, et celle qui en trouve une "
-                       "d'une autre la retire sans l'appliquer.",
+                       "en consigne ; la session finie, elle ne vaut plus et quitte le chantier actif.",
                  "- une parole bornée à la session : une ligne datée du chantier actif, qui part avec elle ;",
                  "HELP.md", "l'agent le tient jusqu'à sa fin, au chantier actif, puis le retire"),
                 ("en", "A word that holds only for the session is written, dated, in the active work and in the journal, "
-                       "never as a directive; the session removes it from the active work when it ends, and one that "
-                       "finds another's removes it without applying it.",
+                       "never as a directive; once the session is over, it no longer holds and leaves the active work.",
                  "- a word limited to the session: a dated line of the active work, which leaves with it;",
                  "HELP.en.md", "the agent holds to it until the session ends, in the active work, then removes it")):
             with self.subTest(lg):

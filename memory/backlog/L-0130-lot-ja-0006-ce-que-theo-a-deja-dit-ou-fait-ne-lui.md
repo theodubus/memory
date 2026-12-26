@@ -12,3 +12,6 @@ D-0386 : elles forment le lot suivant.
 ### Passe 1 — 2026-12-26
 
 Commits : 3fc8f55d..82c895c5
+
+- Bloquant : le guide demandait encore à l'humain de dire à l'agent qu'il a envoyé l'issue
+- Ouvre : rien
