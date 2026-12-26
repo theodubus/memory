@@ -18,9 +18,10 @@ ceux que le hook avant push garde, la tête locale ou non. Tout le reste tient :
 l'origine, un seul `sha` en entier, aucun corps lu d'un fichier. La fusion automatique (ADR-0177@f37545e7) garde la tête
 locale : elle ne donne aucun commit à GitHub, et fusionnerait ce qui se pousse ensuite.
 
-Ce que cela arrête encore : un commit que ce clone n'a pas poussé, donc la pull request d'une autre session,
-GitHub ne fusionnant que celle dont la tête est ce `sha`. Ce que cela laisse passer de plus : une pull request
-que l'agent a poussée puis laissée derrière lui, si sa branche n'a pas reçu d'autre commit.
+Ce que cela arrête encore : un commit que ce clone n'a pas poussé, donc la pull request d'une session d'un autre
+clone, GitHub ne fusionnant que celle dont la tête est ce `sha`. Ce que cela laisse passer de plus : une pull
+request que l'agent a poussée puis laissée derrière lui, si sa branche n'a pas reçu d'autre commit ; celle qu'une
+session d'un autre worktree du même clone a poussée, dont le hook garde aussi la tête.
 
 ## Conséquences
 

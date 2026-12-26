@@ -13,3 +13,8 @@ menace avant son code. Le lot change le hook : revue adversariale, qui vérifie 
 ### Passe 1 — 2026-12-26
 
 Commits : 2341b6f8..564fe6eb
+
+T-0416 seule. Aucun bloquant, sept constats écartés : une phrase trop large d'ADR-0198, corrigée ; les autres
+imaginés, sans régression, ou de libellé.
+
+- Ouvre : rien
