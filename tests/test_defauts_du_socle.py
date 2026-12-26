@@ -1,9 +1,16 @@
 """B-0532 (ADR-0192) : un défaut du socle vu dans un projet se note dans son
 backlog, `pour : socle`, et part par le lien d'une issue déjà remplie que
-l'humain envoie ; dans le dépôt où il arrive, l'état lit les issues."""
+l'humain envoie ; dans le dépôt où il arrive, l'état lit les issues, et un
+workflow marque chaque défaut reçu, que le projet ne redemande plus (B-0542,
+ADR-0197)."""
 
 import contextlib
 import io
+import json
+import os
+import shutil
+import subprocess
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -11,7 +18,7 @@ from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 from socle import VERSION, cli, config, context as contexte, defects as defauts, human as humain, language as langue
-from socle import links as liens, memory as memoire, roadmap as suite, state as etat
+from socle import links as liens, memory as memoire, roadmap as suite, state as etat, versions
 from tests.test_structure import Projet, git
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -284,6 +291,185 @@ class TestJusquALEnvoi(Defauts):
         self.assertEqual((self.racine / "memory/backlog/B-0001-essai.md").read_text(), avant)
 
 
+class TestDejaRecu(Defauts):
+    """Le dépôt du socle, un dépôt nu d'essai, porte la marque de chaque
+    défaut reçu (B-0542, ADR-0197)."""
+
+    def setUp(self):
+        super().setUp()
+        self.socle_nu = Path(tempfile.mkdtemp(prefix="socle-recus-")) / "atelier.git"
+        self.addCleanup(shutil.rmtree, self.socle_nu.parent, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(self.socle_nu)], check=True)
+        detour = mock.patch.object(defauts, "DEPOT_GIT", str(self.socle_nu))
+        detour.start()
+        self.addCleanup(detour.stop)
+
+    def marquer(self, *marques: str):
+        """Pose des marques `<projet>-<ID>/<issue>`."""
+        self.commiter("de quoi marquer")
+        git(self.racine, "push", "-q", str(self.socle_nu), *(f"HEAD:{defauts.MARQUES}{m}" for m in marques))
+
+    def rendu(self) -> tuple[int, str]:
+        with contextlib.redirect_stdout(io.StringIO()) as sortie:
+            code = defauts.donner(self.projet)
+        return code, sortie.getvalue()
+
+    def recus(self) -> dict[str, int]:
+        return defauts.recus(self.projet, defauts.a_envoyer(self.mem()))
+
+    def test_un_defaut_recu_ne_revient_plus_a_l_humain_et_l_agent_sait_le_clore(self):
+        for n in (1, 2, 3):
+            self.defaut(f"B-000{n}")
+        # Envoyé deux fois, le même défaut ne se dit qu'une ; ceux d'un autre
+        # projet, dont le nom commence de même, ne sont pas les siens.
+        self.marquer("jardin-B-0001/227", "jardin-B-0001/225", "jardin-B-0003/9", "jardin-B-0007/8", "jardin-bis-B-0002/4",
+                     "potager-B-0002/5")
+        self.assertEqual(self.recus(), {"B-0001": 225, "B-0003": 9})
+        dit = ("défauts du socle déjà reçus : B-0001 (https://github.com/theodubus/memory/issues/225), B-0003 "
+               "(https://github.com/theodubus/memory/issues/9) — ne plus les donner à l'humain, ni lui demander s'il les a envoyés ; les clore : `python3 .socle/socle "
+               "defects --sent B-0001 B-0003`, puis le commiter")
+        arrives: dict[str, int] = {}
+        gestes = [e.quoi for e in humain.a_faire(self.projet, arrives=arrives)]
+        self.assertEqual(arrives, {"B-0001": 225, "B-0003": 9})
+        self.assertIn("envoyer 1 défaut(s) du socle vu(s) dans ce projet : B-0002", gestes)
+        for rendu in (etat.calculer(self.projet), etat.calculer(self.projet, contenus=False)):
+            self.assertIn(dit, rendu.splitlines())
+        code, sortie = self.rendu()
+        self.assertEqual((code, sortie.count("](https://")), (0, 1))
+        self.assertTrue(sortie.startswith(dit + "\n\nÀ donner à l'humain"), sortie)
+        self.assertIn("[Envoyer au dépôt du socle : B-0002](https://", sortie)
+        self.assertIn("S'il n'en dit rien, ne pas le lui demander", sortie)
+        self.assertEqual(self.socle("defects", "--sent", "B-0001", "B-0003")[0], 0)
+        self.assertEqual([e.id for e in defauts.a_envoyer(self.mem())], ["B-0002"])
+
+    def test_tous_recus_aucun_lien(self):
+        self.defaut("B-0001")
+        self.marquer("jardin-B-0001/225")
+        code, sortie = self.rendu()
+        self.assertEqual((code, sortie.count("\n")), (0, 1))
+        self.assertTrue(sortie.startswith("défauts du socle déjà reçus : B-0001 "), sortie)
+        self.assertEqual([e.quoi for e in humain.a_faire(self.projet) if "socle vu" in e.quoi], [])
+        self.assertIsNone(defauts.pour_l_humain(self.mem(), ["B-0001"]))
+
+    def test_sans_reponse_le_defaut_est_redemande_comme_avant(self):
+        self.defaut("B-0001")
+        self.marquer("jardin-B-0001/225")
+        with mock.patch.object(defauts, "DEPOT_GIT", str(self.socle_nu) + "-absent"):
+            self.assertEqual(self.recus(), {})
+            code, sortie = self.rendu()
+        self.assertEqual(code, 0)
+        self.assertNotIn("déjà reçus", sortie)
+        self.assertIn("[Envoyer au dépôt du socle : B-0001](https://", sortie)
+
+    def test_rien_ne_se_lit_sans_defaut_sans_origine_ni_sous_un_nom_prive(self):
+        prives = self.racine / ".socle/private-terms.txt"
+        with mock.patch.object(versions, "references", return_value=[]) as requete:
+            self.poser("B-0002")
+            self.assertEqual(self.recus(), {})
+            self.defaut("B-0001")
+            prives.write_text("# socle: termes privés\njardin\n")
+            self.assertEqual(self.recus(), {})
+            prives.unlink()
+            git(self.racine, "remote", "remove", "origin")
+            self.assertEqual(self.recus(), {})
+            # Rien ne le lui dira : l'agent n'est pas envoyé l'attendre.
+            self.assertNotIn("ne pas le lui demander", self.rendu()[1])
+            requete.assert_not_called()
+            git(self.racine, "remote", "add", "origin", self.origine)
+            self.assertEqual(self.recus(), {})
+            requete.assert_called_once_with(str(self.socle_nu), "refs/socle-defects/jardin-*")
+
+    def test_un_defaut_coupe_entre_deux_liens_attend_la_parole_de_l_humain(self):
+        """La marque du premier morceau ne dit pas que la suite est arrivée."""
+        self.defaut("B-0001", "\n".join(f"ligne {n} : é" for n in range(400)) + "\n\n" + ENVOI)
+        self.marquer("jardin-B-0001/225")
+        self.assertEqual(self.recus(), {})
+        code, sortie = self.rendu()
+        self.assertEqual(code, 0)
+        self.assertIn("quand il dit les avoir tous envoyés", sortie)
+        self.assertNotIn("ne pas le lui demander", sortie)
+
+    def test_la_suite_ne_lit_pas_le_vrai_depot(self):
+        """`tests/__init__.py` détourne son adresse."""
+        self.assertIsNone(versions.references(f"{defauts.DEPOT}.git", "refs/socle-defects/*"))
+
+
+class TestLaMarque(Defauts):
+    """L'étape de `received-defects.yml`, jouée telle quelle contre un dépôt
+    nu que git prend pour celui-ci, avec un `gh` d'essai."""
+
+    WORKFLOW = RACINE / ".github/workflows/received-defects.yml"
+
+    def setUp(self):
+        super().setUp()
+        self.dossier = Path(tempfile.mkdtemp(prefix="socle-marques-"))
+        self.addCleanup(shutil.rmtree, self.dossier, ignore_errors=True)
+        self.nu = self.dossier / "atelier.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(self.nu)], check=True)
+        lignes = self.WORKFLOW.read_text(encoding="utf-8").splitlines()
+        self.etape = "\n".join(l[10:] for l in lignes[lignes.index("        run: |") + 1:])
+        gh = self.dossier / "bin/gh"
+        gh.parent.mkdir()
+        gh.write_text('#!/bin/sh\necho "$@" >> "$ESSAI/appels"\ncat "$ESSAI/reponse.jsonl"\n')
+        gh.chmod(0o755)
+
+    def jouer(self, *issues: tuple[int, str | None]) -> str:
+        travail = Path(tempfile.mkdtemp(dir=self.dossier))
+        (self.dossier / "reponse.jsonl").write_text("".join(json.dumps({"number": n, "body": b}) + "\n" for n, b in issues))
+        env = {**os.environ, "PATH": f"{self.dossier / 'bin'}:{os.environ['PATH']}", "ESSAI": str(self.dossier),
+               "GH_TOKEN": "jeton", "GITHUB_REPOSITORY": "theodubus/memory", "GITHUB_REPOSITORY_OWNER": "theodubus",
+               "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.{self.nu}.insteadOf",
+               "GIT_CONFIG_VALUE_0": "https://x-access-token:jeton@github.com/theodubus/memory"}
+        p = subprocess.run(["bash", "-c", self.etape], cwd=travail, env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout
+
+    def marques(self) -> list[str]:
+        return [r.removeprefix(defauts.MARQUES) for r in versions.references(str(self.nu), f"{defauts.MARQUES}*")]
+
+    def test_chaque_defaut_d_une_issue_se_marque_une_fois(self):
+        deux = "## jardin-B-0001 — Le hook\r\n\r\nTexte.\r\n\r\n## Détails\r\n\r\n## jardin-B-0002 — Un autre\r\n"
+        self.assertEqual(self.jouer((12, deux), (13, None), (14, "Voir ## jardin-B-0003 — cité, et B-0004.")).count("marqué"), 2)
+        self.assertEqual(self.marques(), ["jardin-B-0001/12", "jardin-B-0002/12"])
+        # La suite d'un défaut coupé ne le marque pas ; un nouveau passage
+        # n'ajoute que ce qui manque.
+        sortie = self.jouer((12, deux), (15, "## mon.jeu_2-B-0040 — Un défaut"), (16, "## jardin-B-0005 (suite) — Long"),
+                            (17, "## a..b-B-0001 — Un nom que git refuse"))
+        self.assertEqual(sortie, "marqué : refs/socle-defects/mon.jeu_2-B-0040/15\n")
+        self.assertEqual(self.marques(), ["jardin-B-0001/12", "jardin-B-0002/12", "mon.jeu_2-B-0040/15"])
+        self.assertEqual(self.jouer((12, deux)), "aucun défaut nouveau à marquer\n")
+        # Ni branche, ni étiquette, ni fichier.
+        refs = git(self.nu, "for-each-ref", "--format=%(refname)").split()
+        self.assertEqual(refs, [defauts.MARQUES + m for m in self.marques()])
+        self.assertEqual(git(self.nu, "ls-tree", refs[0]), "")
+
+    def test_le_texte_d_une_issue_ne_passe_pas_par_le_shell(self):
+        lance = self.dossier / "lance"
+        self.jouer((12, f"## $(touch {lance})-B-0001 — `touch {lance}`\n## x;y-B-0002 — z\n## -f-B-0003 — z"))
+        self.assertFalse(lance.exists())
+        self.assertEqual(self.marques(), ["-f-B-0003/12"])
+
+    def test_seules_les_issues_du_proprietaire_se_lisent(self):
+        self.jouer((12, "## jardin-B-0001 — Le hook"))
+        appel = (self.dossier / "appels").read_text()
+        self.assertIn("repos/theodubus/memory/issues?state=all&creator=theodubus&", appel)
+        self.assertIn('select(has("pull_request") | not)', appel)
+        self.assertIn("github.event.issue.user.login == github.repository_owner", self.WORKFLOW.read_text(encoding="utf-8"))
+
+    def test_le_projet_reconnait_la_marque_du_lien_qu_il_a_donne(self):
+        """D'un bout à l'autre : le texte du lien, tel que l'issue le reçoit,
+        pose la marque que le projet cherche."""
+        self.defaut("B-0001")
+        self.defaut("B-0002")
+        [(_, texte)] = self.issues()
+        self.defaut("B-0003")  # noté depuis
+        self.jouer((225, texte.replace("\n", "\r\n")))
+        with mock.patch.object(defauts, "DEPOT_GIT", str(self.nu)):
+            arrives = defauts.recus(self.projet, defauts.a_envoyer(self.mem()))
+        self.assertEqual(arrives, {"B-0001": 225, "B-0002": 225})
+        self.assertIn("defects --sent B-0001 B-0002`", defauts.dire_les_recus(arrives))
+
+
 def issue(numero: int, compte: str, titre: str, **champs) -> dict:
     return {"number": numero, "title": titre, "user": {"login": compte}, **champs}
 
@@ -349,6 +535,18 @@ class TestLesTextesDeLAgent(unittest.TestCase):
                                ("skills/socle-batch/SKILL.en.md", "give the link of `socle defects`, if there is one")):
             with self.subTest(chemin=chemin):
                 self.assertIn(phrase, self.lire(gabarits + chemin))
+
+    def test_le_guide_ne_demande_plus_a_l_humain_de_dire_qu_il_a_envoye(self):
+        """La revue de L-0130 : le guide disait encore « dites-le à
+        l'agent », ce que la marque rend inutile (ADR-0197)."""
+        for chemin, phrase, ancienne in (
+                ("HELP.md", "Vous n'avez pas à le lui dire : ce dépôt marque chaque défaut reçu", "puis dites-le à l'agent"),
+                ("HELP.en.md", "You do not have to tell the agent: that repository marks each defect it receives",
+                 "then tell the agent")):
+            texte = self.lire("engine/socle/" + chemin)
+            with self.subTest(chemin=chemin):
+                self.assertIn(phrase, texte)
+                self.assertNotIn(ancienne, texte)
 
     def test_la_mise_a_jour_ne_demande_plus_de_compte_rendu(self):
         for chemin, reste in (("SKILL.md", "Rien à noter : ni lien, ni compte rendu"),

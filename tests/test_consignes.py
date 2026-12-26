@@ -709,6 +709,27 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
             self.assertNotIn("(a rule, a prohibition", consigner, lg)
             self.assertIn(raison, " ".join((MOTEUR / "socle" / guide).read_text(encoding="utf-8").split()), lg)
 
+    def test_une_parole_bornee_a_la_session_n_est_pas_une_consigne(self):
+        """T-0413 (B-0543) : « Ignore le quota hebdo pour cette session »,
+        rangé en consigne chez turtle_survival, valait pour toutes. La
+        section installée dit où elle va et quand elle part, le skill
+        comment, le guide pourquoi, dans les deux langues."""
+        from socle.templates import gabarit
+
+        for lg, section, nature, guide, tenue in (
+                ("fr", "Une parole qui ne vaut que pour la session s'écrit, datée, au chantier actif et au journal, jamais "
+                       "en consigne ; la session finie, elle ne vaut plus et quitte le chantier actif.",
+                 "- une parole bornée à la session : une ligne datée du chantier actif, qui part avec elle ;",
+                 "HELP.md", "l'agent le tient jusqu'à sa fin, au chantier actif, puis le retire"),
+                ("en", "A word that holds only for the session is written, dated, in the active work and in the journal, "
+                       "never as a directive; once the session is over, it no longer holds and leaves the active work.",
+                 "- a word limited to the session: a dated line of the active work, which leaves with it;",
+                 "HELP.en.md", "the agent holds to it until the session ends, in the active work, then removes it")):
+            with self.subTest(lg):
+                self.assertIn(section, " ".join(gabarit("AGENTS.md", lg).split()))
+                self.assertIn(nature, " ".join(gabarit("skills/socle-request/SKILL.md", lg).split()))
+                self.assertIn(tenue, " ".join((MOTEUR / "socle" / guide).read_text(encoding="utf-8").split()))
+
     def test_la_note_de_version_dit_le_changement_et_la_migration_dans_les_deux_langues(self):
         for nom, titre, migration in (
                 ("CHANGES.md", "Les consignes durables de l'humain ont leur couche",

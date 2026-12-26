@@ -347,7 +347,11 @@ ligne de métadonnées ni sa section « Satisfait quand ». Son texte devient do
 public ; un défaut qui contient un terme de la liste privée n'entre dans aucun
 lien. Tant qu'il est ouvert, il figure dans « ce qui revient à l'humain » ;
 `socle defects --sent <ID>…` coche sa case et le clôt, quand l'humain dit
-l'avoir envoyé. « Fait » y veut dire transmis, pas corrigé.
+l'avoir envoyé, ou quand l'état et `socle defects` le disent déjà reçu : le
+dépôt du socle marque chaque issue reçue, et un projet dont l'origine est en
+ligne lit ces marques tant qu'il a un défaut ouvert. L'agent n'a donc pas à
+demander à l'humain s'il l'a envoyé, sauf d'un défaut trop long pour un seul
+lien (ADR-0197). « Fait » y veut dire transmis, pas corrigé.
 
 Une entrée par fichier, nommé comme une décision
 (`B-0001-<titre court>.md`), sous un titre de niveau un ; `socle new need`,

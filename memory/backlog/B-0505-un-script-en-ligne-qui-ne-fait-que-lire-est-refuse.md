@@ -17,6 +17,9 @@ presque toute entrée de la mémoire. Même cause, même prix. Le hook ne change
 ne bloque pas ; mais il revient, dans trois projets et ici. La question reposée à Théo (C-0037@c9dc4351), il laisse le hook comme
 il est (D-0380@0b88f612).
 
+Mesuré le 25 décembre chez chess en 0.5.0 (issue 226, chess-B-0161) : neuf refus en vingt et un lots, chacun refait à l'appel suivant.
+Le fait est le même que celui que Théo a jugé la veille, avec un compte en plus : D-0380@0b88f612 tient.
+
 ## Satisfait quand
 
 - [ ] Un script en ligne qui lit un fichier protégé sans l'écrire passe

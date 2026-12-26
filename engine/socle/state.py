@@ -418,8 +418,10 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
     plus_tard: list[humain.Element] = []
     # Les branches qu'une entrée ouverte du backlog garde (ADR-0195).
     tenues: dict[str, list[str]] = {}
+    # Les défauts du socle que son dépôt a déjà reçus (ADR-0197).
+    arrives: dict[str, int] = {}
     try:
-        elements = humain.a_faire(projet, pour_l_agent, plus_tard, tenues)
+        elements = humain.a_faire(projet, pour_l_agent, plus_tard, tenues, arrives)
     except Exception as e:  # l'état ne bloque jamais le démarrage
         erreur = erreur_(e)
     autres, branche, mutation = [], [], []
@@ -470,6 +472,10 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
         ajouter(ACTION, _elements([trad("plus tard pour l'humain : {n} — il ne peut pas encore le faire ; ne pas le "
                                         "mettre dans « Pour toi » avant", n=len(plus_tard))],
                                   [humain.lignes(e) for e in plus_tard], plafond))
+    if arrives:
+        from socle import defects as defauts
+
+        ajouter(ACTION, [[defauts.dire_les_recus(arrives)]])
     if pour_l_agent:
         from socle import branches
 

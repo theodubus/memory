@@ -5392,6 +5392,12 @@ MESSAGES: dict[str, str] = {
         "the link to give them: `{commande}`",
     "aucun défaut du socle à envoyer":
         "no socle defect to send",
+    "défauts du socle déjà reçus : {liste} — ne plus les donner à l'humain, ni lui demander s'il les a envoyés ; les "
+    "clore : `{commande}`, puis le commiter":
+        "socle defects already received: {liste} — no longer give them to the human, nor ask whether they sent them; "
+        "close them: `{commande}`, then commit",
+    "S'il n'en dit rien, ne pas le lui demander : l'issue reçue, l'état et cette commande le disent.":
+        "If they say nothing about it, do not ask: once the issue is received, the state and this command say so.",
     "À donner à l'humain tel quel, sous « Pour toi » : il ouvre le lien, relit l'issue déjà remplie, qui sera publique, et "
     "l'envoie.":
         "To give to the human as is, under “For you”: they open the link, read the issue, already filled in, which will be "
@@ -5437,8 +5443,8 @@ MESSAGES: dict[str, str] = {
     "l'humain ouvre et envoie":
         "the socle defects seen in this project (`new defect`) and not sent yet: the link to an issue already filled in, "
         "which the human opens and sends",
-    "clôt ces défauts, que l'humain dit avoir envoyés":
-        "closes these defects, which the human says they have sent",
+    "clôt ces défauts, que l'humain dit avoir envoyés ou que l'état dit reçus":
+        "closes these defects, which the human says they have sent or the state says are received",
     "défaut du socle qui porte un terme privé, dans l'issue publique que l'humain envoie":
         "socle defect that carries a private term, in the public issue that the human sends",
     "un défaut du socle sans terme privé a son lien, et l'état le donne à l'humain jusqu'à son envoi":

@@ -23,6 +23,30 @@ avant elles.
 
 # À venir
 
+## 2026-12-26-c — Les instructions disent d'avance qu'un commit se lance dans sa propre commande
+
+Le hook avant commit refuse un second commit dans la même commande, `git revert` compris : le filtre de l'agent ne passe qu'une fois
+par commande. Rien ne le disait avant le refus, qu'un projet a pris treize fois en vingt et un lots. La section du socle le dit.
+
+À faire : rien.
+
+## 2026-12-26-b — Une parole de l'humain qui ne vaut que pour la session ne devient plus une consigne
+
+Les instructions rangeaient en consigne toute parole qui vaut au-delà du tour : « pour cette session » y restait en vigueur, à lever à
+la main, et s'appliquait aux sessions suivantes si l'agent l'oubliait. Elle s'écrit maintenant, datée, au chantier actif, que chaque
+compactage redonne, et au journal ; elle quitte le chantier actif avec la session.
+
+À faire : si une consigne en vigueur ne valait que pour une session, proposer à l'humain de la lever.
+
+## 2026-12-26-a — Un défaut du socle déjà envoyé n'est plus redemandé à l'humain, même s'il ne le dit pas
+
+L'agent redonnait le lien d'une issue tant que l'humain ne disait pas l'avoir envoyée. Le dépôt du socle marque maintenant chaque
+défaut reçu, et le projet lit ces marques par git, au démarrage et quand l'agent lance `socle defects` : un défaut reçu sort de ce qui
+revient à l'humain, et l'état donne à l'agent la commande qui le clôt. Rien n'est lu sans défaut ouvert, ni pour un projet dont le nom
+est un terme privé. Un défaut trop long pour un seul lien attend encore la parole de l'humain.
+
+À faire : rien ; les défauts envoyés avant la mise à jour sont marqués aussi.
+
 ## 2026-12-25-b — La fin de tour ne dit plus caduque une passation déjà fusionnée
 
 Une session cloud ouverte après la fusion garde une référence locale de la branche que GitHub a supprimée, posée sur la branche par
