@@ -18,8 +18,10 @@ for _variable in [v for v in os.environ if v.startswith("CLAUDE")]:
 # échouait là-bas (J-2026-10-30-F).
 os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
 os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
-# Le dépôt public du socle, que l'état d'un projet en ligne interroge
-# (ADR-0164), mène à un dossier absent : aucun test ne dépend du réseau ni de
-# la version publiée.
-os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="url./socle-public-absent.insteadOf",
-                  GIT_CONFIG_VALUE_0="https://github.com/theodubus/socle")
+# Les deux dépôts du socle, que l'état d'un projet en ligne interroge
+# (ADR-0164, ADR-0197), mènent à un dossier absent : aucun test ne dépend du
+# réseau, de la version publiée ni des issues reçues.
+os.environ.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="url./socle-public-absent.insteadOf",
+                  GIT_CONFIG_VALUE_0="https://github.com/theodubus/socle",
+                  GIT_CONFIG_KEY_1="url./socle-public-absent.insteadOf",
+                  GIT_CONFIG_VALUE_1="https://github.com/theodubus/memory.git")

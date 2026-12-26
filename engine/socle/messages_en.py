@@ -5392,6 +5392,12 @@ MESSAGES: dict[str, str] = {
         "the link to give them: `{commande}`",
     "aucun défaut du socle à envoyer":
         "no socle defect to send",
+    "défauts du socle déjà reçus : {liste} — ne plus les donner à l'humain, ni lui demander s'il les a envoyés ; les "
+    "clore : `{commande}`, puis le commiter":
+        "socle defects already received: {liste} — no longer give them to the human, nor ask whether they sent them; "
+        "close them: `{commande}`, then commit",
+    "S'il n'en dit rien, ne pas le lui demander : l'issue reçue, l'état et cette commande le disent.":
+        "If they say nothing about it, do not ask: once the issue is received, the state and this command say so.",
     "À donner à l'humain tel quel, sous « Pour toi » : il ouvre le lien, relit l'issue déjà remplie, qui sera publique, et "
     "l'envoie.":
         "To give to the human as is, under “For you”: they open the link, read the issue, already filled in, which will be "

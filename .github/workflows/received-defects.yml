@@ -1,0 +1,63 @@
+# Marque chaque défaut du socle reçu par une issue de ce dépôt, pour que le
+# projet qui l'a envoyé le voie et ne le redemande pas à l'humain (ADR-0197).
+# Une session d'un projet ne lit pas les issues d'ici, mais lit par git tout
+# dépôt public : la marque est une référence,
+# `refs/socle-defects/<projet>-B-NNNN/<numéro de l'issue>`, qu'aucun clone ne
+# reçoit. Chaque passage relit toutes les issues du propriétaire et ne pose que
+# les marques qui manquent ; du texte d'une issue, il ne garde que
+# l'identifiant.
+name: Défauts reçus
+
+on:
+  issues:
+    types: [opened, edited]
+  push:
+    branches: [main]
+    paths: [".github/workflows/received-defects.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: received-defects
+  cancel-in-progress: false
+
+jobs:
+  marquer:
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Marquer les défauts reçus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C.UTF-8
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=all&creator=${GITHUB_REPOSITORY_OWNER}&per_page=100" \
+            --jq '.[] | select(has("pull_request") | not) | {number, body}' > issues.jsonl
+          python3 - > recues.txt <<'PYTHON'
+          import json, re
+          TITRE = re.compile(r"^## ([A-Za-z0-9_-][A-Za-z0-9._-]*-B-\d{4,}) — ", re.M | re.A)
+          with open("issues.jsonl", encoding="utf-8") as lignes:
+              for issue in map(json.loads, lignes):
+                  for ident in TITRE.findall(issue["body"] or ""):
+                      if ".." not in ident:  # git en refuserait la référence
+                          print(f"refs/socle-defects/{ident}/{int(issue['number'])}")
+          PYTHON
+          origine="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git ls-remote "$origine" 'refs/socle-defects/*' | cut -f 2 | sort -u > posees.txt
+          sort -u recues.txt | comm -23 - posees.txt > nouvelles.txt
+          if [ ! -s nouvelles.txt ]; then
+            echo "aucun défaut nouveau à marquer"
+            exit 0
+          fi
+          git init -q marques
+          cd marques
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Un commit vide, sans parent : la marque n'apporte aucun fichier.
+          marque=$(git commit-tree "$(git hash-object -t tree -w /dev/null)" -m "Un défaut du socle reçu par une issue")
+          sed "s/^/${marque}:/" ../nouvelles.txt | xargs git push -q "$origine"
+          sed 's/^/marqué : /' ../nouvelles.txt

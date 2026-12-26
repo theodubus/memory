@@ -375,7 +375,8 @@ def specifications_non_soumises(projet: config.Projet, toutes: list | None = Non
 
 def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
             plus_tard: list[Element] | None = None,
-            tenues: dict[str, list[str]] | None = None) -> list[Element]:
+            tenues: dict[str, list[str]] | None = None,
+            arrives: dict[str, int] | None = None) -> list[Element]:
     """Ce qui revient à l'humain. Les branches de l'agent déjà contenues
     ailleurs ne lui reviennent pas : l'agent les supprime (`socle
     prune-branches`, ADR-0114) ; `pour_l_agent`, s'il est donné, les reçoit.
@@ -383,7 +384,9 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
     lui revient pas encore (ADR-0188) ; `plus_tard`, s'il est donné, la
     reçoit. Une branche distante qu'une entrée ouverte du backlog garde ne
     revient à personne (ADR-0195) ; `tenues`, s'il est donné, reçoit celles
-    que le dernier fetch montre, avec leurs entrées."""
+    que le dernier fetch montre, avec leurs entrées. Un défaut du socle que
+    son dépôt a déjà reçu ne lui revient plus (ADR-0197) ; `arrives`, s'il est
+    donné, reçoit ceux-là, avec leur issue."""
     from socle import branches, defects as defauts
 
     res = []
@@ -397,7 +400,10 @@ def a_faire(projet: config.Projet, pour_l_agent: list[str] | None = None,
         res.append(Element("action", trad("approuver la spécification `{chemin}` : aucune demande ne vous l'a "
                                           "soumise ; l'agent la soumet", chemin=c), url or ""))
     mem = memoire.Memoire.charger(projet.racine)
-    envoi = defauts.pour_l_humain(mem)
+    recus = defauts.recus(projet, defauts.a_envoyer(mem))
+    if arrives is not None:
+        arrives.update(recus)
+    envoi = defauts.pour_l_humain(mem, recus)
     if envoi:
         # La commande, pas le lien : une ligne de l'état se coupe à 1 000
         # octets, et un lien coupé ne s'ouvre plus (ADR-0192).

@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-26-a — A socle defect already sent is no longer asked of the human again, even if they do not say so
+
+The agent gave the link to an issue again until the human said they had sent it. The socle's repository now marks each defect it
+receives, and the project reads these marks through git, at startup and when the agent runs `socle defects`: a received defect leaves
+what is up to the human, and the state gives the agent the command that closes it. Nothing is read without an open defect, nor for a
+project whose name is a private term. A defect too long for a single link still waits for the human's word.
+
+To do: nothing; the defects sent before the update are marked too.
+
 ## 2026-12-25-b — The end of turn no longer calls stale a handoff that is already merged
 
 A cloud session opened after the merge keeps a local reference to the branch GitHub deleted, set on the default branch. The end of
