@@ -18,3 +18,7 @@ T-0416 seule. Aucun bloquant, sept constats écartés : une phrase trop large d'
 imaginés, sans régression, ou de libellé.
 
 - Ouvre : rien
+
+### Passe 2 — 2026-12-26
+
+Commits : d510d364..bd45613c
