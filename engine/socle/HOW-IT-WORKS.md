@@ -181,7 +181,7 @@ travaillé sans eux, la CI le voit et refuse.
 
 **Le cliquet.** Un seuil (une taille permise, un nombre de survivants, un
 rythme) se durcit librement et ne se relâche qu'avec votre accord. L'agent ne
-peut donc pas faire passer un contrôle en baissant la barre.
+peut donc pas faire passer un contrôle en relâchant son seuil.
 
 **Les fichiers protégés.** La politique, les hooks, la CI du socle, son
 moteur, ses skills et l'adaptateur (le fichier qui dit comment compiler et
@@ -229,7 +229,8 @@ l'agent en répond, son récap le dit, et l'entrée du lot en garde la trace.
 
 ## Ce qui vous revient
 
-La politique, un fichier que vous seul modifiez, fixe le partage. L'agent
+La politique, un fichier que vous seul modifiez, dit ce que l'agent a le droit
+de faire seul et ce qui vous revient. L'agent
 décide seul de ce qui se défait sans peine et peut se mesurer. Il vous demande
 ce qui est coûteux à défaire, irréversible, ou qui affaiblirait un garde-fou.
 

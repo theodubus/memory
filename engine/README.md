@@ -1,6 +1,6 @@
 # Socle
 
-**Confier un projet de code à un agent d'IA sur la durée, comme à un
+**Confier un projet de code à un agent IA sur la durée, comme à un
 développeur qui ne perd jamais le fil.**
 
 Un agent de code travaille bien sur une tâche, et mal sur la durée. Chaque
@@ -93,6 +93,9 @@ avec l'installation. [Comment l'écrire](socle/adapters/README.md).
 - [Des noms de session](socle/REFERENCE.md#le-nom-des-sessions-et-leur-archivage) :
   dans ce cloud, votre liste de sessions montre celles qui travaillent (▶️),
   vous attendent (✋) ou sont finies (✅).
+- [Des prototypes](socle/HELP.md#2-confier-du-travail) : pour essayer une idée
+  sans s'y engager, l'agent travaille sur une branche à part, que la CI ne juge
+  pas et qui peut se jeter.
 - [Des skills](socle/HELP.md#faire-écrire-un-skill) : une procédure qui
   revient, publier une version par exemple, s'écrit une fois ; l'agent la suit
   ensuite.
@@ -107,7 +110,7 @@ avec l'installation. [Comment l'écrire](socle/adapters/README.md).
   ne vérifie rien est refusé, et chaque semaine le code est abîmé exprès, pour
   voir si les tests le remarquent.
 - [Des seuils qui ne se relâchent pas](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-garde-fous) :
-  l'agent peut rendre un contrôle plus strict, jamais baisser la barre sans
+  l'agent peut rendre un contrôle plus strict ; en relâcher le seuil demande
   votre accord.
 - [Une revue de cap](socle/HOW-IT-WORKS.md#comment-le-travail-avance) : tous
   les cinq lots, un agent neuf juge si l'effort sert encore le but du projet,
@@ -118,33 +121,38 @@ avec l'installation. [Comment l'écrire](socle/adapters/README.md).
 - [Des demandes](socle/HELP.md#4-répondre-à-lagent) : une décision qui vous
   revient arrive avec son contexte, ses options et une recommandation ; elle se
   tranche sans rien se rappeler.
-- [Une politique d'autonomie](socle/REFERENCE.md#la-politique-dautonomie) : le
-  fichier qui partage les rôles. L'agent décide seul de ce qui se défait ; il
-  vous demande avant de supprimer un test, de relâcher un seuil ou de publier.
-  Vous seul le modifiez.
+- [Une politique d'autonomie](socle/REFERENCE.md#la-politique-dautonomie) : ce
+  que l'agent a le droit de faire seul, et ce qui vous revient. Il décide de ce
+  qui se défait sans peine ; supprimer un test ou relâcher un seuil demande
+  votre accord ; publier, c'est vous. Vous seul modifiez cette politique.
 - [La fusion par l'agent](socle/HELP.md#la-fusion-par-lagent) : refusée au
   départ. Si vous la permettez, il fusionne ses propres pull requests, leur CI
   verte.
 
-**S'adapter**
+**S'adapter à votre projet**
 
-- [À un projet existant](socle/HELP.md#1-démarrer) : ses défauts d'avant sont
-  notés et tolérés, seuls les nouveaux sont refusés. Rien à corriger d'abord.
-- [À plusieurs langages](socle/REFERENCE.md#les-langages-du-projet) : dans un
+- [Un projet existant](socle/HELP.md#1-démarrer) : les défauts qu'il a déjà
+  sont notés et n'empêchent pas de travailler ; seuls les nouveaux sont
+  refusés. Les anciens se corrigent à votre rythme, en le demandant à l'agent.
+- [Plusieurs langages](socle/REFERENCE.md#les-langages-du-projet) : dans un
   même dépôt, les tests de chacun sont lancés et surveillés à sa manière.
-- [À un dépôt privé](socle/HELP.md#6-entretenir) : GitHub y limite les minutes
-  de CI gratuites. Si le code peut être lu de tous, ses tests tournent dans une
+- [Un dépôt privé](socle/HELP.md#6-entretenir) : GitHub y limite les minutes de
+  CI gratuites. Si le code peut être lu de tous, ses tests tournent dans une
   copie publique, qui ne reçoit jamais la mémoire.
-- [À vos branches](socle/REFERENCE.md#les-branches) : l'agent supprime les
-  siennes une fois fusionnées, vous signale celles qui traînent, et fait un
-  essai à jeter sur une branche à part.
-- [Aux versions du socle](socle/HELP.md#6-entretenir) : « mets à jour le
-  socle » suffit, vos réglages sont gardés. Un défaut du socle, l'agent le note
-  et vous donne le lien pour l'envoyer.
-- [À vos limites d'usage](socle/HELP.md#6-entretenir) : une commande dit ce
+- [Le français ou l'anglais](socle/REFERENCE.md#la-commande-dinstallation),
+  pour la mémoire et les messages.
+
+**S'entretenir**
+
+- [Les mises à jour](socle/HELP.md#6-entretenir) : l'agent vous signale une
+  version qui en vaut la peine. Vous lui demandez de l'installer, il fait le
+  reste, et vos réglages sont gardés.
+- [Les défauts du socle](socle/HELP.md#6-entretenir) : si un contrôle se trompe,
+  l'agent le note et vous prépare le signalement ; il ne reste qu'à l'envoyer.
+- [Le ménage des branches](socle/REFERENCE.md#les-branches) : l'agent supprime
+  ses branches une fois fusionnées, et vous signale celles qui traînent.
+- [Le coût d'une session](socle/HELP.md#6-entretenir) : une commande dit ce
   qu'une session de Claude Code a consommé, et pourquoi.
-- [À votre langue](socle/REFERENCE.md#la-commande-dinstallation) : la mémoire
-  et les messages sont en français ou en anglais.
 
 ## Ses limites
 

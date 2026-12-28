@@ -49,8 +49,9 @@ la pull request, le reste est à vous :
    Répondre `valider` accepte toutes les réponses proposées ; sinon, une
    réponse par question.
 
-Un projet qui a déjà du code s'installe avec `--adoption` : ses défauts
-d'avant sont notés et tolérés, seuls les nouveaux échouent. Un projet en
+Un projet qui a déjà du code s'installe avec `--adoption` : les défauts qu'il a
+déjà sont notés et n'empêchent pas de travailler, seuls les nouveaux échouent.
+Les anciens se corrigent quand vous le demandez à l'agent. Un projet en
 plusieurs langages reçoit un réglage par langage, sans rien faire. Les cas
 particuliers, un langage dans un sous-dossier, un journal à reprendre, un
 dossier que d'autres agents travaillent : [la
@@ -89,8 +90,9 @@ exactement ?
 dit ce qui vous revient, chaque point compréhensible seul, ou « rien ».
 « Ensuite : » dit ce que l'agent fera et ce qu'il attend.
 
-**Un essai à jeter.** « Fais un prototype » le met sur une branche `proto/…`,
-que la CI ne juge pas et que rien n'oblige à garder.
+**Un prototype.** Pour essayer une idée sans s'y engager : « fais un prototype
+de l'export ». L'agent le fait sur une branche à part, `proto/…`, que la CI ne
+juge pas et que rien n'oblige à garder.
 
 ## 3. Savoir où en est le projet
 

@@ -117,7 +117,7 @@ sept skills du socle et aux titres du guide d'avant.
 | les contrôles, la mutation, le cliquet | page d'accueil, « Vérifier » |
 | les langages et leurs adaptateurs | page d'accueil, « Est-ce pour vous ? » et « S'adapter » |
 | l'adoption d'un projet existant | page d'accueil, « S'adapter » |
-| la mise à jour, les versions, l'envoi d'un défaut, la mesure de la consommation | page d'accueil, « S'adapter » |
+| la mise à jour, les versions, l'envoi d'un défaut, la mesure de la consommation | page d'accueil, « S'entretenir » |
 | les noms privés, la copie publique | page d'accueil, « Se souvenir » et « S'adapter » |
-| le ménage des branches et les prototypes | page d'accueil, « S'adapter » |
+| le ménage des branches et les prototypes | page d'accueil, « S'entretenir » et « Avancer » |
 | le français et l'anglais | page d'accueil, « S'adapter » |
