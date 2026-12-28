@@ -5,8 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0134, hors T-0419 qui attend D-0387 : un sous-agent mène T-0420, T-0421, T-0423 et T-0424 ; revue adversariale, puis la 232 se fusionne.
-En parallèle, les textes de L-0133, dans leur propre pull request ensuite (J-2026-12-28-D).
+L-0134, hors T-0419 qui attend D-0387 : T-0420, T-0421, T-0423 et T-0424, pas commencées ; revue adversariale, puis la 232 se fusionne.
+L-0133 suit, dans sa propre pull request : ses quatre textes sont en premier jet, et T-0418 dit ce qui reste (J-2026-12-28-E).
 
 ## Prochaines étapes
 
