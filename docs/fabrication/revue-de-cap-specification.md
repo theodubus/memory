@@ -58,6 +58,11 @@ ne nomme qu'un lot public ; en mode privé, l'entrée de la revue est privée
 et nomme le plus haut lot de chaque zone. `socle direction` imprime la
 valeur à écrire.
 
+*Changé le 28 décembre (B-0551)* : la valeur est le dernier lot clos, puis
+les lots d'un numéro plus petit encore ouverts, qui comptent une fois clos ;
+la mémoire n'a plus qu'une zone (ADR-0178). `engine/socle/FORMAT.md` fait
+foi.
+
 **Le compte.** Pour chaque zone, le plus haut lot que nomme un champ
 `revue-de-cap` du journal ; les lots clos (`fait`) de cette zone, non
 basculés, dont le numéro le dépasse, comptent. Sans aucun champ, tous les

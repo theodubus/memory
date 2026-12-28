@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-28-d — The direction review also counts the batches that were open when the previous one was held
+
+The direction review file gave the highest batch for the `direction-review` field, even one still open, and the state counted only the batches
+with a higher number: a batch open during a review and closed after it never counted, and the next review came too late. The file now gives
+the last closed batch, followed by the batches with a lower number still open, and all of them count once closed. A field already written
+reads as before.
+
+To do: nothing.
+
 ## 2026-12-28-c — A session opened for something else, while a handoff is waiting, no longer leaves the previous session open without saying so
 
 A cloud session opened for a socle update started from the branch of the previous session, rewrote its handoff, and left it in the list. At

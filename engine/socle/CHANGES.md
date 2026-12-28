@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-28-d — La revue de cap compte aussi les lots qui étaient ouverts quand la précédente s'est tenue
+
+Le dossier de la revue de cap donnait pour le champ `revue-de-cap` le plus haut lot, même encore ouvert, et l'état ne comptait que les lots
+d'un numéro supérieur : un lot ouvert pendant une revue et clos après elle ne comptait jamais, et la suivante venait trop tard. Le dossier
+donne maintenant le dernier lot clos, suivi des lots d'un numéro plus petit encore ouverts, et tous comptent une fois clos. Un champ déjà
+écrit se lit comme avant.
+
+À faire : rien.
+
 ## 2026-12-28-c — Une session ouverte pour autre chose, pendant qu'une passation attend, ne laisse plus ouverte la session d'avant sans le dire
 
 Une session cloud ouverte pour une mise à jour du socle est partie de la branche de la session d'avant, a réécrit sa passation, et l'a laissée

@@ -5060,8 +5060,8 @@ MESSAGES: dict[str, str] = {
     "- rien : aucun de ces fichiers n'existe": "- nothing: none of these files exists",
     "L'entrée du journal de cette revue porte, sur sa ligne de métadonnées, `{champ} : {valeur}`.":
         "This review's journal entry carries, on its metadata line, `{champ}: {valeur}`.",
-    "Aucun lot au backlog : l'entrée du journal de cette revue n'a pas de champ `{champ}`.":
-        "No batch in the backlog: this review's journal entry has no `{champ}` field.",
+    "Aucun lot clos au backlog : l'entrée du journal de cette revue n'a pas de champ `{champ}`.":
+        "No closed batch in the backlog: this review's journal entry has no `{champ}` field.",
     "revue de cap due : {n} lot(s) clos depuis la dernière, tenue à {lots}":
         "direction review due: {n} batch(es) closed since the last one, held at {lots}",
     "revue de cap due : {n} lot(s) clos, et aucune au journal":
