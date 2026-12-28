@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-28-f — The hook allows the agent's merge even when the CI skips jobs, and says what holds it back
+
+In a repository whose CI keeps some jobs for pull requests or for the default branch, every commit carries skipped ones, and the hook, which
+wanted “success” everywhere, never allowed the merge that note 2026-12-26-e promised. A skipped job no longer holds it back, if at least one
+other succeeded; a failure, a cancellation, a neutral or running check still do. It also accepts `-f merge_method=…` before `-f sha=…`, and
+tells the agent which check held it back, instead of staying silent without a word.
+
+To do: nothing.
+
 ## 2026-12-28-e — The resumption finds the project's finished sessions behind those of the other projects
 
 In a cloud session, the resumption looked only at the last ten sessions of the account, all projects mixed, to archive the project's finished

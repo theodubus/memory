@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0419 — Le hook autorise la fusion quand un travail est sauté par sa condition, accepte l'ordre inverse des deux champs, et dit à l'agent pourquoi il se tait
 
-> statut : ouvert · origine : J-2026-12-28-A · besoin : B-0544 · après : D-0387 · lu : backlog@8a978cb4
+> statut : fait · origine : J-2026-12-28-A · besoin : B-0544 · après : D-0387 · lu : backlog@8a978cb4 · ref : ce commit
 
 chess-B-0170 (issue 231) : `controles_reussis` tient un travail sauté pour un échec. Un workflow lancé sur `push` et sur `pull_request`, dont un
 travail est réservé à l'un des deux, en laisse un sauté sur chaque commit : le hook n'autorise alors jamais la fusion.
@@ -23,6 +23,6 @@ confirmer dans la conversation de la session qui l'écrit.
 
 ## Fait quand
 
-- [ ] un test par cas : sauté avec un réussi, tous sautés, sauté avec un échec, « neutral », l'ordre inverse, chacun avec son témoin
-- [ ] un test lit la raison du silence, et qu'elle n'autorise ni ne refuse rien
-- [ ] rejoué sur la forme du workflow de l'issue, le hook autorise
+- [x] un test par cas : sauté avec un réussi, tous sautés, sauté avec un échec, « neutral », l'ordre inverse, chacun avec son témoin
+- [x] un test lit la raison du silence, et qu'elle n'autorise ni ne refuse rien
+- [x] rejoué sur la forme du workflow de l'issue, le hook autorise

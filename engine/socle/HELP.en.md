@@ -332,10 +332,12 @@ settings, whose auto mode would sometimes ask the human for it again; when the
 policy changes after the installation, the next update adds or removes it. A
 cloud session does not read these settings: in auto mode, the hook therefore
 allows the merge itself, in place of Claude Code's judge, when this command is
-alone in its call, in this exact form, followed at most by
-`-f merge_method=<method>`, and GitHub says all the commit's checks finished
-and succeeded. At the slightest doubt, a check running, skipped or unreadable,
-it stays silent, and Claude Code judges as without it. Neither the review nor
+alone in its call, in this exact form, with at most
+`-f merge_method=<method>` before or after `-f sha`, and GitHub says all the
+commit's checks finished and succeeded; a job skipped by its condition holds
+nothing back, if another one succeeded. At the slightest doubt, a check
+running, neutral or unreadable, it lets Claude Code judge as without it, and
+tells the agent what held it back. Neither the review nor
 the pending requests are checked there: the agent answers for them. The
 line freezes the list: a tool the engine later adds to its own is not refused in the project until you have
 copied it into the line, which the release note that adds it will say.

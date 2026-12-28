@@ -2121,7 +2121,8 @@ class TestLaFusionParLApi(unittest.TestCase):
 
     def test_la_fusion_a_la_ci_verte_est_autorisee_et_tracee(self):
         commit = f"repos/Proprio/Depot/commits/{self.tete}"
-        for cmd in (self.fusion, f"  {self.fusion}\n", f"{self.fusion} -f merge_method=squash"):
+        for cmd in (self.fusion, f"  {self.fusion}\n", f"{self.fusion} -f merge_method=squash",
+                    self.fusion.replace(" -f sha=", " -f merge_method=squash -f sha=")):
             with self.subTest(cmd), self.ci() as demandes:
                 rendu = self.rendu(cmd, description="Fusionner", timeout=60000, run_in_background=False)
                 self.assertEqual(rendu["permissionDecision"], "allow")
@@ -2131,8 +2132,8 @@ class TestLaFusionParLApi(unittest.TestCase):
         self.assertIn("\tAutorisation\taccord\t", "\n".join(config.lire_trace(self.racine)))
 
     def test_controles_reussis_exige_tous_les_controles_finis_et_reussis(self):
-        """Chaque réponse de GitHub qui n'est pas verte en entier : le hook se
-        tait, et Claude Code juge."""
+        """Chaque réponse de GitHub qui n'est pas verte en entier : le hook
+        n'autorise ni ne refuse, dit ce qui le retient, et Claude Code juge."""
         def travail(status, conclusion):
             return {"name": "Autre", "status": status, "conclusion": conclusion}
 
@@ -2141,7 +2142,12 @@ class TestLaFusionParLApi(unittest.TestCase):
                 "un travail en attente": {"travaux": [self.FINI, travail("queued", None)]},
                 "un travail en échec": {"travaux": [self.FINI, travail("completed", "failure")]},
                 "un travail annulé": {"travaux": [self.FINI, travail("completed", "cancelled")]},
-                "un travail sauté": {"travaux": [self.FINI, travail("completed", "skipped")]},
+                "un travail neutre": {"travaux": [self.FINI, travail("completed", "neutral")]},
+                "un travail en échec, celui qui en dépend sauté": {
+                    "travaux": [self.FINI, travail("completed", "failure"), travail("completed", "skipped")]},
+                "tous les travaux sautés": {"travaux": [travail("completed", "skipped")],
+                                            "suites": [{**self.ACTIONS, "conclusion": "skipped"}]},
+                "une exécution neutre": {"suites": [self.ACTIONS, {**self.ACTIONS, "conclusion": "neutral"}]},
                 "un travail relancé, sa conclusion d'avant encore là": {
                     "travaux": [self.FINI, travail("in_progress", "success")]},
                 "aucun travail": {"travaux": []},
@@ -2162,9 +2168,55 @@ class TestLaFusionParLApi(unittest.TestCase):
                 "les statuts sans réponse": {"status": None}}.items():
             with self.subTest(quoi), self.ci(**reponses):
                 self.assertFalse(etat.controles_reussis(self.racine, "Proprio/Depot", self.tete))
-                self.assertEqual(self.rendu(self.fusion), {})
+                rendu = self.rendu(self.fusion)
+                self.assertEqual(set(rendu), {"hookEventName", "additionalContext"})
+                self.assertIn("le hook n'autorise pas lui-même cette fusion", rendu["additionalContext"])
         with self.ci(statuts={"state": "success", "total_count": 2}):
             self.assertTrue(etat.controles_reussis(self.racine, "Proprio/Depot", self.tete))
+        with self.ci(travaux=[self.FINI, travail("completed", "skipped")]):
+            self.assertTrue(etat.controles_reussis(self.racine, "Proprio/Depot", self.tete))
+            self.assertEqual(self.rendu(self.fusion)["permissionDecision"], "allow")
+
+    def test_une_ci_lancee_au_push_et_pour_la_pull_request_laisse_fusionner(self):
+        """chess-B-0170 (issue 231, D-0387) : `on: [push, pull_request]`, un
+        travail réservé à la pull request, un autre au push ; et une exécution
+        dont tous les travaux sont sautés."""
+        def travail(nom, conclusion):
+            return {"name": nom, "status": "completed", "conclusion": conclusion}
+
+        au_push = [travail("socle", "success"), travail("systemes", "skipped"), travail("publier", "success")]
+        pour_la_pr = [travail("socle", "success"), travail("systemes", "success"), travail("publier", "skipped")]
+        suites = [self.MUETTE, {**self.ACTIONS, "latest_check_runs_count": 3},
+                  {**self.ACTIONS, "latest_check_runs_count": 3}, {**self.ACTIONS, "conclusion": "skipped"}]
+        with self.ci(travaux=au_push + pour_la_pr + [travail("nuit", "skipped")], suites=suites):
+            self.assertEqual(self.rendu(self.fusion)["permissionDecision"], "allow")
+
+    def test_la_raison_du_silence_nomme_ce_qui_retient_sans_rien_decider(self):
+        """La raison va à l'agent et à la trace ; un nom de contrôle, que le
+        projet choisit, tient sur une ligne bornée."""
+        def travail(nom, status, conclusion):
+            return {"name": nom, "status": status, "conclusion": conclusion}
+
+        casses = [travail(f"T{i}", "completed", "failure") for i in range(5)]
+        for attendu, reponses in {
+                "travaux pas réussis : « Tests » (in_progress).": {
+                    "travaux": [self.FINI, travail("Tests", "in_progress", "success")]},
+                "travaux pas réussis : « T0 » (failure), « T1 » (failure), « T2 » (failure) (+ 2).": {"travaux": casses},
+                f"« a {'b' * 58} » (cancelled).": {"travaux": [travail("a\n" + "b" * 200, "completed", "cancelled")]},
+                "exécutions pas finies ou pas réussies : « github-actions » (queued).": {
+                    "suites": [{**self.ACTIONS, "status": "queued", "conclusion": None}]},
+                "statuts externes : pending.": {"statuts": {"state": "pending", "total_count": 1}},
+                "aucun travail sur ce commit.": {"travaux": []},
+                "tous les travaux sont sautés, aucun n'a réussi.": {
+                    "travaux": [travail("nuit", "completed", "skipped")]},
+                "une réponse de GitHub manque, ou n'est pas entière.": {"check_runs": None}}.items():
+            with self.subTest(attendu), self.ci(**reponses):
+                rendu = self.rendu(self.fusion)
+                self.assertNotIn("permissionDecision", rendu)
+                self.assertIn(attendu, rendu["additionalContext"])
+                trace = config.lire_trace(self.racine)[-1]
+                self.assertIn("\tSilence\taccord\tPreToolUse:gh api PUT merge", trace)
+                self.assertIn(attendu, trace)
 
     def test_fusion_autorisee_ne_vaut_que_pour_la_fusion_seule_sous_sa_forme_exacte(self):
         """Un « autorisé » vaut pour tout l'appel : une commande de plus, une
@@ -2175,7 +2227,9 @@ class TestLaFusionParLApi(unittest.TestCase):
                         f"{f} &", f"{f}\nls", f"{f} -f commit_title=\"$(id)\"", f"{f} -q .merged",
                         f"{f} --hostname ailleurs.example", f"{f} --input corps.json", f"GH_HOST=ailleurs.example {f}",
                         f"command {f}", f"./{f}", f.replace("7/merge", "$N/merge"), f.replace("-X PUT", "-XPUT"),
-                        f"{f} -f merge_method=force", "ls", "git push origin travail"):
+                        f"{f} -f merge_method=force", "ls", "git push origin travail",
+                        f.replace(" -f sha=", " -f merge_method=merge -f sha=") + " -f merge_method=squash",
+                        f.replace(" -f sha=", " -f merge_method=force -f sha=")):
                 with self.subTest(cmd):
                     self.assertNotEqual(self.rendu(cmd).get("permissionDecision"), "allow")
             for reglages in ({"run_in_background": True}, {"dangerouslyDisableSandbox": True}, {"_host": "portable"}):
@@ -2213,7 +2267,11 @@ class TestLaFusionParLApi(unittest.TestCase):
         self.assertEqual((rendu["permissionDecision"], rendu["additionalContext"]), ("allow", "un lien mort"))
         hooks.garder_les_liens(self.racine, "accord", "un lien mort")
         with self.ci(travaux=[]):
-            self.assertEqual(self.rendu(self.fusion), {"hookEventName": "PreToolUse", "additionalContext": "un lien mort"})
+            rendu = self.rendu(self.fusion)
+        self.assertEqual(set(rendu), {"hookEventName", "additionalContext"})
+        raison, lien = rendu["additionalContext"].split("\n\n")
+        self.assertIn("aucun travail sur ce commit", raison)
+        self.assertEqual(lien, "un lien mort")
 
 
 class TestDecoupage(unittest.TestCase):

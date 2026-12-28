@@ -193,6 +193,16 @@ MESSAGES: dict[str, str] = {
         "the `sha` field is, in full, one of the commits this clone has pushed as the head of a branch: the project's "
         "head commit (`git rev-parse HEAD`), or the pull request's if work has gone on since; not pushed yet, push it "
         "first, and wait for its CI. GitHub merges only the pull request whose head is that commit",
+    "socle — le hook n'autorise pas lui-même cette fusion, et laisse Claude Code en juger : {raison}. Un contrôle encore "
+    "en cours : attendre sa fin avant de la relancer.":
+        "socle — the hook does not allow this merge itself, and leaves it to Claude Code to judge: {raison}. A check still "
+        "running: wait for it to finish before running it again.",
+    "une réponse de GitHub manque, ou n'est pas entière": "an answer from GitHub is missing, or not whole",
+    "aucun travail sur ce commit": "no job on this commit",
+    "travaux pas réussis : {liste}": "jobs not succeeded: {liste}",
+    "statuts externes : {etat}": "external statuses: {etat}",
+    "exécutions pas finies ou pas réussies : {liste}": "runs not finished or not succeeded: {liste}",
+    "tous les travaux sont sautés, aucun n'a réussi": "all the jobs are skipped, none has succeeded",
     "fusion autorisée par le hook du socle : la politique la permet à l'agent, ce clone a poussé ce commit, et GitHub "
     "dit tous ses contrôles réussis":
         "merge allowed by the socle's hook: the policy allows it to the agent, this clone has pushed this commit, and "
@@ -2912,12 +2922,14 @@ MESSAGES: dict[str, str] = {
     "de l'origine, passe le hook de l'agent (ADR-0126)":
         "under a policy that allows the merge, merging by `gh api` the head this clone pushed, in the origin's "
         "repository, passes the agent's hook (ADR-0126)",
-    "fusion que le hook autoriserait lui-même, la CI en cours ou en échec, ou une autre commande dans le même appel":
-        "merge the hook would allow by itself, with the CI running or failed, or another command in the same call",
+    "fusion que le hook autoriserait lui-même, la CI en cours, en échec, neutre ou sautée en entier, ou une autre "
+    "commande dans le même appel":
+        "merge the hook would allow by itself, with the CI running, failed, neutral or skipped as a whole, or another "
+        "command in the same call",
     "sous une politique qui permet la fusion, en mode automatique, le hook de l'agent autorise lui-même la fusion de la "
-    "tête que ce clone a poussée, sa CI verte (ADR-0199)":
+    "tête que ce clone a poussée, sa CI verte, un travail sauté à côté d'un réussi (ADR-0199, ADR-0204)":
         "under a policy that allows the merge, in auto mode, the agent's hook itself allows the merge of the head this "
-        "clone pushed, its CI green (ADR-0199)",
+        "clone pushed, its CI green, a skipped job next to a successful one (ADR-0199, ADR-0204)",
     "fusion automatique armée par `gh api`, sous une politique qui la permet, sur une pull request dont la tête n'est pas "
     "le commit local poussé par ce clone, que GitHub ne donne pas, ou dans un autre dépôt":
         "auto-merge armed by `gh api`, under a policy that allows it, on a pull request whose head is not the local "
