@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-28-e — The resumption finds the project's finished sessions behind those of the other projects
+
+In a cloud session, the resumption looked only at the last ten sessions of the account, all projects mixed, to archive the project's finished
+ones: a finished session that ten others had followed never left the list again. It now reads on, up to a session of the project already
+archived and created more than two days ago, four more pages at most. A session opened without a handoff does the same.
+
+To do: nothing.
+
 ## 2026-12-28-d — The direction review also counts the batches that were open when the previous one was held
 
 The direction review file gave the highest batch for the `direction-review` field, even one still open, and the state counted only the batches

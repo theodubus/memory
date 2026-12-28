@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-28-e — La reprise retrouve les sessions finies du projet derrière celles des autres projets
+
+En session cloud, la reprise ne regardait que les dix dernières sessions du compte, tous projets mêlés, pour archiver celles du projet qui
+sont finies : une session finie que dix autres avaient suivie n'en sortait plus jamais. Elle lit maintenant la suite de la liste, jusqu'à une
+session du projet déjà archivée et créée depuis plus de deux jours, quatre pages de plus au plus. Une session ouverte sans passation fait
+de même.
+
+À faire : rien.
+
 ## 2026-12-28-d — La revue de cap compte aussi les lots qui étaient ouverts quand la précédente s'est tenue
 
 Le dossier de la revue de cap donnait pour le champ `revue-de-cap` le plus haut lot, même encore ouvert, et l'état ne comptait que les lots
