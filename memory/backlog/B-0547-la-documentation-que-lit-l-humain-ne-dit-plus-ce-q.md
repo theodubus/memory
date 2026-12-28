@@ -50,8 +50,10 @@ par lecteur, chacun renvoyant au suivant pour aller plus loin.
 4. **La référence**, un fichier nouveau : *que fait exactement tel contrôle, tel réglage, tel cas rare ?* Tout le détail du guide
    actuel y passe, rangé par thème. Aucune règle ne se perd ; l'agent la lit quand il en a besoin.
 
-**La mémoire privée**, que Théo cite, n'existe plus : il l'a fait retirer le 23 décembre (ADR-0178@ecd404bf). Se documente ce qui reste : la
-liste des noms privés, et la copie publique du code d'un projet privé.
+**La mémoire privée**, que Théo cite, se traite sous ce nom, celui que le lecteur cherchera (J-2026-12-28-F) : un dépôt privé la garde privée ; la copie
+publique ne publie que le code, jamais la mémoire ni l'historique ; un projet mené dans un dépôt public a une mémoire publique. Seuls sont
+retirés les deux anciens modes, le second dépôt et le chiffrement (ADR-0178@ecd404bf). La liste des noms privés se documente à côté. La copie
+n'a encore tourné sur aucun projet réel (T-0386) : aucun texte ne la dit éprouvée avant.
 
 **L'inventaire des fonctionnalités**, pour que la page d'accueil n'en oublie aucune : la mémoire et ses couches ; les consignes ; les demandes ;
 le backlog et la feuille de route ; les lots ; la revue et la revue de cap ; l'enchaînement des sessions, manuel ou auto ; la reprise
