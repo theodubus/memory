@@ -31,6 +31,14 @@ le champ `version-écartée` ; l'état n'en dit plus rien jusqu'à la version su
 
 À faire : rien.
 
+## 2026-12-28-b — Un défaut du socle déjà reçu n'est plus redemandé à l'humain
+
+Un projet a redemandé deux fois à l'humain d'envoyer un défaut du socle déjà reçu : l'agent recopiait une ligne écrite avant l'envoi. La fin
+de tour refuse maintenant, une fois, un « Pour toi : » qui cite un tel défaut ; elle nomme son issue et donne la commande qui le clôt. À la
+reprise d'une passation, la garde fait aussi relancer l'état, celui du démarrage ayant pu être calculé avant elle.
+
+À faire : rien.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — En mode automatique, le hook autorise lui-même la fusion par l'agent de sa pull request, la CI lue verte

@@ -29,6 +29,14 @@ own line, right before "For you:", in every recap. If the human dismisses it, th
 
 To do: nothing.
 
+## 2026-12-28-b — A socle defect already received is no longer asked of the human again
+
+A project asked the human twice to send a socle defect that had already been received: the agent copied a line written before it was sent. The
+end of the turn now refuses, once, a "For you:" that names such a defect; it names its issue and gives the command that closes it. When a
+handoff is taken over, the guard also has the state run again, since the one of the start may have been computed before it.
+
+To do: nothing.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — In auto mode, the hook itself allows the agent to merge its pull request, once the CI is read green

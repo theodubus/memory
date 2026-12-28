@@ -1822,6 +1822,19 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
                     with self.subTest(langue=langue, cle=cle, morceau=morceau):
                         self.assertIn(morceau, textes[cle])
 
+    def test_la_session_placee_ailleurs_relance_l_etat(self):
+        """T-0421 (B-0549) : l'état du démarrage, calculé sur la tête d'avant,
+        redonnait à l'humain un défaut que la passation disait reçu. La
+        consigne vient après le premier commit poussé, sous sa condition."""
+        for langue, pousser, condition, commande in (
+                ("fr", "puis le pousser aussitôt.", "Si la tête n'est plus celle du démarrage, relancer alors l'état",
+                 "(`python3 .socle/socle state`)"),
+                ("en", "then push it at once.", "If the head is no longer the one of the start, then run the state again",
+                 "(`python3 .socle/socle state`)")):
+            with self.subTest(langue=langue):
+                texte = passation.textes_des_etapes(langue)["premier-commit"]
+                self.assertIn(f"{pousser} {condition} {commande}", texte)
+
     def test_la_commande_de_l_etape_nomme_qui_a_ecrit_et_qui_a_retire_une_passation(self):
         """La commande que donne l'étape, jouée telle quelle sur un dépôt."""
         texte = passation.textes_des_etapes("fr")["chaine"]

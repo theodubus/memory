@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0421 — La fin de tour refuse un « Pour toi » qui redonne un défaut déjà reçu, et la reprise relance l'état une fois placée
 
-> statut : ouvert · origine : J-2026-12-28-B · besoin : B-0549 · lu : backlog@e24fd2f9
+> statut : fait · origine : J-2026-12-28-B · besoin : B-0549 · lu : backlog@e24fd2f9 · ref : ce commit
 
 Deux gestes : la fin de tour juge les identifiants de « Pour toi : » contre les défauts reçus, par la fonction de l'état ; la garde ajoute
 « relancer `socle state` » à ses étapes, après le placement. Sans réponse du dépôt du socle dans le délai, la fin de tour laisse passer.
@@ -17,8 +17,11 @@ Deux gestes : la fin de tour juge les identifiants de « Pour toi : » contre le
   étape ajoutée passe les tests qui comptent les clés (D-0384), mais `test_la_tete_locale_en_retard_lit_d_abord_ce_qui_change` et ceux qui
   appellent `assertEtapes` attendent la liste entière : vérifier d'abord lesquels changeraient, et le demander s'il y en a.
 
+**Fait (ADR-0201)**, la consigne de la garde écrite dans l'étape du premier commit, sous sa condition, et non dans une étape de plus : celle-ci
+aurait changé ce qu'attendent dix tests de `tests/test_passation.py`, comptés en l'essayant sur une copie.
+
 ## Fait quand
 
-- [ ] un test rejoue le message de chess : refusé une fois, le défaut reçu nommé avec son issue ; un défaut pas encore reçu passe
-- [ ] son défaut injecté et son témoin sain sont dans `engine/socle/selftest.py`
-- [ ] un test lit l'étape nouvelle de la garde, dans les deux langues, seulement quand la session se place ailleurs
+- [x] un test rejoue le message de chess : refusé une fois, le défaut reçu nommé avec son issue ; un défaut pas encore reçu passe
+- [x] son défaut injecté et son témoin sain sont dans `engine/socle/selftest.py`
+- [x] un test lit la consigne de la garde, dans les deux langues, sous sa condition : la tête n'est plus celle du démarrage

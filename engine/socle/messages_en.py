@@ -359,6 +359,14 @@ MESSAGES: dict[str, str] = {
         "Your last message gives the human, under “For you”, {branches} to delete, which the origin no longer has "
         "(`git ls-remote --heads origin`): there is nothing to delete. Remove them from “For you”; the branches to "
         "delete, checked against the origin, are those the state gives (`python3 .socle/socle state`).",
+    "{n} défaut(s) du socle déjà reçu(s) donné(s) à envoyer":
+        "{n} socle defect(s) already received given to send",
+    "Ton dernier message donne encore à l'humain, dans « Pour toi », {liste}, que le dépôt du socle a déjà reçu : il n'a "
+    "rien à envoyer. Retire-le de « Pour toi », et du chantier actif s'il l'y redemande ; le clore : `{commande}`, puis "
+    "le commiter.":
+        "Your last message still gives the human, under “For you”, {liste}, which the socle's repository has already "
+        "received: there is nothing to send. Remove it from “For you”, and from the active work if it asks for it again "
+        "there; close it: `{commande}`, then commit it.",
     "fin d'intervention {defauts}, malgré un rappel":
         "end of intervention {defauts}, despite a reminder",
     "(le chantier actif n'a pas de section « Prochaines étapes »)":
@@ -5462,4 +5470,8 @@ MESSAGES: dict[str, str] = {
         "socle defect that carries a private term, in the public issue that the human sends",
     "un défaut du socle sans terme privé a son lien, et l'état le donne à l'humain jusqu'à son envoi":
         "a socle defect without a private term has its link, and the state gives it to the human until it is sent",
+    "défaut du socle que « Pour toi » donne encore à envoyer, alors que le dépôt du socle l'a reçu":
+        "socle defect that “For you” still gives to send, although the socle's repository has received it",
+    "un défaut du socle pas encore reçu, que « Pour toi » donne à envoyer, passe la fin de tour":
+        "a socle defect not received yet, which “For you” gives to send, passes the end of the turn",
 }

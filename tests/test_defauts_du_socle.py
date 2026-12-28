@@ -17,8 +17,9 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
-from socle import VERSION, cli, config, context as contexte, defects as defauts, human as humain, language as langue
-from socle import links as liens, memory as memoire, roadmap as suite, state as etat, versions
+from socle import VERSION, cli, config, context as contexte, defects as defauts, hooks, human as humain
+from socle import language as langue, links as liens, memory as memoire, messages, roadmap as suite, state as etat
+from socle import versions
 from tests.test_structure import Projet, git
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -388,6 +389,70 @@ class TestDejaRecu(Defauts):
         self.assertEqual(code, 0)
         self.assertIn("quand il dit les avoir tous envoyés", sortie)
         self.assertNotIn("ne pas le lui demander", sortie)
+
+    def redonnes(self, pour_toi: str) -> dict[str, int]:
+        return defauts.redonnes(self.projet, f"Lot clos, B-0003 compris.\n\nPour toi : {pour_toi}\nEnsuite : B-0003.")
+
+    def test_les_defauts_que_pour_toi_redonne_se_lisent_nus_colles_au_nom_du_projet_et_dans_un_lien(self):
+        """B-0549 (ADR-0201)."""
+        for n in (1, 2, 3):
+            self.defaut(f"B-000{n}", f"Comme B-0003.\n\n{ENVOI}")
+        self.marquer("jardin-B-0001/225", "jardin-B-0003/9")
+        lien = defauts.envois(self.projet, [self.mem().entree("B-0001")])[0].url
+        for pour_toi in ("envoyer B-0001.", "envoyer jardin-B-0001.", "- **`B-0001`** et B-0002 ;", f"[l'issue]({lien})"):
+            with self.subTest(pour_toi=pour_toi):
+                self.assertEqual(self.redonnes(pour_toi), {"B-0001": 225})
+        # Pas encore reçu, d'un autre projet, ou cité par le seul texte que
+        # porte le lien d'un autre défaut : rien à redire.
+        autre = defauts.envois(self.projet, [self.mem().entree("B-0002")])[0].url
+        for pour_toi in ("envoyer B-0002.", "envoyer potager-B-0001.", f"[l'issue]({autre})", "rien."):
+            with self.subTest(pour_toi=pour_toi):
+                self.assertEqual(self.redonnes(pour_toi), {})
+        self.assertEqual(self.socle("defects", "--sent", "B-0001")[0], 0)
+        self.assertEqual(self.redonnes("rien, B-0001 est arrivé."), {})
+
+    def test_le_reseau_ne_se_lit_que_si_pour_toi_cite_un_defaut(self):
+        self.defaut("B-0001")
+        self.poser("B-0002")
+        with mock.patch.object(versions, "references", return_value=None) as requete:
+            for pour_toi in ("rien.", "fermer B-0002."):
+                self.assertEqual(self.redonnes(pour_toi), {})
+            requete.assert_not_called()
+            # Sans réponse, le message passe.
+            self.assertEqual(self.redonnes("envoyer B-0001."), {})
+            requete.assert_called_once()
+
+    def test_la_fin_de_tour_refuse_une_fois_un_defaut_deja_recu(self):
+        """Le message de chess (issue 234), rejoué par `exiger_recap`."""
+        self.defaut("B-0001")
+        self.defaut("B-0002")
+        self.marquer("jardin-B-0001/225")
+        transcript = self.racine.parent / f"{self.racine.name}-t.jsonl"
+        self.addCleanup(transcript.unlink, missing_ok=True)
+
+        def fin(ident: str, rappel: bool = False) -> dict:
+            message = f"Lot clos.\n\nPour toi : envoyer le défaut du socle {ident}, par son lien.\nEnsuite : rien."
+            transcript.write_text(json.dumps({"type": "assistant", "message": {"content": message}}))
+            with contextlib.redirect_stdout(io.StringIO()) as sortie:
+                hooks.exiger_recap(self.projet, {"session_id": "b", "transcript_path": str(transcript),
+                                                 "stop_hook_active": rappel})
+            return json.loads(sortie.getvalue() or "{}")
+
+        refus = fin("B-0001")
+        self.assertEqual(refus["decision"], "block")
+        self.assertIn("donne encore à l'humain, dans « Pour toi », B-0001 (https://github.com/theodubus/memory/issues/225), que "
+                      "le dépôt du socle a déjà reçu", refus["reason"])
+        self.assertIn("`python3 .socle/socle defects --sent B-0001`", refus["reason"])
+        # Le récap refusé se redit entier : rien ne dit de l'omettre.
+        self.assertNotIn("n'a pas à le redire", refus["reason"])
+        self.assertIn("Stop:defauts-recus", "\n".join(config.lire_trace(self.racine)))
+        with messages.dans("en"):
+            self.assertIn("which the socle's repository has already received", fin("B-0001")["reason"])
+        # Au second essai, la fin de tour conclut, et l'humain le lit.
+        self.assertIn("1 défaut(s) du socle déjà reçu(s) donné(s) à envoyer", fin("B-0001", True)["systemMessage"])
+        self.assertNotIn("decision", fin("B-0002"))
+        with mock.patch.object(defauts, "DEPOT_GIT", str(self.socle_nu) + "-absent"):
+            self.assertNotIn("decision", fin("B-0001"))
 
     def test_la_suite_ne_lit_pas_le_vrai_depot(self):
         """`tests/__init__.py` détourne son adresse."""
