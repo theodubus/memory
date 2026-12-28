@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0547 — La documentation que lit l'humain ne dit plus ce qu'est le socle ni comment on s'en sert : la page d'accueil est restée à la mi-novembre, le guide a pris neuf fois sa taille validée
 
-> statut : ouvert · origine : J-2026-12-28-A · lu : backlog@8a978cb4
+> statut : fait · origine : J-2026-12-28-A · lu : backlog@8a978cb4 · ref : ce commit
 
 Demandé par Théo le 28 décembre : « mieux correspondre au socle et mieux expliquer ce que c'est et comment ça fonctionne ».
 
@@ -73,8 +73,8 @@ une seule, qui les nomme.
 
 ## Satisfait quand
 
-- [ ] Théo a validé les textes
-- [ ] les quatre documents ne disent rien de faux sur la version publiée
-- [ ] un lecteur sans contexte dit, sur les trois premiers seuls, ce qu'est le socle, ce qu'on y gagne, comment
+- [x] Théo a validé les textes
+- [x] les quatre documents ne disent rien de faux sur la version publiée
+- [x] un lecteur sans contexte dit, sur les trois premiers seuls, ce qu'est le socle, ce qu'on y gagne, comment
   s'en servir, et pourquoi se fier à sa mémoire et à ses tests, avec leurs limites
-- [ ] aucune règle du guide d'avant n'est perdue
+- [x] aucune règle du guide d'avant n'est perdue

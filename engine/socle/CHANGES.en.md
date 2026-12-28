@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.7.0 — 2026-12-28
 
 ## 2026-12-28-g — The documentation in four texts, one per question; the guide keeps only the human's actions
 

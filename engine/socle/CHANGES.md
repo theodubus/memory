@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.0 — 2026-12-28
 
 ## 2026-12-28-g — La documentation en quatre textes, un par question ; le guide ne garde que les gestes de l'humain
 
