@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# 0.7.0 — 2026-12-28
+# Unreleased
 
 ## 2026-12-28-f — The hook allows the agent's merge even when the CI skips jobs, and says what holds it back
 

@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# 0.7.0 — 2026-12-28
+# À venir
 
 ## 2026-12-28-f — Le hook autorise la fusion par l'agent même quand la CI saute des travaux, et dit ce qui le retient
 
