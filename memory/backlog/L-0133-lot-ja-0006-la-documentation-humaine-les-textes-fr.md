@@ -8,3 +8,9 @@ finissent sur sa relecture. L'anglais, les renvois et les tests suivent dans un 
 
 L'inventaire d'abord : chaque paragraphe du guide actuel, chaque commande et chaque skill, avec sa place dans les quatre textes. Puis la
 référence, qui reçoit le détail ; le fonctionnement ; le guide ; la page d'accueil en dernier, qui renvoie aux trois autres.
+
+## Revues
+
+### Passe 1 — 2026-12-28
+
+Commits : 5d42b826..625638a2 + arbre de travail 0bab3dbd1360
