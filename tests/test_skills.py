@@ -1726,7 +1726,7 @@ class TestLOrganisationProportionnee(unittest.TestCase):
             texte = " ".join((Path(cli.__file__).parent / nom).read_text(encoding="utf-8").split())
             for phrase in phrases:
                 self.assertIn(phrase, texte, nom)
-            self.assertNotIn("un lot par session" if nom == "HELP.md" else "one batch per session", texte.lower())
+            self.assertNotIn("un lot par session" if nom == "REFERENCE.md" else "one batch per session", texte.lower())
 
 
 class TestLaQuestionDIntentionSeComprendSeule(unittest.TestCase):

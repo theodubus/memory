@@ -16,7 +16,7 @@ Les quatre textes sont à leur place depuis le 28 décembre : `engine/README.md`
 - L'inventaire est dans `docs/fabrication/releve-du-guide.md` : les 80 paragraphes du guide d'avant, un par un.
 - Les phrases neuves sont vérifiées contre le moteur, les quatre schémas vus rendus.
 - Le lecteur sans contexte a lu les trois premiers textes ; ce qu'il a fait corriger est au journal.
-- Reste la demande à Théo, qui nomme les 21 tests qui lisent la référence au lieu du guide.
+- Reste la réponse de Théo à D-0394, qui nomme les 21 tests qui lisent la référence au lieu du guide.
 
 ## Fait quand
 
