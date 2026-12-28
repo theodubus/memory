@@ -125,7 +125,7 @@ ou elle est périmée. Chaque couche a une règle contre l'un et l'autre.
 | **Rien ne s'efface en silence.** Journal et décisions sont en ajout seul, un fait ne disparaît pas, et git garde le reste. | Une entrée fausse reste, et c'est une autre, plus récente, qui la corrige. |
 | **Votre parole est gardée mot pour mot**, jamais résumée. Une réponse ne vaut que pour une demande déjà poussée, que vous avez donc pu lire. | L'agent la recopie lui-même : le moteur ne la compare pas à la conversation. Elle se relit dans la pull request. |
 | **La mémoire suit le code.** Un tour qui change du code sans toucher à la mémoire est renvoyé au travail. | Le contrôle voit qu'elle a changé, pas qu'elle dit tout : une consigne donnée en passant et jamais écrite est perdue. |
-| **La documentation suit aussi**, pour chaque document que le projet a lié au code qu'il décrit : changer l'un sans l'autre est refusé. | Un document qu'on n'a pas lié ; une dispense motivée dans le commit, que la CI affiche. Et le contrôle voit que le document a changé, pas qu'il dit vrai. |
+| **La documentation suit aussi**, pour chaque document que le projet a lié au code qu'il décrit : changer ce code sans le document est refusé. | Un document qu'on n'a pas lié ; une dispense motivée dans le commit, que la CI affiche. Et le contrôle voit que le document a changé, pas qu'il dit vrai. |
 | **Elle reste lisible.** Chaque fichier a un plafond de taille (le journal, plein, continue dans un autre), et ce que le démarrage coupe est annoncé. | Ce qui est coupé n'est lu que si l'agent va le chercher. |
 
 En cas de désaccord, l'ordre est fixé : le code et les tests d'abord, puis
