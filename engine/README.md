@@ -47,9 +47,8 @@ flowchart TD
 
 ## Est-ce pour vous ?
 
-**Oui**, pour un projet qui dure des semaines, dont l'agent écrit l'essentiel
-du code pendant que vous dites quoi faire et tranchez, et dont vous voulez
-pouvoir répondre.
+**Oui**, pour un projet qui dure des semaines, où l'agent écrit l'essentiel du
+code et où vous décidez.
 
 **Non**, pour un script d'un soir, ou si vous écrivez ou relisez vous-même
 chaque ligne : la mémoire et les contrôles prennent une part du temps et des
@@ -74,9 +73,9 @@ avec l'installation. [Comment l'écrire](socle/adapters/README.md).
   de ce qui s'est passé, le travail en cours.
 - [Vos consignes](socle/HELP.md#2-confier-du-travail) : une règle dite une
   fois est gardée mot pour mot, et rappelée à chaque session.
-- [Les noms à garder privés](socle/HELP.md#6-entretenir) : un client, un nom
-  de code. Vous les donnez à l'agent ; tout fichier de code qui en contient un
-  est ensuite refusé, avant que ce code ne devienne public.
+- [Les noms à garder privés](socle/HELP.md#6-entretenir) : celui d'un client,
+  d'un projet secret. Vous les donnez à l'agent, et tout fichier de code qui en
+  contient un est refusé : le code peut devenir public sans les trahir.
 
 **Avancer**
 
