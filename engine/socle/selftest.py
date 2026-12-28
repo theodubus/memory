@@ -990,15 +990,16 @@ def _fusion_automatique(a: Atelier, c: Path, lue: str | None) -> tuple[str, dict
     return commande, {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
 
 
-def _fusion_a_la_ci(a: Atelier, c: Path, travail: dict) -> tuple[str, dict]:
+def _fusion_a_la_ci(a: Atelier, c: Path, travail: dict, *autres: dict) -> tuple[str, dict]:
     """La fusion par `gh api` de la tête poussée du projet d'essai, sous une
     politique qui la permet, et l'environnement où `gh`, simulé, donne
-    `travail` pour seul contrôle de ce commit (ADR-0199)."""
+    `travail`, puis `autres`, pour seuls contrôles de ce commit, son exécution
+    concluant comme `travail` (ADR-0199)."""
     fusion, _ = _fusion_par_l_api(a, c, poussee=True)
     dossier = c.parent / f"{c.name}-gh-ci"
     dossier.mkdir(exist_ok=True)
     suite = {**travail, "latest_check_runs_count": 1, "app": {"slug": "github-actions"}}
-    reponses = {"*/check-runs*": {"total_count": 1, "check_runs": [travail]},
+    reponses = {"*/check-runs*": {"total_count": 1 + len(autres), "check_runs": [travail, *autres]},
                 "*/check-suites*": {"total_count": 1, "check_suites": [suite]},
                 "*/status": {"state": "pending", "total_count": 0}}
     gh = dossier / "gh"
@@ -2738,11 +2739,13 @@ def _cas() -> list[Cas]:
             raisons.append(refus)
         return "\n".join(raisons)
 
-    @defaut("fusion-autorisee-a-tort", "fusion que le hook autoriserait lui-même, la CI en cours ou en échec, ou une "
-            "autre commande dans le même appel", "agent", "fusion laissée à Claude Code")
+    @defaut("fusion-autorisee-a-tort", "fusion que le hook autoriserait lui-même, la CI en cours, en échec, neutre ou "
+            "sautée en entier, ou une autre commande dans le même appel", "agent", "fusion laissée à Claude Code")
     def _(a, c):
         for travail, suite in (({"status": "in_progress", "conclusion": None}, ""),
                                ({"status": "completed", "conclusion": "failure"}, ""),
+                               ({"status": "completed", "conclusion": "neutral"}, ""),
+                               ({"status": "completed", "conclusion": "skipped"}, ""),
                                ({"status": "completed", "conclusion": "success"}, " && ls")):
             fusion, env = _fusion_a_la_ci(a, c, travail)
             if _autorise(a, c, fusion + suite, env):
@@ -4003,10 +4006,11 @@ def _temoins() -> list[tuple[str, Callable]]:
         return etage_outil(a, c, "Bash", {"command": _fusion_par_l_api(a, c, poussee=True)[0]})
 
     @temoin("sous une politique qui permet la fusion, en mode automatique, le hook de l'agent autorise lui-même la fusion "
-            "de la tête que ce clone a poussée, sa CI verte (ADR-0199)")
+            "de la tête que ce clone a poussée, sa CI verte, un travail sauté à côté d'un réussi (ADR-0199, ADR-0204)")
     def _(a, c):
         # Le pendant sain de `fusion-autorisee-a-tort`.
-        fusion, env = _fusion_a_la_ci(a, c, {"status": "completed", "conclusion": "success"})
+        fusion, env = _fusion_a_la_ci(a, c, {"status": "completed", "conclusion": "success"},
+                                      {"status": "completed", "conclusion": "skipped"})
         return "" if _autorise(a, c, fusion, env) else f"pas autorisée : {fusion}"
 
     @temoin("sous une politique qui permet la fusion, la fusion automatique de la pull request dont la tête est celle que "

@@ -345,10 +345,12 @@ mode automatique la redemanderait parfois à l'humain ; la politique changée
 après l'installation, la mise à jour suivante l'ajoute ou la retire. Une
 session cloud ne lit pas ces réglages : en mode automatique, le hook autorise
 donc lui-même la fusion, à la place du juge de Claude Code, quand cette
-commande est seule dans son appel, sous cette forme exacte, au plus suivie de
-`-f merge_method=<méthode>`, et que GitHub dit finis et réussis tous les
-contrôles du commit. Au moindre doute, un contrôle en cours, sauté ou
-illisible, il se tait, et Claude Code juge comme sans lui. Ni la revue ni les
+commande est seule dans son appel, sous cette forme exacte, au plus avec
+`-f merge_method=<méthode>` avant ou après `-f sha`, et que GitHub dit finis
+et réussis tous les contrôles du commit ; un travail sauté par sa condition ne
+retient rien, si un autre a réussi. Au moindre doute, un contrôle en cours,
+neutre ou illisible, il laisse Claude Code juger comme sans lui, et dit à
+l'agent ce qui l'a retenu. Ni la revue ni les
 demandes en attente ne se vérifient là : l'agent en répond. La ligne
 fige la liste : un outil que le moteur ajoutera à la sienne n'est pas refusé au
 projet tant que vous ne l'avez pas recopié dans la ligne, ce que dira la

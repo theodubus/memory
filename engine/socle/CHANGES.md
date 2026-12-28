@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-28-f — Le hook autorise la fusion par l'agent même quand la CI saute des travaux, et dit ce qui le retient
+
+Sur un dépôt dont la CI réserve des travaux aux pull requests ou à la branche par défaut, chaque commit en porte de sautés, et le hook, qui
+voulait « réussi » partout, n'autorisait jamais la fusion que la note 2026-12-26-e promettait. Un travail sauté ne le retient plus, si au
+moins un autre a réussi ; un échec, une annulation, un contrôle neutre ou en cours le retiennent toujours. Il accepte aussi
+`-f merge_method=…` avant `-f sha=…`, et dit à l'agent quel contrôle l'a retenu, au lieu de se taire sans un mot.
+
+À faire : rien.
+
 ## 2026-12-28-e — La reprise retrouve les sessions finies du projet derrière celles des autres projets
 
 En session cloud, la reprise ne regardait que les dix dernières sessions du compte, tous projets mêlés, pour archiver celles du projet qui
