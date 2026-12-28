@@ -21,6 +21,25 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-28-g — The documentation in four texts, one per question; the guide keeps only the human's actions
+
+The guide had grown to nine times its size, one rule at a time, and mixed what the human does with what the agent must know. Each thing now
+has a single place, in French and in English, except the home page, in French:
+
+- the home page of the socle's repository: what it is, what one gains from it, everything it does, how to install it;
+- the guide (`HELP.en.md`, which `socle help` shows): what the human does and says to the agent, filed by what they want to obtain;
+- how it works (`HOW-IT-WORKS.en.md`, new): how it works, and what each protection stops and lets through;
+- the reference (`REFERENCE.en.md`, new): the detail of each rule, each setting and each rare case. What the guide said of the installation,
+  the directives, the requests, the protected files, the batches, the merge, the sessions, the hook, the CI, the update, the adapter and the
+  public copy is there, under the heading of the same name.
+
+An older note that points to the guide for a heading it no longer has therefore points to the reference. `socle help` ends by saying where the
+two other texts are. The instructions also say that the agent, when a decision is up to the human, carries out what does not depend on it
+before stopping; and the `socle-request` skill, that a test changed while waiting for its answer is committed and pushed when the socle's CI is
+required.
+
+To do: if a document of the project points to a heading of the guide, check that it is still there, otherwise point to the reference.
+
 ## 2026-12-28-f — The hook allows the agent's merge even when the CI skips jobs, and says what holds it back
 
 In a repository whose CI keeps some jobs for pull requests or for the default branch, every commit carries skipped ones, and the hook, which

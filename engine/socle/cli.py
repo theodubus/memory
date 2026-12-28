@@ -1345,10 +1345,22 @@ def aide_groupee(aides: dict[str, str], groupes: list[str] | None = None) -> str
 
 def cmd_aide(args) -> int:
     """Le guide de l'humain, dans la langue de la mémoire du projet quand il
-    en a une version (`HELP.en.md`)."""
+    en a une version (`HELP.en.md`), puis où sont le fonctionnement et la
+    référence : un terminal ne suit pas les liens du guide."""
     dossier = Path(__file__).resolve().parent
-    traduit = dossier / f"HELP.{messages.langue()}.md"
-    print((traduit if traduit.is_file() else dossier / "HELP.md").read_text(encoding="utf-8").rstrip())
+
+    def page(nom: str) -> Path:
+        traduit = dossier / f"{nom}.{messages.langue()}.md"
+        return traduit if traduit.is_file() else dossier / f"{nom}.md"
+
+    def ou(nom: str) -> str:
+        p = page(nom)
+        return str(p.relative_to(Path.cwd())) if p.is_relative_to(Path.cwd()) else str(p)
+
+    print(page("HELP").read_text(encoding="utf-8").rstrip())
+    print(trad("\nLe fonctionnement, et ce que chaque protection laisse passer : {fonctionnement}\n"
+               "La référence, le détail de chaque règle : {reference}",
+               fonctionnement=ou("HOW-IT-WORKS"), reference=ou("REFERENCE")))
     return 0
 
 

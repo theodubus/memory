@@ -122,11 +122,11 @@ the text.
 
 ### Delivering the work
 
-As long as nothing is up to the human, the agent chains the ready tasks
-without waiting for a message. It first announces the batch, not
+The agent chains the ready tasks without waiting for a message. It first announces the batch, not
 necessarily everything that is ready, then gets
 going; at the end of the batch, it chains the next one if the session
-allows it, and stops as soon as a decision is up to the human. It does not change a priority the human gave. A need
+allows it, and stops when all that remains waits for a decision of the
+human. It does not change a priority the human gave. A need
 without an open task is first split into tasks. The batch is formed by
 sweeping the whole open backlog; a task opened later joins the next
 batch whose rule applies, never the one in progress. It is kept in

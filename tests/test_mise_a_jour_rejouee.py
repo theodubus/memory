@@ -178,6 +178,12 @@ class TestMiseAJourDeChessRejouee(unittest.TestCase):
         self.lancer("git", "commit", "-qm", "Mettre à jour le socle")
         self.lancer("git", "push", "-q")
         self.assertEqual(self.lancer("git", "status", "--porcelain"), "")
+        # Un fichier que le moteur neuf ajoute, comme la référence, arrive
+        # dans le projet déjà équipé, commité et poussé avec le reste (T-0422).
+        poses = set(self.lancer("git", "ls-tree", "-r", "--name-only", "origin/maj", ".socle/engine/socle").split())
+        neufs = {f".socle/engine/{p.relative_to(self.NEUF).as_posix()}" for p in (self.NEUF / "socle").rglob("*.md")}
+        self.assertIn(".socle/engine/socle/REFERENCE.en.md", neufs)
+        self.assertEqual(neufs - poses, set())
         self.assertEqual(self.lancer("git", "rev-parse", "origin/maj"), self.lancer("git", "rev-parse", "HEAD"))
 
 

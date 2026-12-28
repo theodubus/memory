@@ -1047,7 +1047,7 @@ class TestMiseEnPlaceDuGuide(Base):
 
     def test_les_deux_guides_disent_les_memes_commandes(self):
         francais = self.commandes("REFERENCE.md", "Une copie publique pour la CI d'un projet privé.")
-        anglais = self.commandes("HELP.en.md", "A public copy for the CI of a private project.")
+        anglais = self.commandes("REFERENCE.en.md", "A public copy for the CI of a private project.")
         self.assertEqual(len(francais), 3)
         self.assertEqual([re.sub(r"<[^>]+>|socle, [^\"]+|socle-cop\w+", "…", c) for c in francais],
                          [re.sub(r"<[^>]+>|socle, [^\"]+|socle-cop\w+", "…", c) for c in anglais])

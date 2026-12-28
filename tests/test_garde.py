@@ -1799,7 +1799,7 @@ class TestLaFusionParLAgent(unittest.TestCase):
             "La ligne fige la liste"),
             "Si la politique le permet (le guide, « La fusion par l'agent »), l'agent fusionne lui-même la "
             "sienne, aux conditions du skill `socle-batch`."),
-        "en": ("HELP.en.md", "AGENTS.en.md", "**Delivering.**", "**Merging by the agent.**", (
+        "en": ("REFERENCE.en.md", "AGENTS.en.md", "**Delivering.**", "**Merging by the agent.**", (
             "By default, you merge the agent's pull request yourself",
             "uncomment the `tools` line that the `[irreversible]` section of the policy (`.socle/policy.toml`) "
             "carries as a comment: the list of external tools the engine refuses, minus the merge",
