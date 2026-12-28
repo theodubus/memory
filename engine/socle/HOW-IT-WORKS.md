@@ -46,7 +46,7 @@ sequenceDiagram
     S-->>A: contrôles et tests : verts
     A->>G: ouvre la pull request
     G-->>A: la CI rejoue tout : verte
-    A->>H: le récap, puis « Pour toi » et « Ensuite »
+    A->>H: le récap, qui finit par « Pour toi » et « Ensuite »
 ```
 
 **Au départ**, l'agent ne reçoit pas toute la mémoire, mais l'essentiel :
@@ -60,8 +60,9 @@ identifiant.
 qu'elle n'agisse. **À la fin du tour**, les contrôles se relancent : tant
 qu'ils échouent, l'agent est renvoyé au travail ; à la troisième tentative, ou
 si rien n'a changé depuis la précédente, le tour se termine et vous recevez le
-rapport, que le commit et la CI refusent toujours. **Au commit et au push**,
-les hooks git jugent ce qui part. **Sur GitHub**, la CI rejoue tout.
+rapport ; le commit et la CI, eux, refusent toujours ce travail. **Au commit
+et au push**, les hooks git jugent ce qui part. **Sur GitHub**, la CI rejoue
+tout.
 
 **Le récap** clôt chaque intervention. « Pour toi : » dit ce qui vous
 revient, et « rien » quand il n'y a rien ; « Ensuite : », ce que l'agent
@@ -74,7 +75,7 @@ résumée. Le socle préfère des sessions courtes, qui se passent la main.
 
 ```mermaid
 flowchart LR
-    A["<b>Session 1</b><br/>mène un lot,<br/>range la mémoire"] -->|"écrit sa passation,<br/>la pousse"| P[("le dépôt")]
+    A["<b>Session 1</b><br/>mène un lot ou deux,<br/>range la mémoire"] -->|"écrit sa passation,<br/>la pousse"| P[("le dépôt")]
     P --> G{"la garde :<br/>quelqu'un d'autre<br/>a-t-il travaillé<br/>depuis ?"}
     G -->|non| B["<b>Session 2</b><br/>reprend au lot suivant"]
     G -->|oui| C["s'arrête,<br/>et dit pourquoi"]
@@ -87,10 +88,10 @@ si une autre session a écrit la mémoire, ou si la passation est déjà reprise
 
 **Deux modes.** En session cloud de Claude Code, l'agent crée lui-même la
 session suivante et programme son départ, à l'heure où vos limites d'usage le
-permettent ; au bout de deux lots sans message de votre part, ou dès qu'une
-décision vous revient, la chaîne s'arrête. Dans l'autre mode, vous ouvrez une
-session neuve quand vous voulez, sur le compte que vous voulez, et y écrivez
-« reprends ».
+permettent ; au bout de deux lots sans message de votre part, ou quand plus
+rien n'avance sans vous, la chaîne s'arrête. Dans l'autre mode, vous ouvrez
+une session neuve quand vous voulez, sur le compte que vous voulez, et y
+écrivez « reprends ».
 
 **Une limite d'usage** coupe une session en plein travail. En session cloud,
 l'agent a programmé son propre réveil, cinq minutes après la levée : il
@@ -122,9 +123,10 @@ ou elle est périmée. Chaque couche a une règle contre l'un et l'autre.
 | **Un fait dit d'où il vient.** « Mesuré » exige une preuve, « réfuté » se barre et reste, « validé » cite votre réponse ; ce qui n'est pas vérifié s'écrit « supposé ». | Un agent qui note « mesuré » à la légère, avec une référence qui existe. |
 | **L'agent a relu avant de décider.** Une décision nouvelle cite ce qu'elle a lu avec une empreinte, calculée sur le texte : périmée ou inventée, elle est refusée. | L'empreinte prouve que le bon texte a été affiché, pas qu'il a été compris. |
 | **Rien ne s'efface en silence.** Journal et décisions sont en ajout seul, un fait ne disparaît pas, et git garde le reste. | Une entrée fausse reste, et c'est une autre, plus récente, qui la corrige. |
-| **Votre parole est gardée mot pour mot**, jamais résumée, dans une demande poussée que vous avez pu lire. | L'agent la recopie lui-même : le moteur ne la compare pas à la conversation. Elle se relit dans la pull request. |
+| **Votre parole est gardée mot pour mot**, jamais résumée. Une réponse ne vaut que pour une demande déjà poussée, que vous avez donc pu lire. | L'agent la recopie lui-même : le moteur ne la compare pas à la conversation. Elle se relit dans la pull request. |
 | **La mémoire suit le code.** Un tour qui change du code sans toucher à la mémoire est renvoyé au travail. | Le contrôle voit qu'elle a changé, pas qu'elle dit tout : une consigne donnée en passant et jamais écrite est perdue. |
-| **Elle reste lisible.** Chaque couche a un plafond de taille, et ce que le démarrage coupe est annoncé. | Ce qui est coupé n'est lu que si l'agent va le chercher. |
+| **La documentation suit aussi**, pour chaque document que le projet a lié au code qu'il décrit : changer l'un sans l'autre est refusé. | Un document qu'on n'a pas lié ; une dispense motivée dans le commit, que la CI affiche. Et le contrôle voit que le document a changé, pas qu'il dit vrai. |
+| **Elle reste lisible.** Chaque fichier a un plafond de taille (le journal, plein, continue dans un autre), et ce que le démarrage coupe est annoncé. | Ce qui est coupé n'est lu que si l'agent va le chercher. |
 
 En cas de désaccord, l'ordre est fixé : le code et les tests d'abord, puis
 les faits, puis le journal.
@@ -138,7 +140,7 @@ Le socle surveille donc les tests eux-mêmes.
 | La faute | Ce qui l'arrête | Ce qui passe quand même |
 | --- | --- | --- |
 | Un test qui n'affirme rien : sans assertion, `assert True`, ou désactivé sans raison | Il est refusé, à la fin du tour, au commit et en CI. | Une vraie assertion, mais trop faible : seul le balayage de mutation la voit. |
-| Un résultat attendu changé pour que le test passe, ou un test supprimé | Refusé tant que vous n'avez pas validé une demande qui nomme le test. | Une valeur changée hors d'une assertion, dans une constante ou une fonction d'aide, est signalée sans être refusée. |
+| Un résultat attendu changé pour que le test passe, ou un test supprimé | Refusé tant que vous n'avez pas validé une demande qui nomme le test. | Une valeur changée hors d'une assertion, dans une constante ou une fonction d'aide, est signalée par le contrôle, jusque dans la CI, sans être refusée. |
 | Du code ajouté sans test | Une fonction publique qu'aucun test ne nomme est refusée. | La nommer n'est pas l'éprouver. L'agent peut aussi la dispenser, avec une raison que la CI affiche. |
 | Un correctif qui ne corrige rien | Le test du correctif se rejoue sur le code d'avant : il doit y échouer. | Seul un commit annoncé comme correctif (« fix: » au titre, ou `Corrige:` au bas du message) est jugé. |
 | Des tests verts sur un code qu'ils ne vérifient pas | Le balayage de mutation, chaque semaine. | Ce qui se passe entre deux balayages. |
@@ -150,13 +152,15 @@ rien ne vérifie le comportement. Chaque module a son plafond de survivants,
 qui ne remonte pas sans votre accord ; dépassé, il ouvre une issue. Il existe
 pour tous les langages maintenus, sauf un projet Python sans pytest.
 
-La suite de tests, elle, se lance à la fin de chaque tour qui a changé du
-code, avant chaque push, sauf s'il ne change que la mémoire, et en CI.
+La suite de tests, elle, se lance à trois moments : à la fin de chaque tour
+qui a changé du code, avant chaque push qui change autre chose que la mémoire,
+et en CI.
 
 ## Pourquoi se fier aux garde-fous
 
-Un garde-fou qu'on peut oublier, contourner ou relâcher ne garde rien. Trois
-étages se couvrent l'un l'autre.
+Un garde-fou est tout ce qui retient l'agent : les contrôles, les hooks qui
+les lancent, la CI. Celui qu'on peut oublier, contourner ou relâcher ne garde
+rien ; trois étages se couvrent donc l'un l'autre.
 
 ```mermaid
 flowchart LR
@@ -169,19 +173,21 @@ flowchart LR
 | Étage | Ce qu'il arrête | Ce qu'il laisse passer |
 | --- | --- | --- |
 | **Les hooks de l'agent** | Avant qu'elle n'agisse, une action irréversible : push forcé ou sur la branche par défaut, publication, suppression du projet, fichier protégé. | Ils n'existent que pour Claude Code. Ils arrêtent les erreurs d'un agent coopératif, pas un agent qui chercherait une forme détournée. |
-| **Les hooks git** | Un commit ou un push dont les contrôles ou les tests échouent, quel que soit l'agent. | `git commit --no-verify` les saute. Le hook le refuse à l'agent ; rien ne vous l'interdit. |
-| **La CI** | Tout ce que les deux autres auraient manqué : elle rejoue chaque contrôle. | Elle ne bloque la fusion que si GitHub l'exige : c'est le réglage à faire à l'installation, et l'état dit s'il manque. |
+| **Les hooks git** | Un commit dont les contrôles échouent, un push dont les contrôles ou les tests échouent, quel que soit l'agent. | `git commit --no-verify` les saute. Le hook le refuse à l'agent ; rien ne vous l'interdit. |
+| **La CI** | Avant la fusion, tout contrôle que les deux autres auraient manqué : elle les rejoue. | Une action déjà partie. Contre un push forcé sur la branche par défaut, seul GitHub reste : « Block force pushes ». Et la CI ne bloque la fusion que si GitHub l'exige : deux réglages à faire à l'installation, que l'état réclame s'ils manquent, et que GitHub n'offre pas à un dépôt privé d'un compte gratuit. |
 
-**Un commit de l'agent porte la trace de ses hooks.** Si une session a
+**Un commit de Claude Code porte la trace de ses hooks.** Si une session a
 travaillé sans eux, la CI le voit et refuse.
 
-**Le cliquet.** Un seuil se durcit librement et ne se relâche qu'avec votre
-accord. L'agent ne peut donc pas faire passer un contrôle en baissant la
-barre.
+**Le cliquet.** Un seuil (une taille permise, un nombre de survivants, un
+rythme) se durcit librement et ne se relâche qu'avec votre accord. L'agent ne
+peut donc pas faire passer un contrôle en baissant la barre.
 
-**Les fichiers protégés.** La politique, les hooks, la CI, l'adaptateur et le
-moteur ne changent qu'avec une validation qui porte sur leur contenu exact :
-un caractère de plus après votre accord, et il ne vaut plus.
+**Les fichiers protégés.** La politique, les hooks, la CI du socle, son
+moteur, ses skills et l'adaptateur (le fichier qui dit comment compiler et
+tester le langage du projet) ne changent qu'avec une validation qui porte sur
+leur contenu exact : un caractère de plus après votre accord, et il ne vaut
+plus.
 
 **L'auto-test.** Un contrôle qu'on n'a jamais vu échouer ne prouve rien. À
 chaque changement du moteur, le socle installe un projet d'essai, y commet
@@ -198,10 +204,10 @@ peut lever chacune de ces protections.
 ## Comment le travail avance
 
 **Un besoin** dit le problème et ce qui le satisfait ; **une tâche**, un
-livrable et ce qui le rend fait ; **un lot** réunit les tâches qui touchent
-les mêmes fichiers ; **un jalon**, les besoins d'un même but. L'ordre se
-calcule : la feuille de route n'est écrite par personne, elle se déduit du
-backlog à chaque lecture.
+livrable et ce qui le rend fait ; **un lot**, les tâches qui touchent les
+mêmes fichiers, menées et relues ensemble ; **un jalon**, les besoins d'un
+même but. L'ordre se calcule : la feuille de route n'est écrite par personne,
+elle se déduit du backlog à chaque lecture.
 
 **Un lot** est annoncé, mené, relu, puis livré sur une pull request. Quand il
 touche un garde-fou, un format que d'autres parties lisent, ou plus de 150
@@ -224,15 +230,15 @@ l'agent en répond, son récap le dit, et l'entrée du lot en garde la trace.
 ## Ce qui vous revient
 
 La politique, un fichier que vous seul modifiez, fixe le partage. L'agent
-décide seul de ce qui est réversible et se mesure. Il vous demande ce qui est
-coûteux à défaire, irréversible, ou qui affaiblirait un garde-fou.
+décide seul de ce qui se défait sans peine et peut se mesurer. Il vous demande
+ce qui est coûteux à défaire, irréversible, ou qui affaiblirait un garde-fou.
 
 **Une demande** se lit sans rien se rappeler du projet : le contexte, les
 options, le risque de chacune, une recommandation, ce qui est vérifié et ce
 qui est supposé. Un contrôle refuse celle qui cite un numéro d'entrée sans
 dire ce que c'est, et une demande longue est d'abord relue par un agent qui
-n'a que son texte. En l'attendant, l'agent travaille sur autre chose ; sans
-réponse, rien ne se fait.
+n'a que son texte. Sans réponse, rien de ce qu'elle demande ne se fait :
+l'agent mène ce qui n'en dépend pas, puis s'arrête et vous le dit.
 
 *Ce que cela laisse passer.* Une demande bien formée peut poser la mauvaise
 question, ou une recommandation se tromper. C'est votre jugement qui l'arrête,

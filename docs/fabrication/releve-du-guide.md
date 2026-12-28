@@ -77,7 +77,7 @@ trentaine de détails manquaient à la référence : ils y ont été remis.
 | 59 | Le contenu de socle-copie.pub se colle dans les clés… | référence | 9, « La copie publique du code » |  |
 | 60 | Le premier push le vérifie : sans clé, ou avec une clé… | référence | 9, « La copie publique du code » |  |
 | 61 | Chaque refus dit ce qu'il a vu et comment en sortir.… | guide | 7 |  |
-| 62 | (table) Refus Signification Que faire --- --- ---… | guide | 7 | les précisions de trois refus en référence (6, « Les contrôles ») |
+| 62 | (table) Refus Signification Que faire --- --- ---… | guide | 7 | les précisions de quatre refus en référence, dont `prive.mode-retire` (6, « Les contrôles ») |
 | 63 | .socle/policy.toml, modifiée par l'humain seul : | référence | 3, « La politique d'autonomie » |  |
 | 64 | 1. Assouplir un garde-fou exige une demande validée ;… | référence | 3, « La politique d'autonomie » |  |
 | 65 | (table) Pour l'humain --- --- help ce guide install… | guide | « Les commandes utiles » |  |

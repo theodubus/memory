@@ -9,6 +9,8 @@ et des skills vers le guide suivis ; `socle help` donne le guide et dit où sont
 Avec elle, si Théo l'accepte dans la demande de T-0418 : la référence et le fonctionnement rejoignent les textes que suit le juge des phrases perdues
 (`TEXTES_DE_L_AGENT`, dans `engine/socle/checks_tests.py`), avec son défaut injecté. Et une phrase du skill `socle-request` à accorder au moteur : elle dit qu'un test changé en
 attendant sa demande « ne se commite qu'après la réponse », alors qu'il se commite et se pousse quand la branche par défaut exige la CI.
+De même le gabarit d'`AGENTS.md`, qui dit que l'agent s'arrête « dès qu'une décision revient à l'humain » ; le skill `socle-handoff` et les textes disent
+qu'il mène ce qui n'en dépend pas, puis s'arrête.
 
 ## Fait quand
 

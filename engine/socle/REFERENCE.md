@@ -103,13 +103,17 @@ du bloc que celle du socle.
 
 ### La protection de la branche par défaut
 
-Sans la CI « Socle — verify, contrôles, auto-test » exigée avant toute
-fusion, une CI rouge n'empêche pas de fusionner. Hors du hook de l'agent,
-seul GitHub refuse un push forcé sur la branche par défaut, ou sa
-suppression ; l'état dit s'ils sont refusés, et sinon demande de les faire
-refuser. La revue des propriétaires du code ne s'y ajoute que si un autre
-humain relit : l'auteur d'une pull request ne peut pas l'approuver, et
-l'agent ouvre les siennes en votre nom.
+Sans la CI « Socle — verify, contrôles, auto-test » exigée avant toute fusion,
+une CI rouge n'empêche pas de fusionner. Hors du hook de l'agent, seul GitHub
+refuse un push forcé sur la branche par défaut, ou sa suppression ; l'état dit
+s'ils sont refusés, et sinon demande de les faire refuser. La revue des
+propriétaires du code ne s'y ajoute que si un autre humain relit : l'auteur
+d'une pull request ne peut pas l'approuver, et l'agent ouvre les siennes en
+votre nom. GitHub n'offre ces règles à un dépôt privé qu'à partir d'un compte
+payant ([sa
+documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)) :
+sans elles, le hook de l'agent refuse encore le push forcé, et une CI rouge ne
+se voit que dans la pull request.
 
 ### Un projet adopté, un journal repris, un sous-dossier d'autres agents
 
@@ -221,7 +225,7 @@ Quatre formes d'entrée, chacune son préfixe, une par fichier :
 
 | Forme | Ce que c'est | Ce qui la rend faite |
 | --- | --- | --- |
-| **besoin** (`B-`) | un défaut à corriger ou une fonction à ajouter | « Satisfait quand », un résultat |
+| **besoin** (`B-`) | un défaut à corriger ou une fonctionnalité à ajouter | « Satisfait quand », un résultat |
 | **tâche** (`T-`) | un livrable qui sert un besoin | « Fait quand », ce qui se vérifie |
 | **lot** (`L-`) | les tâches qui touchent les mêmes fichiers, menées et relues ensemble | ses tâches closes |
 | **jalon** (`JA-`) | les besoins qui servent un même but | ses besoins clos |
@@ -778,14 +782,17 @@ aussi, par sujet, dans [le fonctionnement](HOW-IT-WORKS.md).
 | `prive.mode-retire` | un projet qui garde une mémoire privée d'une version d'avant l'apprend, et quoi en faire |
 | `copie.perimetre`, `copie.fuites` | ce qui part dans la copie publique est ce que la politique nomme, sans secret ni nom privé |
 
-**Sortir de trois refus.** Une valeur attendue change dans un test ou dans un
+**Sortir de quatre refus.** Une valeur attendue change dans un test ou dans un
 fichier de cas : la demande nomme le test, ou cite le fichier. Un correctif
 sans test qui le prouve, pas encore poussé : le hook avant envoi le dit à
 temps, et l'agent refait le commit. Rien n'est parti dans la copie publique
 (`copie.perimetre`, `copie.fuites`, ou `copie.envoi`, que dit le travail de la
 CI qui pousse la copie) : la politique n'est pas approuvée telle qu'elle est,
 sa liste couvre ce qui reste privé ou oublie un test, un fichier porte un
-secret ou un nom privé, ou la clé manque.
+secret ou un nom privé, ou la clé manque. Le projet garde une mémoire privée
+d'une version d'avant, que le socle ne lit plus (`prive.mode-retire`) :
+choisir avec l'agent entre la garder, en restant à la version 0.3.2, et s'en
+passer.
 
 ### Le hook de l'agent
 
@@ -1033,6 +1040,22 @@ remplace ; la fin de tour, le commit et la CI le reconnaissent sous elle.
 L'agent n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux
 gestes. Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se
 remplace autrement : vous la retirez, puis l'agent relance l'installeur.
+
+### Retirer le socle
+
+Aucune commande ne le fait, et le hook refuse à l'agent les fichiers
+protégés : c'est à vous, dans un terminal.
+
+1. Sur GitHub, ne plus exiger la CI « Socle — verify, contrôles, auto-test » :
+   elle ne tournera plus, et bloquerait toute fusion.
+2. Débrancher les hooks git : `git config --unset core.hooksPath`, dans chaque
+   clone.
+3. Supprimer `.socle/`, les skills `socle-*` de `.claude/skills/`, et les
+   workflows `socle*.yml` de `.github/workflows/`.
+4. Retirer les hooks du socle de `.claude/settings.json`, ses lignes de
+   `.github/CODEOWNERS`, et sa section d'`AGENTS.md`, entre les commentaires
+   `socle:debut` et `socle:fin`.
+5. Commiter. `memory/` est du texte : le garder ou non ne change rien au code.
 
 ### Signaler un défaut du socle
 

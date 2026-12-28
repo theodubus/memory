@@ -1,4 +1,4 @@
-# Le socle : guide d'utilisation
+# Le socle, côté humain : guide d'utilisation
 
 Ce qu'il y a à faire, et à dire à l'agent, dans un projet équipé du socle.
 Ce guide s'affiche aussi par `python3 .socle/socle help`. Comment l'outil
@@ -7,7 +7,11 @@ détail d'une règle, d'un réglage ou d'un cas rare : [la
 référence](REFERENCE.md).
 
 Presque tout se fait en parlant à l'agent. Les commandes citées se lancent à
-la racine du projet ; sans terminal, en session cloud, l'agent les lance.
+la racine du projet ; sans terminal, l'agent les lance. Une **session cloud**
+est une session de Claude Code qui tourne sur les machines d'Anthropic,
+ouverte depuis le site ou l'application. Sur votre machine, tout marche de
+même, sauf l'enchaînement automatique des sessions, leur reprise après une
+limite d'usage et leurs noms.
 
 | Pour | Voir |
 | --- | --- |
@@ -21,23 +25,25 @@ la racine du projet ; sans terminal, en session cloud, l'agent les lance.
 
 ## 1. Démarrer
 
-L'installation elle-même est sur
-[la page d'accueil](https://github.com/theodubus/socle). Juste après, une
-seule fois :
+L'installation elle-même est sur [la page
+d'accueil](https://github.com/theodubus/socle). Juste après, une seule fois ;
+avec le prompt de cette page, l'agent fait les deux premières étapes et ouvre
+la pull request, le reste est à vous :
 
 1. Décrire le projet. `python3 .socle/socle init --brief <document>
    --repo` archive un document de cadrage et relève ce que le dépôt contient
    déjà. Sans document, `--repo` seul ; dans un dépôt vide, sans option.
-2. Donner à l'agent ses outils de test (pytest, par exemple), que
-   l'installeur cite avec leurs commandes. En session cloud, le socle les
-   installe seul à chaque session suivante.
+2. Installer les outils de test du langage (pytest, par exemple) là où l'agent
+   travaille : l'installeur en donne les commandes. En session cloud, le socle
+   les installe seul à chaque session suivante.
 3. Commiter et pousser, puis fusionner la pull request de l'installation.
-4. Protéger la branche par défaut sur GitHub (réglages du dépôt,
-   « Rules »). Exiger la CI « Socle — verify, contrôles, auto-test » avant
-   toute fusion : sans cela, une CI rouge n'empêche pas de fusionner. Cocher
-   aussi « Block force pushes » et « Restrict deletions ». Dans les réglages
-   généraux, « Automatically delete head branches » efface seule une branche
-   fusionnée.
+4. Protéger la branche par défaut sur GitHub (réglages du dépôt, « Rules »).
+   Exiger la CI « Socle — verify, contrôles, auto-test » avant toute fusion :
+   sans cela, une CI rouge n'empêche pas de fusionner. Cocher aussi « Block
+   force pushes » et « Restrict deletions ». Dans les réglages généraux,
+   « Automatically delete head branches » efface seule une branche fusionnée.
+   Un dépôt privé d'un compte gratuit n'a pas ces règles : une CI rouge s'y
+   voit, à vous de ne pas fusionner.
 5. Ouvrir une session neuve. L'agent y donne le lien des questions de
    départ : le but du projet, sa confidentialité, l'autonomie de l'agent.
    Répondre `valider` accepte toutes les réponses proposées ; sinon, une
@@ -45,8 +51,10 @@ seule fois :
 
 Un projet qui a déjà du code s'installe avec `--adoption` : ses défauts
 d'avant sont notés et tolérés, seuls les nouveaux échouent. Un projet en
-plusieurs langages, un journal à reprendre, un dossier que d'autres agents
-travaillent : [la référence](REFERENCE.md#1-installer-et-initialiser).
+plusieurs langages reçoit un réglage par langage, sans rien faire. Les cas
+particuliers, un langage dans un sous-dossier, un journal à reprendre, un
+dossier que d'autres agents travaillent : [la
+référence](REFERENCE.md#1-installer-et-initialiser).
 
 ## 2. Confier du travail
 
@@ -64,16 +72,18 @@ projet : inutile de le lui rappeler.
 | « arrête » | Il s'arrête, et ne programme rien ensuite. |
 
 **Le vocabulaire du travail.** Le backlog a quatre formes d'entrée. Un
-**besoin** (`B-`) est un défaut à corriger ou une fonction à ajouter ; une
+**besoin** (`B-`) est un défaut à corriger ou une fonctionnalité à ajouter ; une
 **tâche** (`T-`), un livrable qui sert un besoin ; un **lot** (`L-`), les
 tâches menées et relues ensemble ; un **jalon** (`JA-`), les besoins qui
 servent un même but. L'agent les crée et les clôt ; vous n'avez qu'à dire ce
 que vous voulez.
 
-**Le rythme.** Tant que rien n'attend votre décision, l'agent enchaîne. Il
-annonce chaque lot avant de s'y mettre : un message suffit pour l'arrêter ou
-le réorienter. Il livre sur une seule pull request ouverte, que vous
-fusionnez quand vous voulez, une fois sa CI verte.
+**Le rythme.** Tant qu'il peut avancer sans vous, l'agent enchaîne. Il annonce
+chaque lot avant de s'y mettre : un message suffit pour l'arrêter ou le
+réorienter. Il livre sur une seule pull request ouverte, que vous fusionnez
+quand vous voulez, une fois sa CI verte. Y regarder ce qu'aucun contrôle ne
+juge : est-ce bien ce que vous vouliez, et vos paroles y sont-elles recopiées
+exactement ?
 
 **Le récap.** Chaque intervention se termine par deux lignes. « Pour toi : »
 dit ce qui vous revient, chaque point compréhensible seul, ou « rien ».
@@ -85,10 +95,10 @@ que la CI ne juge pas et que rien n'oblige à garder.
 ## 3. Savoir où en est le projet
 
 **Demander « la suite »** à l'agent donne la feuille de route : ce qui se
-fait, les étapes qui viennent, ce qui vous revient. Elle se calcule depuis le
-backlog à chaque lecture ; personne ne la tient à jour. L'agent la donne
-aussi de lui-même à la fin de chaque lot. Par exemple, les identifiants
-écrits ici `X-NNNN` :
+fait, les jalons qui viennent, ce qui vous revient. Elle se calcule depuis le
+backlog à chaque lecture ; personne ne la tient à jour. L'agent la donne aussi
+de lui-même à la fin de chaque lot. Par exemple, où `NNNN` remplace les vrais
+numéros :
 
 ```text
 La suite de Fou — 27 novembre
@@ -117,8 +127,8 @@ Pour toi : Copier les données d'entraînement sur
 En réserve : 12 besoins, dont 2 prioritaires
 ```
 
-`[1/4]` : un besoin clos sur les quatre de l'étape. ▶ se fait, ✓ est fait,
-· viendra. La réserve garde les besoins qui n'ont pas encore leur étape.
+`[1/4]` : un besoin clos sur les quatre du jalon. ▶ se fait, ✓ est fait, ·
+viendra. La réserve garde les besoins qu'aucun jalon ne porte encore.
 
 La suite entière, d'un coup d'œil, se lit dans un terminal par
 `python3 .socle/socle roadmap`, et sur la page de chaque exécution de la CI.
@@ -139,9 +149,9 @@ vous attend.
 
 ## 4. Répondre à l'agent
 
-L'agent décide seul de ce qui est réversible. Le reste vous arrive sous l'une
-de ces formes ; dans tous les cas, la réponse se donne dans la conversation,
-et l'agent la consigne mot pour mot.
+L'agent décide seul de ce qui se défait sans peine et peut se mesurer. Le
+reste vous arrive sous l'une de ces formes ; dans tous les cas, la réponse se
+donne dans la conversation, et l'agent la consigne mot pour mot.
 
 **Une demande.** Une décision coûteuse à défaire, un test à supprimer ou à
 changer, un seuil à relâcher. L'agent en donne le lien : elle se lit seule,
@@ -152,11 +162,11 @@ même après des semaines, et finit par les réponses possibles.
 | `valider` | la recommandation s'applique ; c'est la seule réponse qui autorise l'agent à faire ce que la demande nomme |
 | `refuser` | rien ne change |
 | `contexte-insuffisant` | l'agent la réécrit ; à choisir dès qu'elle ne se comprend pas |
-| une option, si la demande en propose | l'option choisie s'applique |
+| une option, si la demande en propose | l'agent la suit ; elle ne l'autorise pas à changer un test, un seuil ou un fichier protégé, que seul `valider` permet |
 
 Un commentaire peut toujours l'accompagner : « valider, mais commence par
-l'export ». Sans réponse, rien ne se fait, et l'agent travaille sur autre
-chose.
+l'export ». Sans réponse, rien de ce qu'elle demande ne se fait : l'agent mène
+ce qui n'en dépend pas, puis s'arrête et vous le dit.
 
 **La question d'intention.** Avant un travail dont la forme n'est pas
 tranchée, quelques lignes : le besoin tel que l'agent l'a compris, le choix
@@ -173,9 +183,10 @@ preuves à l'appui. Dire de chacune si elle est retenue ou écartée : rien
 n'entre au backlog sans cela. « Fais une revue de cap » en demande une à tout
 moment.
 
-**Une action que lui n'a pas le droit de faire** : publier, régler un
-service, supprimer une branche distante. Elle est sous « Pour toi », avec son
-lien ou sa commande, et y reste jusqu'à ce qu'elle soit faite.
+**Une action que lui n'a pas le droit de faire** : publier, régler un service,
+supprimer une branche distante qui n'est pas encore fusionnée. Elle est sous
+« Pour toi », avec son lien ou sa commande, et y reste jusqu'à ce qu'elle soit
+faite.
 
 **Répondre plus tard, ou ailleurs.** Dans une session neuve, écrire
 « reprends », puis la réponse : l'agent retrouve la question.
@@ -184,18 +195,31 @@ lien ou sa commande, et y reste jusqu'à ce qu'elle soit faite.
 
 ### L'enchaînement des sessions
 
-En session cloud, l'agent crée lui-même la session suivante quand la sienne
-devient lourde, et la programme à l'heure où les limites d'usage le
-permettent. Il s'arrête au bout de deux lots sans message de votre part, ou
-dès qu'une décision vous revient.
+En session cloud, une conversation devenue lourde coûte cher : l'agent range,
+puis une session neuve prend la suite. Il y a deux modes.
+
+- **Automatique**, le réglage de départ : l'agent crée lui-même la session
+  suivante, et la programme à l'heure où les limites d'usage le permettent. Il
+  s'arrête au bout de deux lots sans message de votre part, ou quand plus rien
+  n'avance sans vous.
+- **Manuel**, que l'agent appelle aussi « le prompt à copier » : c'est vous
+  qui ouvrez la session suivante, quand vous voulez, et y écrivez
+  « reprends ». Utile avec plusieurs comptes ; c'est le seul mode hors d'une
+  session cloud.
 
 | Ce que vous écrivez | Effet |
 | --- | --- |
-| « passe au prompt à copier » | l'agent ne programme plus rien : il range, et c'est vous qui ouvrez la session suivante, où vous écrivez « reprends » ; utile avec plusieurs comptes |
-| « reprends la session programmée » | retour au réglage de départ |
-| « manuel » ou « auto » | l'autre mode, pour cette fois seulement |
+| « désormais, en manuel » | le mode manuel devient le réglage du projet ; ce qui était programmé est annulé |
+| « désormais, en automatique » | retour au réglage de départ |
+| « manuel » ou « auto » | l'autre mode, pour cette fois seulement ; « manuel » annule aussi la session déjà programmée |
 | « pas avant 21 h » | la session suivante part à cette heure |
-| « arrête » | rien n'est programmé |
+| « arrête » | dans la session en cours : l'agent s'arrête, et la session qu'il a programmée est annulée |
+| « reprends » | dans une session neuve : le travail repart, même depuis un autre compte |
+
+**Si « reprends » est refusé**, la session dit pourquoi : le plus souvent,
+quelqu'un a poussé sur la branche ou écrit la mémoire depuis. Lui dire alors
+ce que vous voulez ; elle connaît l'état du projet. Une pull request fusionnée
+entre-temps ne gêne pas.
 
 ### La fusion par l'agent
 
@@ -211,16 +235,19 @@ requests, une fois leur CI verte, décommenter la ligne `tools` de la section
 | --- | --- |
 | une pull request par tâche, au lieu d'une seule | le dire à l'agent |
 | espacer ou rapprocher les revues de cap (tous les cinq lots) | `[direction_review] every_batches` dans `.socle/guardrails.toml` |
-| laisser les sessions programmées remplir plus, ou moins, de la semaine | `[handoff] week_ceiling` dans `.socle/policy.toml` |
-| garder la suppression des branches | `prune_branches = false` dans `.socle/policy.toml` |
+| laisser les sessions programmées aller plus, ou moins, loin dans la limite d'usage de la semaine (75 % au départ) | `[handoff] week_ceiling` dans `.socle/policy.toml` |
+| que l'agent ne supprime plus lui-même ses branches déjà fusionnées | `prune_branches = false` dans `.socle/policy.toml` |
 
-Rendre un seuil plus strict est libre ; le relâcher demande votre accord. La
-politique, elle, n'est écrite que par vous.
+Rendre un seuil plus strict est libre ; le relâcher, revues de cap plus
+espacées comprises, demande votre accord. La politique, elle, n'est écrite que
+par vous.
 
 ### Approuver un changement protégé
 
-La politique, les hooks, la CI et l'adaptateur sont protégés : sans votre
-accord, un commit qui les change est refusé.
+La politique, les hooks, la CI du socle, son moteur, ses skills et
+l'adaptateur (le fichier qui dit comment compiler et tester le langage du
+projet) sont protégés : sans votre accord, un commit qui les change est
+refusé.
 
 - **C'est vous qui les changez**, dans un terminal :
   `python3 .socle/socle approve --text "<raison>"`, puis commiter.
@@ -238,21 +265,28 @@ fois.
 
 ## 6. Entretenir
 
-**Mettre à jour.** Quand une version vaut la peine, l'agent le dit à chaque
-récap, juste avant « Pour toi : ». Écrire « mets à jour le socle » suffit : il
-installe la version, applique ce que demandent ses notes, et pose une demande
-pour les fichiers protégés. Rien du projet n'est écrasé. « Pas cette version »
-l'écarte : il n'en reparle qu'à la suivante.
+**Mettre à jour.** Quand une version vaut la peine, ce que dit son deuxième
+chiffre, l'agent le dit à chaque récap, juste avant « Pour toi : ». Écrire
+« mets à jour le socle » suffit : il installe la version, applique ce que
+demandent ses notes, et pose une demande pour les fichiers protégés. Vos
+fichiers et vos réglages sont gardés. « Pas cette version » l'écarte : il n'en
+reparle qu'à la suivante.
 
 **Signaler un défaut du socle.** Un refus infondé, une étape fausse : le dire
 à l'agent, qui le note de toute façon dès qu'il le voit. Il donne ensuite un
-lien vers une issue déjà remplie. La relire, elle est publique, et l'envoyer.
-Vous n'avez pas à le lui dire : ce dépôt marque chaque défaut reçu.
+lien vers une issue déjà remplie, dans le dépôt du socle : la relire, elle est
+publique, puis l'envoyer. Vous n'avez pas à le lui dire : ce dépôt marque
+chaque défaut reçu.
 
-**Garder un nom privé.** Dans un dépôt privé dont le code peut devenir
-public, « le nom du client ne doit apparaître nulle part » : l'agent
-l'inscrit dans une liste, et tout fichier qui le contiendrait est refusé.
-Retirer un nom de la liste vous revient.
+**Garder un nom privé.** Dans un dépôt privé dont le code peut devenir public,
+« le nom du client ne doit apparaître nulle part dans le code » : l'agent
+l'inscrit dans une liste, et tout fichier qui le contiendrait est refusé, sauf
+la mémoire, qui peut le citer et se publierait avec le dépôt. Retirer un nom
+de la liste vous revient.
+
+**Lier un document au code qu'il décrit.** « Lie docs/api.md à src/api » :
+ensuite, changer ce code sans ce document est refusé, sauf si le commit dit
+pourquoi.
 
 **Faire tourner la CI d'un projet privé sans payer.** Si le code peut être lu
 par tous, ses tests peuvent tourner dans une copie publique, la mémoire
@@ -264,6 +298,10 @@ les trois gestes qui vous reviennent. Ce qui part, ce qui reste :
 vidé ses limites d'usage plus vite que prévu, ou avant de changer la façon de
 mener un lot : `python3 .socle/socle consumption` lit les transcriptions de
 Claude Code et dit ce qui a coûté.
+
+**Retirer le socle.** Aucune commande ne le fait ; c'est à vous, en quelques
+gestes : [la référence](REFERENCE.md#retirer-le-socle). La mémoire, du texte,
+reste lisible sans lui.
 
 **Commiter soi-même.** Les mêmes contrôles s'appliquent : une fonction
 publique ajoutée est nommée par un test, ou dispensée dans le message du
@@ -283,11 +321,11 @@ dit. Ceux qui peuvent vous revenir :
 | `tests.attendus` | une valeur attendue a changé, ou un test a disparu | valider une demande qui nomme le test, ou rétablir |
 | `tests.code-teste` | une fonction publique n'a pas de test | écrire le test, ou `Dispense-test:` dans le commit |
 | `tests.regression` | un correctif n'a pas de test qui le prouve | pas encore poussé, l'agent refait le commit ; déjà poussé, valider une demande qui nomme le commit |
-| `docs.correspondance` | du code a changé sans sa documentation | la mettre à jour, ou `Dispense-doc:` dans le commit |
-| `mutation.vivante` | le balayage hebdomadaire ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
+| `docs.correspondance` | du code a changé sans le document qui lui est lié | le mettre à jour, ou `Dispense-doc:` dans le commit |
+| `mutation.vivante` | le balayage de mutation, qui éprouve les tests chaque semaine en abîmant le code, ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
 | `prive.fuites` | un nom privé est entré dans un fichier qui peut devenir public | l'agent reformule ; vous seul retirez un nom de la liste |
 | `copie.perimetre`, `copie.fuites`, `copie.envoi` | rien n'est parti dans la copie publique | l'agent corrige le fichier ; la liste, votre accord et la clé vous reviennent |
-| `prive.mode-retire` | le projet garde une mémoire privée d'une version d'avant, que le socle ne lit plus | choisir avec l'agent : la garder en restant à la version 0.3.2, ou s'en passer |
+| `hooks.trace` | une session a travaillé sans ses hooks | ouvrir une session neuve, à la racine du dépôt et sur lui seul |
 
 Un refus qui paraît infondé se dit à l'agent : il ne le contourne pas, il
 note le défaut (« Signaler un défaut du socle »).
@@ -302,11 +340,11 @@ sont pas chargés. Ouvrir une session sur le dépôt seul.
 | --- | --- |
 | `help` | ce guide |
 | `state` | l'état du projet |
-| `roadmap` | la suite du projet : maintenant, les étapes qui suivent, ce qui vous revient |
+| `roadmap` | la suite du projet : maintenant, les jalons qui suivent, ce qui vous revient |
 | `answer`, `decision` | répondre à une demande, consigner une décision, depuis un terminal |
 | `approve` | approuver ses propres changements protégés |
 | `verify --fast` | lancer les contrôles et les tests rapides |
 | `consumption` | ce qu'une session de Claude Code a coûté |
 | `install`, `init` | installer ou mettre à jour le socle, décrire le projet |
 
-`python3 .socle/socle --help` les liste toutes.
+Avec `--help`, `python3 .socle/socle` les liste toutes.

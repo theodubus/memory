@@ -15,13 +15,13 @@ Les quatre textes sont à leur place depuis le 28 décembre : `engine/README.md`
 
 - L'inventaire est dans `docs/fabrication/releve-du-guide.md` : les 80 paragraphes du guide d'avant, un par un.
 - Les phrases neuves sont vérifiées contre le moteur, les quatre schémas vus rendus.
-- Reste le lecteur sans contexte, sur les trois premiers textes, puis la demande à Théo, qui nomme les 21 tests qui lisent la référence au lieu
-  du guide.
+- Le lecteur sans contexte a lu les trois premiers textes ; ce qu'il a fait corriger est au journal.
+- Reste la demande à Théo, qui nomme les 21 tests qui lisent la référence au lieu du guide.
 
 ## Fait quand
 
 - [x] chaque paragraphe du guide d'avant a sa place dans l'un des quatre textes, relevé par relevé
 - [x] chaque fonctionnalité de l'inventaire a sa ligne sur la page d'accueil, et son lien
 - [x] chaque protection que dit le fonctionnement a sa limite à côté d'elle
-- [ ] la lecture d'un lecteur sans contexte est au journal, avec ce qu'elle a fait corriger
+- [x] la lecture d'un lecteur sans contexte est au journal, avec ce qu'elle a fait corriger
 - [ ] la demande est poussée, et répondue
