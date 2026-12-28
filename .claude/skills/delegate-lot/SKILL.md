@@ -137,10 +137,10 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   sans demande (B-0429). La copie identique à son gabarit passe, comme les tests
   qui ne perdent que des phrases que le gabarit a quittées (D-0197,
   ADR-0110), ou que le gabarit d'`AGENTS.md`, hors de « Politique
-  d'autonomie » et « Ne jamais », et le guide ont quittées (D-0281,
-  ADR-0136) ; le texte d'une étape de la reprise se change dans
-  `engine/socle/templates/handoff-steps.md` sans changer de test ; ce que
-  l'installeur réécrit d'autre suit ses règles.
+  d'autonomie » et « Ne jamais », le guide, le fonctionnement et la
+  référence ont quittées (D-0281, D-0394) ; le texte d'une étape de la
+  reprise se change dans `engine/socle/templates/handoff-steps.md` sans
+  changer de test ; ce que l'installeur réécrit d'autre suit ses règles.
 - Une valeur attendue à changer, un test à supprimer, un fichier protégé
   à rafraîchir, hors de ce qui précède : une demande dans le dépôt, relue à froid si elle passe
   la moitié de son budget, poussée, son lien donné (J-2026-11-12-F). Sauf un changement mécanique de valeurs

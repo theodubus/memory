@@ -652,7 +652,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
         from socle.templates import gabarit
 
         for nom, phrases in (("REFERENCE.md", ("**Une consigne durable.**", "`socle new directive`", "(`levée-par`)")),
-                             ("HELP.en.md", ("**A lasting directive.**", "`socle new directive`", "(`lifted-by`)"))):
+                             ("REFERENCE.en.md", ("**A lasting directive.**", "`socle new directive`", "(`lifted-by`)"))):
             texte = " ".join((MOTEUR / "socle" / nom).read_text(encoding="utf-8").split())
             for phrase in phrases:
                 self.assertIn(phrase, texte, (nom, phrase))
@@ -692,7 +692,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
                     "- an expectation (\"not before X is done\"): a need with the status `blocked`, which says what "
                     "it waits for; it is lifted by closing it."),
                    "or when a word of theirs holds beyond the turn.",
-                   "HELP.en.md", "filed as a directive, it would weigh on every start, and would only be lifted by "
+                   "REFERENCE.en.md", "filed as a directive, it would weigh on every start, and would only be lifted by "
                                  "one more word."),
         }
         for lg, (section, titre, natures, description, guide, raison) in attendus.items():
@@ -724,7 +724,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
                 ("en", "A word that holds only for the session is written, dated, in the active work and in the journal, "
                        "never as a directive; once the session is over, it no longer holds and leaves the active work.",
                  "- a word limited to the session: a dated line of the active work, which leaves with it;",
-                 "HELP.en.md", "the agent holds to it until the session ends, in the active work, then removes it")):
+                 "REFERENCE.en.md", "the agent holds to it until the session ends, in the active work, then removes it")):
             with self.subTest(lg):
                 self.assertIn(section, " ".join(gabarit("AGENTS.md", lg).split()))
                 self.assertIn(nature, " ".join(gabarit("skills/socle-request/SKILL.md", lg).split()))

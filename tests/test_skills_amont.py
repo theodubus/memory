@@ -335,6 +335,13 @@ AGENTS_GARDEE = "Une phrase gardée du gabarit, pour l'essai."
 AUSSI_DU_GUIDE = "Une phrase gardée que le guide dit aussi."
 GUIDE_LIBRE = "Une phrase libre du guide, pour l'essai."
 DU_FORMAT = "Une phrase d'un format validé, pour l'essai."
+# T-0422 (D-0394) : la référence et le fonctionnement, où est passé le détail
+# du guide, se suivent comme lui.
+REFERENCE_LIBRE = "Une phrase libre de la référence, pour l'essai."
+FONCTIONNEMENT_LIBRE = "Une phrase libre du fonctionnement, pour l'essai."
+AUSSI_DE_LA_REFERENCE = "Une phrase gardée que la référence dit aussi."
+REFERENCE_DU_FORMAT = "Une phrase d'un format, que la référence redit."
+REFERENCE_DU_MOTEUR = "Une phrase de la référence que le moteur imprime."
 AGENTS_DU_MOTEUR = "Une phrase du gabarit que le moteur imprime."
 AUTREMENT = "Autrement dit, une phrase neuve de l'essai."
 
@@ -350,6 +357,14 @@ def agents():
 
 def guide():
     return " ".join((PAQUET / "HELP.md").read_text(encoding="utf-8").split())
+
+
+def reference():
+    return " ".join((PAQUET / "REFERENCE.md").read_text(encoding="utf-8").split())
+
+
+def fonctionnement():
+    return " ".join((PAQUET / "HOW-IT-WORKS.md").read_text(encoding="utf-8").split())
 
 
 class TestAgents(unittest.TestCase):
@@ -370,6 +385,21 @@ class TestAgents(unittest.TestCase):
 
     def test_le_guide_dit_la_phrase_libre(self):
         self.assertIn("{guide}", guide())
+
+    def test_la_reference_dit_la_phrase_libre(self):
+        self.assertIn("{reference}", reference())
+
+    def test_la_reference_dit_la_phrase_gardee(self):
+        self.assertIn("{aussi_reference}", reference())
+
+    def test_la_reference_dit_la_phrase_du_format(self):
+        self.assertIn("{reference_format}", reference())
+
+    def test_la_reference_dit_la_phrase_du_moteur(self):
+        self.assertIn("{reference_moteur}", reference())
+
+    def test_le_fonctionnement_dit_la_phrase_libre(self):
+        self.assertIn("{fonctionnement}", fonctionnement())
 '''
 
 
@@ -385,7 +415,8 @@ def apres_le_titre(racine: Path, chemin: str, titre: str, phrases: list[str]):
 
 class _DepotDesTextes(_Depot):
     """Le dépôt d'essai, ses phrases posées dans le gabarit d'`AGENTS.md`, le
-    guide, `FORMAT.md` et un module du paquet, et le test qui les lit."""
+    guide, la référence, le fonctionnement, `FORMAT.md` et un module du
+    paquet, et le test qui les lit."""
 
     PAQUET = "engine/socle"
     FICHIER = "tests/test_agents.py"
@@ -394,15 +425,21 @@ class _DepotDesTextes(_Depot):
     def preparer(cls, racine: Path):
         agents = f"{cls.PAQUET}/templates/AGENTS.md"
         apres_le_titre(racine, agents, "### Les skills", [AGENTS_LIBRE, DU_FORMAT, AGENTS_DU_MOTEUR])
-        apres_le_titre(racine, agents, "### Ne jamais", [AGENTS_GARDEE, AUSSI_DU_GUIDE])
-        for chemin, phrases in (("HELP.md", [GUIDE_LIBRE, AUSSI_DU_GUIDE]), ("FORMAT.md", [DU_FORMAT])):
+        apres_le_titre(racine, agents, "### Ne jamais", [AGENTS_GARDEE, AUSSI_DU_GUIDE, AUSSI_DE_LA_REFERENCE])
+        for chemin, phrases in (("HELP.md", [GUIDE_LIBRE, AUSSI_DU_GUIDE]),
+                                ("FORMAT.md", [DU_FORMAT, REFERENCE_DU_FORMAT]),
+                                ("REFERENCE.md", [REFERENCE_LIBRE, AUSSI_DE_LA_REFERENCE, REFERENCE_DU_FORMAT,
+                                                  REFERENCE_DU_MOTEUR]),
+                                ("HOW-IT-WORKS.md", [FONCTIONNEMENT_LIBRE])):
             with open(racine / cls.PAQUET / chemin, "a", encoding="utf-8") as f:
                 f.write("".join(f"\n{p}\n" for p in phrases))
         with open(racine / cls.PAQUET / "utils.py", "a", encoding="utf-8") as f:
-            f.write(f"\n_ESSAI_DU_GABARIT = {AGENTS_DU_MOTEUR!r}\n")
+            f.write(f"\n_ESSAI_DU_GABARIT = {AGENTS_DU_MOTEUR!r}\n_ESSAI_DE_LA_REFERENCE = {REFERENCE_DU_MOTEUR!r}\n")
         (racine / cls.FICHIER).write_text(TESTS_AGENTS.format(
             paquet=cls.PAQUET, libre=AGENTS_LIBRE, gardee=AGENTS_GARDEE, aussi=AUSSI_DU_GUIDE, format=DU_FORMAT,
-            moteur=AGENTS_DU_MOTEUR, guide=GUIDE_LIBRE), encoding="utf-8")
+            moteur=AGENTS_DU_MOTEUR, guide=GUIDE_LIBRE, reference=REFERENCE_LIBRE,
+            aussi_reference=AUSSI_DE_LA_REFERENCE, reference_format=REFERENCE_DU_FORMAT,
+            reference_moteur=REFERENCE_DU_MOTEUR, fonctionnement=FONCTIONNEMENT_LIBRE), encoding="utf-8")
 
     def suivre(self, chemin: str, phrase: str):
         """La phrase change dans un texte du paquet, et le test la suit."""
@@ -430,6 +467,33 @@ class TestLesTextesDeLAgentEnModeAmont(_DepotDesTextes):
         self.suivre("HELP.md", GUIDE_LIBRE)
         self.assertEqual(self.erreurs(), [])
         self.assertIn(f"il suit le gabarit `{self.PAQUET}/HELP.md`, en mode amont", self.rapport.texte())
+
+    def test_une_assertion_qui_suit_la_reference_ou_le_fonctionnement_passe_sans_validation(self):
+        self.suivre("REFERENCE.md", REFERENCE_LIBRE)
+        self.suivre("HOW-IT-WORKS.md", FONCTIONNEMENT_LIBRE)
+        self.assertEqual(self.erreurs(), [])
+        for nom in ("REFERENCE.md", "HOW-IT-WORKS.md"):
+            self.assertIn(f"il suit le gabarit `{self.PAQUET}/{nom}`, en mode amont", self.rapport.texte())
+
+    def test_une_phrase_que_la_reference_dit_encore_reste_refusee(self):
+        """Le test change, le texte non : il ne suit rien."""
+        changer(self.racine, self.FICHIER, REFERENCE_LIBRE, AUTREMENT)
+        changer(self.racine, f"{self.PAQUET}/REFERENCE.md", "# Le socle : référence", "# Le socle : la référence")
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 1, fautes)
+        self.assertIn("test_la_reference_dit_la_phrase_libre", fautes[0])
+
+    def test_les_gardes_du_guide_valent_pour_la_reference(self):
+        """Une phrase de la référence qui est aussi dans une section gardée,
+        dans un format validé ou dans un module du moteur reste refusée."""
+        for phrase, ailleurs in ((AUSSI_DE_LA_REFERENCE, "templates/AGENTS.md"), (REFERENCE_DU_FORMAT, "FORMAT.md"),
+                                 (REFERENCE_DU_MOTEUR, "utils.py")):
+            changer(self.racine, f"{self.PAQUET}/{ailleurs}", phrase, AUTREMENT)
+            self.suivre("REFERENCE.md", phrase)
+        fautes = self.erreurs()
+        self.assertEqual(len(fautes), 3, fautes)
+        for nom in ("gardee", "du_format", "du_moteur"):
+            self.assertIn(f"test_la_reference_dit_la_phrase_{nom}", " ".join(fautes))
 
     def test_une_phrase_d_une_section_gardee_reste_refusee(self):
         self.suivre("templates/AGENTS.md", AGENTS_GARDEE)
@@ -487,10 +551,16 @@ class TestLesSectionsGardees(unittest.TestCase):
         texte = ("def agents():\n    return open('engine/socle/templates/AGENTS.md').read()\n\n\n"
                  "def test_par_l_aide():\n    assert 'une phrase' in agents()\n\n\n"
                  "def test_par_le_guide():\n    assert 'une phrase' in open('HELP.md').read()\n\n\n"
+                 "def test_par_la_reference():\n    assert 'une phrase' in open('REFERENCE.en.md').read()\n\n\n"
+                 "def test_par_le_fonctionnement():\n    assert 'une phrase' in open('HOW-IT-WORKS.md').read()\n\n\n"
+                 "def test_des_mots():\n    assert langue.REFERENCES['fichier'] == 'une phrase'\n\n\n"
                  "def test_du_hook():\n    assert motif('une phrase') is None\n")
         tests = {f.nom: f for f in controles_tests.tests_lecture.extraire(texte, "tests/test_x.py", cfg)}
         self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_l_aide"], cfg))
         self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_le_guide"], cfg))
+        self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_la_reference"], cfg))
+        self.assertTrue(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_par_le_fonctionnement"], cfg))
+        self.assertFalse(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_des_mots"], cfg))
         self.assertFalse(controles_tests.lit_un_skill(texte, "tests/test_x.py", tests["test_du_hook"], cfg))
 
 

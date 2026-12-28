@@ -28,12 +28,12 @@ from socle.selftest import DEMANDE_BONNE
 
 RACINE = Path(__file__).resolve().parent.parent
 
-# Le commit de ce dépôt dont le moteur est celui qu'a chess : le dernier
-# qui change `engine/` avant la fusion de la PR #210, la 0.3.3, que chess a
-# reçue le 24 décembre (notes jusqu'à 2026-12-23-p). La mise à jour suivante
-# de chess l'avance au commit dont elle aura reçu le moteur, dans le premier
-# lot qui change ensuite `engine/` (B-0368).
-MOTEUR_DE_CHESS = "4230496bf285fbc846b3f1a6d0ecf9c87cede1f8"
+# Le commit de ce dépôt dont le moteur est celui qu'a chess : la fusion de la
+# PR #230, la 0.6.0, que chess a reçue le 26 décembre (notes jusqu'à
+# 2026-12-26-e). La mise à jour suivante de chess l'avance au commit dont elle
+# aura reçu le moteur, dans le premier lot qui change ensuite `engine/`
+# (B-0368).
+MOTEUR_DE_CHESS = "adf22e3ca615503463cda7388b19ca007a1bf20a"
 
 # La première version dont la mise à jour est garantie (C-0047).
 PREMIERE_VERSION = (0, 3, 0)
@@ -178,6 +178,12 @@ class TestMiseAJourDeChessRejouee(unittest.TestCase):
         self.lancer("git", "commit", "-qm", "Mettre à jour le socle")
         self.lancer("git", "push", "-q")
         self.assertEqual(self.lancer("git", "status", "--porcelain"), "")
+        # Un fichier que le moteur neuf ajoute, comme la référence, arrive
+        # dans le projet déjà équipé, commité et poussé avec le reste (T-0422).
+        poses = set(self.lancer("git", "ls-tree", "-r", "--name-only", "origin/maj", ".socle/engine/socle").split())
+        neufs = {f".socle/engine/{p.relative_to(self.NEUF).as_posix()}" for p in (self.NEUF / "socle").rglob("*.md")}
+        self.assertIn(".socle/engine/socle/REFERENCE.en.md", neufs)
+        self.assertEqual(neufs - poses, set())
         self.assertEqual(self.lancer("git", "rev-parse", "origin/maj"), self.lancer("git", "rev-parse", "HEAD"))
 
 

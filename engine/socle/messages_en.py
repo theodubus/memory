@@ -2023,6 +2023,10 @@ MESSAGES: dict[str, str] = {
         "socle {version} — reliable memory, documentation and tests",
     "racine du projet (défaut : le dépôt git courant)":
         "project root (default: the current git repository)",
+    "\nLe fonctionnement, et ce que chaque protection laisse passer : {fonctionnement}\nLa référence, le détail de "
+    "chaque règle : {reference}":
+        "\nHow it works, and what each protection lets through: {fonctionnement}\nThe reference, the detail of each "
+        "rule: {reference}",
     "le guide de l'humain : ses gestes, chacun avec sa commande":
         "the human's guide: their steps, each with its command",
     "où en est le projet, calculé à chaque fois (injecté au démarrage de l'agent)":
@@ -2902,6 +2906,10 @@ MESSAGES: dict[str, str] = {
     "validation":
         "in upstream mode, test that follows a sentence of the AGENTS.md template that FORMAT.md also carries, "
         "changed without approval",
+    "en mode amont, test qui suit une phrase de « Ne jamais » du gabarit d'AGENTS.md, que la référence redit, changée "
+    "sans validation":
+        "in upstream mode, test that follows a sentence of “Never” of the AGENTS.md template, which the reference also "
+        "says, changed without approval",
     "fait passé à « validé » par l'agent":
         "fact set to “validated” by the agent",
     "SHA complété de tête":
@@ -3207,6 +3215,10 @@ MESSAGES: dict[str, str] = {
     "en mode amont, un test qui suit une phrase que le gabarit d'AGENTS.md a quittée passe la CI sans validation":
         "in upstream mode, a test that follows a sentence the AGENTS.md template has left passes the CI without "
         "approval",
+    "en mode amont, un test qui suit une phrase que la référence ou le fonctionnement a quittée passe la CI sans "
+    "validation":
+        "in upstream mode, a test that follows a sentence the reference or “how it works” has left passes the CI "
+        "without approval",
     "un correctif dont le `Corrige:` est hors du dernier paragraphe du message, avec son test de régression, passe la CI":
         "a fix whose `Corrige:` is outside the last paragraph of the message, with its regression test, passes the CI",
     "un commit sans hooks dans un dépôt jetable, hors du projet, passe le hook de l'agent":
@@ -5246,10 +5258,10 @@ MESSAGES: dict[str, str] = {
         "must not be public, take it out of what leaves before the CI copies it.",
     " et {n} autre(s)":
         " and {n} more",
-    "# La copie publique du code, où tourne la CI (le guide, « Une copie publique pour la CI\n# d'un projet privé ») "
-    ": le dépôt qui la reçoit, et ce qui a le droit d'y partir.":
-        "# The public copy of the code, where the CI runs (the guide, “A public copy for\n# the CI of a private "
-        "project”): the repository that receives it, and what may\n# leave for it.",
+    "# La copie publique du code, où tourne la CI (la référence, « La copie publique du\n# code ») : le dépôt qui la "
+    "reçoit, et ce qui a le droit d'y partir.":
+        "# The public copy of the code, where the CI runs (the reference, “The public copy of\n# the code”): the "
+        "repository that receives it, and what may leave for it.",
     "copie publique : {fautes}":
         "public copy: {fautes}",
     "balayage de mutation non planifié : dans un projet à copie publique, il prendrait des heures de minutes privées":
@@ -5365,10 +5377,10 @@ MESSAGES: dict[str, str] = {
         "The pattern “{motif}” designates no file.",
     "copie publique : les tests de ce contenu y tournent déjà ({arbre})":
         "public copy: the tests of this content are already running there ({arbre})",
-    "rien n'est parti dans la copie publique : le secret `{cle}` manque au dépôt privé. À l'humain de le poser (le "
-    "guide, « Une copie publique pour la CI d'un projet privé »)":
+    "rien n'est parti dans la copie publique : le secret `{cle}` manque au dépôt privé. À l'humain de le poser (la "
+    "référence, « La copie publique du code »)":
         "nothing left for the public copy: the secret `{cle}` is missing from the private repository. It is for the "
-        "human to set (the guide, “A public copy for the CI of a private project”)",
+        "human to set (the reference, “The public copy of the code”)",
     "ménage de la copie remis à la prochaine épreuve : {erreur}":
         "clean-up of the copy put off to the next test: {erreur}",
     "dépôt privé : hors de GitHub, sa CI ne se lit pas":

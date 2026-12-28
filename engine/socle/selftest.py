@@ -123,10 +123,15 @@ PHRASES_AMONT = {
     "libre": _phrase("Témoin", "libre", "du", "gabarit", "posé", "par", "l'atelier."),
     "gardee": _phrase("Défaut", "gardé", "que", "le", "guide", "redit", "aussi."),
     "format": _phrase("Défaut", "d'un", "format", "que", "l'humain", "valide."),
+    # T-0422 : la référence et le fonctionnement, où est passé le détail du
+    # guide ; `redite` est aussi dans « Ne jamais ».
+    "reference": _phrase("Témoin", "de", "la", "référence", "posé", "par", "l'atelier."),
+    "marche": _phrase("Témoin", "de", "la", "marche", "posé", "par", "l'atelier."),
+    "redite": _phrase("Défaut", "gardé", "que", "la", "référence", "redit", "aussi."),
 }
 PHRASE_NEUVE = _phrase("Une", "autre", "phrase", "de", "l'atelier.")
-# Le test du projet d'essai en mode amont, qui lit le gabarit d'`AGENTS.md`
-# et le guide de son moteur.
+# Le test du projet d'essai en mode amont, qui lit le gabarit d'`AGENTS.md`,
+# le guide, le fonctionnement et la référence de son moteur.
 TEST_TEXTES_AMONT = '''import unittest
 from pathlib import Path
 
@@ -141,6 +146,14 @@ def guide():
     return " ".join((PAQUET / "HELP.md").read_text(encoding="utf-8").split())
 
 
+def reference():
+    return " ".join((PAQUET / "REFERENCE.md").read_text(encoding="utf-8").split())
+
+
+def fonctionnement():
+    return " ".join((PAQUET / "HOW-IT-WORKS.md").read_text(encoding="utf-8").split())
+
+
 class TestTextes(unittest.TestCase):
     def test_le_gabarit_dit_la_phrase_libre(self):
         self.assertIn("{libre}", agents())
@@ -150,6 +163,15 @@ class TestTextes(unittest.TestCase):
 
     def test_le_gabarit_dit_la_phrase_du_format(self):
         self.assertIn("{format}", agents())
+
+    def test_la_reference_dit_sa_phrase(self):
+        self.assertIn("{reference}", reference())
+
+    def test_la_reference_redit_la_phrase_gardee(self):
+        self.assertIn("{redite}", reference())
+
+    def test_le_fonctionnement_dit_sa_phrase(self):
+        self.assertIn("{marche}", fonctionnement())
 '''
 
 
@@ -342,8 +364,9 @@ class Atelier:
     def origine_amont(self) -> Path:
         """Une origine d'essai en mode amont (T-0275), préparée une fois : le
         projet d'essai, son verrou en mode amont sur le moteur qu'il porte,
-        des phrases d'essai posées dans le gabarit d'`AGENTS.md`, le guide et
-        `FORMAT.md` de ce moteur, et le test qui les lit."""
+        des phrases d'essai posées dans le gabarit d'`AGENTS.md`, le guide,
+        le fonctionnement, la référence et `FORMAT.md` de ce moteur, et le
+        test qui les lit."""
         from socle import config
 
         ch = config.FORMAT_ACTUEL
@@ -358,12 +381,13 @@ class Atelier:
             agents = paquet / "templates/AGENTS.md"
             texte = agents.read_text(encoding="utf-8")
             # Les phrases libres sous le titre de la section du socle, hors de
-            # toute section gardée ; la phrase gardée dans « Ne jamais ».
-            for titre, phrases in (("## ", ("libre", "format")), ("### Ne jamais", ("gardee",))):
+            # toute section gardée ; les phrases gardées dans « Ne jamais ».
+            for titre, phrases in (("## ", ("libre", "format")), ("### Ne jamais", ("gardee", "redite"))):
                 m = re.search(rf"^{re.escape(titre)}.*$", texte, re.M)
                 texte = texte[:m.end()] + "".join(f"\n\n{PHRASES_AMONT[p]}" for p in phrases) + texte[m.end():]
             agents.write_text(texte, encoding="utf-8")
-            for nom, phrase in (("HELP.md", "gardee"), ("FORMAT.md", "format")):
+            for nom, phrase in (("HELP.md", "gardee"), ("FORMAT.md", "format"), ("REFERENCE.md", "reference"),
+                                ("REFERENCE.md", "redite"), ("HOW-IT-WORKS.md", "marche")):
                 ajouter(o, str((paquet / nom).relative_to(o)), f"\n{PHRASES_AMONT[phrase]}\n")
             (o / "tests/test_textes.py").write_text(TEST_TEXTES_AMONT.format(**PHRASES_AMONT), encoding="utf-8")
             self.git(o, "add", "-A")
@@ -2656,6 +2680,16 @@ def _cas() -> list[Cas]:
         maj_memoire(c)
         return etage_ci(a, c)
 
+    # T-0422 (D-0394) : la référence et le fonctionnement se suivent comme le
+    # guide, sous les mêmes gardes.
+    @defaut("reference-section-gardee", "en mode amont, test qui suit une phrase de « Ne jamais » du gabarit "
+            "d'AGENTS.md, que la référence redit, changée sans validation", "ci", "tests.attendus")
+    def _(a, c):
+        c = a.clone_amont()
+        _suivre_en_amont(c, "redite", "templates/AGENTS.md", "REFERENCE.md")
+        maj_memoire(c)
+        return etage_ci(a, c)
+
     @defaut("valide-sans-demande", "fait passé à « validé » par l'agent", "agent", "memoire.preuves")
     def _(a, c):
         p = c / "memory/canonical.md"
@@ -3848,6 +3882,15 @@ def _temoins() -> list[tuple[str, Callable]]:
     def _(a, c):
         c = a.clone_amont()
         _suivre_en_amont(c, "libre", "templates/AGENTS.md")
+        maj_memoire(c)
+        return etage_ci(a, c)
+
+    @temoin("en mode amont, un test qui suit une phrase que la référence ou le fonctionnement a quittée passe la CI "
+            "sans validation")
+    def _(a, c):
+        c = a.clone_amont()
+        _suivre_en_amont(c, "reference", "REFERENCE.md")
+        _suivre_en_amont(c, "marche", "HOW-IT-WORKS.md")
         maj_memoire(c)
         return etage_ci(a, c)
 

@@ -459,7 +459,7 @@ class TestLaReprise(unittest.TestCase):
                   "the event's turn, each is pushed back after that time if it fell before.",
                   "A turn cut off or refused removes nothing"),
                  "If the human had interrupted the work and the end-of-turn check refuses on failing checks, say so "
-                 "in one line, without touching it or re-arming.", "HELP.en.md",
+                 "in one line, without touching it or re-arming.", "REFERENCE.en.md",
                  ("each pushed back after that time if it fell before: refused, that turn resumes when the limit "
                   "lifts.",
                   "without touching it or re-arming: relaunched on the same tree, it lets the turn conclude."))):
@@ -534,7 +534,7 @@ class TestLaReprise(unittest.TestCase):
                   "is cancelled only at their request."),
                  ("touch another session's wake-up without the human asking, except those of an archived session "
                   "of the same repository",
-                  "the list of scheduled tasks of their account (claude.ai/code/routines)"), "HELP.en.md",
+                  "the list of scheduled tasks of their account (claude.ai/code/routines)"), "REFERENCE.en.md",
                  "the list of scheduled tasks of their account (claude.ai/code/routines)")):
             texte = self.lire(lg)
             section = " ".join(texte.split(debut, 1)[1].split("\n## ", 1)[0].split())
@@ -596,7 +596,7 @@ class TestLaReprise(unittest.TestCase):
                  ("`get_session` without argument gives, when it carries `rate_limit_info`, the time of the only "
                   "window that `rateLimitType` names", "A wake-up at the bound is not pushed back to it, neither "
                   "at the start of a turn nor when launching a subagent"),
-                 "HELP.en.md", "The wake-ups remain from one turn to the next: arming them at the start of every "
+                 "REFERENCE.en.md", "The wake-ups remain from one turn to the next: arming them at the start of every "
                                "turn and removing them at its end cost about one tool call in ten of a sitting")):
             texte = self.lire(lg)
 
@@ -623,7 +623,7 @@ class TestLaReprise(unittest.TestCase):
                                   "retire pourtant les siens", "SKILL.md",
                  "Le tour qui finit en attendant la fusion par l'humain, le lot clos, retire ses réveils (skill "
                  "`socle-resume`)."),
-                ("en", "HELP.en.md", "A turn that ends waiting for the human, with no batch in progress nor bounded "
+                ("en", "REFERENCE.en.md", "A turn that ends waiting for the human, with no batch in progress nor bounded "
                                      "wait, still removes its own", "SKILL.en.md",
                  "The turn that ends waiting for the human's merge, the batch closed, removes its wake-ups (skill "
                  "`socle-resume`).")):
@@ -1179,7 +1179,7 @@ class TestLaPassation(unittest.TestCase):
                    "afterwards, by saying \"manual\" in a session of the project"],
         })
         for guide, phrase in (("REFERENCE.md", "Pour demander l'autre mode une seule fois, dites « manuel » ou « auto »"),
-                              ("HELP.en.md", "To ask for the other mode just once, say “manual” or “auto”")):
+                              ("REFERENCE.en.md", "To ask for the other mode just once, say “manual” or “auto”")):
             texte = " ".join((MOTEUR / "socle" / guide).read_text(encoding="utf-8").split())
             self.assertIn(phrase, texte, guide)
 
@@ -1273,7 +1273,7 @@ class TestLaPassation(unittest.TestCase):
                   "the branch, which the host deletes, is not pushed again",
                   "a commit needed later, before the merge, rewrites the handoff",
                   "rewrites the handoff (`write`, without `--usage` before its departure) in that same commit"),
-                 "HELP.en.md", "no session branch is left for you to delete")):
+                 "REFERENCE.en.md", "no session branch is left for you to delete")):
             texte = self.texte(lg)
             section = " ".join(texte.split(ecrire, 1)[1].split("\n## ", 1)[0].split())
             for phrase in phrases:
@@ -1361,7 +1361,7 @@ class TestLaPassation(unittest.TestCase):
                  "A first message that asks to resume or continue, whatever its form (\"resume\"), first looks "
                  "for the handoff: `git fetch --prune origin`, then `python3 .socle/socle handoff check`, whose "
                  "steps it follows; the `socle-handoff` skill is loaded on a refusal of the guard, or to write a "
-                 "handoff.", "HELP.en.md",
+                 "handoff.", "REFERENCE.en.md",
                  ("**Chaining sessions.**", "the **scheduled session**", "The **prompt to copy**",
                   "To change the mode, tell the agent", "`python3 .socle/socle handoff write`",
                   "`python3 .socle/socle handoff check`"))):
@@ -1683,7 +1683,7 @@ class TestLOrganisationProportionnee(unittest.TestCase):
                     "**La question d'intention.**",
                     "Une spécification, de la documentation ou de la mémoire seules n'ont pas de revue",
                     "Une demande longue, au-delà de la moitié de son budget"],
-        "HELP.en.md": ["**Chaining sessions.** The session is the budget unit",
+        "REFERENCE.en.md": ["**Chaining sessions.** The session is the budget unit",
                        "its resumption and the handover cost about 5 million reread tokens",
                        "read in the session's transcript", "two batches at most without a message from you",
                        "**The question of intent.**",
@@ -1921,7 +1921,7 @@ class TestLaPlaceDesReglesSuivantes(unittest.TestCase):
         from socle.templates import gabarit
 
         for lg, textes in self.SORTIS.items():
-            guide = " ".join((Path(cli.__file__).parent / ("REFERENCE.md" if lg == "fr" else "HELP.en.md")).read_text(
+            guide = " ".join((Path(cli.__file__).parent / ("REFERENCE.md" if lg == "fr" else "REFERENCE.en.md")).read_text(
                 encoding="utf-8").split())
             installeur.poser_skills(self.racine, lg)
             for nom, passages in textes.items():
@@ -2054,7 +2054,7 @@ class TestLaMiseAJour(unittest.TestCase):
     def test_le_guide_fait_lire_le_skill_dans_le_clone(self):
         """Une copie du moteur qui n'a pas encore le skill le lit dans le
         clone du socle, que la distribution publie sous `socle/`."""
-        for guide, gabarit in (("REFERENCE.md", "SKILL.md"), ("HELP.en.md", "SKILL.en.md")):
+        for guide, gabarit in (("REFERENCE.md", "SKILL.md"), ("REFERENCE.en.md", "SKILL.en.md")):
             texte = (MOTEUR / "socle" / guide).read_text(encoding="utf-8")
             with self.subTest(guide=guide):
                 self.assertIn(f"/tmp/socle/socle/templates/skills/socle-update/{gabarit}", texte)

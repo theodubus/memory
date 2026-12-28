@@ -31,7 +31,7 @@ class TestLAttenteDeLaCi(unittest.TestCase):
                 ("templates/skills/socle-batch/SKILL.en.md", "## Integrating, pushing, delivering",
                  ("Wait for the CI of the pushed commit (`gh run list --commit <sha>`).",
                   "A pull request in conflict with its base has none."),
-                 ("Wait for the CI of the head commit",), "HELP.en.md",
+                 ("Wait for the CI of the head commit",), "REFERENCE.en.md",
                  "The agent waits for the CI of the pushed commit (`gh run list --commit <sha>`): the \"CI\" line of "
                  "the state follows the head.")):
             texte = etape_3(rel, section)

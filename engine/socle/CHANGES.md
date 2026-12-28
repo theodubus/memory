@@ -21,7 +21,25 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.0 — 2026-12-28
+
+## 2026-12-28-g — La documentation en quatre textes, un par question ; le guide ne garde que les gestes de l'humain
+
+Le guide avait pris neuf fois sa taille, une règle à la fois, et mêlait ce que l'humain fait et ce que l'agent doit savoir. Chaque chose a
+maintenant un seul endroit, en français et en anglais, sauf la page d'accueil, en français :
+
+- la page d'accueil du dépôt du socle : ce qu'il est, ce qu'on y gagne, tout ce qu'il fait, comment l'installer ;
+- le guide (`HELP.md`, que `socle help` affiche) : ce que l'humain fait et dit à l'agent, rangé par ce qu'il veut obtenir ;
+- le fonctionnement (`HOW-IT-WORKS.md`, nouveau) : comment ça marche, et ce que chaque protection arrête et laisse passer ;
+- la référence (`REFERENCE.md`, nouveau) : le détail de chaque règle, de chaque réglage et de chaque cas rare. Ce que le guide disait de
+  l'installation, des consignes, des demandes, des fichiers protégés, des lots, de la fusion, des sessions, du hook, de la CI, de la mise à
+  jour, de l'adaptateur et de la copie publique y est, au titre du même nom.
+
+Une note plus ancienne qui renvoie au guide pour un titre qu'il n'a plus renvoie donc à la référence. `socle help` finit par dire où sont
+les deux autres textes. Les instructions disent aussi que l'agent, quand une décision revient à l'humain, mène ce qui n'en dépend pas avant
+de s'arrêter ; et le skill `socle-request`, qu'un test changé en attendant sa réponse se commite et se pousse quand la CI du socle est exigée.
+
+À faire : si un document du projet renvoie à un titre du guide, vérifier qu'il y est encore, sinon renvoyer à la référence.
 
 ## 2026-12-28-f — Le hook autorise la fusion par l'agent même quand la CI saute des travaux, et dit ce qui le retient
 

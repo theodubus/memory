@@ -207,7 +207,8 @@ class TestLeRetraitDuRecul(unittest.TestCase):
     def test_ni_les_skills_ni_le_guide_ni_le_format_ne_disent_le_recul(self):
         fichiers = ["templates/skills/socle-review/SKILL.md", "templates/skills/socle-review/SKILL.en.md",
                     "templates/skills/socle-batch/SKILL.md", "templates/skills/socle-batch/SKILL.en.md",
-                    "HELP.md", "HELP.en.md", "HOW-IT-WORKS.md", "REFERENCE.md", "FORMAT.md"]
+                    "HELP.md", "HELP.en.md", "HOW-IT-WORKS.md", "HOW-IT-WORKS.en.md", "REFERENCE.md",
+                    "REFERENCE.en.md", "FORMAT.md"]
         for rel in fichiers:
             texte = " ".join((MOTEUR / rel).read_text(encoding="utf-8").split())
             with self.subTest(fichier=rel):
