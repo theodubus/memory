@@ -565,16 +565,6 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
     except Exception as e:
         ajouter(ACTION, [[trad("copies   : comparaison à leurs gabarits impossible ({erreur})", erreur=erreur_(e))]])
     ajouter(ACTION, _blocs(alerte_budget_actif(projet)))
-    # Le retard sur la dernière version publiée (ADR-0164) : à dire à l'humain
-    # quand elle vaut la peine, sinon plus bas, avec la version en place.
-    from socle import versions
-
-    try:
-        retard = versions.retard(projet)
-    except Exception as e:
-        retard = (False, trad("mise à jour du socle : retard incalculable ({erreur})", erreur=erreur_(e)))
-    if retard and retard[0]:
-        ajouter(ACTION, [[retard[1]]])
     # La mémoire, lue une fois : un lot ouvert qui ne se mène pas en une
     # session se dit avec ce qui demande d'agir (B-0233), le reste plus bas.
     mem, illisible = None, None
@@ -582,6 +572,17 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
         mem = memoire.Memoire.charger(racine)
     except Exception as e:
         illisible = e
+    # Le retard sur la dernière version publiée (ADR-0164) : à dire à l'humain
+    # quand elle vaut la peine et qu'il ne l'a pas écartée (ADR-0200), sinon
+    # plus bas, avec la version en place.
+    from socle import versions
+
+    try:
+        retard = versions.retard(projet, mem)
+    except Exception as e:
+        retard = (False, trad("mise à jour du socle : retard incalculable ({erreur})", erreur=erreur_(e)))
+    if retard and retard[0]:
+        ajouter(ACTION, [[retard[1]]])
     if mem is not None:
         try:
             ajouter(ACTION, _blocs(memoire.lots_trop_longs(mem, projet.taches_par_session())))

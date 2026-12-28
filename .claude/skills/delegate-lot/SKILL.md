@@ -14,7 +14,7 @@ ADR-0079.
 À l'annonce d'un lot, puis à sa clôture, lancer
 `python3 .socle/socle roadmap` et en coller la sortie dans la réponse,
 dans un bloc de code : avec `--format markdown`, au moment de la donner,
-entière, sans une ligne retouchée ni réécrite de mémoire (B-0274, C-0032). Après la clôture du cinquième lot
+entière, sans une ligne retouchée ni réécrite de mémoire (C-0032). Après la clôture du cinquième lot
 depuis la dernière revue de cap, ou d'un jalon, la revue de cap passe avant
 le lot suivant : le skill `direction-review` (D-0145).
 
@@ -74,7 +74,8 @@ casse pas un projet réel va en réserve, hors de JA-0006 ; les retours
 des projets y entrent toujours.
 
 Un besoin se ferme avec son lot dès que ses tests montrent ses critères ;
-l'usage ne s'attend que si un critère le demande (D-0381).
+l'usage ne s'attend que si un critère le demande (D-0381). Il se ferme quand
+deux projets l'ont, corrigé, sans le redire (D-0391).
 
 Un lot qui touche le hook de l'agent (`engine/socle/hooks.py`,
 `engine/socle/commands.py`) ne s'ouvre que sur une preuve (ADR-0098). Son
@@ -107,7 +108,7 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   de fusion ; encore en cours, il se relit avant la fusion suivante. Un
   échec devient un correctif, que le lot annoncé prend.
 - Publier une version se décide à la clôture du lot (ADR-0164) : tout de
-  suite pour un défaut qui arrête un projet. Sinon, après la 0.3.2, une fois
+  suite pour un défaut qui arrête un projet. Sinon, une fois
   traités les retours connus des projets, et quand deux projets au moins ont
   mené un lot sur la version d'avant (D-0353). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
@@ -117,7 +118,7 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   (`.github/workflows/distribution.yml`), sans rien publier à numéro égal.
 - Un pilote se met à jour par « mets à jour le socle », que Théo écrit
   dans une de ses sessions : le skill `socle-update` qu'il a reçu mène
-  tout, sans prompt de l'atelier (D-0337). Les défauts qu'un projet voit
+  tout (D-0337). Les défauts qu'un projet voit
   arrivent par des issues, que l'état dit à trier : le skill
   `sort-issues`, avant de former un lot (D-0379).
 - La mise à jour de chess ne se demande que sur une CI où
@@ -157,7 +158,7 @@ un sous-agent qui implémente lit environ 320 000 jetons, un relecteur
 
 La session est l'unité de budget (D-0194) : à la clôture d'un lot, elle
 enchaîne le suivant selon `socle-batch` ; sinon elle range, et son récap
-dit comment reprendre (J-2026-11-20-AD).
+dit comment reprendre.
 
 Le correctif d'un commit pas encore relu va dans un dossier de passation
 sous `docs/fabrication/`. À l'intégration d'une passation, après

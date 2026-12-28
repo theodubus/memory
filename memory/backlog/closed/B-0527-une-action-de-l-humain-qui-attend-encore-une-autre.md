@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0527 — Une action de l'humain qui attend encore une autre entrée lui est redonnée à chaque récap, avant qu'il puisse la faire
 
-> statut : ouvert · origine : J-2026-12-24-J · lu : backlog@b0141062
+> statut : fait · origine : J-2026-12-24-J · lu : backlog@b0141062 · ref : ce commit
 
 Vu chez chess le 22 décembre, toujours là en 0.3.3 (`docs/fabrication/chess/mise-a-jour-2026-12-24.md`, constat 31) : copier
 des données qu'une séance d'entraînement lisait encore, une tâche `pour : humain` dont l'`après` nommait une tâche ouverte,
@@ -18,6 +18,9 @@ de route fait de même.
    sur une ligne « Plus tard » : l'humain sait qu'elle viendra, et rien ne disparaît.
 3. Ce qu'elle attendait clos, elle revient seule parmi ce qui revient à l'humain.
 
+Fermé sur la parole de Théo, qui n'a plus vu cette gêne et rouvrira une issue si elle revient (D-0393) : ses critères d'usage ne sont pas
+vérifiés un à un.
+
 ## Satisfait quand
 
-- [ ] Aucun récap ne redonne à l'humain une action qui attend encore une autre entrée
+- [x] Aucun récap ne redonne à l'humain une action qui attend encore une autre entrée

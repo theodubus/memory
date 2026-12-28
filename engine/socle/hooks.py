@@ -3336,7 +3336,8 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
     une fois par session (ADR-0140). `avertissement`, celui des étapes rapides que la fin de tour vient de
     lancer, ne change rien à ce jugement : il se joint au message à
     l'humain, et à la raison donnée à l'agent si le hook bloque (B-0258)."""
-    from socle import human as humain, language as langue, links as liens, roadmap as feuille
+    from socle import defects as defauts_du_socle, human as humain, language as langue, links as liens
+    from socle import roadmap as feuille
 
     racine = projet.racine
     fichier = racine / ".socle/trace/derniere-fin-de-tour"
@@ -3376,6 +3377,9 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
         avertissement = "\n\n".join(x for x in (avertissement, trad(
             "branche(s) à supprimer non vérifiée(s), l'origine ne répondant pas : {branches}",
             branches=", ".join(f"`{b}`" for b in non_verifiees))) if x)
+    # Un défaut du socle que « Pour toi » donne encore à envoyer, et que le
+    # dépôt du socle a déjà reçu (B-0549, ADR-0201).
+    redonnes = defauts_du_socle.redonnes(projet, message)
     # La feuille de route (B-0392) : recopiée sous une autre forme que sa
     # sortie, résumée sous sa ligne de titre (B-0397), ou absente après la
     # clôture d'un lot. La marque de la clôture tombe quand le message la
@@ -3415,7 +3419,7 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
     # tour relancé les corrige aussi ; quand le tour finit, la fin de tour
     # les dit à l'humain et les garde pour le tour suivant de la session.
     liens_vus = bool(morts or sans_lien)
-    bloque = bool(manque or absentes or recopiee or resumee or sans_feuille or etrangere or lourd)
+    bloque = bool(manque or absentes or redonnes or recopiee or resumee or sans_feuille or etrangere or lourd)
     relance = bool(entree.get("stop_hook_active"))
     if not (liens_vus or bloque):
         garder_les_liens(racine, session, None)
@@ -3430,6 +3434,7 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
         if bloque:
             defauts = ([trad("sans {manque}", manque=trad(" ni ").join(manque))] if manque else []) + (
                 [trad("{n} branche(s) à supprimer que l'origine n'a plus", n=len(absentes))] if absentes else []) + (
+                [trad("{n} défaut(s) du socle déjà reçu(s) donné(s) à envoyer", n=len(redonnes))] if redonnes else []) + (
                 [trad("avec la feuille de route recopiée sous une autre forme que sa sortie")] if recopiee else []) + (
                 [trad("avec la feuille de route résumée sous sa ligne de titre")] if resumee else []) + (
                 [trad("sans la feuille de route, après la clôture d'un lot")] if sans_feuille else []) + (
@@ -3500,15 +3505,17 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
             c=_nombre(dernier), b=_nombre(premier), n=consommation.APPELS_D_UN_TOUR,
             x=_nombre(consommation.surcout_d_un_tour(premier, dernier) / 1e6, 1),
             r=_nombre(consommation.RELU_PAR_UNE_SESSION_NEUVE), s=_nombre(consommation.COUT_D_UN_CHANGEMENT / 1e6)))
-    if a_agi and not (manque or absentes or etrangere) and (morts or sans_lien):
+    # Le récap que l'un de ces refus fait récrire se redit en entier.
+    a_redire = manque or absentes or redonnes or etrangere
+    if a_agi and not a_redire and (morts or sans_lien):
         raisons.append(trad("Ton récap, l'humain l'a lu : le message qui corrige ces liens et colle la feuille de "
                             "route n'a pas à le redire.") if recopiee or resumee or sans_feuille else
                        trad("Ton récap, l'humain l'a lu : le message qui ne corrige que ces liens n'a pas à le "
                             "redire."))
-    elif a_agi and not (manque or absentes or etrangere) and (recopiee or resumee or sans_feuille):
+    elif a_agi and not a_redire and (recopiee or resumee or sans_feuille):
         raisons.append(trad("Ton récap, l'humain l'a lu : le message qui ne colle que la feuille de route n'a pas "
                             "à le redire."))
-    elif a_agi and not (manque or absentes or etrangere) and lourd:
+    elif a_agi and not a_redire and lourd:
         raisons.append(trad("Ton récap, l'humain l'a lu : le message qui suit n'a pas à le redire."))
     if absentes:
         raisons.append(trad(
@@ -3516,8 +3523,16 @@ def exiger_recap(projet: config.Projet, entree: dict, avertissement: str | None 
             "(`git ls-remote --heads origin`) : il n'a rien à supprimer. Retire-les de « Pour toi » ; les branches à "
             "supprimer, vérifiées sur l'origine, sont celles que donne l'état (`python3 .socle/socle state`).",
             branches=", ".join(f"`{b}`" for b in absentes)))
+    if redonnes:
+        raisons.append(trad(
+            "Ton dernier message donne encore à l'humain, dans « Pour toi », {liste}, que le dépôt du socle a déjà reçu : "
+            "il n'a rien à envoyer. Retire-le de « Pour toi », et du chantier actif s'il l'y redemande ; le clore : "
+            "`{commande}`, puis le commiter.",
+            liste=", ".join(f"{i} ({defauts_du_socle.DEPOT}/issues/{n})" for i, n in redonnes.items()),
+            commande=f"{defauts_du_socle.COMMANDE} --sent " + " ".join(redonnes)))
     tracer_refus(racine, "Stop", ",".join(x for x, oui in (("recap", manque), ("liens", morts), ("lien-de-demande", sans_lien),
-                                                          ("branches", absentes), ("feuille-recopiee", recopiee),
+                                                          ("branches", absentes), ("defauts-recus", redonnes),
+                                                          ("feuille-recopiee", recopiee),
                                                           ("feuille-resumee", resumee),
                                                           ("feuille-absente", sans_feuille),
                                                           ("langue", etrangere), ("contexte", lourd)) if oui),

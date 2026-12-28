@@ -359,6 +359,14 @@ MESSAGES: dict[str, str] = {
         "Your last message gives the human, under “For you”, {branches} to delete, which the origin no longer has "
         "(`git ls-remote --heads origin`): there is nothing to delete. Remove them from “For you”; the branches to "
         "delete, checked against the origin, are those the state gives (`python3 .socle/socle state`).",
+    "{n} défaut(s) du socle déjà reçu(s) donné(s) à envoyer":
+        "{n} socle defect(s) already received given to send",
+    "Ton dernier message donne encore à l'humain, dans « Pour toi », {liste}, que le dépôt du socle a déjà reçu : il n'a "
+    "rien à envoyer. Retire-le de « Pour toi », et du chantier actif s'il l'y redemande ; le clore : `{commande}`, puis "
+    "le commiter.":
+        "Your last message still gives the human, under “For you”, {liste}, which the socle's repository has already "
+        "received: there is nothing to send. Remove it from “For you”, and from the active work if it asks for it again "
+        "there; close it: `{commande}`, then commit it.",
     "fin d'intervention {defauts}, malgré un rappel":
         "end of intervention {defauts}, despite a reminder",
     "(le chantier actif n'a pas de section « Prochaines étapes »)":
@@ -749,11 +757,14 @@ MESSAGES: dict[str, str] = {
         "engine   : unreadable ({erreur})",
     # Le retard sur la dernière version publiée (ADR-0164).
     "mise à jour du socle : la version {publiee} est sortie, ce projet a la {en_place}, et elle vaut la peine — le "
-    "dire à l'humain en une ligne, une fois dans la session, sous « Ensuite : » et jamais sous « Pour toi : », avec "
-    "la phrase qui la lance quand il le voudra : « mets à jour le socle » ; ne pas la lancer sans lui":
+    "dire à l'humain dans chaque récap, sur une ligne à elle juste avant « Pour toi : », avec la phrase qui la lance "
+    "quand il le voudra : « mets à jour le socle » ; ne pas la lancer sans lui. S'il l'écarte, le noter au journal avec "
+    "son texte exact, `{champ} : {publiee}` sur la ligne de métadonnées de l'entrée : l'état se tait alors jusqu'à la "
+    "version suivante":
         "socle update: version {publiee} is out, this project has {en_place}, and it is worth it — tell the human in "
-        "one line, once in the session, under “Next:” and never under “For you:”, with the sentence that starts it "
-        "whenever they want: “update the socle”; do not start it without them",
+        "every recap, on a line of its own right before “For you:”, with the sentence that starts it whenever they want: "
+        "“update the socle”; do not start it without them. If they dismiss it, record it in the journal with their exact "
+        "words, `{champ}: {publiee}` on the entry's metadata line: the state then stays silent until the next version",
     "mise à jour du socle : la version {publiee} est sortie, ce projet a la {en_place} ; des corrections seulement, "
     "rien à en dire à l'humain":
         "socle update: version {publiee} is out, this project has {en_place}; fixes only, nothing to tell the human "
@@ -4915,6 +4926,22 @@ MESSAGES: dict[str, str] = {
         "(`unpushed_work`), that no scheduled task targets (`list_triggers`), each once {adresse} is read in its "
         "sources (`session_context.sources` of `get_session`). A `blocked` or `review_ready` session stays: the "
         "human may have an answer to give there. The recap names those it archived.",
+    "socle — cette session porte le travail de {session}, qui a écrit la passation de {heure}, sans l'avoir reprise : "
+    "l'archiver maintenant (`archive_session`), si ce n'est déjà fait, qu'aucun tour n'y tourne (`session_status` de "
+    "`get_session` autre que `SESSION_STATUS_RUNNING`) et qu'aucune tâche programmée ne la vise (`list_triggers`) ; elle "
+    "a tout poussé avant sa passation. Le récap le dit ; si elle reste ouverte, ou si elle est introuvable (un autre "
+    "compte), il donne son lien à l'humain : {lien}.":
+        "socle — this session carries the work of {session}, which wrote the handoff of {heure}, without having taken it "
+        "over: archive it now (`archive_session`), if not done yet, if no turn is running in it (`session_status` of "
+        "`get_session` other than `SESSION_STATUS_RUNNING`) and if no scheduled task targets it (`list_triggers`); it "
+        "pushed everything before its handoff. The recap says so; if it stays open, or if it cannot be found (another "
+        "account), the recap gives the human its link: {lien}.",
+    "socle — la passation que {session} a écrite à {heure} attend encore, et cette session n'en porte pas le travail : ne "
+    "pas archiver cette autre session, que celle qui reprendra la passation archivera. Le récap dit à l'humain qu'elle "
+    "reste ouverte, avec son lien : {lien}.":
+        "socle — the handoff {session} wrote at {heure} is still waiting, and this session does not carry its work: do not "
+        "archive that other session, which the one that takes the handoff over will archive. The recap tells the human "
+        "that it stays open, with its link: {lien}.",
     # B-0438 : la fin de tour refuse un message écrit surtout dans une autre
     # langue que celle du projet.
     "récap de fin d'intervention écrit surtout en anglais dans un projet français, seules ses lignes « Pour toi » "
@@ -5459,4 +5486,8 @@ MESSAGES: dict[str, str] = {
         "socle defect that carries a private term, in the public issue that the human sends",
     "un défaut du socle sans terme privé a son lien, et l'état le donne à l'humain jusqu'à son envoi":
         "a socle defect without a private term has its link, and the state gives it to the human until it is sent",
+    "défaut du socle que « Pour toi » donne encore à envoyer, alors que le dépôt du socle l'a reçu":
+        "socle defect that “For you” still gives to send, although the socle's repository has received it",
+    "un défaut du socle pas encore reçu, que « Pour toi » donne à envoyer, passe la fin de tour":
+        "a socle defect not received yet, which “For you” gives to send, passes the end of the turn",
 }

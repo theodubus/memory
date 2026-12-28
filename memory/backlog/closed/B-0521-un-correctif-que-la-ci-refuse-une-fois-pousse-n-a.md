@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0521 — Un correctif que la CI refuse, une fois poussé, n'a plus aucune issue permise : la pull request reste bloquée
 
-> statut : ouvert · origine : J-2026-12-23-AP · lu : backlog@55b05945
+> statut : fait · origine : J-2026-12-23-AP · lu : backlog@55b05945 · ref : ce commit
 
 Retour de JustCook, gardé tel quel dans `docs/fabrication/justcook/retour-2026-12-23.md`, vérifié dans le
 code : présent en 0.3.2.
@@ -13,9 +13,12 @@ validée ne l'admet que si son test passe déjà sur le parent, ou s'il ne touch
 juge. Restent sans issue un test qui ne se charge pas sur le parent, le cas de JustCook, un correctif sans
 test, et un test qui échoue sur le correctif lui-même.
 
+Fermé sur la parole de Théo, qui n'a plus vu cette gêne et rouvrira une issue si elle revient (D-0393) : ses critères d'usage ne sont pas
+vérifiés un à un.
+
 ## Satisfait quand
 
-- [ ] Un correctif que la CI refuserait est refusé avant de partir, quand le commit se refait encore
-- [ ] Une fois poussé, une demande validée qui le nomme l'admet, quelle que soit la faute
-- [ ] Le refus dit laquelle des deux issues vaut
-- [ ] Un projet mis à jour a vu un correctif refusé avant son envoi, et l'a refait
+- [x] Un correctif que la CI refuserait est refusé avant de partir, quand le commit se refait encore
+- [x] Une fois poussé, une demande validée qui le nomme l'admet, quelle que soit la faute
+- [x] Le refus dit laquelle des deux issues vaut
+- [x] Un projet mis à jour a vu un correctif refusé avant son envoi, et l'a refait

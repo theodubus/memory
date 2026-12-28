@@ -506,7 +506,7 @@ def _demande_d_une_mise_a_jour(a: Atelier, c: Path, fichiers: int, prose: str = 
             demande_bonne(a, c).replace("## Où regarder", f"{liste}\n## Où regarder", 1))
 
 
-def etage_stop(a: Atelier, c: Path, dernier_message: str | None = None) -> str:
+def etage_stop(a: Atelier, c: Path, dernier_message: str | None = None, env: dict | None = None) -> str:
     """Le hook de fin de tour. Avec `dernier_message`, un transcript au format
     de Claude Code lui donne le dernier message de l'agent à lire."""
     entree = {"session_id": "autotest", "stop_hook_active": False}
@@ -517,11 +517,31 @@ def etage_stop(a: Atelier, c: Path, dernier_message: str | None = None) -> str:
             {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": dernier_message}]}},
         )) + "\n")
         entree["transcript_path"] = str(transcript)
-    r = a.socle(c, "hook", "stop", entree=json.dumps(entree))
+    r = a.socle(c, "hook", "stop", entree=json.dumps(entree), env=env)
     if not r.stdout.strip():
         return ""
     sortie = json.loads(r.stdout)
     return sortie.get("reason", "") if sortie.get("decision") == "block" else ""
+
+
+def _stop_sur_un_defaut_du_socle(a: Atelier, c: Path, recu: bool) -> str:
+    """La fin de tour d'un projet qui donne à envoyer un défaut du socle noté
+    dans ce tour, quand le dépôt du socle, un dépôt nu d'essai, porte la marque
+    de ce défaut (`recu`), ou celle d'un autre (ADR-0197)."""
+    note = a.socle(c, "new", "defect", "Le hook refuse un commit sain")
+    pose = re.search(r"^(B-\d+)\t(\S+)$", note.stdout, re.M)
+    if not pose:
+        raise RuntimeError(note.stdout + note.stderr)
+    ident, entree = pose[1], c / pose[2]
+    texte = re.sub(r"origine : <[^>]*>", "origine : fichier:calc.py", entree.read_text())
+    entree.write_text(re.sub(r"<[^!>][^>]*>", "Vu dans le projet d'essai.", texte))
+    maj_memoire(c, "Travail du tour.")
+    nu = c.parent / f"{c.name}-atelier"
+    a.git(c.parent, "init", "-q", "--bare", nu.name)
+    a.git(c, "push", "-q", "--no-verify", str(nu),
+          f"HEAD:{defects.MARQUES}calc-{ident if recu else 'B-9999'}/231")
+    return etage_stop(a, c, f"Lot clos.\n\nPour toi : envoyer le défaut calc-{ident} par son lien.\nEnsuite : rien.",
+                      env={"GIT_CONFIG_KEY_4": f"url.{nu}.insteadOf"})
 
 
 def etage_stop_au_contexte(a: Atelier, c: Path, contextes: list[int]) -> str:
@@ -3453,6 +3473,12 @@ def _cas() -> list[Cas]:
         return etage_stop(a, c, f"Lot clos.\n\nPour toi : supprimer la branche distante `fantome-{c.name}`, déjà "
                           "fusionnée.\nEnsuite : rien.")
 
+    @defaut("defaut-recu-redonne", "défaut du socle que « Pour toi » donne encore à envoyer, alors que le dépôt du socle "
+            "l'a reçu", "agent", "défaut déjà reçu")
+    def _(a, c):
+        # B-0549 (ADR-0201) : deux sessions de chess l'ont redemandé.
+        return _stop_sur_un_defaut_du_socle(a, c, recu=True)
+
     @defaut("feuille-recopiee", "feuille de route donnée à l'humain sous une autre forme que la sortie de "
             "`socle roadmap`, ses étapes réduites à leurs comptes et à leurs identifiants", "agent",
             "feuille recopiée")
@@ -3778,6 +3804,10 @@ def _temoins() -> list[tuple[str, Callable]]:
         if lien.returncode or envoi.returncode or "](https://" not in lien.stdout:
             return lien.stdout + lien.stderr + envoi.stdout + envoi.stderr
         return "" if "B-0801" in avant and "B-0801" not in apres else avant + apres
+
+    @temoin("un défaut du socle pas encore reçu, que « Pour toi » donne à envoyer, passe la fin de tour")
+    def _(a, c):
+        return _stop_sur_un_defaut_du_socle(a, c, recu=False)
 
     @temoin("un correctif que son test prouve part au premier push")
     def _(a, c):
@@ -5366,6 +5396,8 @@ RAISONS_AGENT = {
     "récap malgré un rappel": "fin d'intervention sans Pour toi :",
     "lien de demande": "sans son lien",
     "branche absente": "que l'origine n'a plus",
+    # B-0549 : un défaut du socle déjà reçu, donné encore à envoyer.
+    "défaut déjà reçu": "que le dépôt du socle a déjà reçu : il n'a rien à envoyer",
     # B-0472, B-0476 (ADR-0150) : le lien de ce que « Pour toi » donne à faire.
     "page des branches": "sans la page des branches du dépôt",
     "lien du fichier": "nommé dans « Pour toi » sans son lien",

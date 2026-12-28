@@ -30,6 +30,10 @@ comparent à ceux d'avant, les refus non : deux semaines d'un côté, une
 séance de l'autre. B-0391, la commande qui refait ce relevé, y entre
 (J-2026-11-28-D).
 
+Le 28 décembre, un relevé que chess a envoyé (issue 226, D-0392) : sur 21 lots et 3 201 appels, 37,6 % des appels pour le socle, soit environ 57 par
+lot, et 53,2 % avec la mémoire et les outils de session. Compté par chess, d'une autre façon que les 40 par lot du 28 novembre, relevés sur un
+seul lot : un indice, pas une hausse mesurée. Rien ne lui est redemandé avant la commande de B-0391.
+
 ## Fait quand
 
 - [ ] une commande relève les refus par contrôle et les demandes par semaine, et un test le montre

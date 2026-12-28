@@ -21,6 +21,32 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-28-c — Une session ouverte pour autre chose, pendant qu'une passation attend, ne laisse plus ouverte la session d'avant sans le dire
+
+Une session cloud ouverte pour une mise à jour du socle est partie de la branche de la session d'avant, a réécrit sa passation, et l'a laissée
+dans la liste. À la fin d'un tour, `socle session-title` dit maintenant à l'agent, une fois, ce que devient la session qui a écrit la passation :
+à archiver s'il en porte le travail ; sinon à laisser à celle qui la reprendra, et à dire à l'humain, avec son lien.
+
+À faire : rien.
+
+## 2026-12-28-b — Un défaut du socle déjà reçu n'est plus redemandé à l'humain
+
+Un projet a redemandé deux fois à l'humain d'envoyer un défaut du socle déjà reçu : l'agent recopiait une ligne écrite avant l'envoi. La fin
+de tour refuse maintenant, une fois, un « Pour toi : » qui cite un tel défaut ; elle nomme son issue et donne la commande qui le clôt. À la
+reprise d'une passation, la garde fait aussi relancer l'état, celui du démarrage ayant pu être calculé avant elle.
+
+À faire : rien.
+
+## 2026-12-28-a — Une mise à jour du socle qui vaut la peine se dit dans chaque récap, jusqu'à ce que l'humain la lance ou l'écarte
+
+L'état la faisait dire une fois par session, sous « Ensuite : » : un projet l'a dite dans un message d'attente, et l'humain ne l'a pas
+vue. Elle a maintenant sa ligne, juste avant « Pour toi : », dans chaque récap. Si l'humain l'écarte, l'agent note sa parole au journal avec
+le champ `version-écartée` ; l'état n'en dit plus rien jusqu'à la version suivante.
+
+À faire : rien.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — En mode automatique, le hook autorise lui-même la fusion par l'agent de sa pull request, la CI lue verte

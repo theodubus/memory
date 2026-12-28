@@ -1210,6 +1210,159 @@ class TestLaSessionSansPassation(Depots):
         self.assertIn("aucune passation", self.nommer(self.ouvrir(), depart=PASSEE)[1])
 
 
+class TestLaSessionDAvant(Depots):
+    """T-0423 (B-0550, ADR-0202) : une session ouverte pour autre chose qu'une
+    reprise, pendant qu'une passation attend, apprend à la fin de son tour ce
+    que devient la session qui l'a écrite, par `socle session-title`."""
+
+    AVANT, NEUVE = "session_01Avant", "session_01Neuve"
+
+    def passer_nommee(self, session: str | None = AVANT):
+        """La session d'avant écrit sa passation à HEURE et la pousse."""
+        passation.ecrire(self.projet(self.partante), maintenant=HEURE)
+        self.tete = self.commiter_par(self.partante, session, "la passation", PASSEE)
+        git(self.partante, "push", "-q", "origin", "travail")
+
+    def commiter_par(self, racine: Path, session: str | None, message: str, date: datetime) -> str:
+        suite = f"\n\nClaude-Session: https://claude.ai/code/{session}" if session else ""
+        return commiter(racine, message + suite, {}, date=date)
+
+    def ouvrir(self, *place: str) -> Path:
+        """La session neuve, ouverte sur `place`."""
+        neuve = self.dossier / "neuve"
+        if not neuve.is_dir():
+            neuve = self.clone("neuve")
+        if place:
+            git(neuve, "checkout", "-q", *place)
+        return neuve
+
+    def nommer(self, racine: Path, statut: str = "done", session: str = "s1", depart: datetime = APRES,
+               cloud: str = "true", langue: str = "fr") -> str:
+        """Ce que `socle session-title` ajoute sur sa sortie d'erreur, dans la
+        session neuve partie à `depart`."""
+        configuration = self.dossier / "claude"
+        dossier = consommation.dossier_de_claude_code(racine, configuration)
+        dossier.mkdir(parents=True, exist_ok=True)
+        (dossier / f"{session}.jsonl").write_text(json.dumps({"timestamp": depart.isoformat()}) + "\n",
+                                                  encoding="utf-8")
+        erreur = io.StringIO()
+        environnement = {"CLAUDE_CODE_REMOTE": cloud, "CLAUDE_CODE_SESSION_ID": session,
+                         "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01Neuve", "CLAUDE_CONFIG_DIR": str(configuration)}
+        with unittest.mock.patch.dict(os.environ, environnement):
+            if langue == "en":
+                with messages.dans("en"):
+                    return passation.session_d_avant(self.projet(racine)) or ""
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(erreur):
+                self.assertEqual(cli.main(["--root", str(racine), "session-title", statut, "essai", "--tz", "UTC"]), 0)
+        return erreur.getvalue()
+
+    def assertArchive(self, racine: Path, **options):
+        """Le rappel fait archiver la session d'avant, dans les deux langues."""
+        lien = f"https://claude.ai/code/{self.AVANT}"
+        anglais = self.nommer(racine, session="en", langue="en", **options)
+        self.assertIn(f"carries the work of {self.AVANT}, which wrote the handoff of 2026-11-24T10:05:00Z", anglais)
+        self.assertIn("archive it now (`archive_session`)", anglais)
+        francais = self.nommer(racine, **options)
+        self.assertIn(f"porte le travail de {self.AVANT}, qui a écrit la passation de 2026-11-24T10:05:00Z", francais)
+        self.assertIn("l'archiver maintenant (`archive_session`)", francais)
+        self.assertIn("aucun tour n'y tourne", francais)
+        self.assertIn(lien, francais)
+        self.assertIn(lien, anglais)
+        # Une fois par session.
+        self.assertEqual(self.nommer(racine, **options), "")
+
+    def test_partie_de_sa_branche_elle_archive_la_session_d_avant(self):
+        """Le cas de turtle_survival (issue 235), avant et après avoir réécrit
+        la passation, poussée ou non."""
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "travail", "origin/travail")
+        self.assertArchive(neuve)
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la passation réécrite", APRES + timedelta(minutes=5))
+        self.assertIn(self.AVANT, self.nommer(neuve, "scheduled", session="s2"))
+        git(neuve, "push", "-q", "origin", "travail")
+        self.assertIn("porte le travail", self.nommer(neuve, "yours", session="s3"))
+
+    def test_partie_de_la_branche_par_defaut_qui_a_recu_la_passation(self):
+        self.passer_nommee()
+        self.fusionner()
+        self.assertArchive(self.ouvrir())
+
+    def test_partie_d_ailleurs_elle_la_laisse_et_le_dit_a_l_humain(self):
+        self.passer_nommee()
+        neuve = self.ouvrir()
+        anglais = self.nommer(neuve, session="en", langue="en")
+        self.assertIn(f"the handoff {self.AVANT} wrote at 2026-11-24T10:05:00Z is still waiting", anglais)
+        self.assertIn("do not archive that other session", anglais)
+        francais = self.nommer(neuve)
+        self.assertIn(f"la passation que {self.AVANT} a écrite à 2026-11-24T10:05:00Z attend encore", francais)
+        self.assertIn("ne pas archiver cette autre session", francais)
+        for texte in (anglais, francais):
+            self.assertIn(f"https://claude.ai/code/{self.AVANT}", texte)
+        self.assertEqual(self.nommer(neuve), "")
+
+    def test_sa_propre_passation_deja_poussee_ne_cache_pas_celle_qui_attend(self):
+        """Revue de L-0134 : l'ordre des skills pousse la passation, puis
+        renomme la session."""
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "autre", "origin/main")
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la sienne", APRES + timedelta(minutes=5))
+        git(neuve, "push", "-q", "origin", "autre")
+        self.assertIn(f"la passation que {self.AVANT} a écrite à 2026-11-24T10:05:00Z attend encore", self.nommer(neuve))
+
+    def test_une_reprise_fusionnee_par_squash_sa_branche_supprimee_ne_recoit_rien(self):
+        """Revue de L-0134 : plus aucune branche distante ne porte le
+        retrait ; ce clone, si. La passation d'avant, elle, est encore à la
+        tête de sa branche."""
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "suite", "origin/travail")
+        git(neuve, "rm", "-q", "memory/handoff.md")
+        self.commiter_par(neuve, self.NEUVE, "la passation retirée", APRES)
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la sienne", APRES + timedelta(minutes=5))
+        git(neuve, "push", "-q", "origin", "suite")
+        github = self.clone("github")
+        git(github, "merge", "-q", "--squash", "origin/suite")
+        self.commiter_par(github, self.NEUVE, "Le lot (#2)", APRES + timedelta(minutes=6))
+        git(github, "push", "-q", "origin", "main")
+        git(github, "push", "-q", "origin", "--delete", "suite")
+        git(neuve, "fetch", "-q", "--prune", "origin")
+        git(neuve, "checkout", "-q", "-B", "suite", "origin/main")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE), "")
+
+    def test_celle_qui_reprend_la_passation_puis_ecrit_la_sienne_ne_recoit_rien(self):
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "travail", "origin/travail")
+        git(neuve, "rm", "-q", "memory/handoff.md")
+        self.commiter_par(neuve, self.NEUVE, "la passation retirée", APRES)
+        self.assertEqual(self.nommer(neuve, depart=PASSEE), "")
+        git(neuve, "push", "-q", "origin", "travail")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE), "")
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la sienne", APRES + timedelta(minutes=5))
+        git(neuve, "push", "-q", "origin", "travail")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE), "")
+
+    def test_reprise_par_une_autre_ecrite_depuis_ou_sans_session_nommee_elle_se_tait(self):
+        self.passer_nommee()
+        neuve = self.ouvrir()
+        # Écrite après le départ de cette session, hors du cloud.
+        self.assertEqual(self.nommer(neuve, depart=AVANT), "")
+        self.assertEqual(self.nommer(neuve, cloud=""), "")
+        # Aucun de ces silences ne compte pour la fois où elle se dit ; une
+        # autre session la reprend, et la retire.
+        self.assertIn(self.AVANT, self.nommer(neuve))
+        self.reprendre("suite")
+        git(neuve, "fetch", "-q", "origin")
+        self.assertEqual(self.nommer(neuve, session="s2"), "")
+        self.setUp()
+        self.passer_nommee(None)
+        for place in ((), ("-b", "travail", "origin/travail")):
+            with self.subTest(place=place):
+                self.assertEqual(self.nommer(self.ouvrir(*place)), "")
+
+
 class TestLaPassationCaduque(Depots):
     """T-0269 (B-0412, D-0268) : une passation en attente que des commits
     poussés après elle, sans la réécrire, rendent caduque ; la fin de tour
@@ -1821,6 +1974,19 @@ class TestLeGabaritDesEtapes(unittest.TestCase):
                 for morceau in morceaux:
                     with self.subTest(langue=langue, cle=cle, morceau=morceau):
                         self.assertIn(morceau, textes[cle])
+
+    def test_la_session_placee_ailleurs_relance_l_etat(self):
+        """T-0421 (B-0549) : l'état du démarrage, calculé sur la tête d'avant,
+        redonnait à l'humain un défaut que la passation disait reçu. La
+        consigne vient après le premier commit poussé, sous sa condition."""
+        for langue, pousser, condition, commande in (
+                ("fr", "puis le pousser aussitôt.", "Si la tête n'est plus celle du démarrage, relancer alors l'état",
+                 "(`python3 .socle/socle state`)"),
+                ("en", "then push it at once.", "If the head is no longer the one of the start, then run the state again",
+                 "(`python3 .socle/socle state`)")):
+            with self.subTest(langue=langue):
+                texte = passation.textes_des_etapes(langue)["premier-commit"]
+                self.assertIn(f"{pousser} {condition} {commande}", texte)
 
     def test_la_commande_de_l_etape_nomme_qui_a_ecrit_et_qui_a_retire_une_passation(self):
         """La commande que donne l'étape, jouée telle quelle sur un dépôt."""

@@ -54,7 +54,10 @@ qui porte aussi les commits de {branche}.
 
 ## premier-commit
 
-Premier commit : retirer {chemin}, puis le pousser aussitôt.
+Premier commit : retirer {chemin}, puis le pousser aussitôt. Si la tête
+n'est plus celle du démarrage, relancer alors l'état
+(`python3 .socle/socle state`) : celui que la session a reçu est d'avant, et
+ce qui revient à l'humain a pu changer.
 
 ## fusionner-la-branche-par-defaut
 

@@ -52,7 +52,10 @@ commits of {branche}.
 
 ## premier-commit
 
-First commit: remove {chemin}, then push it at once.
+First commit: remove {chemin}, then push it at once. If the head is no
+longer the one of the start, then run the state again
+(`python3 .socle/socle state`): the one the session received is from
+before, and what is up to the human may have changed.
 
 ## fusionner-la-branche-par-defaut
 

@@ -1,0 +1,10 @@
+<!-- socle: couche=backlog zone=publique -->
+# L-0133 — Lot JA-0006 — la documentation humaine, les textes français
+
+> statut : ouvert · origine : J-2026-12-28-B · après : T-0418 · lu : backlog@e24fd2f9
+
+Les quatre textes français du plan de B-0547, que Théo a élargi le 28 décembre (D-0388). Seuls : ils touchent la page d'accueil et le guide, et
+finissent sur sa relecture. L'anglais, les renvois et les tests suivent dans un autre lot, une fois les textes validés (T-0422).
+
+L'inventaire d'abord : chaque paragraphe du guide actuel, chaque commande et chaque skill, avec sa place dans les quatre textes. Puis la
+référence, qui reçoit le détail ; le fonctionnement ; le guide ; la page d'accueil en dernier, qui renvoie aux trois autres.
