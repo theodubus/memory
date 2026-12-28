@@ -5,3 +5,9 @@
 
 Une seule tâche : elle touche les textes anglais, les gabarits qui renvoient au guide et le juge des phrases perdues, et se relit d'un bloc. Le modèle à
 traduire est validé (D-0394) ; la 0.7.0, qui publie le tout, sort à sa clôture (D-0395).
+
+## Revues
+
+### Passe 1 — 2026-12-28
+
+Commits : 9c776ecf..c2f86d28
