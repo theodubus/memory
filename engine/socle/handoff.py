@@ -642,10 +642,11 @@ def _lot_inchange(racine: Path, tete: str, defaut: str) -> bool:
     return all([e.texte.strip() for e in avant.get(i, [])] == [e.texte.strip() for e in apres.get(i, [])] for i in ids)
 
 
-def _retraits(racine: Path, chemin: str) -> list[tuple[str, int, str]]:
-    """Les commits des branches distantes qui retirent la passation : leur
-    SHA, leur date et le texte retiré, lu dans leur diff (un appel git)."""
-    sortie = outils.git(racine, "log", f"--remotes={DISTANT}", "--no-merges", "--full-history", "--diff-filter=D",
+def _retraits(racine: Path, chemin: str, ou: str = f"--remotes={DISTANT}") -> list[tuple[str, int, str]]:
+    """Les commits des branches distantes, ou de l'option `ou` de `git log`,
+    qui retirent la passation : leur SHA, leur date et le texte retiré, lu dans
+    leur diff (un appel git)."""
+    sortie = outils.git(racine, "log", ou, "--no-merges", "--full-history", "--diff-filter=D",
                         "--no-renames", "--no-color", "--no-ext-diff", "--format=%x01%H %ct", "-p", "--", chemin,
                         check=False)
     res, sha, date, lignes, hunk = [], None, 0, [], False
@@ -1093,8 +1094,10 @@ def session_d_avant(projet: config.Projet, environnement: dict | None = None) ->
     a réécrit la passation : elle l'archive. Sinon, elle la laisse à qui la
     reprendra, et le dit à l'humain. `None` hors du cloud, sans la
     transcription qui dit le départ de la session, quand elle l'a déjà reçu,
-    quand aucune passation n'attend, et quand la session de l'autre passation
-    n'est pas nommée."""
+    quand aucune passation d'une autre n'attend, et quand la session de l'autre
+    passation n'est pas nommée. Une passation retirée dans ce clone n'attend
+    plus, même avant le push, ou une fois la branche du retrait supprimée après
+    un squash : son journal de références le garde."""
     from socle import hooks
 
     environnement = os.environ if environnement is None else environnement
@@ -1109,10 +1112,12 @@ def session_d_avant(projet: config.Projet, environnement: dict | None = None) ->
     derniere = _derniere(toutes)
     if derniere is None or derniere.retraits:
         return None
+    retirees_ici = {q.estampille for _, _, texte in _retraits(racine, chemin, "--reflog")
+                    if (q := memoire.lire_passation(texte)[0])}
 
     def attendait(p: memoire.Passation) -> bool:
         connue = toutes.get(p.estampille)
-        return p.estampille[0] <= depart and not (connue and connue.retraits)
+        return p.ecrite <= depart and p.estampille not in retirees_ici and not (connue and connue.retraits)
 
     portee = _portee_sans_reprise(racine, chemin, courante)
     if portee and attendait(portee[0]):
@@ -1123,10 +1128,16 @@ def session_d_avant(projet: config.Projet, environnement: dict | None = None) ->
                     "tâche programmée ne la vise (`list_triggers`) ; elle a tout poussé avant sa passation. Le récap "
                     "le dit ; si elle reste ouverte, ou si elle est introuvable (un autre compte), il donne son lien à "
                     "l'humain : {lien}.", session=portee[1], heure=portee[0].heure, lien=sessions.lien(portee[1]))
-    p = derniere.passation
-    ref = f"{DISTANT}/{p.branche}"
-    ecrite = _ecrite_par(racine, ref if ref in derniere.tetes else sorted(derniere.tetes)[0], p, chemin)
-    autre = sessions.nommee_par(racine, ecrite) if ecrite else None
+    # La plus récente que cette session n'a pas écrite : elle a pu pousser la
+    # sienne avant de se renommer.
+    for c in sorted(toutes.values(), key=lambda c: c.passation.estampille, reverse=True):
+        if c.retraits:
+            return None
+        p, ref = c.passation, f"{DISTANT}/{c.passation.branche}"
+        ecrite = _ecrite_par(racine, ref if ref in c.tetes else sorted(c.tetes)[0], p, chemin)
+        autre = sessions.nommee_par(racine, ecrite) if ecrite else None
+        if autre != courante:
+            break
     if autre in (None, courante) or not attendait(p) or _ancetre(racine, ecrite, "HEAD"):
         return None
     _noter_dit(marque, session)

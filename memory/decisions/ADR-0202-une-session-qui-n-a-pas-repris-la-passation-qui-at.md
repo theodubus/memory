@@ -16,8 +16,8 @@ session d'avant, a réécrit sa passation, et l'a laissée ouverte ; l'humain l'
 1. **La tête locale contient cette passation**, telle quelle ou réécrite depuis par la session en cours : elle porte ce travail, et archive
    l'autre session, si aucun tour n'y tourne et qu'aucune tâche programmée ne la vise.
 2. **La tête locale ne la contient pas** : elle laisse l'autre session à celle qui reprendra la passation, et le récap le dit à l'humain,
-   avec son lien.
-3. **Rien** quand la passation a été retirée, donc reprise, quand elle a été écrite après le départ de la session, quand son commit ne nomme
+   avec son lien, même quand elle a déjà poussé sa propre passation.
+3. **Rien** quand la passation a été retirée, donc reprise, sur l'origine ou dans ce clone (son journal de références), quand elle a été écrite après le départ de la session, quand son commit ne nomme
    pas sa session, ou hors du cloud.
 
 La fin du tour, et non son début : au premier appel, rien ne dit encore si la session reprendra la passation, et le silence de `running`

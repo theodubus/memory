@@ -1301,6 +1301,36 @@ class TestLaSessionDAvant(Depots):
             self.assertIn(f"https://claude.ai/code/{self.AVANT}", texte)
         self.assertEqual(self.nommer(neuve), "")
 
+    def test_sa_propre_passation_deja_poussee_ne_cache_pas_celle_qui_attend(self):
+        """Revue de L-0134 : l'ordre des skills pousse la passation, puis
+        renomme la session."""
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "autre", "origin/main")
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la sienne", APRES + timedelta(minutes=5))
+        git(neuve, "push", "-q", "origin", "autre")
+        self.assertIn(f"la passation que {self.AVANT} a écrite à 2026-11-24T10:05:00Z attend encore", self.nommer(neuve))
+
+    def test_une_reprise_fusionnee_par_squash_sa_branche_supprimee_ne_recoit_rien(self):
+        """Revue de L-0134 : plus aucune branche distante ne porte le
+        retrait ; ce clone, si. La passation d'avant, elle, est encore à la
+        tête de sa branche."""
+        self.passer_nommee()
+        neuve = self.ouvrir("-b", "suite", "origin/travail")
+        git(neuve, "rm", "-q", "memory/handoff.md")
+        self.commiter_par(neuve, self.NEUVE, "la passation retirée", APRES)
+        passation.ecrire(self.projet(neuve), maintenant=APRES + timedelta(minutes=5))
+        self.commiter_par(neuve, self.NEUVE, "la sienne", APRES + timedelta(minutes=5))
+        git(neuve, "push", "-q", "origin", "suite")
+        github = self.clone("github")
+        git(github, "merge", "-q", "--squash", "origin/suite")
+        self.commiter_par(github, self.NEUVE, "Le lot (#2)", APRES + timedelta(minutes=6))
+        git(github, "push", "-q", "origin", "main")
+        git(github, "push", "-q", "origin", "--delete", "suite")
+        git(neuve, "fetch", "-q", "--prune", "origin")
+        git(neuve, "checkout", "-q", "-B", "suite", "origin/main")
+        self.assertEqual(self.nommer(neuve, depart=PASSEE), "")
+
     def test_celle_qui_reprend_la_passation_puis_ecrit_la_sienne_ne_recoit_rien(self):
         self.passer_nommee()
         neuve = self.ouvrir("-b", "travail", "origin/travail")

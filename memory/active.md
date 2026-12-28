@@ -5,9 +5,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0134 : T-0420, T-0421 et T-0423 faites ; restent la revue adversariale, puis la fusion de la 232.
-Attendent Théo, sans retenir la fusion : l'écriture du code de T-0419, que Claude Code a refusée, et T-0424 (D-0389). Une version suit T-0419.
-L-0133 suit, dans sa propre pull request : ses quatre textes sont en premier jet, et T-0418 dit ce qui reste (J-2026-12-28-E).
+L-0134 est clos : la 232 se fusionne, à tous ses contrôles verts.
+L-0135 suit : T-0425 d'abord. T-0419 attend l'accord de Théo pour écrire son code, que Claude Code a refusé ; T-0424, D-0389. Une version suit T-0419.
+L-0133 vient après, dans sa propre pull request : ses quatre textes sont en premier jet, et T-0418 dit ce qui reste (J-2026-12-28-E).
 
 ## Prochaines étapes
 
