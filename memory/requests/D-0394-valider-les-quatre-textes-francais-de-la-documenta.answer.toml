@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0394-valider-les-quatre-textes-francais-de-la-documenta.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-28"
+canal = "conversation"
+citation = "Je valide \n(J'ai lu les documents)"
+empreinte = "sha256:7a71db6121cd74a5ff3fd131140d9a5eb3fbc3cb73b9cfd7151e9171fe9a3ac8"
