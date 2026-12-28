@@ -666,8 +666,10 @@ read.
 goes up for fixes that ask nothing, and can wait; the second one, when the
 update is worth it or asks for something. At the start of a session, the
 state reads the published versions; when one of them is worth it, the agent
-tells you in one line, and installs it only if you ask: "update the socle".
-Nothing shows when up to date, offline, or in a project whose origin is not
+tells you in every recap, on a line of its own right before "For you:", and
+installs it only if you ask: "update the socle". To dismiss it, tell the
+agent: it records your words in the journal, and brings it up again only at
+the next version. Nothing shows when up to date, offline, or in a project whose origin is not
 online. A project's version can be read in `.socle/engine.lock`, on GitHub
 too.
 

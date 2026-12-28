@@ -19,6 +19,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-28-a — A socle update that is worth it is told in every recap, until the human starts it or dismisses it
+
+The state had it told once per session, under "Next:": a project told it in a waiting message, and the human did not see it. It now has its
+own line, right before "For you:", in every recap. If the human dismisses it, the agent records their words in the journal with the
+`version-dismissed` field; the state then says nothing about it until the next version.
+
+To do: nothing.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — In auto mode, the hook itself allows the agent to merge its pull request, once the CI is read green

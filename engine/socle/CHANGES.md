@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-28-a — Une mise à jour du socle qui vaut la peine se dit dans chaque récap, jusqu'à ce que l'humain la lance ou l'écarte
+
+L'état la faisait dire une fois par session, sous « Ensuite : » : un projet l'a dite dans un message d'attente, et l'humain ne l'a pas
+vue. Elle a maintenant sa ligne, juste avant « Pour toi : », dans chaque récap. Si l'humain l'écarte, l'agent note sa parole au journal avec
+le champ `version-écartée` ; l'état n'en dit plus rien jusqu'à la version suivante.
+
+À faire : rien.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — En mode automatique, le hook autorise lui-même la fusion par l'agent de sa pull request, la CI lue verte

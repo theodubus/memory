@@ -253,6 +253,11 @@ que `socle direction` donne. L'état compte les lots clos au-delà et dit la
 revue suivante due à `[direction_review] every_batches` des garde-fous ;
 sans aucun champ, tous les lots clos comptent (B-0466).
 
+L'entrée qui porte la parole de l'humain écartant une version du socle a, sur
+sa ligne de métadonnées, le champ `version-écartée` (`version-dismissed`) : le
+numéro de cette version. L'état d'un projet en retard n'en parle plus, jusqu'à
+la version suivante (ADR-0200).
+
 Une entrée dit ce qui s'est passé ; elle ne note aucun geste futur pour
 l'humain (« la branche à supprimer après la fusion », « à approuver
 demain ») : ce qui lui revient, l'état seul le calcule, vérifié au moment
@@ -791,6 +796,7 @@ interne, que `socle show` dit dans la langue du projet.
 | champ `reserve` | réserve | reserve |
 | champ `trie` | trié | sorted |
 | champ `revue-de-cap` | revue-de-cap | direction-review |
+| champ `version-ecartee` | version-écartée | version-dismissed |
 | champ `ecrite` | écrite | written |
 | champ `branche` | branche | branch |
 | champ `chaine` | chaîne | chain |

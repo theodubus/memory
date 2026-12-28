@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from socle import VERSION, config, installer as installeur, messages, state as etat, versions
+from socle import VERSION, config, installer as installeur, memory as memoire, messages, state as etat, versions
 
 RACINE = Path(__file__).resolve().parent.parent
 PAQUET = RACINE / "engine/socle"
@@ -178,7 +178,7 @@ class TestRetardDansLEtat(Dossier):
     """Un projet équipé, en ligne, contre un dépôt public étiqueté."""
 
     def projet(self, version: str = "0.3.0", mode: str = "projet", en_ligne: bool = True,
-               lg: str = "fr") -> config.Projet:
+               lg: str = "fr", journal: str = "") -> config.Projet:
         racine = self.dossier / "projet"
         shutil.rmtree(racine, ignore_errors=True)
         (racine / ".socle").mkdir(parents=True)
@@ -186,6 +186,9 @@ class TestRetardDansLEtat(Dossier):
         # Hors de GitHub, l'état n'appelle pas `gh`.
         adresse = '[human]\nrepo_url = "https://exemple.org/essai/calc"\n' if en_ligne else ""
         (racine / ".socle/policy.toml").write_text(f'{adresse}[memory]\nlanguage = "{lg}"\n')
+        if journal:
+            (racine / "memory/journal").mkdir(parents=True)
+            (racine / "memory/journal/2026-12.md").write_text(journal)
         git(racine, "init", "-q", "-b", "main")
         git(racine, "add", "-A")
         git(racine, "commit", "-qm", "essai")
@@ -206,6 +209,60 @@ class TestRetardDansLEtat(Dossier):
             self.assertEqual(len(rang), 1, lignes)
             self.assertIn(phrase, lignes[rang[0]])
             self.assertLess(rang[0], next(i for i, l in enumerate(lignes) if l.startswith(commit)))
+
+    def test_elle_se_dit_dans_chaque_recap_sur_sa_ligne_avec_la_facon_de_l_ecarter(self):
+        """T-0420 (B-0548) : dite une seule fois, sous « Ensuite : », l'humain
+        ne l'a pas vue."""
+        public = depot_public(self.dossier, "v0.4.0")
+        for lg, dits, jamais in (
+                ("fr", ("dans chaque récap", "sur une ligne à elle juste avant « Pour toi : »",
+                        "« mets à jour le socle »", "ne pas la lancer sans lui", "`version-écartée : 0.4.0`"),
+                 ("une fois dans la session", "« Ensuite : »")),
+                ("en", ("in every recap", "on a line of its own right before “For you:”", "“update the socle”",
+                        "do not start it without them", "`version-dismissed: 0.4.0`"),
+                 ("once in the session", "“Next:”"))):
+            ligne = next(l for l in self.etat(public, lg=lg) if "0.4.0" in l)
+            for dit in dits:
+                self.assertIn(dit, ligne, lg)
+            for mot in jamais:
+                self.assertNotIn(mot, ligne, lg)
+
+    def journal_qui_ecarte(self, *champs: str) -> str:
+        """Un journal dont chaque entrée porte la parole qui écarte une
+        version, son champ dans l'une des deux langues."""
+        entrees = "".join(f"\n## J-2026-12-0{n}-A — La mise à jour écartée\n\n> ref : B-0001 · {champ}\n\n« Pas "
+                          f"maintenant »\n" for n, champ in enumerate(champs, 1))
+        return f"<!-- socle: couche=journal zone=publique -->\n# Journal\n{entrees}"
+
+    def test_ecartee_par_l_humain_elle_se_tait_jusqu_a_la_version_suivante(self):
+        """T-0420 : l'état lit au journal la version écartée ; une version de
+        plus, sortie ensuite, se redit, même une version de corrections."""
+        def dites(public: Path, journal: str, **options) -> list[str]:
+            return [l for l in self.etat(public, journal=journal, **options) if "mise à jour du socle :" in l]
+
+        ecartee = self.journal_qui_ecarte("version-écartée : 0.4.0")
+        public = depot_public(self.dossier, "v0.4.0")
+        self.assertEqual(len(dites(public, "")), 1)
+        self.assertEqual(dites(public, ecartee), [])
+        self.assertEqual(dites(public, self.journal_qui_ecarte("version-dismissed: `0.4.0`")), [])
+        # La plus haute compte, où qu'elle soit dans le journal ; un numéro
+        # illisible ou plus bas n'écarte rien.
+        self.assertEqual(dites(public, self.journal_qui_ecarte("version-écartée : 0.4.0", "version-écartée : 0.3.1")),
+                         [])
+        for sans_effet in ("version-écartée : 0.3.1", "version-écartée : la dernière"):
+            self.assertEqual(len(dites(public, self.journal_qui_ecarte(sans_effet))), 1, sans_effet)
+        for suivante in ("v0.4.1", "v0.5.0"):
+            git(public, "tag", suivante, "v0.4.0^{commit}")
+            ligne, = dites(public, ecartee)
+            self.assertIn(f"la version {suivante[1:]} est sortie", ligne)
+            self.assertIn("vaut la peine", ligne)
+        # Une fois à jour, plus rien, écartée ou non.
+        self.assertEqual(dites(public, ecartee, version="0.5.0"), [])
+
+    def test_la_version_ecartee_est_la_plus_haute_du_journal(self):
+        projet = self.projet(journal=self.journal_qui_ecarte("version-écartée : 0.4.0", "version-écartée : 0.10.0"))
+        self.assertEqual(versions.ecartee(memoire.Memoire.charger(projet.racine)), (0, 10, 0))
+        self.assertIsNone(versions.ecartee(memoire.Memoire.charger(self.projet().racine)))
 
     def test_une_version_de_corrections_n_est_dite_qu_a_l_agent(self):
         lignes = self.etat(depot_public(self.dossier, "v0.3.2"))

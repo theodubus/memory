@@ -52,6 +52,9 @@ CHAMPS = {
     # L'entrée du journal d'une revue de cap : le plus haut lot de chaque
     # zone au moment de la revue (B-0466).
     "revue-de-cap": {"fr": "revue-de-cap", "en": "direction-review"},
+    # L'entrée du journal qui porte la parole de l'humain écartant une
+    # version du socle : son numéro (ADR-0200).
+    "version-ecartee": {"fr": "version-écartée", "en": "version-dismissed"},
     # L'estampille de la passation (`memory/handoff.md`).
     "ecrite": {"fr": "écrite", "en": "written"},
     "branche": {"fr": "branche", "en": "branch"},
