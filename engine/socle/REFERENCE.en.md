@@ -793,7 +793,7 @@ backlog with how to do it, and the state lists it under what is up to the
 human. An approved request changes nothing about it: the action is yours.
 
 **What it also refuses**, before the tool takes effect: an invented reference,
-a completed head SHA, a stale identifier; a “validated” fact without your
+a SHA completed from memory, a stale identifier; a “validated” fact without your
 answer; a request that does not read on its own; an answer in your place; a
 private name; `--no-verify` on the project's repository; a question put in the
 agent's question widget; a wait in the foreground, which would hold back your
@@ -1155,7 +1155,7 @@ conversation or on GitHub, not in the agent's container. The end of turn
 also recalls it for what “For you” gives them to do: a branch to delete,
 with the repository's branches page, a file, with its permalink or its
 edit page (`socle url --edit <path>`). What the agent
-never does, hooks refuse: complete a head SHA, invent an identifier or a
+never does, hooks refuse: complete a SHA from memory, invent an identifier or a
 reference: the hook refuses them; bypass a hook (`--no-verify`): the
 agent's hook refuses it on the project's repository, and the CI runs
 everything; ask the human a question in the agent's question widget: the

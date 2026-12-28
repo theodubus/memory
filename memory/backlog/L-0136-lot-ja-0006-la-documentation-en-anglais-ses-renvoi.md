@@ -11,3 +11,4 @@ traduire est validé (D-0394) ; la 0.7.0, qui publie le tout, sort à sa clôtur
 ### Passe 1 — 2026-12-28
 
 Commits : 9c776ecf..c2f86d28
+- Ouvre : rien

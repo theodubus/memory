@@ -171,7 +171,7 @@ guardrails (`proto/` by default).
 
 ### Never
 
-- complete a head SHA, invent an identifier or a reference;
+- complete a SHA from memory, invent an identifier or a reference;
 - write to a protected file (policy, adapter, engine lock, hooks, CI, human answers), nor by an inline script a text that cites its path: the write or edit tool writes it;
 - answer on the human's behalf (`socle answer` without `--relayed` and a quote), or run `socle approve`, which is for the human only;
 - bypass a hook (`--no-verify`);

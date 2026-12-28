@@ -123,9 +123,9 @@ class TestLesRenvois(unittest.TestCase):
 
 
 class TestLesDeuxLangues(unittest.TestCase):
-    """Le français est le modèle : l'anglais en a les titres, les lignes de
-    table, les listes et les blocs de code, dans le même ordre. Une règle
-    ajoutée à une seule langue se voit là."""
+    """Le français est le modèle : l'anglais en a les titres, les paragraphes,
+    les lignes de table, les listes et les blocs de code, dans le même ordre.
+    Ce qui change dans un paragraphe ne se voit pas là : la relecture seule."""
 
     @staticmethod
     def ossature(texte: str) -> list[str]:
@@ -143,8 +143,8 @@ class TestLesDeuxLangues(unittest.TestCase):
                 res.append(f"ligne de {ligne.count(' | ') + 1} colonnes")
             elif m := re.match(r"(?:- |\d+\. )", ligne):
                 res.append(m[0].strip())
-            elif not avant and ligne.startswith("**"):
-                res.append("paragraphe titré")
+            elif not avant and ligne.strip():
+                res.append("paragraphe titré" if ligne.startswith("**") else "paragraphe")
         return res
 
     def test_l_anglais_a_l_ossature_du_francais(self):
