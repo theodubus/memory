@@ -651,7 +651,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
     def test_le_guide_et_les_skills_disent_ou_va_une_consigne_et_comment_elle_se_leve(self):
         from socle.templates import gabarit
 
-        for nom, phrases in (("HELP.md", ("**Une consigne durable.**", "`socle new directive`", "(`levée-par`)")),
+        for nom, phrases in (("REFERENCE.md", ("**Une consigne durable.**", "`socle new directive`", "(`levée-par`)")),
                              ("HELP.en.md", ("**A lasting directive.**", "`socle new directive`", "(`lifted-by`)"))):
             texte = " ".join((MOTEUR / "socle" / nom).read_text(encoding="utf-8").split())
             for phrase in phrases:
@@ -681,7 +681,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
                     "- une attente (« pas avant que X soit fait ») : un besoin au statut `bloqué`, qui dit ce qu'il "
                     "attend ; il se lève en se fermant."),
                    "ou quand une de ses paroles vaut au-delà du tour.",
-                   "HELP.md", "rangée en consigne, elle pèserait sur chaque démarrage, et ne se lèverait que par "
+                   "REFERENCE.md", "rangée en consigne, elle pèserait sur chaque démarrage, et ne se lèverait que par "
                               "une parole de plus."),
             "en": ("in the journal; a decision is written as a decision, an expectation as a `blocked` need.",
                    "## Filing the human's word by its nature",
@@ -720,7 +720,7 @@ class TestCeQueRecoitUnProjet(unittest.TestCase):
                 ("fr", "Une parole qui ne vaut que pour la session s'écrit, datée, au chantier actif et au journal, jamais "
                        "en consigne ; la session finie, elle ne vaut plus et quitte le chantier actif.",
                  "- une parole bornée à la session : une ligne datée du chantier actif, qui part avec elle ;",
-                 "HELP.md", "l'agent le tient jusqu'à sa fin, au chantier actif, puis le retire"),
+                 "REFERENCE.md", "l'agent le tient jusqu'à sa fin, au chantier actif, puis le retire"),
                 ("en", "A word that holds only for the session is written, dated, in the active work and in the journal, "
                        "never as a directive; once the session is over, it no longer holds and leaves the active work.",
                  "- a word limited to the session: a dated line of the active work, which leaves with it;",

@@ -1,187 +1,130 @@
 # Socle
 
-**Mémoire et garde-fous pour les agents de code qui entretiennent un projet
-dans la durée.**
+**Confier un projet de code à un agent d'IA sur la durée, comme à un
+développeur qui ne perd jamais le fil.**
 
-Le socle s'installe dans un dépôt qu'un agent de code (Claude Code, ou un
-autre) fait évoluer de session en session. Il garde la mémoire du projet
-dans le dépôt, la remet à l'agent à chaque session, et vérifie
-automatiquement ce que l'agent produit. L'humain ne tranche que ce
-qu'aucun contrôle ne peut trancher.
+L'agent se souvient de ce qui a été décidé et fait, sait où en est le projet
+et ce qui vient ensuite, vérifie son propre travail, et ne vient vous
+chercher que pour les vraies décisions. Vous gardez la direction sans avoir à
+surveiller chaque pas.
 
-## Le problème
+Le socle s'installe dans un dépôt git. Il se compose d'une mémoire, des
+fichiers versionnés avec le code, et d'un moteur qui la remet à l'agent et
+contrôle ce qu'il produit.
 
-Un agent de code repart de zéro à chaque session. Sur un projet de
-plusieurs semaines, il :
+## Ce qu'il change
 
-- **oublie** les décisions, les consignes et les écueils déjà rencontrés ;
-- **laisse dériver** ses notes et la documentation par rapport au code ;
-- **écrit des tests sans portée** : assertions tautologiques, tests
-  désactivés, valeurs attendues ajustées pour passer ;
-- **invente des références** : fichiers, commits ou identifiants qui
-  n'existent pas ;
-- **affaiblit les garde-fous** : un seuil relâché, une question tranchée à
-  la place de l'humain.
-
-Ces erreurs sont plausibles et silencieuses ; elles se découvrent tard.
-
-## Le fonctionnement
-
-L'agent écrit tout ; des contrôles automatiques vérifient ; l'humain
-arbitre ce qui ne se vérifie pas.
-
-**La mémoire.** Elle vit dans `memory/`, versionnée avec le code, dans un
-format lisible par script :
-
-| Couche | Contenu |
+| Un agent de code seul | Avec le socle |
 | --- | --- |
-| Faits | ce qui est établi, chacun avec sa preuve |
-| Chantier actif | le travail en cours et les prochaines étapes |
-| Décisions | une décision par fichier, avec ses raisons |
-| Journal | une entrée datée par événement, en ajout seul |
-| Backlog | le travail à faire, une entrée par fichier, en quatre formes : le besoin (un défaut à corriger, une fonction à ajouter), la tâche qui le sert, le lot de tâches menées et relues ensemble, le jalon qui réunit des besoins ; chacune avec ce qu'elle attend, sa priorité et ce qui la rend faite |
-| Demandes | les décisions qui attendent l'humain, puis sa réponse |
+| repart de zéro à chaque session | reçoit au démarrage l'état du projet, les décisions et vos consignes |
+| affirme ce qu'il n'a pas vérifié | donne la preuve de chaque fait ; un fichier ou un commit inventé est refusé |
+| ajuste un test pour qu'il passe | ne change un résultat attendu qu'avec votre accord |
+| dit « corrigé » | prouve le correctif par un test qui échouait avant |
+| laisse ses notes et la documentation dériver | est renvoyé au travail tant que la mémoire, et les documents que le projet a liés à ce code, ne suivent pas |
+| peut pousser, publier ou effacer par erreur | est arrêté avant l'action irréversible |
+| demande trop, ou ne demande pas | décide ce qui est réversible, et pose le reste en une demande qui se lit seule |
+| s'arrête avec la conversation | passe la main à une session neuve, qui reprend au même point |
 
-À chaque session, l'agent reçoit l'état du projet, calculé depuis git et la
-mémoire (commit, CI, backlog, ce qui attend l'humain), puis le chantier et
-les faits.
-
-**Les contrôles, à trois étages.** Près de quarante contrôles vérifient que
-toute référence citée existe, que la documentation suit le code, que les
-tests affirment quelque chose et qu'aucun n'est affaibli en silence, que la
-mémoire est tenue à jour. Ils s'exécutent pendant le travail de l'agent, au
-commit, et en CI :
+## Un exemple
 
 ```mermaid
-flowchart LR
-    A(["L'agent<br/>travaille"]) --> E1
-    E1["<b>1. Pendant le tour</b><br/>hooks de l'agent<br/><br/>refuse une action<br/>irréversible, une référence<br/>inventée, une fin de tour<br/>aux contrôles rouges"] --> E2
-    E2["<b>2. Au commit, au push</b><br/>hooks git<br/><br/>juge ce qui part,<br/>trace les hooks de l'agent"] --> E3
-    E3["<b>3. Sur GitHub</b><br/>la CI<br/><br/>rejoue tout contre la base,<br/>et l'auto-test du socle<br/>si son moteur a changé"] --> F(["Fusion"])
+flowchart TD
+    M(["Vous : « ajoute l'export en PDF »"]) --> L["<b>L'agent annonce le lot</b><br/>et s'y met"]
+    L --> T["code, tests, documentation, mémoire"]
+    T --> C{"les contrôles<br/>du socle"}
+    C -->|"refusé : une fonction<br/>sans test"| T
+    C -->|vert| P["pull request, puis CI"]
+    P --> R["<b>Le récap</b><br/>Pour toi : relire et fusionner<br/>Ensuite : l'import"]
+    R --> S["<b>La session suivante</b><br/>reprend à l'import,<br/>sans rien réexpliquer"]
 ```
 
-**Les décisions réservées à l'humain.** Une politique, modifiée par
-l'humain seul, fixe ce que l'agent décide et ce qu'il demande. Ce qui est
-coûteux à défaire, irréversible, ou qui affaiblirait un garde-fou (relâcher
-un seuil, supprimer un test, changer un résultat attendu) fait l'objet
-d'une **demande** : un document qui se lit sans le contexte de la session,
-avec les options et une recommandation. L'humain répond dans la
-conversation ; la réponse est consignée mot pour mot. Quand son intention
-manque pour spécifier un besoin, l'agent lui pose des questions ouvertes
-plutôt que de deviner ; chaque spécification lui est soumise avant son
-code.
+## Est-ce pour vous ?
 
-**Le cliquet.** Chaque seuil peut être durci librement, jamais relâché sans
-validation. Les fichiers qui encadrent l'agent (politique, hooks, CI) ne
-changent qu'avec l'accord de l'humain.
+**Oui**, pour un projet qui dure des semaines, mené surtout par un agent, et
+dont vous voulez pouvoir répondre.
 
-**Le rythme.** Tant que rien n'attend l'humain, l'agent enchaîne les tâches
-prêtes, par lots qu'il annonce avant de s'y mettre. Avant de livrer un lot,
-il le fait relire par un autre agent, qui n'a pas sa conversation et
-cherche ce que les contrôles ne voient pas : un code qui passe ses tests
-mais contredit la décision qu'il applique. Un lot garde l'historique de ses revues :
-quand il tourne en rond, l'agent s'en aperçoit lui-même et soumet à
-l'humain une proposition pour en sortir. Il livre sur une seule
-pull request ouverte à la fois, que l'humain fusionne quand il veut. Chaque
-intervention se termine par ce qui revient à l'humain, chaque point
-compréhensible seul, et par la suite prévue.
+**Non**, pour un script d'un soir, ou si vous relisez vous-même chaque ligne :
+la mémoire et les contrôles prennent une part du temps et des jetons de
+l'agent.
 
-Une session, de bout en bout :
+**Ce qu'il faut** : Python 3.11 ou plus récent, git, et un projet en Python,
+JavaScript ou TypeScript, Rust, Go, Java, Kotlin, Ruby, PHP ou C# (un autre
+langage se [décrit](socle/adapters/README.md)). Claude Code et GitHub donnent
+la protection entière ; un autre agent n'a que les hooks git et la CI.
 
-```mermaid
-%%{init: {"sequence": {"mirrorActors": false}}}%%
-sequenceDiagram
-    actor H as L'humain
-    participant A as L'agent
-    participant S as Le socle
-    participant G as La CI
-    A->>S: ouvre une session
-    S-->>A: l'état du projet, le chantier en cours, les faits
-    Note over A: écrit le code, les tests, la doc, la mémoire
-    A->>S: termine son tour
-    S-->>A: refusé : « F-0003 ne désigne aucune entrée »
-    Note over A: corrige la référence
-    A->>S: commite
-    S-->>A: contrôles rapides : rien à signaler
-    A->>G: pousse
-    G-->>A: tous les contrôles : vert
-    Note over A: voudrait relâcher un seuil : ce n'est pas à lui
-    A->>H: une demande : la question, les options, sa recommandation
-    H-->>A: « valider », consigné mot pour mot
-```
+## Tout ce qu'il fait
 
-## Ce que l'installation ajoute à un projet
+**Se souvenir**
 
-```text
-.socle/               le moteur, sa politique, ses seuils, son adaptateur, ses hooks git
-memory/               la mémoire du projet, vide au départ
-AGENTS.md             les instructions de l'agent (CLAUDE.md l'importe)
-.claude/settings.json les hooks de Claude Code
-.claude/skills/       les procédures rares du socle, que l'agent charge à la demande
-.github/              la CI, CODEOWNERS, et le balayage de mutation hebdomadaire si l'adaptateur le permet
-```
+- [La mémoire du projet](socle/HOW-IT-WORKS.md#pourquoi-se-fier-à-la-mémoire) :
+  faits prouvés, décisions, journal, chantier en cours.
+- [Vos consignes](socle/HELP.md#2-confier-du-travail), gardées mot pour mot et
+  rappelées à chaque session.
+- [Les noms à ne pas publier](socle/HELP.md#6-entretenir), tenus hors du code.
 
-Le moteur est en Python 3.11+, sans dépendance. Il ne connaît ni le langage
-du projet, décrit par un adaptateur, ni l'agent, branché par ses hooks.
+**Avancer**
+
+- [Le backlog et la feuille de
+  route](socle/HELP.md#3-savoir-où-en-est-le-projet), calculée, jamais écrite à
+  la main.
+- [Des lots](socle/HOW-IT-WORKS.md#comment-le-travail-avance) annoncés, menés,
+  relus, par un autre agent si l'enjeu le demande, et livrés en pull request.
+- [L'enchaînement des sessions](socle/HELP.md#lenchaînement-des-sessions),
+  automatique ou à la main, et la reprise après une limite d'usage.
+- [Des noms de session](socle/REFERENCE.md#le-nom-des-sessions-et-leur-archivage)
+  qui disent ce qui vous attend.
+- [Des skills](socle/HELP.md#faire-écrire-un-skill) pour les procédures qui
+  reviennent.
+
+**Vérifier**
+
+- [Une quarantaine de contrôles](socle/REFERENCE.md#les-contrôles), pendant le
+  travail, au commit et en CI.
+- [Des tests eux-mêmes
+  surveillés](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-tests), jusqu'au
+  balayage de mutation.
+- [Des garde-fous](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-garde-fous) qui
+  se durcissent librement et ne se relâchent qu'avec vous.
+- [Une revue de cap](socle/HOW-IT-WORKS.md#comment-le-travail-avance), tous les
+  cinq lots : l'effort sert-il encore le but ?
+
+**Décider**
+
+- [Des demandes](socle/HELP.md#4-répondre-à-lagent) qui se lisent sans le
+  contexte, avec options et recommandation.
+- [Une politique d'autonomie](socle/REFERENCE.md#la-politique-dautonomie) que
+  vous seul écrivez, [fusion par
+  l'agent](socle/HELP.md#la-fusion-par-lagent) comprise si vous la permettez.
+
+**S'adapter**
+
+- [Un projet existant](socle/HELP.md#1-démarrer), adopté sans tout corriger
+  d'abord.
+- [Plusieurs langages](socle/REFERENCE.md#les-langages-du-projet) dans un même
+  dépôt.
+- [Une copie publique](socle/HELP.md#6-entretenir) pour la CI d'un projet
+  privé.
+- [Le ménage des branches](socle/REFERENCE.md#les-branches) et des prototypes.
+- [La mise à jour](socle/HELP.md#6-entretenir), l'envoi d'un défaut, la mesure
+  de ce qu'une session a coûté.
+- La mémoire et les messages en français ou en anglais.
+
+## Ses limites
+
+- Il vérifie que ce qui est affirmé existe, pas que c'est juste ; que les
+  tests éprouvent le code, pas que le besoin est le bon.
+- Il arrête les erreurs d'un agent qui coopère, pas un agent qui chercherait
+  à le contourner.
+- Seule la CI ne se contourne pas, et à condition que GitHub l'exige avant
+  toute fusion.
+
+Chaque protection et ce qu'elle laisse passer :
+[le fonctionnement](socle/HOW-IT-WORKS.md).
 
 ## Installation
 
-Prérequis : Python 3.11+ et git ; un projet en Rust, Python, JavaScript ou
-TypeScript, Go, Java, Kotlin, Ruby, PHP ou C# (un autre langage se décrit par un
-adaptateur) ; les outils de son adaptateur là où l'agent travaille (pytest,
-cargo…), que l'installeur cite ; Claude Code et GitHub pour les trois
-étages de contrôles.
-
-```sh
-git clone --depth 1 https://github.com/theodubus/socle /tmp/socle
-cd <projet>
-PYTHONPATH=/tmp/socle python3 -m socle install --target . --owner @<propriétaire>
-```
-
-| Option | Effet |
-| --- | --- |
-| `--adoption` | équipe un projet existant : les constats présents des contrôles qui échouent sont consignés et passent en avertissement, tout constat nouveau échoue, et la liste ne peut que se réduire |
-| `--mutation-caps <fichier>` | reprend des plafonds de mutation déjà mesurés (une table `[mutation.caps]` en TOML) au lieu de poser ces modules « à mesurer » |
-| `--language en` | mémoire et messages en anglais |
-| `--adapter <nom>` | impose le langage au lieu de le déduire : un adaptateur maintenu, ou le chemin du fichier d'un adaptateur propre au projet (`.toml`), jugé par le contrat des adaptateurs avant d'être posé |
-| `--human <nom>` | le nom de l'humain, qui signe les réponses que l'agent relaie ; par défaut son nom git, sauf en session cloud, où l'identité git est celle de l'agent |
-
-L'installeur termine par les étapes suivantes, chacune avec sa commande.
-Il rend 0 quand l'installation a réussi, même si un geste de l'humain
-l'attend (l'approbation de ses fichiers protégés), 1 quand un autre contrôle échoue, et 2 quand il refuse
-d'installer (un langage qu'il ne reconnaît pas, par exemple). Son audit
-lance les contrôles, pas la compilation ni les tests de l'adaptateur :
-`python3 .socle/socle verify --fast` les lance, avant le premier commit.
-Un langage dont le manifeste n'est que dans un sous-dossier ne reçoit
-pas d'adaptateur en automatique, ses commandes se lançant à la racine ;
-en automatique comme avec `--adapter`, tant qu'aucun adaptateur ne le
-couvre et que son manifeste n'est pas sous un chemin tiers déclaré,
-l'installeur le dit, avec ses deux issues.
-Une mise à jour relance les mêmes commandes depuis un clone à jour : les
-fichiers du projet ne sont jamais écrasés, hors une copie d'un adaptateur
-maintenu que le projet n'a pas adaptée, et l'installeur donne à l'agent
-les [notes de version](socle/CHANGES.md) que la copie du moteur du projet
-n'avait pas, chacune avec ce qu'il doit faire. La suite, étape par étape : [le
-guide d'utilisation](socle/HELP.md), copié dans le projet et affiché par
-`python3 .socle/socle help`.
-
-**En session cloud de Claude Code**, l'agent fait tout, installation
-comprise : ce dépôt, public, se clone sans être ajouté à la session, qui
-reste ainsi sur le seul dépôt du projet. L'installation prend `--human
-<nom>`, l'identité git du conteneur étant celle de l'agent. Les hooks de
-l'agent se chargent dans la session qui installe, dès l'appel d'outil qui
-suit l'écriture de ses réglages : un fichier protégé, l'adaptateur compris,
-ne s'y corrige plus à la main. Un adaptateur propre au projet se donne donc
-à l'installeur (`--adapter <fichier.toml>`) ; pour revenir d'un essai, on
-le commite sur sa branche, puis on change de branche, jamais fichier par
-fichier, et on relance l'installeur avec les bonnes options : non commités,
-ses fichiers suivraient, et l'installeur y verrait une mise à jour. La session qui installe pousse sa branche et
-ouvre une pull request ; une fois celle-ci fusionnée, le travail continue
-dans une session neuve, qui reçoit l'état du projet dès son démarrage. La
-mise à jour sans
-terminal, et la session qui ajoute un second dépôt, sont dans le guide.
-
-Le prompt à donner à l'agent, ses deux noms remplacés :
+Donner ce prompt à l'agent, dans une session ouverte sur le dépôt du projet,
+ses deux noms remplacés :
 
 ```text
 Installe le socle dans ce dépôt depuis son dépôt public, sans ajouter ce dépôt à la session :
@@ -191,29 +134,33 @@ Installe le socle dans ce dépôt depuis son dépôt public, sans ajouter ce dé
 4. Dis-moi ce qui me revient : fusionner la pull request, protéger la branche par défaut. Le travail continuera dans une session neuve.
 ```
 
-Un autre agent qui a un terminal et git suit le même prompt ; seuls les
-hooks git et la CI le contrôlent alors.
+Dans un terminal, les mêmes commandes suffisent :
 
-## État
+```sh
+git clone --depth 1 https://github.com/theodubus/socle /tmp/socle
+cd <projet>
+PYTHONPATH=/tmp/socle python3 -m socle install --target . --owner @<propriétaire>
+```
 
-Version <!-- valeur:version -->0.6.0<!-- /valeur -->, en développement.
-Le numéro dit s'il faut mettre à jour : le dernier chiffre monte pour des
-corrections qui peuvent attendre, le deuxième quand la mise à jour vaut la
-peine ; un projet en retard le dit au démarrage d'une session.
-L'étage de l'agent n'existe que pour Claude Code. Ce dépôt ne contient que
-le produit, publié depuis son atelier à chaque version, sous une étiquette
-à son numéro.
+L'installation ajoute `.socle/` (le moteur et ses réglages), `memory/` (la
+mémoire, vide), `AGENTS.md`, les hooks et les skills de Claude Code, et la CI
+sous `.github/`. La suite, étape par étape :
+[le guide](socle/HELP.md#1-démarrer). Les options :
+[la référence](socle/REFERENCE.md#1-installer-et-initialiser).
 
 ## Documentation
 
-| Document | Portée |
+| Document | Répond à |
 | --- | --- |
-| Cette page | ce qu'est le socle, son fonctionnement, son installation |
-| [Le guide d'utilisation](socle/HELP.md) | l'usage d'un projet équipé, étape par étape, et la référence des commandes |
-| [Le format de la mémoire](socle/FORMAT.md) | la spécification de la mémoire |
-| [Les notes de version](socle/CHANGES.md) | ce que chaque changement fait à un projet installé, et ce que son agent doit faire |
-| [La spécification des adaptateurs](socle/adapters/README.md) | comment décrire un langage |
+| [Le guide](socle/HELP.md) | Que faire, et que dire à l'agent ? |
+| [Le fonctionnement](socle/HOW-IT-WORKS.md) | Comment ça marche, et jusqu'où s'y fier ? |
+| [La référence](socle/REFERENCE.md) | Que fait exactement ce contrôle, ce réglage, ce cas rare ? |
+| [Le format de la mémoire](socle/FORMAT.md) | Comment s'écrit chaque fichier de `memory/` ? |
+| [Les adaptateurs](socle/adapters/README.md) | Comment décrire un langage ? |
+| [Les notes de version](socle/CHANGES.md) | Qu'est-ce qui a changé ? |
 
-## Licence
+Version <!-- valeur:version -->0.6.0<!-- /valeur -->, en développement. Ce
+dépôt ne contient que le produit, publié à chaque version sous une étiquette
+à son numéro.
 
-[MIT](https://github.com/theodubus/socle/blob/main/LICENSE).
+[Licence MIT](https://github.com/theodubus/socle/blob/main/LICENSE).

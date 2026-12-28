@@ -6,6 +6,10 @@
 Les textes que T-0418 a fait valider, posés : l'anglais du guide, du fonctionnement et de la référence ; les renvois du gabarit d'`AGENTS.md`
 et des skills vers le guide suivis ; `socle help` donne le guide et dit où sont les deux autres.
 
+Avec elle, si Théo l'accepte dans la demande de T-0418 : la référence et le fonctionnement rejoignent les textes que suit le juge des phrases perdues
+(`TEXTES_DE_L_AGENT`, dans `engine/socle/checks_tests.py`), avec son défaut injecté. Et une phrase du skill `socle-request` à accorder au moteur : elle dit qu'un test changé en
+attendant sa demande « ne se commite qu'après la réponse », alors qu'il se commite et se pousse quand la branche par défaut exige la CI.
+
 ## Fait quand
 
 - [ ] un test borne la taille de la page d'accueil et du guide, pour qu'ils ne regrossissent pas d'une règle à la fois

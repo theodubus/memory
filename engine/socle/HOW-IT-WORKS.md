@@ -58,9 +58,10 @@ identifiant.
 
 **Pendant le tour**, un hook examine chaque commande et chaque écriture avant
 qu'elle n'agisse. **À la fin du tour**, les contrôles se relancent : tant
-qu'ils échouent, l'agent est renvoyé au travail, trois fois au plus, après
-quoi il s'arrête et vous le dit. **Au commit et au push**, les hooks git
-jugent ce qui part. **Sur GitHub**, la CI rejoue tout.
+qu'ils échouent, l'agent est renvoyé au travail ; à la troisième tentative, ou
+si rien n'a changé depuis la précédente, le tour se termine et vous recevez le
+rapport, que le commit et la CI refusent toujours. **Au commit et au push**,
+les hooks git jugent ce qui part. **Sur GitHub**, la CI rejoue tout.
 
 **Le récap** clôt chaque intervention. « Pour toi : » dit ce qui vous
 revient, et « rien » quand il n'y a rien ; « Ensuite : », ce que l'agent
@@ -122,8 +123,8 @@ ou elle est périmée. Chaque couche a une règle contre l'un et l'autre.
 | **L'agent a relu avant de décider.** Une décision nouvelle cite ce qu'elle a lu avec une empreinte, calculée sur le texte : périmée ou inventée, elle est refusée. | L'empreinte prouve que le bon texte a été affiché, pas qu'il a été compris. |
 | **Rien ne s'efface en silence.** Journal et décisions sont en ajout seul, un fait ne disparaît pas, et git garde le reste. | Une entrée fausse reste, et c'est une autre, plus récente, qui la corrige. |
 | **Votre parole est gardée mot pour mot**, jamais résumée, dans une demande poussée que vous avez pu lire. | L'agent la recopie lui-même : le moteur ne la compare pas à la conversation. Elle se relit dans la pull request. |
-| **La mémoire suit le code.** Un tour qui change du code sans toucher à la mémoire ne se termine pas. | Le contrôle voit qu'elle a changé, pas qu'elle dit tout : une consigne donnée en passant et jamais écrite est perdue. |
-| **Elle reste lisible.** Chaque couche a un plafond de taille, et ce que le démarrage coupe est annoncé. | — |
+| **La mémoire suit le code.** Un tour qui change du code sans toucher à la mémoire est renvoyé au travail. | Le contrôle voit qu'elle a changé, pas qu'elle dit tout : une consigne donnée en passant et jamais écrite est perdue. |
+| **Elle reste lisible.** Chaque couche a un plafond de taille, et ce que le démarrage coupe est annoncé. | Ce qui est coupé n'est lu que si l'agent va le chercher. |
 
 En cas de désaccord, l'ordre est fixé : le code et les tests d'abord, puis
 les faits, puis le journal.
@@ -139,18 +140,18 @@ Le socle surveille donc les tests eux-mêmes.
 | Un test qui n'affirme rien : sans assertion, `assert True`, ou désactivé sans raison | Il est refusé, à la fin du tour, au commit et en CI. | Une vraie assertion, mais trop faible : seul le balayage de mutation la voit. |
 | Un résultat attendu changé pour que le test passe, ou un test supprimé | Refusé tant que vous n'avez pas validé une demande qui nomme le test. | Une valeur changée hors d'une assertion, dans une constante ou une fonction d'aide, est signalée sans être refusée. |
 | Du code ajouté sans test | Une fonction publique qu'aucun test ne nomme est refusée. | La nommer n'est pas l'éprouver. L'agent peut aussi la dispenser, avec une raison que la CI affiche. |
-| Un correctif qui ne corrige rien | Le test du correctif se rejoue sur le code d'avant : il doit y échouer. | Seul un commit annoncé comme correctif (« fix: ») est jugé. |
+| Un correctif qui ne corrige rien | Le test du correctif se rejoue sur le code d'avant : il doit y échouer. | Seul un commit annoncé comme correctif (« fix: » au titre, ou `Corrige:` au bas du message) est jugé. |
 | Des tests verts sur un code qu'ils ne vérifient pas | Le balayage de mutation, chaque semaine. | Ce qui se passe entre deux balayages. |
 
 **Le balayage de mutation** abîme le code exprès, une ligne à la fois (un `+`
 devient un `-`, une condition s'inverse), et relance les tests. Une
 modification qu'aucun test ne remarque est un « survivant » : une ligne dont
 rien ne vérifie le comportement. Chaque module a son plafond de survivants,
-qui ne peut que baisser ; dépassé, il ouvre une issue. Il existe pour tous
-les langages maintenus, sauf un projet Python sans pytest.
+qui ne remonte pas sans votre accord ; dépassé, il ouvre une issue. Il existe
+pour tous les langages maintenus, sauf un projet Python sans pytest.
 
 La suite de tests, elle, se lance à la fin de chaque tour qui a changé du
-code, avant chaque push qui en contient, et en CI.
+code, avant chaque push, sauf s'il ne change que la mémoire, et en CI.
 
 ## Pourquoi se fier aux garde-fous
 
@@ -189,8 +190,10 @@ que les vôtres, et vérifie que chacune est arrêtée par le contrôle prévu.
 Plus de 150 cas sains doivent, eux, passer.
 
 *Ce que cela laisse passer.* L'auto-test prouve que les fautes connues sont
-arrêtées, pas toutes les fautes. Et un humain qui administre le dépôt peut
-lever chacune de ces protections.
+arrêtées, pas toutes les fautes. Le cliquet ne tient que les seuils écrits. La
+trace des hooks est une ligne du message de commit : elle repère une session
+sans hooks, pas une ligne écrite exprès. Et un humain qui administre le dépôt
+peut lever chacune de ces protections.
 
 ## Comment le travail avance
 
@@ -226,9 +229,10 @@ coûteux à défaire, irréversible, ou qui affaiblirait un garde-fou.
 
 **Une demande** se lit sans rien se rappeler du projet : le contexte, les
 options, le risque de chacune, une recommandation, ce qui est vérifié et ce
-qui est supposé. Un contrôle refuse celle qui renvoie à un sigle ou à un
-numéro sans l'expliquer. En l'attendant, l'agent travaille sur autre chose ;
-sans réponse, rien ne se fait.
+qui est supposé. Un contrôle refuse celle qui cite un numéro d'entrée sans
+dire ce que c'est, et une demande longue est d'abord relue par un agent qui
+n'a que son texte. En l'attendant, l'agent travaille sur autre chose ; sans
+réponse, rien ne se fait.
 
 *Ce que cela laisse passer.* Une demande bien formée peut poser la mauvaise
 question, ou une recommandation se tromper. C'est votre jugement qui l'arrête,

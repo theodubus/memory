@@ -28,7 +28,9 @@ en développement. Où en est le travail se calcule :
 | Document | Portée |
 | --- | --- |
 | [La page d'accueil du socle](engine/README.md) | ce qu'est le socle, son fonctionnement, son installation : le README du dépôt public |
-| [Le guide d'utilisation](engine/socle/HELP.md) | l'usage d'un projet équipé, étape par étape, et la référence des commandes |
+| [Le guide d'utilisation](engine/socle/HELP.md) | l'usage d'un projet équipé : que faire, et que dire à l'agent |
+| [Le fonctionnement](engine/socle/HOW-IT-WORKS.md) | comment le socle tient un projet, et jusqu'où s'y fier |
+| [La référence](engine/socle/REFERENCE.md) | chaque règle, chaque réglage, chaque cas rare |
 | [Le format de la mémoire](engine/socle/FORMAT.md) | la spécification de la mémoire |
 | [Les notes de version](engine/socle/CHANGES.md) | ce que chaque changement du socle change pour un projet installé, et ce que son agent doit en faire |
 | [L'atelier](docs/fabrication/README.md) | la fabrication : architecture, bancs, relevés |

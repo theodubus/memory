@@ -1786,7 +1786,7 @@ class TestLaFusionParLAgent(unittest.TestCase):
                         self.assertEqual(refuse, outil in moteur - {FUSION})
 
     GUIDE = {
-        "fr": ("HELP.md", "AGENTS.md", "**Livrer.**", "**La fusion par l'agent.**", (
+        "fr": ("REFERENCE.md", "AGENTS.md", "**Livrer.**", "**La fusion par l'agent.**", (
             "Par défaut, c'est vous qui fusionnez la pull request de l'agent",
             "décommentez la ligne `tools` que la section `[irreversible]` de la politique (`.socle/policy.toml`) "
             "porte en commentaire : la liste des outils externes que le moteur refuse, moins la fusion",

@@ -543,7 +543,7 @@ class TestLeGuideNeRenvoiePasALAtelier(unittest.TestCase):
         from socle import memory as memoire
 
         paquet = Path(revue.__file__).resolve().parent
-        for nom in ("HELP.md", "HELP.en.md"):
+        for nom in ("HELP.md", "HELP.en.md", "HOW-IT-WORKS.md", "REFERENCE.md"):
             with self.subTest(guide=nom):
                 texte = (paquet / nom).read_text(encoding="utf-8")
                 self.assertEqual([m.group(0) for m in memoire.ID_RE.finditer(texte)], [])
@@ -558,7 +558,7 @@ class TestLeGuideDitLExceptionDesCases(unittest.TestCase):
     que tout « Fait quand » se vérifie par un test."""
 
     ATTENDUS = {
-        "HELP.md": "(« Fait quand », qu'un test vérifie ; une case qui livre une demande posée, un relevé écrit ou "
+        "REFERENCE.md": "(« Fait quand », qu'un test vérifie ; une case qui livre une demande posée, un relevé écrit ou "
                    "une entrée de la mémoire récrite se vérifie par ce qu'elle produit, que la case nomme : la "
                    "demande et votre réponse, le fichier du relevé, ce qu'en montre `socle show`)",
         "HELP.en.md": "(“Done when”, which a test checks; a box that delivers a request posed, a report written or "
@@ -581,7 +581,7 @@ class TestLeGuideDitLImportDUnJournal(unittest.TestCase):
     contrôle des références dit inexistantes."""
 
     ATTENDUS = {
-        "HELP.md": (
+        "REFERENCE.md": (
             "**Un journal d'avant le socle.**",
             "Une entrée importée garde son identifiant, sauf un jour où le journal du socle a déjà les siennes "
             "(celui de l'installation, qui l'ouvre) : les entrées importées de ce jour y prennent, dans leur ordre, "
@@ -615,7 +615,7 @@ class TestLeGuideDitLImportDUnJournal(unittest.TestCase):
                 with self.subTest(guide=nom, phrase=phrase[:40]):
                     self.assertIn(phrase, plat)
         # Au plus près de l'adoption, dont il renvoie à la tolérance.
-        for nom, avant, titre in (("HELP.md", "**Un projet adopté**", "**Un journal d'avant le socle.**"),
+        for nom, avant, titre in (("REFERENCE.md", "**Un projet adopté**", "**Un journal d'avant le socle.**"),
                                   ("HELP.en.md", "**An adopted project**", "**A journal from before the socle.**")):
             texte = (paquet / nom).read_text(encoding="utf-8")
             self.assertLess(texte.index(avant), texte.index(titre), nom)
@@ -700,7 +700,7 @@ class TestLesFormesDuShellHorsDuProduit(unittest.TestCase):
 
     def test_le_guide_garde_le_modele_de_menace_du_hook(self):
         paquet = Path(revue.__file__).resolve().parent
-        for lg, nom in (("fr", "HELP.md"), ("en", "HELP.en.md")):
+        for lg, nom in (("fr", "REFERENCE.md"), ("en", "HELP.en.md")):
             texte = " ".join((paquet / nom).read_text(encoding="utf-8").split())
             for phrase in self.MODELE[lg]:
                 self.assertIn(phrase, texte, lg)

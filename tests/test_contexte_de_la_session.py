@@ -255,7 +255,7 @@ class TestLaRegleDuSkill(unittest.TestCase):
             self.assertNotIn("get_session", self.texte(nom), nom)
             self.assertNotIn("utilization", self.texte(nom), nom)
             self.assertNotIn("renumber", self.texte(nom), nom)
-        guide = " ".join((MOTEUR / "socle/HELP.md").read_text(encoding="utf-8").split())
+        guide = " ".join((MOTEUR / "socle/REFERENCE.md").read_text(encoding="utf-8").split())
         self.assertIn("Le contexte se lit dans la transcription : `get_session` le donne en retard.", guide)
         aide = io.StringIO()
         with messages.dans("fr"), contextlib.redirect_stdout(aide), self.assertRaises(SystemExit):

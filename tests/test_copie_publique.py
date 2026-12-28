@@ -1046,14 +1046,14 @@ class TestMiseEnPlaceDuGuide(Base):
         return [c for bloc in re.findall(r"(?ms)^```sh\n(.*?)^```", page) for c in bloc.splitlines()]
 
     def test_les_deux_guides_disent_les_memes_commandes(self):
-        francais = self.commandes("HELP.md", "Une copie publique pour la CI d'un projet privé.")
+        francais = self.commandes("REFERENCE.md", "Une copie publique pour la CI d'un projet privé.")
         anglais = self.commandes("HELP.en.md", "A public copy for the CI of a private project.")
         self.assertEqual(len(francais), 3)
         self.assertEqual([re.sub(r"<[^>]+>|socle, [^\"]+|socle-cop\w+", "…", c) for c in francais],
                          [re.sub(r"<[^>]+>|socle, [^\"]+|socle-cop\w+", "…", c) for c in anglais])
 
     def test_de_la_liste_au_premier_push(self):
-        installer, montrer, _ = self.commandes("HELP.md", "Une copie publique pour la CI d'un projet privé.")
+        installer, montrer, _ = self.commandes("REFERENCE.md", "Une copie publique pour la CI d'un projet privé.")
         commande = installer.replace("<propriétaire>/<nom>", DEPOT).replace('"src/**,tests/**"', '"calc.py,tests/**"')
         self.assertNotRegex(commande, r"<[^>]+>")
         for c in (commande, montrer):
