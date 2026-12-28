@@ -22,36 +22,57 @@ sert à l'humain.
   d'un défaut ; la description du projet que Théo a validée le 24 novembre (D-0167@4a24a192).
 - *Mal placé* : l'installation donne les cas rares avant le prompt à copier, qui suffit à la plupart.
 
-## Le plan, soumis à Théo
+## Le plan, validé par Théo le 28 décembre et élargi à sa demande (D-0388)
 
-Une question, un seul endroit (C-0013@bfb35e73). Trois documents, un par lecteur.
+Tout dire, chaque chose à l'endroit où son lecteur la cherche ; une question, un seul endroit (C-0013@bfb35e73). Quatre documents, un
+par lecteur, chacun renvoyant au suivant pour aller plus loin.
 
-1. **La page d'accueil** : *qu'est-ce que c'est, est-ce pour moi, comment l'installer ?* Environ 1 000 mots.
-   - ce que c'est : la description validée le 24 novembre ;
-   - le problème, tel quel ;
+1. **La page d'accueil** : *qu'est-ce que c'est, qu'est-ce que j'y gagne, est-ce pour moi, comment l'installer ?* 1 200 mots au plus.
+   - ce que c'est : la description validée le 24 novembre ; puis l'intérêt, chaque problème en face de ce que le socle y change ;
    - un lot de bout en bout, du message de l'humain au récap, puis la session suivante qui reprend seule : un schéma ;
-   - comment ça marche, un paragraphe chacun : la mémoire, le suivi, les contrôles (le schéma des trois étages reste), les
-     décisions de l'humain, l'enchaînement des sessions ;
-   - les limites : ce qui n'existe que sous Claude Code, ce qui n'existe qu'en session cloud, ce que le hook n'arrête pas ;
-   - l'installation : le prompt à copier d'abord, la ligne de commande ensuite, les options au guide.
+   - toutes les fonctionnalités, une ligne chacune, avec le lien vers l'endroit qui l'explique ;
+   - les limites ; l'installation : le prompt à copier d'abord, la ligne de commande ensuite, les options au guide.
 2. **Le guide** : *que fais-je, moi, dans un projet équipé ?* Environ 2 500 mots, rangés par ce que l'humain veut faire : démarrer ;
-   confier du travail ; savoir où en est le projet ; répondre à l'agent ; régler ce qu'il fait seul (fusion, sessions, rythme) ;
-   mettre à jour et signaler un défaut ; débloquer un refus. Chaque geste : quand, ce qu'on écrit à l'agent, ce qui se passe.
-3. **La référence**, un fichier nouveau : *que fait exactement tel contrôle, tel réglage, tel cas rare ?* Tout le détail du guide
+   confier du travail ; savoir où en est le projet ; répondre à l'agent ; régler ce qu'il fait seul (fusion, mode manuel ou auto,
+   rythme) ; faire écrire un skill ; garder un nom privé ; mettre à jour et signaler un défaut ; débloquer un refus. Chaque
+   geste : quand, ce qu'on écrit à l'agent, ce qui se passe.
+3. **Le fonctionnement**, un fichier nouveau : *comment ça marche, et pourquoi s'y fier ?* Environ 3 000 mots.
+   - la vie d'une session : ce que l'agent reçoit, ce qui le vérifie, ce qu'il laisse ; l'enchaînement des sessions, la garde contre
+     le travail en double, la reprise après une limite d'usage ;
+   - *pourquoi se fier à la mémoire* : la preuve de chaque fait, les références vérifiées, l'empreinte de ce qui a été lu, l'ajout
+     seul, la parole de l'humain mot pour mot ;
+   - *pourquoi se fier aux tests* : ce qui repère un test creux, une valeur attendue changée, une fonction sans test, un correctif
+     sans preuve ; le balayage de mutation ;
+   - *pourquoi se fier aux garde-fous* : les trois étages, le cliquet, les fichiers protégés, et l'auto-test qui injecte un défaut
+     par contrôle ;
+   - le suivi du travail, les lots, la revue par un relecteur sans contexte, la revue de cap ; les skills ; le code d'un projet privé ;
+   - pour chaque protection, ce qu'elle arrête et **ce qu'elle laisse passer** : aucune n'est dite sûre sans sa limite.
+4. **La référence**, un fichier nouveau : *que fait exactement tel contrôle, tel réglage, tel cas rare ?* Tout le détail du guide
    actuel y passe, rangé par thème. Aucune règle ne se perd ; l'agent la lit quand il en a besoin.
 
-Le guide et la référence existent en français et en anglais, comme aujourd'hui. Hors du plan : les documents de l'atelier
-(`docs/fabrication/`), `FORMAT.md`, les notes de version.
+**La mémoire privée**, que Théo cite, n'existe plus : il l'a fait retirer le 23 décembre (ADR-0178@ecd404bf). Se documente ce qui reste : la
+liste des noms privés, et la copie publique du code d'un projet privé.
 
-**La preuve** : un lecteur sans contexte reçoit la page d'accueil et le guide seuls, et répond à une dizaine de questions
-d'usage ; chaque affirmation est vérifiée contre le moteur ; les schémas sont vus rendus.
+**L'inventaire des fonctionnalités**, pour que la page d'accueil n'en oublie aucune : la mémoire et ses couches ; les consignes ; les demandes ;
+le backlog et la feuille de route ; les lots ; la revue et la revue de cap ; l'enchaînement des sessions, manuel ou auto ; la reprise
+après une limite ; le nom des sessions ; la fusion par l'agent ; les skills du projet ; les contrôles, la mutation, le cliquet ; les
+langages et leurs adaptateurs ; l'adoption d'un projet existant ; la mise à jour et les versions ; l'envoi d'un défaut ; les noms
+privés et la copie publique ; la mesure de la consommation ; le ménage des branches et les prototypes ; le français et l'anglais.
+Elle se compare aux commandes, aux skills et aux titres du guide actuel avant d'écrire.
+
+Le guide, le fonctionnement et la référence existent en français et en anglais ; l'anglais se traduit une fois les textes français validés. Hors
+du plan : les documents de l'atelier (`docs/fabrication/`), `FORMAT.md`, les notes de version.
+
+**La preuve** : un lecteur sans contexte reçoit la page d'accueil, le guide et le fonctionnement seuls, et répond à une dizaine de questions
+d'usage et de confiance ; chaque affirmation est vérifiée contre le moteur ; les schémas sont vus rendus.
 
 **Le coût à connaître** : quinze fichiers de tests nomment le guide. Ceux dont la phrase passe dans la référence se changent sous une demande,
 une seule, qui les nomme.
 
 ## Satisfait quand
 
-- [ ] Théo a validé le plan, puis les textes
-- [ ] la page d'accueil et le guide ne disent rien de faux sur la version publiée
-- [ ] un lecteur sans contexte dit, sur ces deux textes seuls, ce qu'est le socle, comment l'installer et comment s'en servir
+- [ ] Théo a validé les textes
+- [ ] les quatre documents ne disent rien de faux sur la version publiée
+- [ ] un lecteur sans contexte dit, sur les trois premiers seuls, ce qu'est le socle, ce qu'on y gagne, comment
+  s'en servir, et pourquoi se fier à sa mémoire et à ses tests, avec leurs limites
 - [ ] aucune règle du guide d'avant n'est perdue
