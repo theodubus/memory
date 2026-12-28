@@ -109,8 +109,8 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
   échec devient un correctif, que le lot annoncé prend.
 - Publier une version se décide à la clôture du lot (ADR-0164) : tout de
   suite pour un défaut qui arrête un projet. Sinon, une fois
-  traités les retours connus des projets, et quand deux projets au moins ont
-  mené un lot sur la version d'avant (D-0353). Dans la pull request : le numéro de
+  traités les retours connus des projets, en regroupant tout ce qui est
+  prêt (D-0395). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
   remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
   chiffre qui monte : l'en-tête des notes.

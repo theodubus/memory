@@ -764,7 +764,7 @@ class TestAutorisationDeLaFusion(unittest.TestCase):
         conf = {}
         installeur.autoriser_la_fusion(conf, True, "Essai/Caisse")
         self.assertEqual(conf["permissions"]["allow"], [self.REGLE])
-        guide = " ".join((MOTEUR / "socle/HELP.md").read_text(encoding="utf-8").split())
+        guide = " ".join((MOTEUR / "socle/REFERENCE.md").read_text(encoding="utf-8").split())
         forme = "gh api -X PUT repos/<propriétaire>/<dépôt>/pulls/<n>/merge -f sha=<sa tête>"
         self.assertIn(forme, guide)
         commande = forme.replace("<propriétaire>/<dépôt>", "Essai/Caisse").replace("<n>", "12").replace(

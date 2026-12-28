@@ -80,11 +80,12 @@ kotlin`), et chaque fichier est jugé par celui de son langage (la
 [spécification des adaptateurs](adapters/README.md)).
 
 **Un langage dans un sous-dossier.** Un langage dont le manifeste n'est que
-dans un sous-dossier ne reçoit pas d'adaptateur en automatique, ses
-commandes se lançant à la racine. Tant qu'aucun adaptateur ne le couvre et
-que son manifeste n'est pas sous un chemin tiers déclaré, l'installeur le
-dit, avec ses deux issues : un adaptateur propre au projet dont les
-commandes entrent dans le sous-dossier, ou le sous-dossier déclaré tiers.
+dans un sous-dossier ne reçoit pas d'adaptateur en automatique, ses commandes
+se lançant à la racine. En automatique comme avec `--adapter`, tant qu'aucun
+adaptateur ne le couvre et que son manifeste n'est pas sous un chemin tiers
+déclaré, l'installeur le dit, avec ses deux issues : un adaptateur propre au
+projet dont les commandes entrent dans le sous-dossier, ou le sous-dossier
+déclaré tiers.
 
 **Un langage à venir.** Un adaptateur peut se poser avant le premier fichier
 de son langage : la CI ne prépare ses outils qu'une fois son fichier de
@@ -102,13 +103,17 @@ du bloc que celle du socle.
 
 ### La protection de la branche par défaut
 
-Sans la CI « Socle — verify, contrôles, auto-test » exigée avant toute
-fusion, une CI rouge n'empêche pas de fusionner. Hors du hook de l'agent,
-seul GitHub refuse un push forcé sur la branche par défaut, ou sa
-suppression ; l'état dit s'ils sont refusés, et sinon demande de les faire
-refuser. La revue des propriétaires du code ne s'y ajoute que si un autre
-humain relit : l'auteur d'une pull request ne peut pas l'approuver, et
-l'agent ouvre les siennes en votre nom.
+Sans la CI « Socle — verify, contrôles, auto-test » exigée avant toute fusion,
+une CI rouge n'empêche pas de fusionner. Hors du hook de l'agent, seul GitHub
+refuse un push forcé sur la branche par défaut, ou sa suppression ; l'état dit
+s'ils sont refusés, et sinon demande de les faire refuser. La revue des
+propriétaires du code ne s'y ajoute que si un autre humain relit : l'auteur
+d'une pull request ne peut pas l'approuver, et l'agent ouvre les siennes en
+votre nom. GitHub n'offre ces règles à un dépôt privé qu'à partir d'un compte
+payant ([sa
+documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)) :
+sans elles, le hook de l'agent refuse encore le push forcé, et une CI rouge ne
+se voit que dans la pull request.
 
 ### Un projet adopté, un journal repris, un sous-dossier d'autres agents
 
@@ -126,7 +131,8 @@ l'adoption tolère encore ; à zéro, le contrôle peut sortir de `warn_only`.
 - Renommer un fichier qui en porte se règle dans la même pull request : le
   contrôle échoue et dit de renommer la clé, ce que le cliquet laisse faire.
   Seul un renommage que git reconnaît se suit : commiter le renommage seul,
-  avant de modifier le fichier.
+  avant de modifier le fichier ; à défaut, corriger le constat, ou le tolérer
+  par une demande validée.
 - Un projet adopté avant cette règle reçoit sa liste à la mise à jour, faite
   des constats de la branche par défaut (ceux nés sur la branche ne sont pas
   tolérés, l'installeur les nomme) ; tant qu'elle manque, l'état dit le
@@ -159,12 +165,14 @@ B du 3 mars 2026 de l'ancien journal »).
 d'agents, qui n'ont ni les hooks ni les règles du socle, travaillent un
 sous-dossier sur leurs propres branches (une interface, par exemple), le
 déclarer tiers dans les garde-fous (`[thirdparty] paths = ["ui/**"]`), puis
-l'approuver, puisque c'est un assouplissement
-(`python3 .socle/socle approve --keys thirdparty.paths --text "<raison>"`).
-Un commit qui ne touche que des chemins tiers n'est alors pas un commit du
-projet : il est dispensé de la trace des hooks, une dispense de test qu'il
-porte n'est ni jugée ni lue, un correctif n'y est qu'averti, et sa pull
-request passe la CI du socle. Rien n'est à régler côté GitHub. Deux limites :
+l'approuver, puisque c'est un assouplissement (`python3 .socle/socle approve
+--keys thirdparty.paths --text "<raison>"`). Un commit qui ne touche que des
+chemins tiers n'est alors pas un commit du projet : il est dispensé de la
+trace des hooks, une dispense de test qu'il porte n'est ni jugée ni lue (elle
+ne dispense aucune fonction du projet), un correctif n'y est qu'averti, et sa
+pull request passe la CI du socle. Rien n'est à régler côté GitHub, ni au hook
+avant push, que ces sessions n'ont pas : la CI du socle, exigée ou non avant
+fusion, les juge ainsi. Deux limites :
 
 - un commit qui touche aussi un fichier du projet (la mémoire, la
   documentation, un fichier à la racine) est jugé en entier, et refusé sans
@@ -217,7 +225,7 @@ Quatre formes d'entrée, chacune son préfixe, une par fichier :
 
 | Forme | Ce que c'est | Ce qui la rend faite |
 | --- | --- | --- |
-| **besoin** (`B-`) | un défaut à corriger ou une fonction à ajouter | « Satisfait quand », un résultat |
+| **besoin** (`B-`) | un défaut à corriger ou une fonctionnalité à ajouter | « Satisfait quand », un résultat |
 | **tâche** (`T-`) | un livrable qui sert un besoin | « Fait quand », ce qui se vérifie |
 | **lot** (`L-`) | les tâches qui touchent les mêmes fichiers, menées et relues ensemble | ses tâches closes |
 | **jalon** (`JA-`) | les besoins qui servent un même but | ses besoins clos |
@@ -241,12 +249,13 @@ demande.
 
 **La priorité.** Un besoin ou une tâche peut porter `priorité : haute` ou
 `priorité : basse` ; la normale ne s'écrit pas, et une tâche prend celle de
-son besoin. L'agent ne change pas une priorité que vous avez donnée. Il ne
-prend une tâche de priorité basse que si elle est commode, et le dit en
-annonçant le lot. Un jalon porte un rang, `rang : 1`, que vous posez : entre
-deux jalons qu'aucun `après` n'ordonne, le plus petit passe d'abord, sans
-bloquer l'autre. Deux jalons rangés par leur seul numéro, la feuille de
-route le dit, et l'agent vous en demande l'ordre.
+son besoin. Le dire à l'agent suffit, et il ne change pas une priorité que
+vous avez donnée. Les tâches prêtes se rangent par priorité, et celles de
+priorité basse restent à part : l'agent ne les prend que si elles sont
+commodes, et le dit en annonçant le lot. Un jalon porte un rang, `rang : 1`,
+que vous posez : entre deux jalons qu'aucun `après` n'ordonne, le plus petit
+passe d'abord, sans bloquer l'autre. Deux jalons rangés par leur seul numéro,
+la feuille de route le dit, et l'agent vous en demande l'ordre.
 
 ### La feuille de route
 
@@ -267,9 +276,11 @@ route le dit, et l'agent vous en demande l'ordre.
 
 Une ligne « Attention : » dit une entrée bloquée, ou deux lots dont l'ordre
 n'est pas déduit. Un titre se lit jusqu'à son premier deux-points. Dans le
-terminal, chaque titre est suivi de son identifiant, à la largeur d'un
-téléphone. Avec `--format markdown`, chaque entrée tient sur sa ligne, dans
-un bloc de code marqué `diff`, qu'un téléphone fait défiler, quand il
+terminal, chaque titre est suivi de son identifiant, et une ligne passe à la
+suivante sous sa colonne, à la largeur d'un téléphone ; aucune demande n'est
+désignée par le sien. Avec `--format markdown`, chaque entrée tient sur sa
+ligne, sans coupure, les besoins d'un jalon sous le crochet de son compte,
+dans un bloc de code marqué `diff`, qu'un téléphone fait défiler, quand il
 recoupe un bloc marqué `text` à sa largeur : c'est ainsi que la conversation
 et le résumé de chaque exécution de la CI la donnent.
 
@@ -340,10 +351,18 @@ l'arbre de l'agent.
 
 **Une décision en séance.** Une question courte se répond dans la
 conversation, et l'agent la consigne aussitôt, mot pour mot, comme une
-demande. Ce que vous décidez de vous-même, sans qu'il l'ait demandé
-(« supprime ce test »), il le consigne de même, votre texte exact, sans
-question ni réponse à choisir (`socle decision --unprompted`) : la décision
-vaut validée pour ce qu'elle nomme.
+demande. Ce qui demande du contexte, approuver un document compris, arrive en
+demande, avec son lien. Ce que vous décidez de vous-même, sans qu'il l'ait
+demandé (« supprime ce test »), il le consigne de même, votre texte exact,
+sans question ni réponse à choisir (`socle decision --unprompted`) : la
+décision vaut validée pour ce qu'elle nomme.
+
+**La question d'intention.** Quand la conception d'un besoin n'est pas
+tranchée, l'agent vous pose d'abord, dans la conversation, en quelques lignes,
+le besoin tel qu'il le comprend, le choix qui reste et sa recommandation. Il
+consigne votre réponse, puis écrit la spécification et le code dans le même
+lot, la spécification d'abord ; ce qui reste coûteux à défaire vous arrive
+ensuite en demande, courte.
 
 **Des questions de cadrage.** Quand votre intention manque sur plusieurs
 points, l'agent pose des questions ouvertes, chacune avec son hypothèse,
@@ -369,15 +388,21 @@ origin/<branche>`.
 
 **Ce que l'agent peut remettre.** Il n'écrit jamais dans un fichier protégé,
 sauf pour le remettre à son état du dernier commit quand il l'a changé par
-erreur, hors des réglages de Claude Code : `git restore --source=HEAD
---staged --worktree -- <chemin>` ou `git checkout HEAD -- <chemin>`, chaque
-chemin écrit en toutes lettres, ou `rm <chemin>` pour un fichier apparu sous
-un chemin protégé que git ne suit pas. Le reste lui est refusé : un autre
-commit, un dossier entier, un motif ou une variable du shell, une
-redirection vers un autre fichier protégé, et un fichier que cite une
-demande validée dont ce qu'elle approuve n'est pas commité, ou en attente et
-déjà poussée. Le risque accepté : effacer une modification de l'humain dans
-l'arbre de travail qu'il n'a ni commitée ni soumise par une demande.
+erreur, hors des réglages de Claude Code, que vous gardez pour vous : `git
+restore --source=HEAD --staged --worktree -- <chemin>` ou `git checkout HEAD
+-- <chemin>`, chaque chemin écrit en toutes lettres, ou `rm <chemin>` pour un
+fichier apparu sous un chemin protégé que git ne suit pas. Le reste lui est
+refusé : un autre commit, avec ou sans `--`, un dossier entier, un motif ou
+une variable du shell, des chemins lus dans un fichier, une variable ou un
+préfixe devant `git`, une redirection vers un autre fichier protégé, et un
+fichier que cite, lui ou son dossier, une demande validée dont ce qu'elle
+approuve n'est pas commité, ou en attente et déjà poussée, sur n'importe
+quelle branche. Jamais poussée, vous n'avez pas pu la lire, et l'agent peut
+défaire ce qu'elle cite, comme une mise à jour qui ne part pas, sauf dans un
+dépôt sans branche distante connue. Un dossier qui n'est qu'un mot d'un texte
+recopié entre accents graves, une valeur attendue ou une sortie, n'y est pas
+cité. Le risque accepté : effacer une modification de l'humain dans l'arbre de
+travail qu'il n'a ni commitée ni soumise par une demande.
 
 **Corriger une demande** dont les fichiers sont déjà commités sans être
 poussés : l'agent défait ce commit (`git reset --soft HEAD~1`, puis `git
@@ -397,39 +422,50 @@ sans rien refuser : le couper en lots, ou en faire un jalon, ses lots
 dessous. Baisser le seuil est libre ; le relever exige une demande validée.
 
 **La relecture.** Avant de livrer un lot qui pose ou change un garde-fou (un
-contrôle, un refus, un hook), un format que d'autres parties du projet
-lisent, ou plus de 150 lignes de code et de tests, l'agent le fait relire
-par un relecteur sans contexte, qui reçoit le dossier complet
-(`python3 .socle/socle review`) et cherche à le prendre en défaut contre le
-critère « Fait quand » des tâches du lot et, pour un garde-fou, son modèle
-de menace, écrit avant le code : ce que le garde-fou arrête, ce qu'il laisse
-passer. Un autre lot qui change du code ou un test, l'agent le relit
-lui-même (`python3 .socle/socle review --short`, qui refuse un lot qui
-touche un garde-fou), et son récap le dit. Une spécification, de la
-documentation ou de la mémoire seules n'ont pas de revue : c'est vous qui en
-jugez l'intention.
+contrôle, un refus, un hook), un format que d'autres parties du projet lisent,
+ou plus de 150 lignes de code et de tests, l'agent le fait relire par un
+relecteur sans contexte, qui reçoit le dossier complet (`python3 .socle/socle
+review`) et cherche à le prendre en défaut contre le critère « Fait quand »
+des tâches du lot et, pour un garde-fou, son modèle de menace, écrit avant le
+code : ce que le garde-fou arrête, ce qu'il laisse passer. Un autre lot qui
+change du code ou un test, l'agent le relit lui-même, son diff et les fichiers
+touchés, contre les critères de ses tâches (`python3 .socle/socle review
+--short`, qui refuse un lot qui touche un garde-fou), et son récap le dit. Une
+spécification, de la documentation ou de la mémoire seules n'ont pas de
+revue : c'est vous qui en jugez l'intention.
 
 **Ses constats.** L'agent corrige dans le lot les constats bloquants (un
-critère contredit, une régression, une perte de données, un contournement
-dans le modèle de menace). Il envoie au backlog ceux qui sont importants et
-ont été vus en usage réel, ou dont l'effet serait irréversible, et écarte
-tous les autres ; un écarté revient s'il se voit. Son récap dit combien, et
-pourquoi chacun est écarté. Les passes de revue et leurs bloquants restent
-dans l'entrée du lot : une session neuve qui le reprend y lit où en est sa
-revue.
+critère contredit, une régression, une perte de données, un contournement dans
+le modèle de menace). Il envoie au backlog ceux qui sont importants et ont été
+vus en usage réel, ou dont l'effet serait irréversible, en tâche si leur
+correction est claire, en besoin sinon, et écarte tous les autres, dont un cas
+imaginé et jamais vu, une légère gêne ou un constat infondé ; un écarté
+revient s'il se voit. Son récap dit combien, et pourquoi chacun est écarté.
+Les passes de revue et leurs bloquants restent dans l'entrée du lot : une
+session neuve qui le reprend y lit où en est sa revue.
 
-**La revue de cap.** Tous les cinq lots clos (`[direction_review]
-every_batches` des garde-fous), à la clôture d'un jalon, ou quand vous la
-demandez, un relecteur sans contexte reçoit son dossier
-(`python3 .socle/socle direction`) : la fenêtre depuis la dernière revue, ce
-qui a changé depuis dans le backlog, les fichiers où le projet écrit son
-but, ses entrées propres, et les commandes du reste. Les entrées propres
-sont des mesures du domaine du projet, la force d'un moteur de jeu ou la
-précision d'un modèle, que son adaptateur déclare (la [spécification des
-adaptateurs](adapters/README.md), « Les entrées de la revue de cap ») : seul
-l'humain les écrit. L'entrée du journal de la revue porte le champ
-`revue-de-cap`, d'où l'état compte les lots de la suivante. Baisser le
-rythme est libre ; le relever exige une demande validée.
+**La revue de cap.** Le suivi du backlog dit si les tâches avancent, pas si
+elles servent le but du projet. Tous les cinq lots clos (`[direction_review]
+every_batches` des garde-fous), l'état dit la revue de cap due ; elle se tient
+aussi à la clôture d'un jalon, ou quand vous la demandez. Un relecteur sans
+contexte reçoit son dossier (`python3 .socle/socle direction`) : la fenêtre
+depuis la dernière revue, ce qui a changé depuis dans le backlog (les entrées
+ouvertes et closes, les besoins rouverts, les lots repoussés, la réserve), les
+fichiers où le projet écrit son but, ses entrées propres, et les commandes du
+reste. Les entrées propres sont des mesures du domaine du projet, la force
+d'un moteur de jeu ou la précision d'un modèle, que son adaptateur déclare,
+chacune une commande qui lit des mesures déjà faites ou un fichier à lire (la
+[spécification des adaptateurs](adapters/README.md), « Les entrées de la revue
+de cap ») : seul l'humain les écrit, comme tout l'adaptateur.
+
+Il juge si l'effort va vers ce but, et le fond : les boucles d'un lot à
+l'autre, les angles morts, les améliorations que personne ne propose. Il rend
+au plus trois suggestions, preuves à l'appui, que l'agent vérifie puis vous
+donne : vous retenez ou écartez chacune, et rien n'entre au backlog sans votre
+accord. L'entrée du journal de la revue porte le champ `revue-de-cap`, d'où
+l'état compte les lots de la suivante, ceux qui étaient ouverts pendant la
+revue compris, une fois clos. Baisser le rythme est libre ; le relever exige
+une demande validée.
 
 ### Livrer et fusionner
 
@@ -472,42 +508,49 @@ repos/<propriétaire>/<dépôt>/pulls/<n>`, avec les seuls champs `title` et
 `body`. `gh pr merge`, et tout autre `PUT`, `PATCH` ou `DELETE` par `gh
 api`, restent refusés.
 
-**La fusion en mode automatique.** Sous cette politique, l'installeur
-autorise la seule commande de fusion, pour ce dépôt, dans les réglages de
-Claude Code ; la politique changée après l'installation, la mise à jour
-suivante l'ajoute ou la retire. Une session cloud ne lit pas ces réglages :
-en mode automatique, le hook autorise donc lui-même la fusion, à la place du
-juge de Claude Code, quand cette commande est seule dans son appel, sous
-cette forme exacte, au plus suivie de `-f merge_method=<méthode>`, et que
-GitHub dit finis et réussis tous les contrôles du commit. Au moindre doute,
-un contrôle en cours, sauté ou illisible, il se tait, et Claude Code juge
-comme sans lui. Ni la revue ni les demandes en attente ne se vérifient là :
-l'agent en répond.
+**La fusion en mode automatique.** Sous cette politique, l'installeur autorise
+la seule commande de fusion, pour ce dépôt, dans les réglages de Claude Code,
+dont le mode automatique vous la redemanderait parfois ; la politique changée
+après l'installation, la mise à jour suivante l'ajoute ou la retire. Une
+session cloud ne lit pas ces réglages : en mode automatique, le hook autorise
+donc lui-même la fusion, à la place du juge de Claude Code, quand cette
+commande est seule dans son appel, sous cette forme exacte, au plus avec `-f
+merge_method=<méthode>` avant ou après `-f sha`, et que GitHub dit finis et
+réussis tous les contrôles du commit ; un travail sauté par sa condition ne
+retient rien, si un autre a réussi. Au moindre doute, un contrôle en cours,
+neutre ou illisible, il laisse Claude Code juger comme sans lui, et dit à
+l'agent ce qui l'a retenu. Ni la revue ni les demandes en attente ne se
+vérifient là : l'agent en répond.
 
 ### Les branches
 
 **Le ménage.** L'agent supprime lui-même ses branches que la branche par
 défaut ou sa branche de travail poussée contiennent déjà (`socle
 prune-branches`), après avoir vérifié sur l'origine, au moment même, qu'elles
-n'ont pas bougé et qu'aucune pull request pas encore fusionnée n'en part.
-L'état vous signale les autres : les vôtres que ces branches contiennent
-déjà, celles que l'origine a refusé à l'agent de supprimer, et celles qui ne
-bougent plus depuis une semaine sans avoir été fusionnées, à livrer ou à
-supprimer. Si une telle branche garde seule un commit que la mémoire cite,
-l'état donne d'abord la commande qui l'étiquette : sans elle, la CI ne le
-retrouverait plus. Quand l'origine ne répond pas, il dit que sa liste vient
-du dernier fetch, et que `git fetch --prune origin` la rafraîchit. Une
-branche à garder se dit à l'agent : il la nomme dans l'entrée du backlog qui
-dit pourquoi, et l'état ne vous la redonne plus tant que cette entrée est
+n'ont pas bougé et qu'aucune pull request pas encore fusionnée n'en part ;
+`prune_branches = false`, section `[irreversible]` de la politique, le lui
+retire. L'état vous signale les autres : les vôtres que ces branches
+contiennent déjà, celles que l'origine a refusé à l'agent de supprimer, et
+celles qui ne bougent plus depuis une semaine sans avoir été fusionnées, à
+livrer ou à supprimer. Si une telle branche garde seule un commit que la
+mémoire cite, l'état donne d'abord la commande qui l'étiquette : sans elle, la
+CI ne le retrouverait plus. Il ne propose qu'une branche que l'origine a
+encore, et ne dit une branche gardée par la branche de travail que si
+l'origine a encore celle-ci ; quand l'origine ne répond pas, il dit que sa
+liste vient du dernier fetch, et que `git fetch --prune origin` la rafraîchit.
+Une branche à garder se dit à l'agent : il la nomme dans l'entrée du backlog
+qui dit pourquoi, et l'état ne vous la redonne plus tant que cette entrée est
 ouverte.
 
-**Les prototypes.** Un prototype qu'on ne compte pas fusionner se fait sur
-une branche jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
+**Les prototypes.** Un prototype qu'on ne compte pas fusionner se fait sur une
+branche jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
 `[branches] disposable` des garde-fous). La CI du socle ne la juge pas aux
 envois, et les références mortes d'un fichier qu'elle ajoute n'y sont qu'un
 avertissement ; les autres contrôles avant commit et ceux de la session
-restent. Fusionnée, elle passe par une pull request, dont la CI la juge en
-entier.
+restent. Jetée, elle ne laisse rien dans la branche par défaut ; poussée, sa
+suppression sur GitHub vous revient, et l'état la liste parmi les branches à
+examiner après une semaine sans activité. Fusionnée, elle passe par une pull
+request, dont la CI la juge en entier.
 
 ### Le récap
 
@@ -563,10 +606,13 @@ session neuve, selon l'un de deux modes.
 
 - Par défaut, en session cloud de Claude Code, la **session programmée** :
   l'agent crée lui-même la session suivante, qui paraît aussitôt dans votre
-  liste de sessions avec son titre et son heure de départ.
+  liste de sessions avec son titre et son heure de départ, et programme son
+  prompt.
 - Le **prompt à copier** : vous ouvrez une session neuve quand vous voulez,
-  d'un compte comme d'un autre, et y demandez la reprise. C'est aussi le
-  mode hors d'une session cloud.
+  d'un compte comme d'un autre, et y demandez la reprise : « reprends »,
+  « continue », ou tout autre message qui le dise. C'est le mode de qui a
+  plusieurs comptes ou veut garder la main, et le seul hors d'une session
+  cloud.
 
 **Changer de mode.** Pour changer de mode, dites-le à l'agent (« passe au
 prompt à copier », « reprends la session programmée ») : il l'écrit dans les
@@ -579,14 +625,15 @@ sessions jusqu'à votre prochain message, deux lots au plus.
 
 **L'heure de départ.** La session suivante ne part pas si le coût de son lot
 ne tient pas dans ce qui reste de la fenêtre de cinq heures, ni sur une
-semaine à 75 % : elle attend alors la remise à zéro. Ce plafond de la
-semaine se règle dans la politique (`[handoff] week_ceiling`) ; à 100, la
-semaine ne borne pas, si vous changez vous-même de compte quand le quota
-manque. La commande qui écrit la passation calcule cette heure, sur
-l'utilisation des deux fenêtres que l'agent lit dans Claude Code et le coût
-mesuré des derniers lots, que l'agent inscrit au départ et à la clôture d'un
-lot (`socle start`, `socle close`). Une heure que vous demandez (« après la
-remise à zéro ») s'écrit telle quelle à la place de la sienne.
+semaine à 75 % : elle attend alors la remise à zéro. Ce plafond de la semaine
+se règle dans la politique (`[handoff] week_ceiling`) ; à 100, la semaine ne
+borne pas, si vous changez vous-même de compte quand le quota manque. La
+commande qui écrit la passation calcule cette heure, sur l'utilisation des
+deux fenêtres que l'agent lit dans Claude Code et le coût mesuré des derniers
+lots, que l'agent inscrit au départ et à la clôture d'un lot (`socle start`,
+`socle close`) et note au journal ; la passation dit sur quels chiffres elle
+part. Une heure que vous demandez (« après la remise à zéro ») s'écrit telle
+quelle à la place de la sienne.
 
 **Quand la chaîne s'arrête.** Le récap vous dit de demander la reprise quand
 rien n'avance sans vous (une décision vous revient, par exemple), après deux
@@ -602,26 +649,28 @@ votre compte et archiver la session.
 
 L'agent écrit sa passation dans la mémoire (`python3 .socle/socle handoff
 write`), la commite et la pousse, avant toute fusion : quand il fusionne
-lui-même sa pull request, la passation en est le dernier commit, et rien ne
-se pousse après, si bien qu'aucune branche de session ne vous reste à
-supprimer. La session neuve la trouve et juge sa garde
-(`python3 .socle/socle handoff check`) : elle ne travaille pas si quelqu'un
-a poussé sur sa branche depuis, si une autre session a écrit la mémoire du
-projet depuis, ou si une autre l'a déjà reprise, et le dit ; sans passation,
-elle le dit aussi. Une mise à jour du socle, ou un autre travail, déjà
-fusionnée dans la branche par défaut sans toucher au lot de la passation, ne
-l'arrête pas : elle la fusionne d'abord dans sa branche. Acceptée, elle
-continue la pull request ouverte de sa branche, qui devient la sienne.
+lui-même sa pull request, la passation en est le dernier commit, et rien ne se
+pousse après, si bien qu'aucune branche de session ne vous reste à supprimer.
+La session neuve la trouve et juge sa garde (`python3 .socle/socle handoff
+check`) : elle ne travaille pas si quelqu'un a poussé sur sa branche depuis,
+si une autre session a écrit la mémoire du projet depuis, ou si une autre l'a
+déjà reprise, et le dit ; sans passation, elle le dit aussi. Une mise à jour
+du socle, ou un autre travail, déjà fusionnée dans la branche par défaut sans
+toucher au lot de la passation, ne l'arrête pas : elle la fusionne d'abord
+dans sa branche. Acceptée, elle continue la pull request ouverte de sa
+branche, qui devient la sienne : elle la fusionne si la politique le permet à
+l'agent ; sinon, vous la fusionnez.
 
 ### La taille du contexte
 
 Le calcul de l'enchaînement vaut aussi au début d'un tour qui reprend un lot
 ouvert sur votre message, en déduisant ce qu'une session neuve relirait pour
-finir le lot. La fin de tour vous dit la taille du contexte dès qu'un tour
-de travail y coûte plus que dans une session neuve, et le dit une fois à
-l'agent ; au-delà du même seuil, le hook avant commit le redit à l'agent à
-chaque commit, sans rien refuser. Le contexte se lit dans la transcription :
-`get_session` le donne en retard.
+finir le lot : les fichiers que le lot a déjà lus, elle les relirait aussi. La
+fin de tour vous dit la taille du contexte dès qu'un tour de travail y coûte
+plus que dans une session neuve, et le dit une fois à l'agent. Un lot mené
+sans vous tient en un seul tour : au-delà du même seuil, le hook avant commit
+le redit à l'agent à chaque commit, sans rien refuser. Le contexte se lit dans
+la transcription : `get_session` le donne en retard.
 
 ### Le nom des sessions, et leur archivage
 
@@ -639,17 +688,24 @@ session-title`).
 | ✅ | terminée, suivie de « → <heure> » quand une suite est programmée |
 
 Une session réveillée par sa passation programmée archive les sessions
-terminées qui l'ont précédée dans la chaîne. Quand vous demandez vous-même
-la reprise, la session neuve archive la chaîne qui a écrit la passation,
-celle qui attendait votre geste comprise. Une session qui a passé la main
-s'archive aussi quand la plateforme lui prête du travail non poussé, ou
-quand elle attend encore une CI ou un rappel, que la suivante reprend ; un
-tour ou un calcul qui y tourne encore la garde jusqu'à sa fin. Dans les deux
-cas, la session archive ensuite les autres sessions finies du projet, même
-si une question vous y attendait : la session qui reprend vous la redonne.
-Une session que vous ouvrez sans passation à reprendre archive elle aussi
-les sessions terminées du projet, à son premier tour qui agit ; elle laisse
-celles où une réponse de votre part est attendue.
+terminées qui l'ont précédée dans la chaîne : votre liste garde la session
+finie juste avant une session programmée. Quand vous demandez vous-même la
+reprise, la session neuve archive la chaîne qui a écrit la passation, celle
+qui attendait votre geste comprise. Une session qui a passé la main s'archive
+aussi quand la plateforme lui prête du travail non poussé, ou quand elle
+attend encore une CI ou un rappel, que la suivante reprend ; un tour ou un
+calcul qui y tourne encore la garde jusqu'à sa fin. Dans les deux cas, la
+session archive ensuite les autres sessions finies du projet, même si une
+question vous y attendait : la session qui reprend vous la redonne. Une
+session que vous ouvrez sans passation à reprendre, en y collant un compte
+rendu par exemple, archive elle aussi les sessions terminées du projet, à son
+premier tour qui agit ; elle laisse celles où une réponse de votre part est
+attendue. Pour les trouver, l'une et l'autre remontent la liste de votre
+compte, tous projets mêlés, jusqu'à une session du projet déjà archivée et
+créée depuis plus de deux jours, quatre pages de plus au plus. Une session
+ouverte pour autre chose, pendant qu'une passation attend, archive celle qui
+l'a écrite si elle en porte déjà le travail ; sinon elle la laisse à celle qui
+la reprendra, et vous le dit avec son lien.
 
 ### La reprise après une limite d'usage
 
@@ -726,6 +782,18 @@ aussi, par sujet, dans [le fonctionnement](HOW-IT-WORKS.md).
 | `prive.mode-retire` | un projet qui garde une mémoire privée d'une version d'avant l'apprend, et quoi en faire |
 | `copie.perimetre`, `copie.fuites` | ce qui part dans la copie publique est ce que la politique nomme, sans secret ni nom privé |
 
+**Sortir de quatre refus.** Une valeur attendue change dans un test ou dans un
+fichier de cas : la demande nomme le test, ou cite le fichier. Un correctif
+sans test qui le prouve, pas encore poussé : le hook avant envoi le dit à
+temps, et l'agent refait le commit. Rien n'est parti dans la copie publique
+(`copie.perimetre`, `copie.fuites`, ou `copie.envoi`, que dit le travail de la
+CI qui pousse la copie) : la politique n'est pas approuvée telle qu'elle est,
+sa liste couvre ce qui reste privé ou oublie un test, un fichier porte un
+secret ou un nom privé, ou la clé manque. Le projet garde une mémoire privée
+d'une version d'avant, que le socle ne lit plus (`prive.mode-retire`) :
+choisir avec l'agent entre la garder, en restant à la version 0.3.2, et s'en
+passer.
+
 ### Le hook de l'agent
 
 **Ce que juge le hook de l'agent.** Le hook de l'agent arrête les erreurs
@@ -759,34 +827,48 @@ attente au premier plan, qui retiendrait vos messages.
 
 **Un chemin écrit par le shell.** Le hook le développe, au mieux, comme le
 shell (variables, motifs, accolades, `~`, `cd`, `pushd`), depuis le dossier
-courant de l'agent. Un chemin qu'il ne sait pas développer (une variable
-qu'il ne connaît pas, `$(…)`) est refusé si la part écrite en toutes lettres
-qui le précède est dans le projet ou le contient : l'écrire en toutes
+courant de l'agent, en supposant qu'un sous-shell, une substitution ou un
+pipeline ne transmettent rien à la suite. Un chemin qu'il ne sait pas
+développer (une variable qu'il ne connaît pas, `$(…)`) est refusé si le
+dossier qu'écrit en toutes lettres la part qui le précède, remonté des `..`
+qui le suivent, est dans le projet ou le contient : l'écrire en toutes
 lettres, ou sous un dossier hors du projet (`/tmp/…`). Une commande qu'il ne
-sait pas juger (plus de 10 000 caractères hors du corps de ses heredocs,
-plus de 32 parenthèses ou accolades ouvertes à la fois, un jugement qui
-plante ou passe 5 secondes) est refusée si elle peut écrire : la découper.
-Le script d'un `python3 -c`, et celui qu'un heredoc donne à python (`python3
-- <<'EOF'`), se jugent par les fichiers protégés qu'ils citent en toutes
-lettres ou que nomment les arguments qui les suivent, s'ils les lisent
-(`sys.argv`) ; un script que python lit d'un fichier ne se juge pas.
+sait pas juger (plus de 10 000 caractères hors du corps de ses heredocs, plus
+de 32 parenthèses ou accolades ouvertes à la fois, un jugement qui plante ou
+passe 5 secondes) est refusée si elle peut écrire : la découper. Le script
+d'un `python3 -c`, et celui qu'un heredoc donne à python (`python3 -
+<<'EOF'`), se jugent par les fichiers protégés qu'ils citent en toutes lettres
+ou que nomment les arguments qui les suivent, s'ils les lisent (`sys.argv`),
+et un tel argument qu'il ne sait pas développer (`"$X"`), comme un chemin
+écrit ; un script que python lit d'un fichier ne se juge pas.
 
 **La suppression du projet.** Il refuse la suppression d'un dossier qui
-contient le projet, quel que soit le programme (`rm -rf ..`, `mv`, `git
-clean`, un `find` qui supprime ou qui alimente `xargs rm`, `rsync --delete`,
-`git worktree remove`, `shutil.rmtree` écrit en toutes lettres), celle du
-projet lui-même par ces programmes, et celle du projet par un `find` qui
-part de sa racine sans qu'un filtre de nom ou de chemin garde ce qu'il
-supprime (`find . -delete`, `find . -type f -delete`). Un dossier voisin du
-projet, et un dossier du projet, restent libres.
+contient le projet, par `rm -rf ..`, un `mv`, un `git clean` ou un `find` qui
+supprime depuis un tel dossier, ou qui en donne la liste à `xargs rm` (`find
+.. -maxdepth 0 | xargs rm -rf`), la destination d'un `rsync --delete`, les
+sources d'un `rsync --remove-source-files`, le chemin d'un `git worktree
+remove`, un `python3 -c` ou le script d'un heredoc qui le passent en toutes
+lettres à `shutil.rmtree`. Il refuse celle du projet lui-même par ces autres
+programmes (un sous-agent qui retire son propre worktree, `git worktree remove
+.`, ou par la fin de son chemin, que git cherche d'abord parmi ses worktrees :
+`git worktree remove agent-x`), et celle du projet par un `find` qui part de
+sa racine sans qu'un filtre de nom ou de chemin garde ce qu'il supprime (`find
+. -delete`, `find . -type f -delete`, `find . -delete -name '*.pyc'`, dont le
+filtre vient après l'action). Un dossier voisin du projet, et un dossier du
+projet, restent libres (l'orchestrateur, à la racine, retire le worktree d'un
+sous-agent).
 
 **Un `git push`** se juge de même sur ses arguments développés : `F=--force;
 git push $F origin x` est un push forcé, et un argument qu'il ne sait pas
-développer est refusé : écrire la branche en toutes lettres. Trois
-substitutions font exception, `$(git branch --show-current)`, `$(git
-rev-parse --abbrev-ref HEAD)` et `$(git symbolic-ref --short HEAD)` : elles
-valent la branche courante, sauf si la même commande change de dossier, de
-dépôt ou de branche avant le push.
+développer (une variable qu'il ne connaît pas, une substitution, les arguments
+d'une fonction) est refusé : écrire la branche en toutes lettres. Trois
+substitutions font exception, `$(git branch --show-current)`, `$(git rev-parse
+--abbrev-ref HEAD)` et `$(git symbolic-ref --short HEAD)`, nues, entre
+guillemets, entre accents graves ou passées par une variable : elles valent la
+branche courante, que le push vise alors (`git push -u origin "$(git branch
+--show-current)"` passe depuis une branche de travail, et est refusé depuis la
+branche par défaut), sauf si la même commande change de dossier, de dépôt ou
+de branche avant le push (`cd`, `git -C`, `git checkout`, `git switch`).
 
 ### La fin de tour
 
@@ -831,19 +913,21 @@ seul ; la CI les lit et les affiche.
 chaque push de sa branche, et chaque push sur la branche par défaut ou d'une
 étiquette. Une branche sans pull request n'est donc jugée que par les hooks,
 jusqu'à ce qu'elle en ouvre une : la juger aussi au push jouait la CI deux
-fois sur le même commit. GitHub ne lance rien pour une pull request en
-conflit avec sa base, tant que le conflit reste. L'installeur écrit dans le
-workflow le nom de la branche par défaut : si elle change de nom, relancer
-l'installeur ; d'ici là, un push direct sur elle n'est pas jugé. Quand il ne
-peut pas connaître ce nom, il le dit, et laisse la CI juger chaque push, de
-même qu'avec une copie publique, dont le seul travail part au push.
+fois sur le même commit, et un projet privé en payait les minutes en double.
+GitHub ne lance rien pour une pull request en conflit avec sa base, tant que
+le conflit reste. GitHub n'admet pas d'expression pour la branche par défaut :
+l'installeur en écrit le nom, que l'origine lui donne ; si elle change de nom,
+relancer l'installeur ; d'ici là, un push direct sur elle n'est pas jugé.
+Quand il ne peut pas connaître ce nom, il le dit, et laisse la CI juger chaque
+push, de même qu'avec une copie publique, dont le seul travail part au push.
 
-**L'auto-test en CI.** L'auto-test du socle injecte des défauts connus dans
-un projet d'essai, et vérifie que les contrôles les attrapent : son verdict
-ne dépend pas du projet. La CI le joue donc quand le moteur, son verrou ou
-le workflow du socle a changé, et sur la branche par défaut ; sinon, elle
-dit en une ligne qu'elle ne le joue pas. Un push plus récent annule les
-exécutions du précédent, jamais sur la branche par défaut.
+**L'auto-test en CI.** L'auto-test du socle injecte des défauts connus dans un
+projet d'essai, et vérifie que les contrôles les attrapent : son verdict ne
+dépend pas du projet. La CI le joue donc quand le moteur, son verrou ou le
+workflow du socle a changé, et sur la branche par défaut ; sinon, elle dit en
+une ligne qu'elle ne le joue pas, et le travail garde son nom, que la
+protection de la branche exige. Un push plus récent annule les exécutions du
+précédent, jamais sur la branche par défaut.
 
 **Le balayage de mutation.** Chaque semaine, un workflow lance l'outil de
 mutation de l'adaptateur, module par module, et compare les survivants au
@@ -854,16 +938,22 @@ n'a pas tourné depuis quinze jours, casse la CI, et l'état vous dit où le
 réactiver.
 
 **La durée des étapes.** Chaque vérification qui lance une étape de
-l'adaptateur (`verify`, `verify --fast`, la CI) imprime sa durée au bout de
-sa ligne, puis le total. Celui des étapes rapides a un seuil, `[verify]
+l'adaptateur (`verify`, `verify --fast`, la CI) imprime sa durée au bout de sa
+ligne, puis le total. Celui des étapes rapides a un seuil, `[verify]
 fast_max_seconds`, 300 secondes par défaut : au-delà de cinq minutes
-d'attente, un sous-agent perd le cache de sa conversation. Au-delà du seuil,
-un avertissement, jamais un échec, donne le total, le seuil et l'étape la
-plus longue : au bout de ce passage, sur la sortie du hook avant envoi, et
-dans l'état, tant que le dernier passage complet (gardé sous
-`.socle/trace/`) dépasse le seuil. La fin de tour vous le dit, sans bloquer
-pour lui. La CI imprime les durées, sans seuil : elle tourne sur une autre
-machine.
+d'attente, un sous-agent perd le cache de sa conversation. Quand un passage
+les lance toutes et qu'elles passent (`verify --fast`, la fin de tour, le hook
+avant envoi), il garde leur total et la plus longue dans un fichier local,
+sous `.socle/trace/` ; un passage où une étape échoue ne remplace pas le
+précédent. Au-delà du seuil, un avertissement, jamais un échec, donne le
+total, le seuil et l'étape la plus longue avec sa durée : au bout de ce
+passage, sur la ligne d'une vérification qui ne relance pas les étapes, et
+dans l'état, tant que le dernier passage complet dépasse le seuil. Le hook
+avant envoi laisse partir le push et le dit sur sa sortie d'erreur, que
+l'agent lit dans celle de `git push`. La fin de tour ne bloque pas pour lui :
+elle vous le dit, et à l'agent seulement quand elle bloque déjà pour une autre
+raison ; l'agent le lit sinon au `verify --fast` suivant et dans l'état. La CI
+imprime les durées, sans seuil : elle tourne sur une autre machine.
 
 **Les seuils.** `.socle/guardrails.toml` porte les réglages des contrôles :
 budgets de taille de la mémoire, plafonds de mutation, correspondances entre
@@ -879,30 +969,37 @@ ne lance ni compilation ni tests, et `verify` le dit.
 
 **La version.** Son numéro dit s'il faut mettre à jour : le dernier chiffre
 monte pour des corrections qui ne demandent rien, et peuvent attendre ; le
-deuxième, quand la mise à jour vaut la peine ou demande un geste. Au
-démarrage d'une session, l'état lit les versions publiées ; quand l'une
-d'elles vaut la peine, l'agent vous le dit en une ligne. Rien ne s'affiche à
-jour, sans réseau, ou dans un projet dont l'origine n'est pas en ligne. La
-version d'un projet se lit dans `.socle/engine.lock`.
+deuxième, quand la mise à jour vaut la peine ou demande un geste. Au démarrage
+d'une session, l'état lit les versions publiées ; quand l'une d'elles vaut la
+peine, l'agent vous le dit dans chaque récap, sur une ligne à elle juste avant
+« Pour toi : », et ne la pose que si vous le demandez. Pour l'écarter, le lui
+dire : il note votre parole au journal, et n'en reparle qu'à la version
+suivante. Rien ne s'affiche à jour, sans réseau, ou dans un projet dont
+l'origine n'est pas en ligne. La version d'un projet se lit dans
+`.socle/engine.lock`, sur GitHub aussi.
 
 **Ce que fait l'installeur relancé.** Les fichiers du projet ne sont jamais
-écrasés. Le diff de la politique est montré, en une ligne quand chacune de
-ses lignes l'avait déjà été à la mise à jour précédente. L'installeur
-imprime les [notes de version](CHANGES.md) que la copie du moteur du projet
-n'avait pas : en entier celles qui demandent quelque chose, par leur titre
-les autres. Le message de commit qu'il propose nomme leurs identifiants.
-Seule exception, une copie d'un adaptateur maintenu que le projet n'a pas
-adaptée se rafraîchit ; une copie adaptée se garde, et l'installeur dit
-quand son adaptateur maintenu a changé : l'agent propose alors d'y reporter
-les corrections, par une demande.
+écrasés. Le diff de la politique est montré, en une ligne quand chacune de ses
+lignes l'avait déjà été à la mise à jour précédente (celles que vous avez
+écrites exprès). L'installeur imprime les [notes de version](CHANGES.md) que
+la copie du moteur du projet n'avait pas, toutes si elle n'en avait aucune,
+avec ce que chaque changement fait au projet et ce que l'agent doit faire : en
+entier celles qui demandent quelque chose ; de celles dont « À faire » est
+« rien », le titre seul, leur texte restant dans le fichier qu'il nomme. Le
+message de commit qu'il propose nomme leurs identifiants, pour l'agent qui n'a
+pas vu passer la mise à jour. Seule exception, une copie d'un adaptateur
+maintenu que le projet n'a pas adaptée se rafraîchit ; une copie adaptée se
+garde, et l'installeur dit quand son adaptateur maintenu a changé : l'agent
+propose alors d'y reporter les corrections, par une demande.
 
-**Les réglages nouveaux.** Une mise à jour garde les garde-fous du projet
-tels quels, et nomme les réglages apparus depuis dans le gabarit : l'agent y
-déclare ceux qui servent au projet, une fois le moteur nouveau commité.
-Avant, la CI juge avec l'ancien moteur, qui ne les connaît pas et les compte
-pour un assouplissement. Si la section du socle, qui se régénère, fait
-dépasser à `AGENTS.md` son budget, l'installeur le dit : resserrer la partie
-propre au projet, ou relever le budget par une demande validée.
+**Les réglages nouveaux.** Une mise à jour garde les garde-fous du projet tels
+quels, et nomme les réglages apparus depuis dans le gabarit : l'agent y
+déclare ceux qui servent au projet, comme ses spécifications et ses fichiers
+de cas (section 2), une fois le moteur nouveau commité. Avant, la CI juge avec
+l'ancien moteur, qui ne les connaît pas et les compte pour un assouplissement.
+Si la section du socle, qui se régénère, fait dépasser à `AGENTS.md` son
+budget, l'installeur le dit : resserrer la partie propre au projet, ou relever
+le budget par une demande validée.
 
 **Les fichiers protégés de la mise à jour.** Ils s'approuvent par `socle
 approve`, ou par une demande (section 3). Poussée seule d'abord, la demande
@@ -934,25 +1031,44 @@ projet équipé avec `--adapter <fichier.toml>` de son langage et d'un autre
 texte, l'installeur le garde, et dit chaque fichier protégé que le
 remplacement changera, l'adaptateur et les workflows du socle qui s'en
 génèrent, avec son empreinte nouvelle. L'agent pose une demande qui cite
-chacun sur sa ligne et donne à lire le fichier, commité avec elle ou
-recopié ; vous la validez dans la conversation. Relancé ensuite depuis le
-projet avec le même `--adapter` (`python3 .socle/socle install --target .
---adapter <fichier.toml>` : le même moteur, donc les mêmes empreintes),
-l'installeur trouve la demande validée qui cite son chemin et l'empreinte du
-fichier, et le remplace. Une copie d'un autre langage,
-`.socle/adapters/<nom>.toml`, se remplace autrement : vous la retirez, puis
-l'agent relance l'installeur.
+chacun sur sa ligne et donne à lire le fichier, commité avec elle ou recopié ;
+vous la validez dans la conversation. Relancé ensuite depuis le projet avec le
+même `--adapter` (`python3 .socle/socle install --target . --adapter
+<fichier.toml>` : le même moteur, donc les mêmes empreintes), l'installeur
+trouve la demande validée qui cite son chemin et l'empreinte du fichier, et le
+remplace ; la fin de tour, le commit et la CI le reconnaissent sous elle.
+L'agent n'écrit aucun fichier protégé, et la CI ne rougit pas entre deux
+gestes. Une copie d'un autre langage, `.socle/adapters/<nom>.toml`, se
+remplace autrement : vous la retirez, puis l'agent relance l'installeur.
+
+### Retirer le socle
+
+Aucune commande ne le fait, et le hook refuse à l'agent les fichiers
+protégés : c'est à vous, dans un terminal.
+
+1. Sur GitHub, ne plus exiger la CI « Socle — verify, contrôles, auto-test » :
+   elle ne tournera plus, et bloquerait toute fusion.
+2. Débrancher les hooks git : `git config --unset core.hooksPath`, dans chaque
+   clone.
+3. Supprimer `.socle/`, les skills `socle-*` de `.claude/skills/`, et les
+   workflows `socle*.yml` de `.github/workflows/`.
+4. Retirer les hooks du socle de `.claude/settings.json`, ses lignes de
+   `.github/CODEOWNERS`, et sa section d'`AGENTS.md`, entre les commentaires
+   `socle:debut` et `socle:fin`.
+5. Commiter. `memory/` est du texte : le garder ou non ne change rien au code.
 
 ### Signaler un défaut du socle
 
-L'agent note dans le backlog ce que le socle fait mal dans votre projet
-(`python3 .socle/socle new defect "…"`), et `socle defects` en tire un seul
-lien, qui ouvre une issue déjà remplie dans le dépôt où le socle se corrige.
-Vous n'avez pas à le lui dire : ce dépôt marque chaque défaut reçu, et
-l'agent le voit ; d'ici là, l'état redonne le lien à chaque session.
-Dites-le-lui seulement si le défaut tenait en plusieurs liens, si votre
-projet n'est pas en ligne ou si son nom est privé. Un nom de la liste privée
-du projet n'entre dans aucun lien.
+Ce que le socle fait mal dans votre projet, l'agent le note dans le backlog
+dès qu'il le voit (`python3 .socle/socle new defect "…"`), ou quand vous le
+lui dites. À la fin du lot ou d'une mise à jour, tout de suite si le défaut
+bloque, il vous donne sous « Pour toi » un seul lien, que rend `socle
+defects`, et qui ouvre une issue déjà remplie dans le dépôt où le socle se
+corrige. Vous n'avez pas à le lui dire : ce dépôt marque chaque défaut reçu,
+et l'agent le voit ; d'ici là, l'état redonne le lien à chaque session.
+Dites-le-lui seulement si le défaut tenait en plusieurs liens, si votre projet
+n'est pas en ligne ou si son nom est privé. Un nom de la liste privée du
+projet n'entre dans aucun lien. Si rien n'a gêné, il n'y a rien à transmettre.
 
 ### Mesurer une session
 

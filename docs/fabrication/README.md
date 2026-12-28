@@ -2,8 +2,9 @@
 
 Ces documents s'adressent à qui fabrique le socle, pas à qui l'installe :
 aucun n'est copié dans un projet. Pour comprendre l'outil et s'en servir,
-[sa page d'accueil](../../engine/README.md) et
-[le guide d'utilisation](../../engine/socle/HELP.md) suffisent.
+[sa page d'accueil](../../engine/README.md),
+[le guide d'utilisation](../../engine/socle/HELP.md) et
+[le fonctionnement](../../engine/socle/HOW-IT-WORKS.md) suffisent.
 
 ## D'où vient le socle
 
@@ -32,6 +33,7 @@ qu'un projet reçoit n'en parle.
 | [Les adaptateurs](adaptateurs.md) | comment chaque adaptateur maintenu a été éprouvé, et ce que ces essais ont corrigé |
 | [Le parcours de l'utilisateur](parcours.md) | ce que l'humain tape, lit et décide, relevé de l'installation à l'usage courant, et ce qui l'a simplifié |
 | [La consommation d'une session qui orchestre](consommation.md) | ce que pèsent, sur les limites d'usage, la conversation principale, les sous-agents, les reprises après une pause et ce que le socle injecte (B-0173) |
+| [Où est passé chaque paragraphe du guide](releve-du-guide.md) | la place, dans les quatre documents du 28 décembre, de chaque paragraphe de l'ancien guide (T-0418) |
 | [La passe de recul](recul.md) | un relevé de tout le code et du fonctionnement : constats et propositions |
 | [Ce qui rattrape, hors du hook, un push forcé et une suppression](garanties-hors-du-hook.md) | le relevé des couches qui ne lisent pas le shell : la protection de la branche par défaut, le hook de fin de tour de l'environnement cloud, son conteneur, et ce qui reste sans garantie (B-0262) |
 | [Où doit vivre la mémoire privée d'un projet](memoire-privee-voies.md) | sept façons d'avoir une CI gratuite sans publier la mémoire, comparées sur les mêmes critères, avec leurs sources (T-0376) |

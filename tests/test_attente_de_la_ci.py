@@ -25,7 +25,7 @@ class TestLAttenteDeLaCi(unittest.TestCase):
                 ("templates/skills/socle-batch/SKILL.md", "## Intégrer, pousser, livrer",
                  ("Attendre la CI du commit poussé (`gh run list --commit <sha>`).",
                   "Une pull request en conflit avec sa base n'en a aucune."),
-                 ("Attendre `success` sur le SHA court du commit de tête",), "HELP.md",
+                 ("Attendre `success` sur le SHA court du commit de tête",), "REFERENCE.md",
                  "L'agent attend la CI du commit poussé (`gh run list --commit <sha>`) : la ligne « CI » de l'état "
                  "suit la tête."),
                 ("templates/skills/socle-batch/SKILL.en.md", "## Integrating, pushing, delivering",
