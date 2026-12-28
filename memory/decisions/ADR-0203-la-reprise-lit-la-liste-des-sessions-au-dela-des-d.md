@@ -32,5 +32,6 @@ suivantes le temps de rattraper une session que l'une a manquée.
 ## Conséquences
 
 Une reprise ordinaire lit une ou deux pages de plus, environ 5 000 à 10 000 jetons ; une reprise après une pause, jusqu'à quatre. Une session du
-projet reste hors de portée si elle est plus vieille que la borne et qu'une reprise l'a gardée, ce que son récap a dit à l'humain. Se défait
+projet reste hors de portée si une autre du projet, plus récente, est archivée depuis plus de deux jours : une session longue menée à côté, par
+exemple. Se défait
 en retirant la phrase du gabarit des étapes et du rappel, dans les deux langues.

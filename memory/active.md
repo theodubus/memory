@@ -5,8 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0134 est clos : la 232 se fusionne, à tous ses contrôles verts.
-L-0135 suit, ses trois tâches prêtes : T-0419 d'abord, que Théo autorise à écrire (D-0390), puis T-0424 et T-0425. Une version suit T-0419.
+L-0135 est en cours : T-0424 et T-0425 sont closes et relues, leur pull request se fusionne à tous ses contrôles verts.
+Il reste T-0419, que Théo autorise à écrire (D-0390) et que Claude Code a refusée une deuxième fois (J-2026-12-28-N). Une version la suit.
 L-0133 vient après, dans sa propre pull request : ses quatre textes sont en premier jet, et T-0418 dit ce qui reste (J-2026-12-28-E).
 
 ## Prochaines étapes
