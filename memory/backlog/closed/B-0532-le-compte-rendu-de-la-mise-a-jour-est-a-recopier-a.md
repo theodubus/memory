@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0532 — Le compte rendu de la mise à jour est à recopier à chaque fois, même quand rien n'a gêné
 
-> statut : ouvert · origine : J-2026-12-24-U · ref : C-0036@1dd1e2aa, D-0379, D-0378, B-0188 · lu : backlog@0dce9941
+> statut : fait · origine : J-2026-12-24-U · ref : C-0036@1dd1e2aa, D-0379, D-0378, B-0188, ce commit · lu : backlog@0dce9941
 
 Une gêne que Théo nomme lui-même (C-0036@1dd1e2aa) : « c'est encore utile le rapport de mise à jour a chaque fois ? ». Le skill
 `socle-update` finit toujours par un bloc à copier : la ligne de version, les notes, les fichiers protégés, les refus, ce qui a
@@ -30,9 +30,12 @@ B-0188.
 À décider en l'écrivant, par une ADR : où le défaut se note dans la mémoire du projet, et comment le produit connaît l'adresse de ce
 dépôt, qu'ADR-0033@44523582 lui interdit de nommer.
 
+Fermé sur la parole de Théo, qui n'a plus vu cette gêne et rouvrira une issue si elle revient (D-0393) : ses critères d'usage ne sont pas
+vérifiés un à un.
+
 ## Satisfait quand
 
-- [ ] Un défaut vu dans un projet arrive ici sans que Théo recopie rien
-- [ ] Un lien que Théo n'a pas envoyé lui est redonné par la session suivante
-- [ ] Une mise à jour où rien n'a gêné ne lui donne rien à transmettre
-- [ ] Chess et turtle_survival ont repris leur liste sans que Théo le leur demande
+- [x] Un défaut vu dans un projet arrive ici sans que Théo recopie rien
+- [x] Un lien que Théo n'a pas envoyé lui est redonné par la session suivante
+- [x] Une mise à jour où rien n'a gêné ne lui donne rien à transmettre
+- [x] Chess et turtle_survival ont repris leur liste sans que Théo le leur demande

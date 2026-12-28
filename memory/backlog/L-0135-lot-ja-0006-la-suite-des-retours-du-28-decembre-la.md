@@ -3,6 +3,6 @@
 
 > statut : ouvert · origine : J-2026-12-28-K · après : T-0419, T-0424, T-0425 · lu : backlog@86c4bc48
 
-Ce que L-0134 a laissé, avec un défaut que Théo a relevé (B-0552). T-0425 se mène d'abord et ne dépend de rien. T-0419 et T-0424 attendent
-Théo : son accord pour écrire un code que Claude Code a refusé, et sa réponse à D-0389. Sans elles, T-0425 se livre seule, et elles passent au
-lot suivant. T-0419 change le hook : revue adversariale. Une version la suit, son défaut arrêtant chess.
+Ce que L-0134 a laissé, avec un défaut que Théo a relevé (B-0552). Les trois tâches sont prêtes : Théo a autorisé
+le code de T-0419 (D-0390) et validé D-0389 pour T-0424. T-0419 d'abord, son défaut arrêtant chess ; si Claude Code en refuse encore l'écriture,
+les deux autres se livrent sans elle. T-0419 change le hook : revue adversariale. Une version la suit.

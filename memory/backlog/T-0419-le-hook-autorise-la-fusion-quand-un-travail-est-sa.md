@@ -17,8 +17,9 @@ Sous D-0387 validée :
 Une ADR amende ADR-0199@b6067a7d ; le modèle de menace de B-0544 et la note de version suivent. Claude Code peut refuser que l'agent écrive ce code
 (J-2026-12-26-F) : l'appel revient alors à Théo, sans autre voie.
 
-**D-0387 est validée** (J-2026-12-28-F). Claude Code a refusé cette écriture le 28 décembre (J-2026-12-28-G) : elle attend l'accord de Théo, donné
-dans la conversation de la session qui la fait, et rien ne la tente avant.
+**D-0387 est validée** (J-2026-12-28-F). Claude Code a refusé cette écriture le 28 décembre (J-2026-12-28-G). **Théo l'autorise**, le même jour
+(D-0390, J-2026-12-28-L), dans la conversation de la session d'avant. Si Claude Code la refuse encore, aucune autre voie : demander à Théo de le
+confirmer dans la conversation de la session qui l'écrit.
 
 ## Fait quand
 

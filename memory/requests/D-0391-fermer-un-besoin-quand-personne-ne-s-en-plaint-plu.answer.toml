@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0391-fermer-un-besoin-quand-personne-ne-s-en-plaint-plu.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-28"
+canal = "conversation"
+citation = "Tu as recu le message de la session precedente ?\n\nAussi, la revue de cap est elle prévue dans la documentation ? (De la mentionner ?)\n\n1. Oui, autoriser\n2. Oui valider (c'était quoi le problème ?)\n3. Ok valider\n4. Valider\n\n\nTu peux transmettre a la session suivante"
+empreinte = "sha256:e3dc8b4185370a49dc08d6d357b9e8de8240ae826001f0f513c9027f6334ec5c"

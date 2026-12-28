@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0390-autoriser-l-agent-a-ecrire-le-code-de-t-0419-que-c.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-28"
+canal = "conversation"
+citation = "Tu as recu le message de la session precedente ?\n\nAussi, la revue de cap est elle prévue dans la documentation ? (De la mentionner ?)\n\n1. Oui, autoriser\n2. Oui valider (c'était quoi le problème ?)\n3. Ok valider\n4. Valider\n\n\nTu peux transmettre a la session suivante"
+empreinte = "sha256:f782dd31a4e7979fa6d2f71b954d511d0cadb13b6040e8dcdf6c5f019267e5d8"

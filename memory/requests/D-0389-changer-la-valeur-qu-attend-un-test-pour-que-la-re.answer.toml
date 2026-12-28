@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0389-changer-la-valeur-qu-attend-un-test-pour-que-la-re.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-28"
+canal = "conversation"
+citation = "Tu as recu le message de la session precedente ?\n\nAussi, la revue de cap est elle prévue dans la documentation ? (De la mentionner ?)\n\n1. Oui, autoriser\n2. Oui valider (c'était quoi le problème ?)\n3. Ok valider\n4. Valider\n\n\nTu peux transmettre a la session suivante"
+empreinte = "sha256:91149dcf9dac4e4dcdab860b2004d33813227b89f56892f8fd4540c0c505269a"

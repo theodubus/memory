@@ -17,6 +17,8 @@ la 232 : aucune correction n'attend leur validation (J-2026-12-28-D).
 Reste, dans l'ordre :
 
 1. Reporter dans la référence ce que L-0134 aura changé au guide, et corriger dans les quatre textes les phrases que ses tâches rendent fausses.
+   Dire aussi dans le guide ce que l'humain fait d'une revue de cap : retenir ou écarter ses suggestions, en demander une quand il veut. Théo l'a
+   demandé (J-2026-12-28-L) ; les trois autres textes la mentionnent déjà.
 2. L'inventaire, paragraphe par paragraphe du guide d'avant, dans un relevé sous `docs/fabrication/` ; ce qui manque se replace. À dessein, la
    question d'intention et « vous n'avez pas à le lui dire » d'un défaut reçu sont dans le guide.
 3. Vérifier contre le moteur les phrases neuves de la page d'accueil et du fonctionnement. Douteuse : « laisse la documentation dériver »,
