@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0423 — Le rappel de session-title running dit la session d'avant quand une passation attend, au lieu de se taire
 
-> statut : ouvert · origine : J-2026-12-28-D · besoin : B-0550 · lu : backlog@507e081d
+> statut : fait · origine : J-2026-12-28-D · besoin : B-0550 · lu : backlog@507e081d · ref : ce commit
 
 Quand une passation attend, le rappel nomme la session qui l'a écrite (`nommee_par`) et dit les trois cas : la session la reprend, ses étapes
 suffisent ; elle ne la reprend pas mais part de sa branche, elle archive cette session aux conditions de la reprise ; sinon, elle la laisse,
@@ -23,6 +23,6 @@ Le code : `archivage_sans_passation`, `connues`, `_ecrite_par` et `caduque` (`en
 
 ## Fait quand
 
-- [ ] un test lit le rappel et la session nommée, dans chacun des deux cas et dans les deux langues, et son silence au second appel
-- [ ] aucun test existant ne change de valeur attendue
-- [ ] les cas où il se tait aujourd'hui pour une autre raison (hors du cloud, passation retirée par cette session) se taisent encore
+- [x] un test lit le rappel et la session nommée, dans chacun des deux cas et dans les deux langues, et son silence au second appel
+- [x] aucun test existant ne change de valeur attendue
+- [x] les cas où il se tait aujourd'hui pour une autre raison (hors du cloud, passation retirée par cette session) se taisent encore

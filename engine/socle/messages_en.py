@@ -4926,6 +4926,22 @@ MESSAGES: dict[str, str] = {
         "(`unpushed_work`), that no scheduled task targets (`list_triggers`), each once {adresse} is read in its "
         "sources (`session_context.sources` of `get_session`). A `blocked` or `review_ready` session stays: the "
         "human may have an answer to give there. The recap names those it archived.",
+    "socle — cette session porte le travail de {session}, qui a écrit la passation de {heure}, sans l'avoir reprise : "
+    "l'archiver maintenant (`archive_session`), si ce n'est déjà fait, qu'aucun tour n'y tourne (`session_status` de "
+    "`get_session` autre que `SESSION_STATUS_RUNNING`) et qu'aucune tâche programmée ne la vise (`list_triggers`) ; elle "
+    "a tout poussé avant sa passation. Le récap le dit ; si elle reste ouverte, ou si elle est introuvable (un autre "
+    "compte), il donne son lien à l'humain : {lien}.":
+        "socle — this session carries the work of {session}, which wrote the handoff of {heure}, without having taken it "
+        "over: archive it now (`archive_session`), if not done yet, if no turn is running in it (`session_status` of "
+        "`get_session` other than `SESSION_STATUS_RUNNING`) and if no scheduled task targets it (`list_triggers`); it "
+        "pushed everything before its handoff. The recap says so; if it stays open, or if it cannot be found (another "
+        "account), the recap gives the human its link: {lien}.",
+    "socle — la passation que {session} a écrite à {heure} attend encore, et cette session n'en porte pas le travail : ne "
+    "pas archiver cette autre session, que celle qui reprendra la passation archivera. Le récap dit à l'humain qu'elle "
+    "reste ouverte, avec son lien : {lien}.":
+        "socle — the handoff {session} wrote at {heure} is still waiting, and this session does not carry its work: do not "
+        "archive that other session, which the one that takes the handoff over will archive. The recap tells the human "
+        "that it stays open, with its link: {lien}.",
     # B-0438 : la fin de tour refuse un message écrit surtout dans une autre
     # langue que celle du projet.
     "récap de fin d'intervention écrit surtout en anglais dans un projet français, seules ses lignes « Pour toi » "

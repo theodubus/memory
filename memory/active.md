@@ -5,7 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0134 : T-0420 faite ; à mener, T-0421 et T-0423, dont chaque tâche dit où regarder ; puis revue adversariale, et la 232 se fusionne.
+L-0134 : T-0420, T-0421 et T-0423 faites ; restent la revue adversariale, puis la fusion de la 232.
 Attendent Théo, sans retenir la fusion : l'écriture du code de T-0419, que Claude Code a refusée, et T-0424 (D-0389). Une version suit T-0419.
 L-0133 suit, dans sa propre pull request : ses quatre textes sont en premier jet, et T-0418 dit ce qui reste (J-2026-12-28-E).
 

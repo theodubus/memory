@@ -39,6 +39,14 @@ reprise d'une passation, la garde fait aussi relancer l'état, celui du démarra
 
 À faire : rien.
 
+## 2026-12-28-c — Une session ouverte pour autre chose, pendant qu'une passation attend, ne laisse plus ouverte la session d'avant sans le dire
+
+Une session cloud ouverte pour une mise à jour du socle est partie de la branche de la session d'avant, a réécrit sa passation, et l'a laissée
+dans la liste. À la fin d'un tour, `socle session-title` dit maintenant à l'agent, une fois, ce que devient la session qui a écrit la passation :
+à archiver s'il en porte le travail ; sinon à laisser à celle qui la reprendra, et à dire à l'humain, avec son lien.
+
+À faire : rien.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — En mode automatique, le hook autorise lui-même la fusion par l'agent de sa pull request, la CI lue verte

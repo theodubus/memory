@@ -37,6 +37,14 @@ handoff is taken over, the guard also has the state run again, since the one of 
 
 To do: nothing.
 
+## 2026-12-28-c — A session opened for something else, while a handoff is waiting, no longer leaves the previous session open without saying so
+
+A cloud session opened for a socle update started from the branch of the previous session, rewrote its handoff, and left it in the list. At
+the end of a turn, `socle session-title` now tells the agent, once, what becomes of the session that wrote the handoff: to archive if it
+carries its work; otherwise to leave to the one that takes it over, and to tell the human, with its link.
+
+To do: nothing.
+
 # 0.6.0 — 2026-12-26
 
 ## 2026-12-26-e — In auto mode, the hook itself allows the agent to merge its pull request, once the CI is read green
