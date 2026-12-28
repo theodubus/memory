@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0395-remplacer-la-regle-de-d-0353-d5e6e896-par-celle-ci.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-28"
+canal = "conversation"
+citation = "Oui, remplace la règle des deux lots"
+empreinte = "sha256:cbd1bbf5143021ef73639458495f5b63604303ef2e3219a3271423f5ef6f2165"
