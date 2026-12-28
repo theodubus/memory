@@ -3,14 +3,21 @@
 **Confier un projet de code à un agent d'IA sur la durée, comme à un
 développeur qui ne perd jamais le fil.**
 
-L'agent se souvient de ce qui a été décidé et fait, sait où en est le projet
-et ce qui vient ensuite, vérifie son propre travail, et ne vient vous
-chercher que pour les vraies décisions. Vous gardez la direction sans avoir à
-surveiller chaque pas.
+Un agent de code travaille bien sur une tâche, et mal sur la durée. Chaque
+session repart de zéro. Dans une longue conversation, les consignes du début
+se perdent quand elle est résumée pour faire de la place (le « compactage »).
+Au fil des semaines, il refait un choix déjà écarté, oublie une règle répétée
+dix fois, dit « corrigé » sans l'avoir vérifié. C'est à vous de vous souvenir
+de tout, et de tout relire.
 
-Le socle s'installe dans un dépôt git. Il se compose d'une mémoire, des
-fichiers versionnés avec le code, et d'un moteur qui la remet à l'agent et
-contrôle ce qu'il produit.
+Avec le socle, l'agent se souvient de ce qui a été décidé et fait, sait où en
+est le projet et ce qui vient ensuite, vérifie son propre travail, et ne vient
+vous chercher que pour les vraies décisions. Vous gardez la direction sans
+avoir à surveiller chaque pas.
+
+Il s'installe dans un dépôt git. Il se compose d'une mémoire, des fichiers
+versionnés avec le code, et d'un moteur qui la remet à l'agent et contrôle ce
+qu'il produit.
 
 ## Ce qu'il change
 
@@ -19,7 +26,7 @@ contrôle ce qu'il produit.
 | repart de zéro à chaque session | reçoit au démarrage l'état du projet, les décisions et vos consignes |
 | affirme ce qu'il n'a pas vérifié | donne la preuve de ce qu'il dit mesuré, et marque le reste « supposé » ; un fichier ou un commit inventé est refusé |
 | ajuste un test pour qu'il passe | se voit refuser un résultat attendu changé sans votre accord |
-| dit « corrigé » | prouve le correctif par un test qui échouait avant |
+| dit « corrigé » | le prouve : le test du correctif doit échouer sur le commit précédent, et passer sur le nouveau |
 | laisse ses notes et la documentation dériver | est renvoyé au travail tant que la mémoire, et les documents que le projet a liés à ce code, ne suivent pas |
 | peut pousser, publier ou effacer par erreur | est arrêté avant l'action irréversible |
 | demande trop, ou ne demande pas | décide ce qui est réversible, et pose le reste en une demande qui se lit seule |
@@ -34,82 +41,111 @@ flowchart TD
     T --> C{"les contrôles<br/>du socle"}
     C -->|"refusé : une fonction<br/>sans test"| T
     C -->|vert| P["pull request, puis CI"]
-    P --> R["<b>Le récap</b><br/>Pour toi : relire et fusionner<br/>Ensuite : l'import"]
-    R --> S["<b>La session suivante</b><br/>reprend à l'import,<br/>sans rien réexpliquer"]
+    P --> R["<b>Le compte rendu</b><br/>ce qui est fait,<br/>ce qu'il vous reste à faire,<br/>ce que l'agent fera ensuite"]
+    R --> S["<b>La session suivante</b><br/>continue au même point,<br/>sans rien réexpliquer"]
 ```
 
 ## Est-ce pour vous ?
 
-**Oui**, pour un projet qui dure des semaines, mené surtout par un agent, et
-dont vous voulez pouvoir répondre.
+**Oui**, pour un projet qui dure des semaines, dont l'agent écrit l'essentiel
+du code pendant que vous dites quoi faire et tranchez, et dont vous voulez
+pouvoir répondre.
 
-**Non**, pour un script d'un soir, ou si vous relisez vous-même chaque ligne :
-la mémoire et les contrôles prennent une part du temps et des jetons de
-l'agent.
+**Non**, pour un script d'un soir, ou si vous écrivez ou relisez vous-même
+chaque ligne : la mémoire et les contrôles prennent une part du temps et des
+jetons de l'agent.
 
-**Ce qu'il faut** : Python 3.11 ou plus récent, git, et un projet en Python,
-JavaScript ou TypeScript, Rust, Go, Java, Kotlin, Ruby, PHP ou C# (un autre
-langage se [décrit](socle/adapters/README.md)). L'installeur reconnaît seul
-les langages du projet, plusieurs compris. Claude Code et GitHub donnent la
-protection entière ; un autre agent n'a que les hooks git et la CI.
+**Ce qu'il faut** : git, et Python 3.11 ou plus récent, même si le projet
+n'est pas en Python. Claude Code et GitHub donnent la protection entière ; un
+autre agent n'a que les hooks git et la CI.
+
+**Votre langage.** Python, JavaScript, TypeScript, Rust, Go, Java, Kotlin,
+Ruby, PHP et C# sont reconnus seuls. Un autre langage n'est pas un obstacle :
+l'agent écrit lui-même l'*adaptateur*, un petit fichier qui dit comment lancer
+et reconnaître les tests ; le socle en contrôle la forme, et vous l'acceptez
+avec l'installation. [Comment l'écrire](socle/adapters/README.md).
 
 ## Tout ce qu'il fait
 
 **Se souvenir**
 
 - [La mémoire du projet](socle/HOW-IT-WORKS.md#pourquoi-se-fier-à-la-mémoire) :
-  faits prouvés, décisions, journal, chantier en cours.
-- [Vos consignes](socle/HELP.md#2-confier-du-travail), gardées mot pour mot et
-  rappelées à chaque session.
-- [Les noms à ne pas publier](socle/HELP.md#6-entretenir), tenus hors du code.
+  ce qui est établi et sa preuve, les décisions et leurs raisons, le journal
+  de ce qui s'est passé, le travail en cours.
+- [Vos consignes](socle/HELP.md#2-confier-du-travail) : une règle dite une
+  fois est gardée mot pour mot, et rappelée à chaque session.
+- [Les noms à garder privés](socle/HELP.md#6-entretenir) : un client, un nom
+  de code. Vous les donnez à l'agent ; tout fichier de code qui en contient un
+  est ensuite refusé, avant que ce code ne devienne public.
 
 **Avancer**
 
-- [Le backlog et la feuille de
-  route](socle/HELP.md#3-savoir-où-en-est-le-projet), calculée, jamais écrite à
-  la main.
-- [Des lots](socle/HOW-IT-WORKS.md#comment-le-travail-avance) annoncés, menés,
-  relus, par un autre agent si l'enjeu le demande, et livrés en pull request.
-- [L'enchaînement des sessions](socle/HELP.md#lenchaînement-des-sessions),
-  automatique ou à la main, et la reprise après une limite d'usage.
-- [Des noms de session](socle/REFERENCE.md#le-nom-des-sessions-et-leur-archivage)
-  qui disent ce qui vous attend.
-- [Des skills](socle/HELP.md#faire-écrire-un-skill) pour les procédures qui
-  reviennent.
+- [La feuille de route](socle/HELP.md#3-savoir-où-en-est-le-projet) : ce qui
+  se fait, ce qui vient, ce qui vous revient. Elle se calcule depuis la liste
+  du travail à faire (le backlog), que l'agent tient à jour.
+- [Des lots de travail](socle/HOW-IT-WORKS.md#comment-le-travail-avance) :
+  l'agent réunit les tâches qui vont ensemble, les annonce, les mène, les
+  relit, ou les fait relire par un autre agent si l'enjeu le demande, et les
+  livre en une pull request.
+- [L'enchaînement des sessions](socle/HELP.md#lenchaînement-des-sessions) :
+  avant qu'une conversation ne devienne trop longue, l'agent passe la main à
+  une session neuve. Dans le cloud de Claude Code, elle part seule, et une
+  session coupée par une limite d'usage reprend seule.
+- [Des noms de session](socle/REFERENCE.md#le-nom-des-sessions-et-leur-archivage) :
+  dans ce cloud, votre liste de sessions montre celles qui travaillent (▶️),
+  vous attendent (✋) ou sont finies (✅).
+- [Des skills](socle/HELP.md#faire-écrire-un-skill) : une procédure qui
+  revient, publier une version par exemple, s'écrit une fois ; l'agent la suit
+  ensuite.
 
 **Vérifier**
 
-- [Une quarantaine de contrôles](socle/REFERENCE.md#les-contrôles), pendant le
-  travail, au commit et en CI.
+- [Une quarantaine de contrôles](socle/REFERENCE.md#les-contrôles) : des
+  programmes qui refusent une référence inventée, une fonction sans test, une
+  mémoire en retard sur le code ; pendant le travail, au commit et en CI.
 - [Des tests eux-mêmes
-  surveillés](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-tests), jusqu'au
-  balayage de mutation.
-- [Des garde-fous](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-garde-fous) dont
-  les seuils se durcissent librement et ne se relâchent qu'avec vous.
-- [Une revue de cap](socle/HOW-IT-WORKS.md#comment-le-travail-avance), tous les
-  cinq lots : l'effort sert-il encore le but ?
+  surveillés](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-tests) : un test qui
+  ne vérifie rien est refusé, et chaque semaine le code est abîmé exprès, pour
+  voir si les tests le remarquent.
+- [Des seuils qui ne se relâchent pas](socle/HOW-IT-WORKS.md#pourquoi-se-fier-aux-garde-fous) :
+  l'agent peut rendre un contrôle plus strict, jamais baisser la barre sans
+  votre accord.
+- [Une revue de cap](socle/HOW-IT-WORKS.md#comment-le-travail-avance) : tous
+  les cinq lots, un agent neuf juge si l'effort sert encore le but du projet,
+  et vous fait au plus trois suggestions.
 
 **Décider**
 
-- [Des demandes](socle/HELP.md#4-répondre-à-lagent) qui se lisent sans le
-  contexte, avec options et recommandation.
-- [Une politique d'autonomie](socle/REFERENCE.md#la-politique-dautonomie) que
-  vous seul écrivez, [fusion par
-  l'agent](socle/HELP.md#la-fusion-par-lagent) comprise si vous la permettez.
+- [Des demandes](socle/HELP.md#4-répondre-à-lagent) : une décision qui vous
+  revient arrive avec son contexte, ses options et une recommandation ; elle se
+  tranche sans rien se rappeler.
+- [Une politique d'autonomie](socle/REFERENCE.md#la-politique-dautonomie) : le
+  fichier qui partage les rôles. L'agent décide seul de ce qui se défait ; il
+  vous demande avant de supprimer un test, de relâcher un seuil ou de publier.
+  Vous seul le modifiez.
+- [La fusion par l'agent](socle/HELP.md#la-fusion-par-lagent) : refusée au
+  départ. Si vous la permettez, il fusionne ses propres pull requests, leur CI
+  verte.
 
 **S'adapter**
 
-- [Un projet existant](socle/HELP.md#1-démarrer), adopté sans tout corriger
-  d'abord.
-- [Plusieurs langages](socle/REFERENCE.md#les-langages-du-projet) dans un même
-  dépôt.
-- [Une copie publique](socle/HELP.md#6-entretenir) pour la CI d'un projet
-  privé.
-- [Le ménage des branches](socle/REFERENCE.md#les-branches) et des prototypes.
-- [La mise à jour](socle/HELP.md#6-entretenir), l'envoi d'un défaut, la mesure
-  de ce qu'une session a coûté.
-- La mémoire et les messages en français ou en
-  [anglais](socle/REFERENCE.md#la-commande-dinstallation).
+- [À un projet existant](socle/HELP.md#1-démarrer) : ses défauts d'avant sont
+  notés et tolérés, seuls les nouveaux sont refusés. Rien à corriger d'abord.
+- [À plusieurs langages](socle/REFERENCE.md#les-langages-du-projet) : dans un
+  même dépôt, les tests de chacun sont lancés et surveillés à sa manière.
+- [À un dépôt privé](socle/HELP.md#6-entretenir) : GitHub y limite les minutes
+  de CI gratuites. Si le code peut être lu de tous, ses tests tournent dans une
+  copie publique, qui ne reçoit jamais la mémoire.
+- [À vos branches](socle/REFERENCE.md#les-branches) : l'agent supprime les
+  siennes une fois fusionnées, vous signale celles qui traînent, et fait un
+  essai à jeter sur une branche à part.
+- [Aux versions du socle](socle/HELP.md#6-entretenir) : « mets à jour le
+  socle » suffit, vos réglages sont gardés. Un défaut du socle, l'agent le note
+  et vous donne le lien pour l'envoyer.
+- [À vos limites d'usage](socle/HELP.md#6-entretenir) : une commande dit ce
+  qu'une session de Claude Code a consommé, et pourquoi.
+- [À votre langue](socle/REFERENCE.md#la-commande-dinstallation) : la mémoire
+  et les messages sont en français ou en anglais.
 
 ## Ses limites
 
