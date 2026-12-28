@@ -21,6 +21,23 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-28-e — The resumption finds the project's finished sessions behind those of the other projects
+
+In a cloud session, the resumption looked only at the last ten sessions of the account, all projects mixed, to archive the project's finished
+ones: a finished session that ten others had followed never left the list again. It now reads on, up to a session of the project already
+archived and created more than two days ago, four more pages at most. A session opened without a handoff does the same.
+
+To do: nothing.
+
+## 2026-12-28-d — The direction review also counts the batches that were open when the previous one was held
+
+The direction review file gave the highest batch for the `direction-review` field, even one still open, and the state counted only the batches
+with a higher number: a batch open during a review and closed after it never counted, and the next review came too late. The file now gives
+the last closed batch, followed by the batches with a lower number still open, and all of them count once closed. A field already written
+reads as before.
+
+To do: nothing.
+
 ## 2026-12-28-c — A session opened for something else, while a handoff is waiting, no longer leaves the previous session open without saying so
 
 A cloud session opened for a socle update started from the branch of the previous session, rewrote its handoff, and left it in the list. At

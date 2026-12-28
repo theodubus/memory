@@ -71,9 +71,36 @@ class TestCompte(unittest.TestCase):
         mem = memoire_avec(lots(3), ("J-2026-12-01-A", "direction-review: L-0002"))
         self.assertEqual(ids(mem), ["L-0003"])
 
-    def test_la_valeur_a_ecrire_est_le_plus_haut_lot_ouvert_ou_clos(self):
-        self.assertEqual(memoire.valeur_de_revue_de_cap(memoire_avec(lots(2, ouverts=1))), "L-0003")
+    def test_la_valeur_a_ecrire_est_le_dernier_lot_clos(self):
+        self.assertEqual(memoire.valeur_de_revue_de_cap(memoire_avec(lots(2, ouverts=1))), "L-0002")
         self.assertIsNone(memoire.valeur_de_revue_de_cap(memoire_avec({})))
+
+    def test_la_valeur_nomme_aussi_les_lots_encore_ouverts_d_un_numero_plus_petit(self):
+        """B-0551 : le seuil d'abord, un lot abandonné étant clos lui aussi."""
+        etats = {"L-0001": "fait", "L-0002": "ouvert", "L-0003": "bloqué", "L-0004": "fait", "L-0005": "en cours"}
+        self.assertEqual(memoire.valeur_de_revue_de_cap(memoire_avec(etats)), "L-0004, L-0003, L-0002")
+        self.assertEqual(memoire.valeur_de_revue_de_cap(memoire_avec({**etats, "L-0005": "abandonné"})),
+                         "L-0005, L-0003, L-0002")
+        self.assertIsNone(memoire.valeur_de_revue_de_cap(memoire_avec(lots(0, ouverts=2))))
+
+    def test_un_lot_ouvert_pendant_la_revue_compte_une_fois_clos(self):
+        """B-0551 : ni ceux que la revue a vus clos, ni ceux qui le restent à
+        ouvrir ; la valeur est celle que le dossier a donnée."""
+        etats = {"L-0001": "fait", "L-0002": "ouvert", "L-0003": "fait", "L-0004": "ouvert"}
+        revue = ("J-2026-12-01-A", f"revue-de-cap : {memoire.valeur_de_revue_de_cap(memoire_avec(etats))}")
+        self.assertEqual(ids(memoire_avec(etats, revue)), [])
+        self.assertEqual(ids(memoire_avec({**etats, "L-0002": "fait"}, revue)), ["L-0002"])
+        clos = {**etats, "L-0002": "fait", "L-0004": "fait"}
+        self.assertEqual(ids(memoire_avec(clos, revue)), ["L-0002", "L-0004"])
+        # La revue suivante, tenue au même seuil : ce qu'elle a vu clos ne se
+        # recompte pas.
+        etats["L-0002"] = "fait"
+        suivante = ("J-2026-12-02-A", f"revue-de-cap : {memoire.valeur_de_revue_de_cap(memoire_avec(etats))}")
+        mem = memoire_avec(clos, revue, suivante)
+        self.assertEqual(ids(mem), ["L-0004"])
+        entree, nums = memoire.derniere_revue_de_cap(mem)
+        self.assertEqual((entree.id, nums, memoire.lot_de_la_revue_de_cap(mem)), ("J-2026-12-02-A", [3], 3))
+        self.assertIsNone(memoire.derniere_revue_de_cap(memoire_avec(clos)))
 
 
 class TestRythme(unittest.TestCase):
@@ -195,6 +222,18 @@ class TestProjetInstalle(ProjetInstalle):
                       f"L-0002 ; le commit qui l'a écrite : {tete[:10]}.", texte)
         self.assertIn("Lots clos depuis : 1 — L-0003.", texte)
         self.assertIn(f"--date=short {tete[:10]}..HEAD -- <dossier>", texte)
+
+    def test_le_dossier_donne_les_lots_ouverts_a_la_suite_du_seuil(self):
+        self.poser_lots(3)
+        (self.backlog / "L-0002-essai.md").write_text(sujet("L-0002", "ouvert"))
+        self.assertIn("`revue-de-cap : L-0003, L-0002`", direction.dossier(config.Projet.charger(self.racine)))
+        chemin = self.racine / "memory/journal/2026-12.md"
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(journal(("J-2026-12-01-A", "revue-de-cap : L-0003, L-0002")))
+        self.poser_lots(3)
+        texte = direction.dossier(config.Projet.charger(self.racine))
+        self.assertIn("tenue à L-0003 ;", texte)
+        self.assertIn("Lots clos depuis : 1 — L-0002.", texte)
 
     def test_derniere_revue_et_commit_de_l_entree(self):
         self.assertIsNone(direction.derniere_revue(config.Projet.charger(self.racine),

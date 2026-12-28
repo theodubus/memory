@@ -1065,7 +1065,10 @@ def archivage_sans_passation(projet: config.Projet, environnement: dict | None =
                 "`completed`, sans travail non poussé (`unpushed_work`), qu'aucune tâche programmée ne vise "
                 "(`list_triggers`), chacune une fois {adresse} lue dans ses sources (`session_context.sources` de "
                 "`get_session`). Une session `blocked` ou `review_ready` reste : l'humain y a peut-être une réponse à "
-                "donner. Le récap nomme celles qu'elle a archivées.", depot=sessions.depot(projet), adresse=adresse)
+                "donner. La liste mêle tous les projets du compte : en lire la suite, par pages de 20 (`after_id`, le "
+                "`last_id` de la page lue), jusqu'à une session de ce projet archivée et créée depuis plus de deux "
+                "jours, quatre pages de plus au plus. Le récap nomme celles qu'elle a archivées.",
+                depot=sessions.depot(projet), adresse=adresse)
 
 
 def _portee_sans_reprise(racine: Path, chemin: str, courante: str) -> tuple[memoire.Passation, str] | None:

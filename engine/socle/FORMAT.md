@@ -247,11 +247,13 @@ remplir peut encore se remplir ou se retirer, et rien d'autre (ADR-0165). Un moi
 budget continue dans `AAAA-MM-2.md`, puis `AAAA-MM-3.md`.
 
 L'entrée qui consigne une revue de cap porte, sur sa ligne de
-métadonnées, le champ `revue-de-cap` (`direction-review`) : le plus haut
-lot du backlog au moment de la revue, de chaque zone que la mémoire tient,
-que `socle direction` donne. L'état compte les lots clos au-delà et dit la
-revue suivante due à `[direction_review] every_batches` des garde-fous ;
-sans aucun champ, tous les lots clos comptent (B-0466).
+métadonnées, le champ `revue-de-cap` (`direction-review`) que
+`socle direction` donne : le dernier lot clos au moment de la revue, son
+seuil, puis les lots d'un numéro plus petit encore ouverts
+(`revue-de-cap : L-0012, L-0010`). L'état compte les lots clos au-delà du
+seuil, et ceux-là une fois clos ; il dit la revue suivante due à
+`[direction_review] every_batches` des garde-fous. Sans aucun champ, tous
+les lots clos comptent (B-0466, B-0551).
 
 L'entrée qui porte la parole de l'humain écartant une version du socle a, sur
 sa ligne de métadonnées, le champ `version-écartée` (`version-dismissed`) : le

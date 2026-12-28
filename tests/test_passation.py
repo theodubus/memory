@@ -1769,6 +1769,27 @@ class TestLesEtapes(Depots):
                 with self.subTest(langue=langue, morceau=morceau):
                     self.assertIn(morceau, texte)
 
+    def test_la_liste_des_sessions_se_lit_au_dela_de_la_premiere_page(self):
+        """T-0425 (B-0552, ADR-0203) : chez l'atelier, le 28 décembre, une
+        session finie le 25 restait dans la liste de l'humain, dix sessions
+        d'autres projets passées depuis. L'étape et le rappel d'une session
+        sans passation lisent la suite, jusqu'à une borne."""
+        projet = self.projet(self.clone("neuve"))
+        with unittest.mock.patch.object(passation.liens, "url_depot", return_value="https://github.com/o/projet"):
+            for langue, suite in (
+                    ("fr", "La liste mêle tous les projets du compte : en lire la suite, par pages de 20 (`after_id`, "
+                           "le `last_id` de la page lue), jusqu'à une session de ce projet archivée et créée depuis "
+                           "plus de deux jours, quatre pages de plus au plus"),
+                    ("en", "The list mixes all the projects of the account: read on, in pages of 20 (`after_id`, the "
+                           "`last_id` of the page read), up to a session of this project that is archived and was "
+                           "created more than two days ago, four more pages at most")):
+                with messages.dans(langue):
+                    rappel = passation.archivage_sans_passation(projet, {"CLAUDE_CODE_REMOTE": "true"})
+                for ou, texte in (("étape", passation.textes_des_etapes(langue)["renommer"]), ("rappel", rappel)):
+                    for morceau in ("(`list_sessions`, `mine`, `limit` 10)", suite):
+                        with self.subTest(langue=langue, ou=ou, morceau=morceau):
+                            self.assertIn(morceau, texte)
+
     def test_la_reprise_archive_les_sessions_que_l_etape_de_la_chaine_a_laissees(self):
         """T-0343 (B-0492) : chez chess, le 22 décembre, la session d'avant,
         `blocked`, et sa créatrice, `review_ready`, restaient dans la liste de
