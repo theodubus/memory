@@ -21,6 +21,10 @@ accepté un appel une demi-heure avant ; la fusion n'a pourtant pas consulté le
 **Le deuxième** (J-2026-12-26-J) : la 230 se fusionne du premier coup, dans une session programmée où Théo n'a rien écrit ; l'accord vient du
 hook. Reste la troisième, dans un autre dépôt passé à la 0.6.0 : elle se lit dans ses retours.
 
+**Chez chess, le hook se tait à chaque fusion** (issue 231, chess-B-0170, J-2026-12-28-A) : sa CI saute des travaux réservés aux pull requests, et
+un travail sauté compte ici pour un échec. Le juge de Claude Code a refusé deux sessions de suite. T-0419, sous D-0387. Les trois fusions de
+suite se comptent après elle.
+
 ## Modèle de menace
 
 Écrit avant le code de T-0415 ; Théo a validé la porte (D-0385). Un « autorisé » du hook remplace le juge du mode automatique : il ne se
