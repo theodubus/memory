@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-29-g — The mutation verdict no longer counts the reports left in a working copy
+
+`socle mutation-run` and `socle mutation-verdict` looked for the reports in the whole repository, the subagents' working copies included
+(`.claude/worktrees/`): each report left there added its survivors to the project's, and `--record` could write caps twice too high, without a word. The
+search no longer enters a worktree or a clone placed under the repository, whatever the mutation tool.
+
+To do: nothing; a cap written too high for this reason is pointed out by the next sweep (“tighten the cap”), and lowering it is free.
+
 ## 2026-12-29-f — When a cloud session starts, a setup step written on several lines is no longer cut
 
 When a cloud session starts, the socle runs the adapter's `ci_setup` commands again, each `run: |` block brought down to a single line. A line ending
