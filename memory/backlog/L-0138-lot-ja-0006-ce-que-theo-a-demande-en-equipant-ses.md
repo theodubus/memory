@@ -11,3 +11,4 @@ version et l'installeur, et se relisent ensemble. T-0430 d'abord : le code de T-
 ### Passe 1 — 2026-12-29
 
 Commits : 94289419..abddf782
+- Ouvre : rien

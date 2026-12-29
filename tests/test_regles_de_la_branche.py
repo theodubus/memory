@@ -110,12 +110,25 @@ class TestLEtat(Base):
         texte = etat.calculer(self.projet_lu, contenus=False)
         self.assertIn(f"avant toute fusion ; télécharger `{config.REGLES_DE_LA_BRANCHE}` ({adresse}), puis l'importer par "
                       "« New ruleset », « Import a ruleset »", texte)
+        # L'import refuse aussi le push forcé et la suppression : les cocher à
+        # la main ne se demande pas en plus.
+        self.assertNotIn("cocher « Block force pushes »", texte)
         # Un projet qui n'a pas encore reçu le fichier n'en entend pas parler.
         (self.racine / config.REGLES_DE_LA_BRANCHE).unlink()
         self.assertIsNone(etat.page_des_regles(self.projet_lu))
         texte = etat.calculer(self.projet_lu, contenus=False)
         self.assertIn("avant toute fusion", texte)
         self.assertNotIn("Import a ruleset", texte)
+        self.assertIn("cocher « Block force pushes » et « Restrict deletions »", texte)
+
+    def test_la_ci_deja_exigee_les_deux_refus_qui_manquent_se_demandent_encore(self):
+        """La branche a déjà son ensemble de règles : c'est lui qui se
+        complète, un second importé ferait double emploi."""
+        os.environ["FAUX_REGLES"] = json.dumps([r for r in self.regles(self.racine)["rules"]
+                                                if r["type"] == "required_status_checks"])
+        texte = etat.calculer(self.projet_lu, contenus=False)
+        self.assertNotIn("Import a ruleset", texte)
+        self.assertIn("cocher « Block force pushes » et « Restrict deletions »", texte)
 
     def test_hors_de_github_il_n_a_pas_de_page(self):
         self.projet_lu.politique = {"human": {"repo_url": "https://gitlab.com/o/r"}}

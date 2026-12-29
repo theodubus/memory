@@ -504,15 +504,18 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
             revue = (trad(" ; revue des propriétaires du code exigée") if p["revue"] else
                      trad(" ; revue des propriétaires du code non exigée"))
             gardes = "".join(trad(GARDES[cle][p[cle]]) for cle in ("push_force", "suppression"))
+            regles = None if p["ci"] else page_des_regles(projet)
             if not p["ci"]:
                 texte = trad("protéger la branche `{nom}` : y exiger la CI « {ci} » avant toute fusion", nom=nom,
                              ci=nom_de_la_ci(projet))
-                if regles := page_des_regles(projet):
+                if regles:
                     texte += trad(" ; télécharger `{fichier}` ({adresse}), puis l'importer par « New ruleset », "
                                   "« Import a ruleset »", fichier=config.REGLES_DE_LA_BRANCHE, adresse=regles)
                 autres.append(humain.Element("action", texte, page_protection(projet) or ""))
             permis = [cle for cle in ("push_force", "suppression") if p[cle] is False]
-            if permis:
+            # Le fichier à importer porte déjà les deux refus : les redemander
+            # à cocher serait un second geste pour rien.
+            if permis and not regles:
                 autres.append(humain.Element("action", trad(
                     "faire refuser par GitHub {quoi} de la branche `{nom}` : cocher {cases} dans son ensemble de "
                     "règles ; hors du hook de l'agent, rien d'autre ne les refuse",
