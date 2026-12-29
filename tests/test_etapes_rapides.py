@@ -582,6 +582,39 @@ class TestSansCode(unittest.TestCase):
             self.projet.adaptateur["ci_setup"] = tomllib.loads(texte).get("ci_setup", "")
             self.assertEqual(verification.commandes_ci(self.projet), commandes, nom)
 
+    def test_commandes_ci_recolle_les_lignes_continuees(self):
+        """B-0559 : l'étape de Machi-Koro, coupée à sa barre oblique inverse,
+        lançait `cmake` au lieu de l'installer."""
+        self.projet.adaptateur["ci_setup"] = (
+            "      - name: CMake, Ninja et Qt6\n"
+            "        run: |\n"
+            "          sudo apt-get update\n"
+            "          sudo apt-get install -y --no-install-recommends \\\n"
+            "            cmake ninja-build qt6-base-dev \\\n"
+            "            libgl1-mesa-dev\n"
+            "          cmake --version\n")
+        self.assertEqual(verification.commandes_ci(self.projet), [
+            "sudo apt-get update ; sudo apt-get install -y --no-install-recommends cmake ninja-build qt6-base-dev "
+            "libgl1-mesa-dev ; cmake --version"])
+
+    def test_commandes_ci_donne_ce_que_le_shell_de_la_ci_lirait(self):
+        import subprocess
+
+        # Sans retrait, le shell recolle sans espace ; deux barres n'en font
+        # qu'une, littérale, et la ligne suivante est une autre commande.
+        for lignes in (["echo un\\", "deux"], ["echo un \\", "  deux"], ["echo un \\", "  && echo deux"],
+                       ["echo un \\\\", "echo deux"]):
+            texte = "- run: |\n" + "".join(f"    {l}\n" for l in lignes)
+            (commande, _), = verification.etapes_ci(texte)
+            self.assertNotIn("\n", commande)
+            rendus = [subprocess.run(["sh", "-c", c], capture_output=True, text=True).stdout.split()
+                      for c in (commande, "\n".join(lignes))]
+            self.assertEqual(rendus[0], rendus[1], commande)
+
+    def test_commandes_ci_replie_un_bloc_replie_par_des_espaces(self):
+        self.assertEqual(verification.etapes_ci("- run: >\n    npm ci\n    --no-audit\n- run: echo o\n"),
+                         [("npm ci --no-audit", []), ("echo o", [])])
+
 
 
 class TestEssentielDesEchecs(unittest.TestCase):

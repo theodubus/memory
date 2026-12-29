@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from socle import config, mutation
+from tests.projet_d_essai import git
 
 
 def projet(caps, parser="cargo-mutants"):
@@ -40,6 +41,12 @@ class TestVerdict(unittest.TestCase):
     def test_module_jamais_balaye_casse(self):
         r = mutation.verdict(projet({"src/parse.rs": {"max": 2}, "src/score.rs": {"max": 0}}), self.dossier)
         self.assertEqual([c.message.split(" :")[0] for c in r.erreurs()], ["src/score.rs"])
+
+    def test_une_ligne_de_cargo_mutants_repetee_compte_une_fois(self):
+        # Deux balayages gardés côte à côte (`mutants.out`, `mutants.out.old`) redisent les mêmes mutants.
+        shutil.copytree(self.dossier / "eval/mutants.out", self.dossier / "eval/mutants.out.old")
+        res = mutation.lire_cargo_mutants(self.dossier)
+        self.assertEqual(res, {"src/parse.rs": {"survivants": 2, "attrapes": 1}, "src/table.rs": {"attrapes": 1}})
 
     def test_plafond_vide_casse(self):
         self.assertFalse(mutation.verdict(projet({}), self.dossier).reussi)
@@ -214,6 +221,81 @@ class TestMutmut(unittest.TestCase):
         res = mutation.lire_mutmut(self.dossier)
         self.assertEqual(res["pkg/x_util.py"]["survivants"], 1)
         self.assertNotIn("pkg.py", res)
+
+
+class TestCopiesDeTravail(unittest.TestCase):
+    """B-0560 : dans turtle_survival, le rapport laissé par un sous-agent dans
+    `.claude/worktrees/` s'ajoutait à celui du projet, 2 672 survivants au
+    lieu de 1 336."""
+
+    DONNEES = Path(__file__).parent / "donnees"
+    RAPPORT_PIT = ("<mutations><mutation status='SURVIVED'><sourceFile>Calc.kt</sourceFile>"
+                   "<mutatedClass>essai.Calc</mutatedClass></mutation></mutations>")
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        source = self.racine / "src/main/kotlin/essai/Calc.kt"
+        source.parent.mkdir(parents=True)
+        source.write_text("package essai\n")
+        git(self.racine, "init", "-q", "-b", "main")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-q", "-m", "Départ")
+
+    def rapports(self, outil: str, copie: bool) -> dict[str, str]:
+        """Le rapport d'un outil. Celui de la copie diffère quand le lecteur
+        ne garde qu'une fois deux rapports identiques."""
+        def lu(chemin):
+            return (self.DONNEES / chemin).read_text(encoding="utf-8")
+
+        return {
+            "cargo-mutants": {"mutants.out/missed.txt": f"src/parse.rs:{11 if copie else 10}:5: replace + with -\n"},
+            "mutmut": {"mutmut-results.txt": lu("mutmut-results.txt")},
+            "stryker": {"reports/mutation/mutation.json":
+                        lu("adaptateurs/mutation/stryker/reports/mutation/mutation.json")},
+            "gremlins": {"gremlins.json": lu("adaptateurs/mutation/gremlins/gremlins.json")},
+            "pit": {"build/reports/pitest/mutations.xml": self.RAPPORT_PIT},
+            "mutant": ({".mutant/results/0192-copie.json":
+                        lu("adaptateurs/mutation/mutant/.mutant/results/0190-ancienne.json")} if copie else
+                       {".mutant/results/0191-recente.json":
+                        lu("adaptateurs/mutation/mutant/.mutant/results/0191-recente.json")}),
+            "infection": {"infection.json": lu("adaptateurs/mutation/infection/infection.json")},
+        }[outil]
+
+    def poser(self, dossier: Path, outil: str, copie: bool = False):
+        for chemin, texte in self.rapports(outil, copie).items():
+            (dossier / chemin).parent.mkdir(parents=True, exist_ok=True)
+            (dossier / chemin).write_text(texte, encoding="utf-8")
+
+    def test_un_rapport_dans_une_copie_ne_change_aucun_compte(self):
+        worktree, clone = self.racine / ".claude/worktrees/agent-x", self.racine / "essais/clone"
+        for outil, lecteur in mutation.LECTEURS.items():
+            self.poser(self.racine, outil)
+        attendus = {outil: lecteur(self.racine) for outil, lecteur in mutation.LECTEURS.items()}
+        self.assertEqual(attendus["pit"]["src/main/kotlin/essai/Calc.kt"], {"survivants": 1})
+        git(self.racine, "worktree", "add", "-q", "-b", "agent-x", str(worktree))
+        git(self.racine, "clone", "-q", str(self.racine), str(clone))
+        for outil, lecteur in mutation.LECTEURS.items():
+            for copie in (worktree, clone):
+                with self.subTest(outil=outil, copie=copie.name):
+                    self.poser(copie, outil, copie=True)
+                    self.assertTrue(attendus[outil])
+                    self.assertEqual(lecteur(self.racine), attendus[outil])
+
+    def test_dans_sa_copie_un_sous_agent_lit_son_propre_rapport(self):
+        worktree = self.racine / ".claude/worktrees/agent-x"
+        git(self.racine, "worktree", "add", "-q", "-b", "agent-x", str(worktree))
+        self.poser(worktree, "stryker")
+        self.assertEqual(mutation.lire_stryker(worktree)["src/calc.js"]["survivants"], 2)
+
+    def test_un_sous_module_fait_partie_du_projet(self):
+        module = self.racine / "lib"
+        module.mkdir()
+        # Le sous-module d'un worktree : son `.git` nomme les deux dossiers.
+        for cible in ("../.git/modules/lib", "/projet/.git/worktrees/agent-x/modules/lib"):
+            (module / ".git").write_text(f"gitdir: {cible}\n")
+            self.poser(module, "stryker")
+            self.assertEqual(mutation.lire_stryker(self.racine)["src/calc.js"]["survivants"], 2, cible)
 
 
 if __name__ == "__main__":
