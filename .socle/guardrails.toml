@@ -125,6 +125,12 @@ code = ["engine/socle/templates/*.toml", "engine/socle/templates/*.yml", "engine
         "engine/socle/templates/skills/**"]
 docs = ["engine/socle/templates/AGENTS.md", "docs/fabrication/architecture.md"]
 
+[[docmap]]
+# Chaque version : son numéro ne monte qu'avec « Le fonctionnement » relu,
+# corrigé ou dispensé par son commit (D-0398).
+code = ["engine/socle/__init__.py"]
+docs = ["engine/socle/HOW-IT-WORKS.md"]
+
 [[values]]
 name = "version"
 file = "engine/socle/__init__.py"

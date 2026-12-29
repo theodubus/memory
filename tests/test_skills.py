@@ -1188,7 +1188,7 @@ class TestLaPassation(unittest.TestCase):
             "fr": ["| Lot livré | tout de suite : la minute qui suit |",
                    "la remise à zéro de cette fenêtre, plus cinq minutes", "| la fin de l'attente |",
                    "Une session ne part que si le coût estimé de son lot tient dans ce qui reste de la fenêtre de "
-                   "cinq heures, la marge du rangement comprise, et jamais sur une semaine au-delà de 75 %",
+                   "cinq heures, la marge du rangement comprise, et jamais sur une semaine au-delà de 80 %",
                    "quand le prochain lot n'a aucune tâche prête dans l'état",
                    "après deux lots menés sans message de l'humain, le lot en cours compris",
                    "quand la plateforme refuse de créer la session",
@@ -1196,7 +1196,7 @@ class TestLaPassation(unittest.TestCase):
             "en": ["| Batch delivered | right away: the next minute |",
                    "the reset of that window, plus five minutes", "| the end of the wait |",
                    "A session starts only if its batch's estimated cost fits in what remains of the five-hour "
-                   "window, the tidying-up margin included, and never on a week beyond 75%",
+                   "window, the tidying-up margin included, and never on a week beyond 80%",
                    "when the next batch has no ready task in the state",
                    "after two batches run without a message from the human, the current batch included",
                    "when the platform refuses to create the session",
