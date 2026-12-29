@@ -9,6 +9,11 @@ guide lui fait créer un ensemble de règles, y viser la branche, y chercher la 
 **L'agent ne peut pas le faire à sa place.** L'application GitHub de Claude n'a que la lecture des réglages d'administration (« Administration : Read »,
 https://code.claude.com/docs/en/github-actions, lu le 29 décembre 2026), et GitHub en demande l'écriture pour créer un ensemble de règles.
 
+**L'import existe**, lu le même jour dans la documentation de GitHub
+(https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository) : « New ruleset »,
+« Import a ruleset », le fichier JSON, puis « Create ». La cible `~DEFAULT_BRANCH` y désigne la branche par défaut sans la nommer. Un compte personnel n'a pas
+d'ensemble de règles commun à ses dépôts : le geste reste à faire une fois par dépôt.
+
 ## Spécification
 
 1. Le socle fournit l'ensemble de règles en un fichier JSON, que GitHub importe (« New ruleset », « Import a ruleset ») : la branche par défaut, quel que soit son
