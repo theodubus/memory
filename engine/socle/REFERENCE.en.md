@@ -47,6 +47,18 @@ refuses to install. Its audit runs the checks, not the adapter's build or
 tests: `python3 .socle/socle verify --fast` runs them, before the first
 commit.
 
+**A remote repository still empty.** When the origin has no branch and the
+current branch is neither `main` nor `master`, the installer refuses before
+writing anything: the pull request of the installation would have no base, and
+GitHub would take the first branch pushed, the agent's, for the default
+branch. The human creates `main` on GitHub with a first file, or pushes the
+project's default branch themselves; the agent starts from it (`git pull origin
+main`) and runs the installer again. On `main` or `master`, without an origin,
+or when it does not answer, the installation goes on.
+
+**A project without code.** Nothing there tells the language: the installer
+refuses until it is named with `--adapter`.
+
 ### In a cloud session
 
 The agent installs the socle from its public repository, which is cloned

@@ -19,6 +19,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-29-a — In a remote repository still empty, the installer stops before writing and says what to create there
+
+Run by an agent on its work branch, in a GitHub repository without any commit, the installer took that branch for the default branch, wrote it
+in the CI, and the pull request it then asked for had no base. It now refuses before writing anything, and says what to do: the human creates
+`main` on GitHub with a first file, then the agent starts from it. On `main` or `master`, without an origin, or when it does not answer,
+nothing changes. The home page and the guide tell this case, and that a project without code names its language with `--adapter`.
+
+To do: nothing.
+
 # 0.7.0 — 2026-12-28
 
 ## 2026-12-28-g — The documentation in four texts, one per question; the guide keeps only the human's actions

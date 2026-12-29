@@ -49,6 +49,11 @@ la pull request, le reste est à vous :
    Répondre `valider` accepte toutes les réponses proposées ; sinon, une
    réponse par question.
 
+Un dépôt encore vide sur GitHub reçoit d'abord un premier fichier sur `main`,
+que vous y créez : le document de cadrage, ou un README. L'installeur refuse
+sinon, la pull request n'ayant pas de base. Un projet sans code nomme son
+langage à l'installation, par exemple `--adapter python-pytest`.
+
 Un projet qui a déjà du code s'installe avec `--adoption` : les défauts qu'il a
 déjà sont notés et n'empêchent pas de travailler, seuls les nouveaux échouent.
 Les anciens se corrigent quand vous le demandez à l'agent. Un projet en

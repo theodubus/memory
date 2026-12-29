@@ -1042,6 +1042,22 @@ def _autorise(a: Atelier, c: Path, commande: str, env: dict) -> bool:
     return sortie.get("permissionDecision") == "allow"
 
 
+def _installer_a_neuf(a: Atelier, c: Path, branche: str) -> tuple[str, list[str]]:
+    """L'installeur lancé dans un projet neuf sans commit, sur `branche`, dont
+    l'origine est un dépôt nu encore vide (B-0553) : sa sortie s'il refuse,
+    et les fichiers qu'il a écrits."""
+    neuf, nue = c.parent / f"{c.name}-neuf", c.parent / f"{c.name}-vide.git"
+    a.git(c.parent, "init", "-q", "--bare", "-b", "main", str(nue))
+    a.git(c.parent, "init", "-q", "-b", branche, str(neuf))
+    a.git(neuf, "remote", "add", "origin", str(nue))
+    r = a.run(neuf, sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); from socle.cli import main; "
+              "sys.exit(main(sys.argv[2:]))", str(a.moteur), "install", "--target", ".", "--adapter", "python",
+              "--owner", "@essai")
+    ecrits = sorted(p.relative_to(neuf).as_posix() for p in neuf.rglob("*")
+                    if p.is_file() and ".git" not in p.relative_to(neuf).parts)
+    return "" if r.returncode == 0 else r.stdout + r.stderr, ecrits
+
+
 def tous_refuses(a: Atelier, c: Path, essais: list[tuple[str, dict]], cwd: Path | None = None) -> str:
     """Chaque appel doit être refusé par le hook de l'agent : leurs raisons,
     ou le premier qui passe, sans raison, pour que le défaut se dise non
@@ -3373,6 +3389,12 @@ def _cas() -> list[Cas]:
             return trad("l'adaptateur a été remplacé :\n{sortie}", sortie=r.stdout + r.stderr)
         return r.stdout + r.stderr
 
+    @defaut("installation-origine-vide", "installation depuis une branche de travail, dans un dépôt distant encore "
+            "vide : sa pull request n'aurait pas de base", "agent", "origine vide")
+    def _(a, c):
+        sortie, ecrits = _installer_a_neuf(a, c, "claude/essai")
+        return f"le refus a écrit {ecrits}" if ecrits else sortie
+
     @defaut("relais-sans-citation", "réponse relayée sans le texte exact de l'humain", "agent", "commande humaine")
     def _(a, c):
         lanceur = ".socle/" + "socle"
@@ -4705,6 +4727,11 @@ def _temoins() -> list[tuple[str, Callable]]:
         r = a.socle(c, "approve", "--text", "Une ligne de plus", "--yes")
         return (r.stdout + r.stderr) if r.returncode != 0 else etage_ci(a, c)
 
+    @temoin("une installation sur `main`, dans un dépôt distant encore vide, passe")
+    def _(a, c):
+        sortie, ecrits = _installer_a_neuf(a, c, "main")
+        return sortie if sortie or "AGENTS.md" in ecrits else "rien n'est installé"
+
     @temoin("un second adaptateur aux motifs disjoints, posé par l'installeur et approuvé par l'humain, passe la CI")
     def _(a, c):
         # La mise à jour qui ajoute Kotlin : son adaptateur, l'outil de sa
@@ -5415,6 +5442,8 @@ RAISONS_AGENT = {
     # ADR-0127 : l'installeur garde l'adaptateur adapté, et dit quoi demander.
     "adaptateur gardé": "qui remplace alors .socle/adapter.toml :",
     "installeur cible illisible": "une cible que le hook ne sait pas résoudre",
+    # B-0553 : l'installeur refuse sans rien avoir écrit.
+    "origine vide": "le dépôt distant est vide, et la branche courante est",
     "écriture protégée": "par le shell : seul l'humain",
     "écriture illisible": "un chemin que le hook ne sait pas développer",
     "commande injugeable": "une commande que le hook ne sait pas juger",

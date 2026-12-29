@@ -120,6 +120,72 @@ class TestEnvoisJuges(unittest.TestCase):
         self.installer()
         self.assertEqual(self.declencheurs(), au_push_sur("tronc"))
 
+    def origine_vide(self) -> Path:
+        nue = self.dossier / "vide.git"
+        git(self.dossier, "init", "-q", "--bare", "-b", "main", str(nue))
+        git(self.racine, "remote", "add", "origin", str(nue))
+        return nue
+
+    def refus(self, **options) -> str:
+        """Le refus de l'installeur, qui ne doit rien avoir écrit."""
+        def etat():
+            return sorted((str(p.relative_to(self.racine)), p.read_bytes())
+                          for p in self.racine.rglob("*") if p.is_file())
+
+        avant = etat()
+        with contextlib.redirect_stdout(io.StringIO()) as sortie, contextlib.redirect_stderr(io.StringIO()) as erreurs:
+            code = installeur.installer(self.racine, "python", "@essai", source=depots_modeles.MOTEUR, **options)
+        self.assertEqual((code, sortie.getvalue()), (2, ""), erreurs.getvalue())
+        self.assertEqual(etat(), avant)
+        return erreurs.getvalue()
+
+    def test_une_origine_vide_et_une_branche_de_travail_refusent_avant_d_ecrire(self):
+        # B-0553 : la branche de l'agent passait pour la branche par défaut,
+        # et la pull request de l'installation n'avait pas de base.
+        self.origine_vide()
+        git(self.racine, "symbolic-ref", "HEAD", "refs/heads/claude/essai")
+        self.assertTrue(outils.origine_sans_branche(self.racine))
+        for lg, geste in (("fr", "Demander à l'humain d'y créer `main`"), ("en", "Ask the human to create `main`")):
+            with self.subTest(langue=lg):
+                refus = self.refus(langue_memoire=lg)
+                self.assertIn(geste, refus)
+                self.assertIn("`claude/essai`", refus)
+        # De même quand la branche de travail a déjà ses commits.
+        self.commiter()
+        self.assertIn("`claude/essai`", self.refus())
+
+    def test_le_geste_que_dit_le_refus_laisse_installer(self):
+        nue = self.origine_vide()
+        git(self.racine, "symbolic-ref", "HEAD", "refs/heads/claude/essai")
+        self.refus()
+        humain = self.dossier / "humain"
+        git(self.dossier, "clone", "-q", str(nue), str(humain))
+        (humain / "README.md").write_text("Le cadrage.\n", encoding="utf-8")
+        git(humain, "add", "-A")
+        git(humain, "commit", "-qm", "Le cadrage")
+        git(humain, "push", "-q", "origin", "HEAD:refs/heads/main")
+        git(self.racine, "pull", "-q", "origin", "main")
+        self.assertFalse(outils.origine_sans_branche(self.racine))
+        self.installer()
+        self.assertEqual(outils.branche_courante(self.racine), "claude/essai")
+        self.assertEqual(self.declencheurs(), au_push_sur("main"))
+
+    def test_une_origine_vide_et_sa_future_branche_par_defaut_s_installent(self):
+        self.origine_vide()
+        for nom in ("main", "master"):
+            with self.subTest(branche=nom):
+                git(self.racine, "symbolic-ref", "HEAD", f"refs/heads/{nom}")
+                (self.racine / installeur.CI_DU_SOCLE).unlink(missing_ok=True)
+                self.installer()
+                self.assertEqual(self.declencheurs(), au_push_sur(nom))
+
+    def test_une_origine_muette_ou_absente_ne_refuse_rien(self):
+        self.assertFalse(outils.origine_sans_branche(self.racine))
+        shutil.rmtree(self.origine_vide())
+        self.assertFalse(outils.origine_sans_branche(self.racine))
+        git(self.racine, "symbolic-ref", "HEAD", "refs/heads/claude/essai")
+        self.installer()
+
     def test_une_branche_par_defaut_inconnue_garde_chaque_push_juge(self):
         # Un nom faux retirerait la CI à la vraie branche par défaut.
         git(self.racine, "symbolic-ref", "HEAD", "refs/heads/travail")

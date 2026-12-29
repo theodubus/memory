@@ -241,7 +241,10 @@ vérifiées.
   (`utils.branche_par_defaut_de_l_origine`), sinon celui du workflow en
   place, sinon celui que lit git, s'il le tient de l'origine ou si le projet
   n'en a pas ; inconnu, comme avec une copie publique, chaque push reste
-  jugé, hors des branches jetables.
+  jugé, hors des branches jetables. Quand l'origine répond qu'elle n'a
+  aucune branche (`utils.origine_sans_branche`) et que la branche courante
+  n'est ni `main` ni `master`, l'installeur refuse avant d'écrire : la pull
+  request de l'installation n'aurait pas de base (B-0553).
 - **Ce qui est trop long pour une fin de tour attend la CI** (D-0019) : le
   moteur pose `SOCLE_RAPIDE` pendant les étapes rapides, et un test peut
   s'y mettre de côté, avec sa raison écrite ; la CI, qui lance toutes les

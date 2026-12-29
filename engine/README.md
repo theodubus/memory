@@ -188,6 +188,12 @@ cd <projet>
 PYTHONPATH=/tmp/socle python3 -m socle install --target . --owner @<compte GitHub> --human <prénom>
 ```
 
+**Un dépôt neuf.** Si le dépôt est vide sur GitHub, créez-y d'abord `main`, par
+un premier fichier : votre document de cadrage, ou un README. Sans elle, la
+pull request n'aurait pas de base, et l'installeur refuse. Tant que le projet
+n'a pas de code, rien ne dit son langage : ajoutez-le à la commande, par
+exemple `--adapter python-pytest` ([les langages](socle/adapters/README.md)).
+
 L'installation ajoute `.socle/` (le moteur et ses réglages), `memory/` (la
 mémoire, vide), `AGENTS.md`, les hooks et les skills de Claude Code, et sa CI
 sous `.github/`, à côté de la vôtre. Un `AGENTS.md` déjà là garde son texte ;

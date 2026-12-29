@@ -671,6 +671,16 @@ MESSAGES: dict[str, str] = {
         "{cible} is not a git repository",
     "{cible} n'est pas la racine du dépôt git ({haut}) ; le socle s'installe à la racine":
         "{cible} is not the root of the git repository ({haut}); the socle is installed at the root",
+    "le dépôt distant est vide, et la branche courante est `{branche}` : la pull request de l'installation "
+    "n'aurait pas de base, et GitHub prendrait pour branche par défaut la première branche poussée. Rien "
+    "n'est écrit, et rien n'est à pousser. Demander à l'humain d'y créer `main`, par un premier fichier "
+    "sur GitHub (le document de cadrage, un README), ou d'y pousser lui-même la branche par défaut du "
+    "projet ; puis partir d'elle (`git pull origin main`), et relancer l'installeur":
+        "the remote repository is empty, and the current branch is `{branche}`: the pull request of the installation "
+        "would have no base, and GitHub would take the first branch pushed for the default branch. Nothing is "
+        "written, and nothing is to be pushed. Ask the human to create `main` there, with a first file on GitHub "
+        "(the project brief, a README), or to push the project's default branch there themselves; then start from it "
+        "(`git pull origin main`), and run the installer again",
     "moteur déjà en place dans {dossier_moteur}/socle (installeur lancé depuis le projet) : conservé ; pour une "
     "autre version, lancer l'installeur depuis le clone du socle":
         "engine already in place in {dossier_moteur}/socle (installer run from the project): kept; for another "
@@ -3135,6 +3145,9 @@ MESSAGES: dict[str, str] = {
     "empreinte":
         "the agent runs the installer again to replace the project's adapted adapter, without a validated request "
         "that cites its fingerprint",
+    "installation depuis une branche de travail, dans un dépôt distant encore vide : sa pull request n'aurait pas de "
+    "base":
+        "installation from a work branch, in a remote repository still empty: its pull request would have no base",
     "l'adaptateur a été remplacé :\n{sortie}":
         "the adapter was replaced:\n{sortie}",
     "l'agent relance l'installeur sur une cible écrite par une variable, vide dans le shell neuf de l'appel : elle "
@@ -3404,6 +3417,8 @@ MESSAGES: dict[str, str] = {
         "a recap that names only the next of the three open milestones passes the end-of-turn hook (B-0392)",
     "une fonction ajoutée avec le test qui la nomme passe la CI":
         "a function added with the test that names it passes the CI",
+    "une installation sur `main`, dans un dépôt distant encore vide, passe":
+        "an installation on `main`, in a remote repository still empty, passes",
     "deux pushes sains de suite passent le hook avant push, qui juge la plage de chacun":
         "two sound pushes in a row pass the pre-push hook, which judges the range of each",
     "une branche fusionnée, que l'humain a changée sur la branche par défaut, puis repartie d'elle sous le même nom "
