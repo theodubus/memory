@@ -236,7 +236,7 @@ gives the merge back to you. Its conditions:
 | --- | --- |
 | have one pull request per task, instead of a single one | tell the agent |
 | space out or bring closer the direction reviews (every five batches) | `[direction_review] every_batches` in `.socle/guardrails.toml` |
-| let scheduled sessions go further, or less far, into the week's usage limit (75% at first) | `[handoff] week_ceiling` in `.socle/policy.toml` |
+| let scheduled sessions go further, or less far, into the week's usage limit (80% at first) | `[handoff] week_ceiling` in `.socle/policy.toml` |
 | have the agent no longer delete its already merged branches itself | `prune_branches = false` in `.socle/policy.toml` |
 
 Making a threshold stricter is free; loosening it, more widely spaced

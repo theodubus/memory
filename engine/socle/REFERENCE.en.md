@@ -636,7 +636,7 @@ for instance; “auto” makes the sessions chain until your next message, two
 batches at most.
 
 **The start time.** The next session does not start if its batch's cost does
-not fit in what remains of the five-hour window, nor on a week at 75%: it then
+not fit in what remains of the five-hour window, nor on a week at 80%: it then
 waits for the reset. This week ceiling is set in the policy (`[handoff]
 week_ceiling`); at 100, the week sets no bound, if you switch accounts
 yourself when the quota runs out. The command that writes the handoff computes

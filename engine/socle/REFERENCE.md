@@ -655,7 +655,7 @@ sessions jusqu'à votre prochain message, deux lots au plus.
 
 **L'heure de départ.** La session suivante ne part pas si le coût de son lot
 ne tient pas dans ce qui reste de la fenêtre de cinq heures, ni sur une
-semaine à 75 % : elle attend alors la remise à zéro. Ce plafond de la semaine
+semaine à 80 % : elle attend alors la remise à zéro. Ce plafond de la semaine
 se règle dans la politique (`[handoff] week_ceiling`) ; à 100, la semaine ne
 borne pas, si vous changez vous-même de compte quand le quota manque. La
 commande qui écrit la passation calcule cette heure, sur l'utilisation des

@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-29-e — Without a setting, a scheduled session starts up to 80% of the week, instead of 75%
+
+The departure of a scheduled session moves back to the week's reset when the week's usage, plus the batch's estimated cost, passes a ceiling: it is
+80% by default. A project that has set its own (`[handoff] week_ceiling` in `.socle/policy.toml`) keeps it. A project that has only the template's
+comment has set nothing: it moves to 80%, although its comment still says 75.
+
+To do: nothing; to keep 75%, the human writes `week_ceiling = 75` under `[handoff]` in the policy.
+
 ## 2026-12-29-d — The default branch gets protected on GitHub by importing a file, with nothing to copy out
 
 After installation, a ruleset had to be created by hand, the CI found there under its exact name, and two refusals ticked. The installer now writes

@@ -2114,15 +2114,15 @@ class TestLeDepart(unittest.TestCase):
     def test_un_lot_qui_tient_part_la_minute_qui_suit(self):
         d = passation.juger_depart(HEURE, fenetres(26, 40), (20, 5))
         self.assertEqual(d.heure, SUIVANTE)
-        self.assertEqual(d.motifs, ["cinq heures : 26 % + 20 = 46 %, sous 90 %", "semaine : 40 % + 5 = 45 %, sous 75 %"])
+        self.assertEqual(d.motifs, ["cinq heures : 26 % + 20 = 46 %, sous 90 %", "semaine : 40 % + 5 = 45 %, sous 80 %"])
         # Une heure en cours de minute : la minute qui suit, arrondie
         # au-dessus, jamais moins d'une minute après.
         self.assertEqual(passation.juger_depart(HEURE + timedelta(seconds=20), fenetres(26, 40), (20, 5)).heure,
                          SUIVANTE + timedelta(minutes=1))
 
     def test_les_bornes_sont_comprises(self):
-        self.assertEqual(passation.juger_depart(HEURE, fenetres(70, 70), (20, 5)).heure, SUIVANTE)
-        self.assertEqual(passation.juger_depart(HEURE, fenetres(70.5, 70), (20, 5)).heure,
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(70, 75), (20, 5)).heure, SUIVANTE)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(70.5, 75), (20, 5)).heure,
                          REMISE_5H + timedelta(minutes=5))
 
     def test_la_fenetre_de_cinq_heures_qui_bloque_recule_le_depart_a_sa_remise_a_zero(self):
@@ -2132,21 +2132,21 @@ class TestLeDepart(unittest.TestCase):
         self.assertEqual(d.heure, REMISE_5H + timedelta(minutes=5))
         self.assertEqual(d.motifs[0], "cinq heures : 68 % + 25 = 93 %, au-delà de 90 % : le départ suit sa remise à "
                                       "zéro, à 2026-11-24T10:40:00Z")
-        self.assertEqual(d.motifs[1], "semaine : 40 % + 5 = 45 %, sous 75 %")
+        self.assertEqual(d.motifs[1], "semaine : 40 % + 5 = 45 %, sous 80 %")
 
     def test_la_semaine_qui_bloque_recule_le_depart_a_sa_remise_a_zero(self):
-        d = passation.juger_depart(HEURE, fenetres(26, 72), (20, 5))
+        d = passation.juger_depart(HEURE, fenetres(26, 77), (20, 5))
         self.assertEqual(d.heure, REMISE_SEMAINE + timedelta(minutes=5))
-        self.assertIn("semaine : 72 % + 5 = 77 %, au-delà de 75 %", d.motifs[1])
+        self.assertIn("semaine : 77 % + 5 = 82 %, au-delà de 80 %", d.motifs[1])
 
     def test_a_la_remise_a_zero_des_cinq_heures_la_semaine_se_rejuge(self):
         # Les deux bloquent : le départ attend la plus tardive.
-        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 72), (25, 5)).heure,
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 77), (25, 5)).heure,
                          REMISE_SEMAINE + timedelta(minutes=5))
         # La semaine se remet à zéro d'abord : à cette heure, les cinq heures
         # bloquent encore, et le départ suit leur remise à zéro.
         tot = HEURE + timedelta(minutes=15)
-        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 72, remise_semaine=tot), (25, 5)).heure,
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(68, 77, remise_semaine=tot), (25, 5)).heure,
                          REMISE_5H + timedelta(minutes=5))
         # Une remise à zéro à la seconde près part à la minute au-dessus.
         remise = REMISE_5H + timedelta(seconds=30)
@@ -2160,12 +2160,12 @@ class TestLeDepart(unittest.TestCase):
         self.assertEqual(d.heure, SUIVANTE)
 
     def test_un_lot_qui_ne_tient_dans_aucune_fenetre_entiere_est_refuse(self):
-        for cout, attendu in (((91, 5), "cinq heures : 91 points"), ((20, 76), "semaine : 76 points")):
+        for cout, attendu in (((91, 5), "cinq heures : 91 points"), ((20, 81), "semaine : 81 points")):
             with self.subTest(cout=cout), self.assertRaises(passation.PassationRefusee) as refus:
                 passation.juger_depart(HEURE, fenetres(0, 0), cout)
             self.assertIn(f"le coût estimé du lot ({attendu}) ne tient dans aucune fenêtre entière", str(refus.exception))
             self.assertIn("le découper", str(refus.exception))
-        self.assertEqual(passation.juger_depart(HEURE, fenetres(0, 0), (90, 75)).heure, SUIVANTE)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(0, 0), (90, 80)).heure, SUIVANTE)
 
     def test_sous_un_plafond_regle_a_100_une_semaine_a_90_ne_recule_pas_le_depart(self):
         """T-0258 (B-0419) : le retour 4 de chess, un départ cinq jours plus
@@ -2182,10 +2182,10 @@ class TestLeDepart(unittest.TestCase):
         # la clé qui le règle.
         d = passation.juger_depart(HEURE, fenetres(26, 90), (20, 5))
         self.assertEqual(d.heure, REMISE_SEMAINE + timedelta(minutes=5))
-        self.assertEqual(d.motifs[1], "semaine : 90 % + 5 = 95 %, au-delà de 75 %, le plafond de la semaine "
+        self.assertEqual(d.motifs[1], "semaine : 90 % + 5 = 95 %, au-delà de 80 %, le plafond de la semaine "
                                       "(`[handoff] week_ceiling` de la politique ; 100 : la semaine ne borne pas) : le "
                                       "départ suit sa remise à zéro, à 2026-11-26T12:05:00Z")
-        # Un plafond plus bas recule ce que 75 % laisse partir ; un coût qui
+        # Un plafond plus bas recule ce que 80 % laisse partir ; un coût qui
         # le passe ne tient dans aucune fenêtre entière.
         self.assertEqual(passation.juger_depart(HEURE, fenetres(26, 50), (20, 5), (90.0, 50.0)).heure,
                          REMISE_SEMAINE + timedelta(minutes=5))
@@ -2194,20 +2194,26 @@ class TestLeDepart(unittest.TestCase):
         self.assertIn("(semaine : 30 points) ne tient dans aucune fenêtre entière, qui en laisse 25 au plus",
                       str(refus.exception))
 
+    def test_sans_reglage_un_lot_part_jusqu_a_80_pour_cent_de_la_semaine(self):
+        """T-0429 (B-0556, D-0396) : le défaut passe de 75 à 80 %."""
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(26, 75), (20, 5)).heure, SUIVANTE)
+        self.assertEqual(passation.juger_depart(HEURE, fenetres(26, 76), (20, 5)).heure,
+                         REMISE_SEMAINE + timedelta(minutes=5))
+
     def test_les_gabarits_de_la_politique_nomment_le_plafond_de_la_semaine(self):
         """T-0258 : en commentaire, son défaut ; décommentée, la ligne le
         règle."""
         import tomllib
 
         modeles = Path(passation.__file__).resolve().parent / "templates"
-        ligne = "\n# [handoff]\n# week_ceiling = 75\n"
+        ligne = "\n# [handoff]\n# week_ceiling = 80\n"
         for nom in ("policy.toml", "policy.en.toml"):
             texte = (modeles / nom).read_text(encoding="utf-8")
             self.assertIn(ligne, texte, nom)
             projet = config.Projet(racine=Path("."))
             projet.politique = tomllib.loads(texte)
             self.assertIsNone(passation.plafond_de_la_semaine(projet), nom)
-            projet.politique = tomllib.loads(texte.replace(ligne, "\n[handoff]\nweek_ceiling = 75\n"))
+            projet.politique = tomllib.loads(texte.replace(ligne, "\n[handoff]\nweek_ceiling = 80\n"))
             self.assertEqual(passation.plafond_de_la_semaine(projet), passation.PLAFONDS[1], nom)
 
     def test_l_heure_a_programmer_n_est_jamais_dans_le_passe(self):
@@ -2378,13 +2384,22 @@ class TestLaPassationProgrammee(Depots):
         self.assertEqual(memoire.texte_passation(lue, "fr"), self.texte())
         self.assertIn("· week-ceiling : 100 %", memoire.texte_passation(lue, "en"))
         self.assertEqual(memoire.lire_passation(memoire.texte_passation(lue, "en"))[0].plafond, "100 %")
-        # Un plafond plus bas que 75 % recule le départ, noté de même.
+        # Un plafond plus bas que 80 % recule le départ, noté de même.
         self.regler("62.5")
         p = passation.ecrire(self.projet(self.partante), programmee=True, maintenant=HEURE,
                              utilisation=fenetres(26, 60), cout=(20, 5))
         self.assertEqual((p.depart, p.plafond), (REMISE_SEMAINE + timedelta(minutes=5), "62.5 %"))
         self.assertIn("au-delà de 62.5 %, le plafond de la semaine (`[handoff] week_ceiling` de la politique",
                       p.motifs[1])
+
+    def test_une_politique_qui_dit_75_garde_75(self):
+        """T-0429 (D-0396) : le défaut monte à 80 %, un plafond déjà réglé
+        reste celui du projet."""
+        partir = {"programmee": True, "maintenant": HEURE, "utilisation": fenetres(26, 72), "cout": (20, 5)}
+        self.regler("75")
+        p = passation.ecrire(self.projet(self.partante), **partir)
+        self.assertEqual((p.depart, p.plafond), (REMISE_SEMAINE + timedelta(minutes=5), "75 %"))
+        self.assertIn("semaine : 72 % + 5 = 77 %, au-delà de 75 %", p.motifs[1])
 
     def test_un_plafond_de_la_semaine_illisible_est_refuse(self):
         for valeur in ('"75 %"', "0", "-5", "150", "true", "[90]"):
@@ -2592,8 +2607,8 @@ class TestLaPassationProgrammee(Depots):
         self.assertEqual(code, 1)
         self.assertIn("le coût estimé du lot (cinq heures : 95 points) ne tient dans aucune fenêtre entière", erreur)
         with self.assertRaises(passation.PassationRefusee):
-            passation.verifier_le_cout((20, 80))
-        passation.verifier_le_cout((90, 75))
+            passation.verifier_le_cout((20, 81))
+        passation.verifier_le_cout((90, 80))
         code, _, erreur = self.lancer(self.partante, "write", "--scheduled", "--usage", usage, "--start", "demain")
         self.assertEqual(code, 2)
         self.assertIn("--start demain : l'heure de départ demandée", erreur)

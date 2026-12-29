@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-29-e — Sans réglage, une session programmée part jusqu'à 80 % de la semaine, au lieu de 75 %
+
+Le départ d'une session programmée recule à la remise à zéro de la semaine quand l'utilisation de la semaine, plus le coût estimé du lot, passe un
+plafond : il est de 80 % par défaut. Un projet qui a réglé le sien (`[handoff] week_ceiling` dans `.socle/policy.toml`) le garde. Un projet qui n'a que
+le commentaire du gabarit n'a rien réglé : il passe à 80 %, bien que son commentaire dise encore 75.
+
+À faire : rien ; pour garder 75 %, l'humain écrit `week_ceiling = 75` sous `[handoff]` dans la politique.
+
 ## 2026-12-29-d — La branche par défaut se protège sur GitHub en important un fichier, sans rien recopier
 
 Après l'installation, il fallait créer un ensemble de règles à la main, y retrouver la CI par son nom exact et cocher deux refus. L'installeur pose

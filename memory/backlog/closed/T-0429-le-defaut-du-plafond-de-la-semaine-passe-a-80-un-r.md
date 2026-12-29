@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0429 — Le défaut du plafond de la semaine passe à 80 %, un réglage existant gardé
 
-> statut : en cours · origine : J-2026-12-29-G · besoin : B-0556 · lu : backlog@be10455c
+> statut : fait · origine : J-2026-12-29-G · besoin : B-0556 · lu : backlog@be10455c · ref : ce commit
 
 Un commit : `PLAFONDS` de `engine/socle/handoff.py`, les deux modèles de la politique, le skill `socle-handoff` dans les deux langues et sa copie d'ici, le guide, la
 référence, `FORMAT.md`, l'architecture, la note de version.
@@ -26,5 +26,5 @@ La question posée à Théo, chaque test avec sa valeur avant et après, tous da
 
 ## Fait quand
 
-- [ ] un test : sans réglage, une semaine à 75 % et un lot de 5 points partent tout de suite, 76 % attend la remise à zéro
-- [ ] un test : une politique qui dit 75 garde 75
+- [x] un test : sans réglage, une semaine à 75 % et un lot de 5 points partent tout de suite, 76 % attend la remise à zéro
+- [x] un test : une politique qui dit 75 garde 75

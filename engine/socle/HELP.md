@@ -247,7 +247,7 @@ requests, une fois leur CI verte, décommenter la ligne `tools` de la section
 | --- | --- |
 | une pull request par tâche, au lieu d'une seule | le dire à l'agent |
 | espacer ou rapprocher les revues de cap (tous les cinq lots) | `[direction_review] every_batches` dans `.socle/guardrails.toml` |
-| laisser les sessions programmées aller plus, ou moins, loin dans la limite d'usage de la semaine (75 % au départ) | `[handoff] week_ceiling` dans `.socle/policy.toml` |
+| laisser les sessions programmées aller plus, ou moins, loin dans la limite d'usage de la semaine (80 % au départ) | `[handoff] week_ceiling` dans `.socle/policy.toml` |
 | que l'agent ne supprime plus lui-même ses branches déjà fusionnées | `prune_branches = false` dans `.socle/policy.toml` |
 
 Rendre un seuil plus strict est libre ; le relâcher, revues de cap plus
