@@ -5,8 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot. L-0137 est livré, la 0.7.1 publiée (J-2026-12-29-H).
-Le prochain lot : T-0430, prête, et T-0429, dont le code attend l'accord de Théo sur les dix tests qu'elle liste.
+L-0138 : T-0430 est codée ; T-0429 attend que l'accord de Théo sur les dix tests qu'elle liste soit consigné.
 Attendent aussi Théo : les trois suggestions de la revue de cap 30 (J-2026-12-29-F), et son avis sur le découpage du travail dans 3D-chess.
 
 ## Prochaines étapes

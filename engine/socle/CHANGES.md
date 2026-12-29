@@ -21,6 +21,17 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-29-d — La branche par défaut se protège sur GitHub en important un fichier, sans rien recopier
+
+Après l'installation, il fallait créer un ensemble de règles à la main, y retrouver la CI par son nom exact et cocher deux refus. L'installeur pose
+maintenant `.socle/ruleset.json`, à télécharger puis à importer dans les réglages du dépôt (« Rulesets », « New ruleset », « Import a ruleset ») : il
+exige la CI sous le nom qu'elle porte dans le projet, et refuse le push forcé et la suppression. Reste une case, « Automatically delete head
+branches ». Tant que la CI n'est pas exigée, l'état donne ce fichier avec sa page. La référence donne la commande `gh` qui fait les deux gestes.
+
+À faire : rien ; une branche déjà protégée le reste, et n'a pas besoin de ce fichier.
+
 # 0.7.1 — 2026-12-29
 
 ## 2026-12-29-c — Le dossier de revue montre le code du lot même quand un fichier engendré est énorme, et nomme ce qu'il ne montre pas

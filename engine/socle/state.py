@@ -247,6 +247,18 @@ def page_protection(projet: config.Projet) -> str | None:
     return f"{url}/settings/rules" if url.startswith("https://github.com/") else None
 
 
+def page_des_regles(projet: config.Projet) -> str | None:
+    """La page de GitHub où se télécharge, depuis la branche par défaut,
+    l'ensemble de règles que l'installeur a posé (ADR-0205). `None` hors de
+    GitHub, ou quand le projet n'a pas ce fichier."""
+    from socle import links as liens
+
+    url = liens.url_depot(projet) or ""
+    if not url.startswith("https://github.com/") or not (projet.racine / config.REGLES_DE_LA_BRANCHE).is_file():
+        return None
+    return f"{url}/blob/HEAD/{config.REGLES_DE_LA_BRANCHE}"
+
+
 # La sortie du démarrage (ADR-0071) : chaque groupe a sa part de la borne
 # `[startup] max_bytes`, en fraction. 9 500 octets donnent 2 375 à l'état
 # dérivé, 1 710 au chantier actif, 2 375 aux consignes de l'humain, 1 900
@@ -493,10 +505,12 @@ def calculer(projet: config.Projet, contenus: bool = True, supplement: list[str]
                      trad(" ; revue des propriétaires du code non exigée"))
             gardes = "".join(trad(GARDES[cle][p[cle]]) for cle in ("push_force", "suppression"))
             if not p["ci"]:
-                autres.append(humain.Element(
-                    "action", trad("protéger la branche `{nom}` : y exiger la CI « {ci} » avant toute fusion", nom=nom,
-                                   ci=nom_de_la_ci(projet)),
-                    page_protection(projet) or ""))
+                texte = trad("protéger la branche `{nom}` : y exiger la CI « {ci} » avant toute fusion", nom=nom,
+                             ci=nom_de_la_ci(projet))
+                if regles := page_des_regles(projet):
+                    texte += trad(" ; télécharger `{fichier}` ({adresse}), puis l'importer par « New ruleset », "
+                                  "« Import a ruleset »", fichier=config.REGLES_DE_LA_BRANCHE, adresse=regles)
+                autres.append(humain.Element("action", texte, page_protection(projet) or ""))
             permis = [cle for cle in ("push_force", "suppression") if p[cle] is False]
             if permis:
                 autres.append(humain.Element("action", trad(

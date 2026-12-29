@@ -19,6 +19,17 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-29-d — The default branch gets protected on GitHub by importing a file, with nothing to copy out
+
+After installation, a ruleset had to be created by hand, the CI found there under its exact name, and two refusals ticked. The installer now writes
+`.socle/ruleset.json`, to download and then import in the repository settings (“Rulesets”, “New ruleset”, “Import a ruleset”): it requires the CI
+under the name it has in the project, and refuses the force push and the deletion. One box remains, “Automatically delete head branches”. As long as
+the CI is not required, the state gives this file with its page. The reference gives the `gh` command that does both steps.
+
+To do: nothing; a branch already protected stays so, and does not need this file.
+
 # 0.7.1 — 2026-12-29
 
 ## 2026-12-29-c — The review file shows the batch's code even when a generated file is huge, and names what it does not show

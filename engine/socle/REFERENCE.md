@@ -118,11 +118,29 @@ du bloc que celle du socle.
 Sans la CI « Socle — verify, contrôles, auto-test » exigée avant toute fusion,
 une CI rouge n'empêche pas de fusionner. Hors du hook de l'agent, seul GitHub
 refuse un push forcé sur la branche par défaut, ou sa suppression ; l'état dit
-s'ils sont refusés, et sinon demande de les faire refuser. La revue des
-propriétaires du code ne s'y ajoute que si un autre humain relit : l'auteur
-d'une pull request ne peut pas l'approuver, et l'agent ouvre les siennes en
-votre nom. GitHub n'offre ces règles à un dépôt privé qu'à partir d'un compte
-payant ([sa
+s'ils sont refusés, et sinon demande de les faire refuser.
+
+L'installeur pose `.socle/ruleset.json`, l'ensemble de règles qui exige la CI,
+sous le nom qu'elle porte dans le projet, et refuse le push forcé et la
+suppression. Il ne protège rien tant que vous ne l'avez pas importé : l'agent
+n'a pas le droit d'écrire les réglages du dépôt. GitHub le montre avant « Create » : trois règles, sur la branche par
+défaut, et personne dans « Bypass list ». Une branche déjà protégée n'en a pas
+besoin. Reste une case, « Automatically delete head branches » : en session
+cloud, l'agent ne peut supprimer que sa propre branche. « Allow auto-merge » ne
+sert pas : la fusion revient à vous, ou à l'agent si la politique le lui permet,
+une fois la CI verte.
+
+Dans un terminal où `gh` est connecté à votre compte, depuis le projet à jour,
+une commande fait les deux gestes, une fois pour toutes :
+
+```sh
+gh api -X POST "repos/{owner}/{repo}/rulesets" --input .socle/ruleset.json && gh api -X PATCH "repos/{owner}/{repo}" -F delete_branch_on_merge=true
+```
+
+La revue des propriétaires du code ne s'y ajoute que si un autre humain relit :
+l'auteur d'une pull request ne peut pas l'approuver, et l'agent ouvre les
+siennes en votre nom. GitHub n'offre ces règles à un dépôt privé qu'à partir
+d'un compte payant ([sa
 documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)) :
 sans elles, le hook de l'agent refuse encore le push forcé, et une CI rouge ne
 se voit que dans la pull request.
