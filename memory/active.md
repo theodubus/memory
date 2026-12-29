@@ -5,7 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Le prochain lot : L-0140, deux défauts vus dans Machi-Koro et turtle_survival (J-2026-12-29-M). La 0.7.2 est publiée.
+Aucun lot. L-0140 est clos (J-2026-12-29-N) : sa pull request, sa CI, sa fusion, puis la 0.7.3 publiée. Aucune tâche n'est prête ensuite.
 Attend Théo : l'essai de l'import sur un de ses projets (T-0431).
 
 ## Prochaines étapes

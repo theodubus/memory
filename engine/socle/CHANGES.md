@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.3 — 2026-12-29
 
 ## 2026-12-29-g — Le verdict de mutation ne compte plus les rapports laissés dans une copie de travail
 
