@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-29-c — The review file shows the batch's code even when a generated file is huge, and names what it does not show
+
+`socle review` cut the batch's diff at 60,000 bytes, in the order of the file names: a dependency lock of five thousand lines took all the room,
+and the reviewer received a batch without its code. The diff now fills up from the smallest file to the largest, each one whole; those that do
+not fit are named, with their size and the command that shows each.
+
+To do: nothing.
+
 ## 2026-12-29-b — A commit made while the pre-push hook verifies gets the push refused, instead of leaving unjudged
 
 The pre-push hook judges a commit, then git reads the branch again: over HTTPS, a commit made in the meantime, by the agent or by a subagent on

@@ -2205,6 +2205,14 @@ MESSAGES: dict[str, str] = {
         "deepened by `git fetch --unshallow`; otherwise, `socle review --base <the commit before the batch>`",
     "(diff tronqué : {n} caractère(s) de plus non montrés ; `git diff {base}` les donne)":
         "(diff truncated: {n} more character(s) not shown; `git diff {base}` gives them)",
+    "**{n} fichier(s) du lot ne sont pas dans ce diff**, qui s'arrête à {plafond} octets. Les lire un par un, ou dire "
+    "dans ton compte rendu lesquels tu n'as pas lus :":
+        "**{n} file(s) of the batch are not in this diff**, which stops at {plafond} bytes. Read them one by one, or "
+        "say in your report which ones you did not read:",
+    "- `{chemin}`, {taille} octets de diff : `git diff {base} -- {argument}`":
+        "- `{chemin}`, {taille} bytes of diff: `git diff {base} -- {argument}`",
+    "- et {n} autre(s), plus gros : `git diff --stat {base}` les nomme":
+        "- and {n} other(s), larger: `git diff --stat {base}` names them",
     "## Les entrées du backlog que sert le lot : leurs critères sont ta barre":
         "## The backlog entries the batch serves: their criteria are your bar",
     "## Les entrées que le lot ouvre : ce qu'il renvoie au backlog":

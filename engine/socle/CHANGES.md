@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-29-c — Le dossier de revue montre le code du lot même quand un fichier engendré est énorme, et nomme ce qu'il ne montre pas
+
+`socle review` coupait le diff du lot à 60 000 octets, dans l'ordre des noms de fichiers : un verrou de dépendances de cinq mille lignes prenait
+toute la place, et le relecteur recevait un lot sans son code. Le diff se remplit maintenant du plus petit fichier au plus gros, chacun entier ;
+ceux qui ne tiennent pas sont nommés, avec leur taille et la commande qui montre chacun.
+
+À faire : rien.
+
 ## 2026-12-29-b — Un commit fait pendant que le hook avant push vérifie fait refuser le push, au lieu de partir sans avoir été jugé
 
 Le hook avant push juge un commit, puis git relit la branche : par HTTPS, un commit fait entre-temps, par l'agent ou par un sous-agent sur la
