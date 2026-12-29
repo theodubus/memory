@@ -3419,6 +3419,16 @@ MESSAGES: dict[str, str] = {
         "a function added with the test that names it passes the CI",
     "une installation sur `main`, dans un dépôt distant encore vide, passe":
         "an installation on `main`, in a remote repository still empty, passes",
+    "socle — push refusé : `{reference}` a bougé pendant la vérification, qui a jugé {juge} ; elle désigne maintenant "
+    "{actuel}, que rien n'a jugé et que git pourrait envoyer à sa place. Relancer le même push : il jugera ce commit. "
+    "D'ici là, ne rien commiter sur cette branche.":
+        "socle — push refused: `{reference}` moved during the verification, which judged {juge}; it now designates "
+        "{actuel}, which nothing has judged and which git could send in its place. Run the same push again: it will "
+        "judge that commit. Until then, commit nothing on this branch.",
+    "commit fait pendant que le hook avant push vérifie, que git enverrait par HTTPS sans qu'il soit jugé":
+        "commit made while the pre-push hook verifies, which git would send over HTTPS without it being judged",
+    "un push sans commit pendant sa vérification passe, et sa tête se garde comme poussée":
+        "a push without a commit during its verification passes, and its head is kept as pushed",
     "deux pushes sains de suite passent le hook avant push, qui juge la plage de chacun":
         "two sound pushes in a row pass the pre-push hook, which judges the range of each",
     "une branche fusionnée, que l'humain a changée sur la branche par défaut, puis repartie d'elle sous le même nom "

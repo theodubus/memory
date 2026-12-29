@@ -522,6 +522,19 @@ def _pousser_un_cas_de_plus(a: Atelier, c: Path) -> None:
         raise RuntimeError(refus)
 
 
+def _pousser_un_test_qui_commite(a: Atelier, c: Path, commite: bool) -> str:
+    """Le push d'un commit dont un test, que les étapes rapides du hook avant
+    push lancent, commite lui-même pendant la vérification si `commite`
+    (B-0554) : la sortie du push s'il est refusé."""
+    ajouter(c, "tests/test_pendant.py", "import os\nimport subprocess\nimport unittest\n\nfrom calc import double\n\n\n"
+            "class T(unittest.TestCase):\n    def test_pendant(self):\n        if os.environ.get('ESSAI_COMMITE'):\n"
+            "            subprocess.run(['git', 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'Pendant'], "
+            "check=True)\n        self.assertEqual(double(5), 10)\n")
+    maj_memoire(c, "Un test de plus.")
+    a.commit(c, "Un test de plus")
+    return etage_push(a, c, env={"ESSAI_COMMITE": "1"} if commite else None)
+
+
 def _demande_d_une_mise_a_jour(a: Atelier, c: Path, fichiers: int, prose: str = "") -> None:
     """La demande qui approuve une mise à jour : chaque fichier protégé sur
     sa ligne d'empreinte (ADR-0058), ou la même ligne suivie de prose."""
@@ -3603,6 +3616,11 @@ def _cas() -> list[Cas]:
         a.commit(c, "Triple réécrite")
         return etage_push(a, c)
 
+    @defaut("commit-pendant-le-push", "commit fait pendant que le hook avant push vérifie, que git enverrait par HTTPS "
+            "sans qu'il soit jugé", "git", "référence déplacée")
+    def _(a, c):
+        return _pousser_un_test_qui_commite(a, c, commite=True)
+
     @defaut("plage-branche-disparue", "valeur attendue d'un test de la branche, poussée, puis affaiblie et repoussée "
             "après la suppression de la branche distante", "git", "tests.attendus")
     def _(a, c):
@@ -5013,6 +5031,13 @@ def _temoins() -> list[tuple[str, Callable]]:
         maj_memoire(c, "Ajout de triple, avec son test.")
         return etage_ci(a, c)
 
+    @temoin("un push sans commit pendant sa vérification passe, et sa tête se garde comme poussée")
+    def _(a, c):
+        from socle import hooks
+
+        sortie, tete = _pousser_un_test_qui_commite(a, c, commite=False), a.git(c, "rev-parse", "HEAD").strip()
+        return sortie or ("" if tete in hooks._lire_pousses(c).values() else "la tête poussée n'est pas gardée")
+
     @temoin("deux pushes sains de suite passent le hook avant push, qui juge la plage de chacun")
     def _(a, c):
         ajouter(c, "calc.py", "\n\ndef triple(x):\n    return 3 * x\n")
@@ -5442,6 +5467,8 @@ RAISONS_AGENT = {
     # ADR-0127 : l'installeur garde l'adaptateur adapté, et dit quoi demander.
     "adaptateur gardé": "qui remplace alors .socle/adapter.toml :",
     "installeur cible illisible": "une cible que le hook ne sait pas résoudre",
+    # B-0554 : le hook avant push relit ce qu'il a jugé, avant de l'inscrire.
+    "référence déplacée": "a bougé pendant la vérification",
     # B-0553 : l'installeur refuse sans rien avoir écrit.
     "origine vide": "le dépôt distant est vide, et la branche courante est",
     "écriture protégée": "par le shell : seul l'humain",

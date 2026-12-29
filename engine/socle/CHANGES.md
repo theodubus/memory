@@ -23,6 +23,15 @@ avant elles.
 
 # À venir
 
+## 2026-12-29-b — Un commit fait pendant que le hook avant push vérifie fait refuser le push, au lieu de partir sans avoir été jugé
+
+Le hook avant push juge un commit, puis git relit la branche : par HTTPS, un commit fait entre-temps, par l'agent ou par un sous-agent sur la
+même branche, partait à la place du premier, sans contrôle local, et la fusion par l'agent était ensuite refusée, ce clone n'ayant pas inscrit
+ce commit comme poussé. Le hook relit maintenant ce qui part à la fin de sa vérification : si la branche a bougé, il refuse, nomme les deux
+commits, et dit de relancer le même push.
+
+À faire : rien ; un push refusé pour cela se relance tel quel.
+
 ## 2026-12-29-a — Dans un dépôt distant encore vide, l'installeur s'arrête avant d'écrire et dit quoi y créer
 
 Lancé par un agent sur sa branche de travail, dans un dépôt GitHub sans aucun commit, l'installeur prenait cette branche pour la branche par

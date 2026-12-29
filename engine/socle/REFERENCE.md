@@ -913,7 +913,9 @@ ne passent que par les hooks que git lance.
 si chaque commit qui part ne change que la mémoire, et rejoue les tests des
 correctifs qui partent, trois minutes au plus en tout. Supprimer la branche
 distante d'un travail non fusionné ne remet pas sa plage à neuf : il juge la
-suite depuis le dernier commit que ce clone y a poussé.
+suite depuis le dernier commit que ce clone y a poussé. Un commit fait
+pendant qu'il vérifie fait refuser le push : par HTTPS, git enverrait ce
+commit, que rien n'aurait jugé. Le même push relancé le juge.
 
 **Les dispenses.** `Dispense-doc: <raison>` et `Dispense-test: f, g —
 <raison>`, dans le dernier paragraphe du message, valent pour ce commit

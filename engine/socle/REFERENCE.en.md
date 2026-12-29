@@ -884,7 +884,9 @@ Your own commits go only through the hooks git runs.
 commit being sent changes only the memory, and replays the tests of the fixes
 being sent, three minutes at most in all. Deleting the remote branch of
 unmerged work does not reset its range: it judges what follows from the last
-commit this clone pushed there.
+commit this clone pushed there. A commit made while it verifies gets the push
+refused: over HTTPS, git would send that commit, which nothing would have
+judged. The same push run again judges it.
 
 **Waivers.** `Waive-doc: <reason>` and `Waive-test: f, g — <reason>`, in the
 last paragraph of the message, hold for that commit alone; the CI reads them

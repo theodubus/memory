@@ -21,6 +21,15 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-29-b — A commit made while the pre-push hook verifies gets the push refused, instead of leaving unjudged
+
+The pre-push hook judges a commit, then git reads the branch again: over HTTPS, a commit made in the meantime, by the agent or by a subagent on
+the same branch, left in place of the first one, without any local check, and the merge by the agent was then refused, as this clone had not
+recorded that commit as pushed. The hook now reads again what is being sent at the end of its verification: if the branch moved, it refuses,
+names the two commits, and says to run the same push again.
+
+To do: nothing; a push refused for this is run again as is.
+
 ## 2026-12-29-a — In a remote repository still empty, the installer stops before writing and says what to create there
 
 Run by an agent on its work branch, in a GitHub repository without any commit, the installer took that branch for the default branch, wrote it

@@ -181,7 +181,9 @@ vérifiées.
   la branche par défaut. Une branche distante disparue sans fusion se juge
   depuis le dernier commit que ce clone y a poussé, que le hook garde,
   quand il laisse passer, dans `.git/socle/pushed.json` (B-0167,
-  ADR-0104). `verify --fast` juge la même plage, depuis la branche
+  ADR-0104). Avant de l'y garder, il relit chaque référence locale, et
+  refuse si l'une a bougé pendant sa vérification : par HTTPS, git la relit
+  après le hook, et enverrait le commit fait entre-temps (B-0554). `verify --fast` juge la même plage, depuis la branche
   distante d'`origin` jusqu'à l'arbre de travail, à l'étage de la CI,
   même quand elle part de la base de travail : le refus du push s'y voit
   avant le commit (`push_de_la_branche`, B-0407, ADR-0135). **Pendant une mise à jour pas encore commitée**, la copie du
