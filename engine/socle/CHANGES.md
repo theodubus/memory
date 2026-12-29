@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-29-f — Au démarrage d'une session cloud, une étape d'installation écrite sur plusieurs lignes n'est plus coupée
+
+Au démarrage d'une session cloud, le socle relance les commandes `ci_setup` de l'adaptateur, chaque bloc `run: |` ramené à une seule ligne. Une ligne qui
+finit par une barre oblique inverse y était coupée de sa suite : l'installation échouait, alors que la CI passait, et l'état donnait à relancer la
+commande même qui échouait. Les deux lignes se recollent maintenant, comme dans la CI ; un bloc `run: >` se replie par des espaces, comme YAML le lit.
+
+À faire : rien ; une étape réécrite sur une seule ligne pour contourner le défaut peut le rester.
+
 # 0.7.2 — 2026-12-29
 
 ## 2026-12-29-e — Sans réglage, une session programmée part jusqu'à 80 % de la semaine, au lieu de 75 %
