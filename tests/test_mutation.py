@@ -42,6 +42,12 @@ class TestVerdict(unittest.TestCase):
         r = mutation.verdict(projet({"src/parse.rs": {"max": 2}, "src/score.rs": {"max": 0}}), self.dossier)
         self.assertEqual([c.message.split(" :")[0] for c in r.erreurs()], ["src/score.rs"])
 
+    def test_une_ligne_de_cargo_mutants_repetee_compte_une_fois(self):
+        # Deux balayages gardés côte à côte (`mutants.out`, `mutants.out.old`) redisent les mêmes mutants.
+        shutil.copytree(self.dossier / "eval/mutants.out", self.dossier / "eval/mutants.out.old")
+        res = mutation.lire_cargo_mutants(self.dossier)
+        self.assertEqual(res, {"src/parse.rs": {"survivants": 2, "attrapes": 1}, "src/table.rs": {"attrapes": 1}})
+
     def test_plafond_vide_casse(self):
         self.assertFalse(mutation.verdict(projet({}), self.dossier).reussi)
 
