@@ -101,6 +101,72 @@ class TestDossier(_Lot):
         self.assertIn("(diff tronqué :", texte)
         self.assertIn("`git diff origin/main` les donne", texte)
 
+    def ecrire(self, chemin: str, texte: str):
+        p = self.racine / chemin
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(texte, encoding="utf-8")
+
+    def commiter(self):
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "le lot")
+
+    def test_un_fichier_engendre_enorme_laisse_voir_le_code_et_se_nomme(self):
+        # B-0555 : dans l'ordre des noms, le verrou prenait toute la place.
+        self.ecrire("package-lock.json", "".join(f'    "paquet-{i}": "1.0.{i}",\n' for i in range(5000)))
+        self.ecrire("package.json", '{"name": "essai"}\n')
+        self.ecrire("src/jeu.js", "export const DOUZE = 12\n")
+        self.ecrire("src/le plateau.js", "export const HUIT = 8\n")
+        self.commiter()
+        texte = revue.dossier(self.projet)
+        for ligne in ('+{"name": "essai"}', "+export const DOUZE = 12", "+export const HUIT = 8"):
+            self.assertIn(ligne, texte)
+        self.assertNotIn("+    \"paquet-", texte)
+        self.assertNotIn("diff tronqué", texte)
+        taille = len(git(self.racine, "diff", "origin/main", "--", "package-lock.json").encode())
+        self.assertIn("**1 fichier(s) du lot ne sont pas dans ce diff**, qui s'arrête à 60000 octets", texte)
+        self.assertIn(f"- `package-lock.json`, {taille} octets de diff : `git diff origin/main -- package-lock.json`",
+                      texte)
+
+    def test_un_lot_sous_le_plafond_donne_tout_son_diff_du_plus_petit_au_plus_gros(self):
+        self.ecrire("a.txt", "long\n" * 40)
+        self.ecrire("b.txt", "court\n")
+        self.ecrire("calc.py", "def double(x):\n    return 2 * x\n")
+        self.commiter()
+        texte, entier = revue.dossier(self.projet), git(self.racine, "diff", "origin/main")
+        montre = texte.split("```diff\n", 1)[1].split("\n```", 1)[0]
+        self.assertEqual(sorted(montre.splitlines()), sorted(entier.splitlines()))
+        parts = dict(revue.diff_par_fichier(entier))
+        self.assertEqual(sorted(parts), ["a.txt", "b.txt", "calc.py"])
+        self.assertEqual([c for c, _ in revue.diff_par_fichier(montre + "\n")], sorted(parts, key=lambda c: len(parts[c])))
+        self.assertNotIn("ne sont pas dans ce diff", texte)
+
+    def test_quand_aucun_fichier_ne_tient_le_plus_petit_est_coupe_et_les_autres_nommes(self):
+        for i in range(revue.PLAFOND_LISTE + 3):
+            self.ecrire(f"gros-{i:02}.txt", "x\n" * (50 + i))
+        self.commiter()
+        lignes = revue.diff_montre(git(self.racine, "diff", "origin/main"), "origin/main", 60)
+        self.assertIn("`git diff origin/main -- gros-00.txt` les donne", "\n".join(lignes))
+        self.assertTrue(lignes[7].startswith("- `gros-01.txt`"), lignes[7])
+        self.assertEqual(sum(ligne.startswith("- `gros-") for ligne in lignes), revue.PLAFOND_LISTE)
+        self.assertEqual(lignes[-1], "- et 2 autre(s), plus gros : `git diff --name-only origin/main` les nomme")
+
+    def test_chaque_fichier_du_diff_se_nomme_par_son_chemin(self):
+        self.ecrire("ancien.txt", "".join(f"ligne {i}\n" for i in range(20)))
+        self.ecrire("efface.txt", "rien\n")
+        self.ecrire("devient un lien", "texte\n")
+        self.ecrire("mode.sh", "true\n")
+        self.commiter()
+        git(self.racine, "mv", "ancien.txt", "a été renommé.txt")
+        git(self.racine, "rm", "-q", "efface.txt")
+        (self.racine / "devient un lien").unlink()
+        (self.racine / "devient un lien").symlink_to("calc.py")
+        (self.racine / "mode.sh").chmod(0o755)
+        (self.racine / "image.bin").write_bytes(b"\0\1\2")
+        self.commiter()
+        diff = git(self.racine, "diff", "-M", "HEAD~1", "HEAD")
+        self.assertEqual(sorted(c for c, _ in revue.diff_par_fichier(diff)),
+                         ["a été renommé.txt", "devient un lien", "efface.txt", "image.bin", "mode.sh"])
+
     def test_la_commande_imprime_le_dossier(self):
         import argparse
         import contextlib
