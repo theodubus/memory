@@ -5,9 +5,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0137 clos : les trois défauts vus sur la 0.7.0 corrigés, la revue sans bloquant, la version 0.7.1 dans le dernier commit de la branche (J-2026-12-29-E). Reste à
-le livrer : ouvrir sa pull request, qui dit `Closes #240`, `Closes #241` et `Closes #242`, attendre sa CI, la fusionner, puis vérifier que la distribution a publié
-la 0.7.1.
+L-0137 clos, la 0.7.1 : sa pull request est la 243, à fusionner sur une CI verte ; puis vérifier la publication et les issues 240 à 242 fermées.
+La revue de cap 30 est tenue (J-2026-12-29-F) : ses trois suggestions attendent Théo.
+Le prochain lot (J-2026-12-29-G) : T-0430, prête, et T-0429, dont dix tests changent avec l'accord de Théo.
 
 ## Prochaines étapes
 

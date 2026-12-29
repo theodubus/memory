@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0396-le-plafond-de-la-semaine-d-une-passation-programme.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-29"
+canal = "conversation"
+citation = "J'aimerais que le defaut produit pour passation soit 80% maintenant, et non plus 75% \n(Les sessions qui reçoivent la maj et qui avaient deja un setting reglé a ce sujet gardent leur setting)"
+empreinte = "sha256:b470c43603555709e7821f9d7dbb7b050e06ff4a1165a263af722c0f15eeb27d"
