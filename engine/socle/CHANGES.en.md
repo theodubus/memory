@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.7.1 — 2026-12-29
 
 ## 2026-12-29-c — The review file shows the batch's code even when a generated file is huge, and names what it does not show
 

@@ -156,19 +156,27 @@ class TestEnvoisJuges(unittest.TestCase):
 
     def test_le_geste_que_dit_le_refus_laisse_installer(self):
         nue = self.origine_vide()
+        # Une branche sans commit, et une qui en a déjà un, sans ancêtre
+        # commun avec la branche que l'humain crée.
         git(self.racine, "symbolic-ref", "HEAD", "refs/heads/claude/essai")
-        self.refus()
+        self.assertIn("(`git pull --rebase origin main`)", self.refus())
+        entamee = self.dossier / "entamee"
+        shutil.copytree(self.racine, entamee)
+        git(entamee, "add", "-A")
+        git(entamee, "commit", "-qm", "départ", "--no-verify")
         humain = self.dossier / "humain"
         git(self.dossier, "clone", "-q", str(nue), str(humain))
         (humain / "README.md").write_text("Le cadrage.\n", encoding="utf-8")
         git(humain, "add", "-A")
         git(humain, "commit", "-qm", "Le cadrage")
         git(humain, "push", "-q", "origin", "HEAD:refs/heads/main")
-        git(self.racine, "pull", "-q", "origin", "main")
-        self.assertFalse(outils.origine_sans_branche(self.racine))
-        self.installer()
-        self.assertEqual(outils.branche_courante(self.racine), "claude/essai")
-        self.assertEqual(self.declencheurs(), au_push_sur("main"))
+        for self.racine in (self.racine, entamee):
+            with self.subTest(self.racine.name):
+                git(self.racine, "pull", "-q", "--rebase", "origin", "main")
+                self.assertFalse(outils.origine_sans_branche(self.racine))
+                self.installer()
+                self.assertEqual(outils.branche_courante(self.racine), "claude/essai")
+                self.assertEqual(self.declencheurs(), au_push_sur("main"))
 
     def test_une_origine_vide_et_sa_future_branche_par_defaut_s_installent(self):
         self.origine_vide()

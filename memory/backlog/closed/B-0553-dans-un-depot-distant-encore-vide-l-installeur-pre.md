@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0553 — Dans un dépôt distant encore vide, l'installeur prend la branche de travail de l'agent pour la branche par défaut, et la pull request qu'il fait ouvrir est impossible
 
-> statut : ouvert · origine : J-2026-12-29-A · priorité : haute · lu : backlog@be10455c
+> statut : fait · origine : J-2026-12-29-A · priorité : haute · lu : backlog@be10455c · ref : ce commit
 
 Vu à l'installation de 3D-chess en 0.7.0 (issue 240, 3D-chess-B-0006), en session cloud, sur un dépôt GitHub sans aucun commit. Rejoué ici : une origine nue
 et vide, la branche `claude/essai`, et l'installeur écrit « au push sur `claude/essai`, la branche par défaut » dans la CI. La règle vient d'ADR-0190 : un
@@ -21,5 +21,5 @@ faire créer `main` par l'humain, puis relancer l'installeur pour corriger un fi
 
 ## Satisfait quand
 
-- [ ] un projet dont le dépôt GitHub est vide s'installe du premier coup, ou sait avant toute écriture ce que l'humain doit y créer
-- [ ] la page d'accueil dit comment installer le socle dans un dépôt qui n'a qu'un cadrage
+- [x] un projet dont le dépôt GitHub est vide s'installe du premier coup, ou sait avant toute écriture ce que l'humain doit y créer
+- [x] la page d'accueil dit comment installer le socle dans un dépôt qui n'a qu'un cadrage

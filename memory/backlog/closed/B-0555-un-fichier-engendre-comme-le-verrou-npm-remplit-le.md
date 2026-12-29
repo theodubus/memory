@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0555 — Un fichier engendré, comme le verrou npm, remplit le dossier de revue, et le code du lot n'y paraît pas
 
-> statut : ouvert · origine : J-2026-12-29-A · lu : backlog@be10455c
+> statut : fait · origine : J-2026-12-29-A · lu : backlog@be10455c · ref : ce commit
 
 Vu chez 3D-chess en 0.7.0 (issue 242, 3D-chess-B-0009), au premier lot d'un projet npm. Le dossier de revue montre le diff dans l'ordre des noms de fichiers et
 le coupe à 60 000 octets (`PLAFOND_DIFF`, `engine/socle/review.py`). Rejoué ici : un verrou npm de 5 151 lignes prend toute la place ; `package.json` et `src/`
@@ -18,5 +18,5 @@ Un relecteur sans contexte qui s'en tient au dossier relit alors un lot sans son
 
 ## Satisfait quand
 
-- [ ] le dossier de revue d'un lot montre son code, même quand un fichier engendré dépasse le plafond
-- [ ] le relecteur sait quels fichiers il n'a pas vus, et comment les lire
+- [x] le dossier de revue d'un lot montre son code, même quand un fichier engendré dépasse le plafond
+- [x] le relecteur sait quels fichiers il n'a pas vus, et comment les lire

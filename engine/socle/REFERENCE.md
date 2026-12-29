@@ -52,8 +52,8 @@ branche courante n'est ni `main` ni `master`, l'installeur refuse avant
 d'écrire quoi que ce soit : la pull request de l'installation n'aurait pas de
 base, et GitHub prendrait pour branche par défaut la première poussée, celle
 de l'agent. L'humain crée `main` sur GitHub par un premier fichier, ou pousse
-lui-même la branche par défaut du projet ; l'agent en part (`git pull origin
-main`) et relance l'installeur. Sur `main`, `master`, sans origine, ou quand
+lui-même la branche par défaut du projet ; l'agent en part (`git pull --rebase
+origin main`) et relance l'installeur. Sur `main`, `master`, sans origine, ou quand
 elle ne répond pas, l'installation continue.
 
 **Un projet sans code.** Rien n'y dit le langage : l'installeur refuse tant

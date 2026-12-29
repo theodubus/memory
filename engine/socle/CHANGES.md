@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.1 — 2026-12-29
 
 ## 2026-12-29-c — Le dossier de revue montre le code du lot même quand un fichier engendré est énorme, et nomme ce qu'il ne montre pas
 

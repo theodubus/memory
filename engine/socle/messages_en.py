@@ -675,12 +675,12 @@ MESSAGES: dict[str, str] = {
     "n'aurait pas de base, et GitHub prendrait pour branche par défaut la première branche poussée. Rien "
     "n'est écrit, et rien n'est à pousser. Demander à l'humain d'y créer `main`, par un premier fichier "
     "sur GitHub (le document de cadrage, un README), ou d'y pousser lui-même la branche par défaut du "
-    "projet ; puis partir d'elle (`git pull origin main`), et relancer l'installeur":
+    "projet ; puis partir d'elle (`git pull --rebase origin main`), et relancer l'installeur":
         "the remote repository is empty, and the current branch is `{branche}`: the pull request of the installation "
         "would have no base, and GitHub would take the first branch pushed for the default branch. Nothing is "
         "written, and nothing is to be pushed. Ask the human to create `main` there, with a first file on GitHub "
         "(the project brief, a README), or to push the project's default branch there themselves; then start from it "
-        "(`git pull origin main`), and run the installer again",
+        "(`git pull --rebase origin main`), and run the installer again",
     "moteur déjà en place dans {dossier_moteur}/socle (installeur lancé depuis le projet) : conservé ; pour une "
     "autre version, lancer l'installeur depuis le clone du socle":
         "engine already in place in {dossier_moteur}/socle (installer run from the project): kept; for another "
@@ -2211,8 +2211,8 @@ MESSAGES: dict[str, str] = {
         "say in your report which ones you did not read:",
     "- `{chemin}`, {taille} octets de diff : `git diff {base} -- {argument}`":
         "- `{chemin}`, {taille} bytes of diff: `git diff {base} -- {argument}`",
-    "- et {n} autre(s), plus gros : `git diff --stat {base}` les nomme":
-        "- and {n} other(s), larger: `git diff --stat {base}` names them",
+    "- et {n} autre(s), plus gros : `git diff --name-only {base}` les nomme":
+        "- and {n} other(s), larger: `git diff --name-only {base}` names them",
     "## Les entrées du backlog que sert le lot : leurs critères sont ta barre":
         "## The backlog entries the batch serves: their criteria are your bar",
     "## Les entrées que le lot ouvre : ce qu'il renvoie au backlog":

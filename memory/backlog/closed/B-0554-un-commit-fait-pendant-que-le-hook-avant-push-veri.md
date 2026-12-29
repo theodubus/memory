@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0554 — Un commit fait pendant que le hook avant push vérifie part avec le push, par HTTPS, sans qu'aucun contrôle local l'ait jugé
 
-> statut : ouvert · origine : J-2026-12-29-A · lu : backlog@be10455c
+> statut : fait · origine : J-2026-12-29-A · lu : backlog@be10455c · ref : ce commit
 
 Vu chez chess en 0.7.0 (issue 241, chess-B-0174) : un commit de mémoire fait pendant les minutes du hook avant push est parti sans avoir été jugé, et la
 fusion par l'agent a ensuite été refusée, ce clone n'ayant pas inscrit ce commit comme poussé.
@@ -25,5 +25,5 @@ qu'il a jugé, il refuse, nomme les deux commits, et dit de repousser.
 
 ## Satisfait quand
 
-- [ ] aucun commit ne part sans que le hook avant push l'ait jugé, même fait pendant sa vérification
-- [ ] la tête poussée par ce clone est toujours celle que la fusion par l'agent accepte
+- [x] aucun commit ne part sans que le hook avant push l'ait jugé, même fait pendant sa vérification
+- [x] la tête poussée par ce clone est toujours celle que la fusion par l'agent accepte

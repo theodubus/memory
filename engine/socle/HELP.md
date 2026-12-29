@@ -50,9 +50,10 @@ la pull request, le reste est à vous :
    réponse par question.
 
 Un dépôt encore vide sur GitHub reçoit d'abord un premier fichier sur `main`,
-que vous y créez : le document de cadrage, ou un README. L'installeur refuse
-sinon, la pull request n'ayant pas de base. Un projet sans code nomme son
-langage à l'installation, par exemple `--adapter python-pytest`.
+que vous y créez : le document de cadrage, ou un README. Sinon, l'installeur
+refuse sur la branche de l'agent : sa pull request serait sans base. Un projet
+sans code nomme son langage à l'installation, par exemple `--adapter
+python-pytest`.
 
 Un projet qui a déjà du code s'installe avec `--adoption` : les défauts qu'il a
 déjà sont notés et n'empêchent pas de travailler, seuls les nouveaux échouent.

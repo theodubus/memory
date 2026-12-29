@@ -148,7 +148,7 @@ class TestDossier(_Lot):
         self.assertIn("`git diff origin/main -- gros-00.txt` les donne", "\n".join(lignes))
         self.assertTrue(lignes[7].startswith("- `gros-01.txt`"), lignes[7])
         self.assertEqual(sum(ligne.startswith("- `gros-") for ligne in lignes), revue.PLAFOND_LISTE)
-        self.assertEqual(lignes[-1], "- et 2 autre(s), plus gros : `git diff --stat origin/main` les nomme")
+        self.assertEqual(lignes[-1], "- et 2 autre(s), plus gros : `git diff --name-only origin/main` les nomme")
 
     def test_chaque_fichier_du_diff_se_nomme_par_son_chemin(self):
         self.ecrire("ancien.txt", "".join(f"ligne {i}\n" for i in range(20)))

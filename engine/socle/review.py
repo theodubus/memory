@@ -286,7 +286,7 @@ def diff_montre(diff: str, base: str, plafond: int) -> list[str]:
                         taille=taille, base=base, argument=shlex.quote(chemin))
                    for taille, chemin, _ in parts[n:n + PLAFOND_LISTE]]
         if len(parts) > n + PLAFOND_LISTE:
-            lignes.append(trad("- et {n} autre(s), plus gros : `git diff --stat {base}` les nomme",
+            lignes.append(trad("- et {n} autre(s), plus gros : `git diff --name-only {base}` les nomme",
                                n=len(parts) - n - PLAFOND_LISTE, base=base))
     return lignes
 

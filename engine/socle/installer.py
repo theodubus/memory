@@ -801,7 +801,7 @@ def _refus_origine_vide(cible: Path) -> str | None:
                 "n'aurait pas de base, et GitHub prendrait pour branche par défaut la première branche poussée. Rien "
                 "n'est écrit, et rien n'est à pousser. Demander à l'humain d'y créer `main`, par un premier fichier "
                 "sur GitHub (le document de cadrage, un README), ou d'y pousser lui-même la branche par défaut du "
-                "projet ; puis partir d'elle (`git pull origin main`), et relancer l'installeur", branche=branche)
+                "projet ; puis partir d'elle (`git pull --rebase origin main`), et relancer l'installeur", branche=branche)
 
 
 # Les notes de version du moteur, dans son dossier `socle`, comme le guide :

@@ -52,8 +52,8 @@ current branch is neither `main` nor `master`, the installer refuses before
 writing anything: the pull request of the installation would have no base, and
 GitHub would take the first branch pushed, the agent's, for the default
 branch. The human creates `main` on GitHub with a first file, or pushes the
-project's default branch themselves; the agent starts from it (`git pull origin
-main`) and runs the installer again. On `main` or `master`, without an origin,
+project's default branch themselves; the agent starts from it (`git pull
+--rebase origin main`) and runs the installer again. On `main` or `master`, without an origin,
 or when it does not answer, the installation goes on.
 
 **A project without code.** Nothing there tells the language: the installer
