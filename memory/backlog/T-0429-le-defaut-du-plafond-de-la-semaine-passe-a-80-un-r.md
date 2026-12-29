@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0429 — Le défaut du plafond de la semaine passe à 80 %, un réglage existant gardé
 
-> statut : ouvert · origine : J-2026-12-29-G · besoin : B-0556 · lu : backlog@be10455c
+> statut : en cours · origine : J-2026-12-29-G · besoin : B-0556 · lu : backlog@be10455c
 
 Un commit : `PLAFONDS` de `engine/socle/handoff.py`, les deux modèles de la politique, le skill `socle-handoff` dans les deux langues et sa copie d'ici, le guide, la
 référence, `FORMAT.md`, l'architecture, la note de version.
