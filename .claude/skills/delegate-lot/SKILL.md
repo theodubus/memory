@@ -68,14 +68,14 @@ Ce qui entre au backlog, ici, se juge par `docs/fabrication/but-et-tri.md`
 qui ne bloque pas n'y entre que s'il passe ses trois tests ; sinon il
 s'écarte, d'une ligne au journal, et revient s'il est vu. L'orchestrateur
 l'applique de même à toute entrée qu'il ouvre et à la formation des lots.
-Jusqu'aux relevés d'après la mise à jour de chess et de turtle_survival
-(D-0284), un constat de revue, de lot ou de cap, qui ne bloque pas et ne
-casse pas un projet réel va en réserve, hors de JA-0006 ; les retours
-des projets y entrent toujours.
 
 Un besoin se ferme avec son lot dès que ses tests montrent ses critères ;
 l'usage ne s'attend que si un critère le demande (D-0381). Il se ferme quand
 deux projets l'ont, corrigé, sans le redire (D-0391).
+
+Le code qui élargit ce que l'agent fait seul, Claude Code le refuse si
+l'accord de Théo n'est que dans la mémoire : sa tâche attend une session
+où il le donne, et le récap le dit (D-0398).
 
 Un lot qui touche le hook de l'agent (`engine/socle/hooks.py`,
 `engine/socle/commands.py`) ne s'ouvre que sur une preuve (ADR-0098). Son
@@ -110,7 +110,8 @@ contournement qu'il trouve s'écarte d'office, sans entrée au backlog.
 - Publier une version se décide à la clôture du lot (ADR-0164) : tout de
   suite pour un défaut qui arrête un projet. Sinon, une fois
   traités les retours connus des projets, en regroupant tout ce qui est
-  prêt (D-0395). Dans la pull request : le numéro de
+  prêt (D-0395). Relire la page d'accueil et le fonctionnement
+  (D-0398). Dans la pull request : le numéro de
   `engine/socle/__init__.py` et des deux README, et « À venir » (« Unreleased »)
   remplacé par `# X.Y.Z — AAAA-MM-JJ` dans les deux fichiers de notes. Le
   chiffre qui monte : l'en-tête des notes.

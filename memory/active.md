@@ -5,8 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot. L-0138 est clos (J-2026-12-29-J) : sa pull request, sa CI, sa fusion, puis la 0.7.2 publiée. Aucune tâche n'est prête ensuite.
-Attendent Théo : l'essai de l'import sur un de ses projets (T-0431), les trois suggestions de la revue de cap 30 (J-2026-12-29-F), et son avis sur le découpage du travail dans 3D-chess.
+Aucun lot. L-0138 et L-0139 sont clos (J-2026-12-29-J, J-2026-12-29-K) : la pull request 245, sa CI, sa fusion, puis la 0.7.2 publiée. Aucune tâche n'est prête ensuite.
+Attendent Théo : l'essai de l'import sur un de ses projets (T-0431), et la question sur les gros besoins (B-0101).
 
 ## Prochaines étapes
 

@@ -42,3 +42,8 @@ Le 24 novembre, sur D-0172, la couche des consignes (B-0161) passe avant elle.
 Le 25 novembre, Théo le garde après la mise à jour de chess, réduit à
 un lot (D-0198) : un skill court, l'emplacement fixe de la spécification
 et de l'architecture d'un projet neuf, un scénario du banc.
+
+Le 29 décembre, Théo répond à la revue de cap 30 (J-2026-12-29-K) : 3D-chess a su poser une feuille de route sans ce skill, mais ses besoins y sont « très macro » et
+demanderont plusieurs sessions chacun ; il ne sait pas si c'est faute de skill, par la nature itérative d'un projet graphique, ou parce que ses envies ne sont pas
+toutes écrites. Rien dans le socle ne borne la taille d'un besoin. La question lui est posée : à la place d'un skill qui planifie tout au départ, une règle qui coupe un
+gros besoin en étapes visibles, à son tour, en demandant d'abord ce qu'il imagine.
