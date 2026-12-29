@@ -47,3 +47,5 @@ Le 29 décembre, Théo répond à la revue de cap 30 (J-2026-12-29-K) : 3D-chess
 demanderont plusieurs sessions chacun ; il ne sait pas si c'est faute de skill, par la nature itérative d'un projet graphique, ou parce que ses envies ne sont pas
 toutes écrites. Rien dans le socle ne borne la taille d'un besoin. La question lui est posée : à la place d'un skill qui planifie tout au départ, une règle qui coupe un
 gros besoin en étapes visibles, à son tour, en demandant d'abord ce qu'il imagine.
+Il répond non le même jour, et de laisser la suggestion entière (D-0399) : pour l'instant, la gêne est faible ; l'agent propose une version, et il fait ses retours en plusieurs
+fois. Ni règle ni skill : ce besoin reste tel quel, et ne se reprend que si Théo en reparle.
