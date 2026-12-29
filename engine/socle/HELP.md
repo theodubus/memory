@@ -49,7 +49,7 @@ la pull request, le reste est à vous :
    Répondre `valider` accepte toutes les réponses proposées ; sinon, une
    réponse par question.
 
-Un dépôt encore vide sur GitHub reçoit d'abord un premier fichier sur `main`,
+Un dépôt vide sur GitHub reçoit d'abord un fichier sur `main`,
 que vous y créez : le document de cadrage, ou un README. Sinon, l'installeur
 refuse sur la branche de l'agent : sa pull request serait sans base. Un projet
 sans code nomme son langage à l'installation, par exemple `--adapter
