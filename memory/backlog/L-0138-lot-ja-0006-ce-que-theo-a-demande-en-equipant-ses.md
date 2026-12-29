@@ -5,3 +5,9 @@
 
 Deux demandes de Théo, faites le 29 décembre en équipant ses projets (B-0557, B-0556). Elles touchent les mêmes textes, le guide, la référence, les notes de
 version et l'installeur, et se relisent ensemble. T-0430 d'abord : le code de T-0429 attend que l'accord de Théo sur ses dix tests soit consigné.
+
+## Revues
+
+### Passe 1 — 2026-12-29
+
+Commits : 94289419..abddf782
