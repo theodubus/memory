@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.2 — 2026-12-29
 
 ## 2026-12-29-e — Sans réglage, une session programmée part jusqu'à 80 % de la semaine, au lieu de 75 %
 

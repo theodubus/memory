@@ -5,8 +5,8 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0138 : T-0430 est faite, relue et poussée ; T-0429 attend que l'accord de Théo sur les dix tests qu'elle liste soit consigné. Puis la pull request du lot.
-Attendent aussi Théo : les trois suggestions de la revue de cap 30 (J-2026-12-29-F), et son avis sur le découpage du travail dans 3D-chess.
+Aucun lot. L-0138 est clos (J-2026-12-29-J) : sa pull request, sa CI, sa fusion, puis la 0.7.2 publiée. Aucune tâche n'est prête ensuite.
+Attendent Théo : l'essai de l'import sur un de ses projets (T-0431), les trois suggestions de la revue de cap 30 (J-2026-12-29-F), et son avis sur le découpage du travail dans 3D-chess.
 
 ## Prochaines étapes
 
