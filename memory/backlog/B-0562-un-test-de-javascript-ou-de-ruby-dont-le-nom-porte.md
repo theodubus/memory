@@ -1,0 +1,15 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0562 — Un test de JavaScript ou de Ruby dont le nom porte une apostrophe se lit coupé : deux tests se confondent, et une raison de désactivation passe pour absente
+
+> statut : ouvert · origine : J-2026-12-30-A · lu : backlog@118634db
+
+Vu dans turtle_survival sous la 0.7.0 (issue 249, turtle_survival-B-0055) : `test("en mode nuit, l'étoile brille", …)` se nomme « en mode nuit, l » ; un second test qui commence pareil
+porte le même nom, et l'ajouter avertit que le premier a changé de valeur attendue. En français, l'apostrophe est dans presque tous les noms.
+
+Rejoué ici sur la 0.7.3 : le motif de `engine/socle/adapters/javascript.toml` arrête le nom au premier guillemet venu, simple, double ou accent grave, au lieu de celui qui a ouvert la chaîne ;
+celui de Ruby aussi. Le même motif lit la raison d'un test désactivé : `test.skip("l'étoile brille — raison : …")` est refusé comme désactivé sans raison écrite.
+
+## Satisfait quand
+
+- [ ] deux tests dont les noms ne diffèrent qu'après une apostrophe se lisent comme deux tests
+- [ ] la raison écrite d'un test désactivé se lit, apostrophe ou non
