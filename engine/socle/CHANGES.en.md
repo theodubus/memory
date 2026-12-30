@@ -35,7 +35,8 @@ The name of a test stopped at the first quote met, the apostrophe of `test("the 
 changed, and really changing the expected value of the other could pass without a refusal. In JavaScript, the written reason of a `test.skip` was not read after an apostrophe either, and the
 test was refused. The name and the reason now go up to the quote that opened them.
 
-To do: nothing; a test renamed to work around the defect can stay so.
+To do: nothing; the update copies again the adapter that the project has not adapted, and the installer says what to carry over into one it has adapted. A test renamed to work around the
+defect can stay so.
 
 # 0.7.3 — 2026-12-29
 

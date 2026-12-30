@@ -153,13 +153,18 @@ class TestLeHookAvantOutil(unittest.TestCase):
         cls.configuration = Path(tempfile.mkdtemp(prefix="socle-contexte-claude-"))
         cls.addClassCleanup(shutil.rmtree, cls.configuration, ignore_errors=True)
 
+    def setUp(self):
+        self.appels: dict[str, list[int]] = {}
+
     def outil(self, contexte: int, commande: str = COMMIT, session: str | None = None, **plus) -> str | None:
         """Ce que l'agent reçoit avec le résultat de sa commande, la
-        conversation à `contexte` jetons."""
+        conversation à `contexte` jetons, après ses appels d'avant."""
         session = self.id() if session is None else session
+        appels = self.appels.setdefault(session, [85_000])
+        appels.append(contexte)
         dossier = consommation.dossier_de_claude_code(self.racine, self.configuration)
         dossier.mkdir(parents=True, exist_ok=True)
-        t = transcription(dossier / f"{session}.jsonl", [85_000, contexte])
+        t = transcription(dossier / f"{session}.jsonl", appels)
         with contextlib.redirect_stdout(io.StringIO()) as sortie, messages.dans("fr"):
             code = hooks.pre_tool_use(self.projet, {"session_id": session, "tool_name": "Bash",
                                                     "transcript_path": str(t), "cwd": str(self.racine),
@@ -183,21 +188,41 @@ class TestLeHookAvantOutil(unittest.TestCase):
         self.assertIsNone(self.outil(300_000))
         self.assertIsNone(self.outil(424_999))
         self.assertIn(self.DITE.format("425 000"), self.outil(425_000))
-        # Un compactage, puis le contexte qui regrossit : un rappel neuf.
-        self.assertIsNone(self.outil(150_000))
+
+    def test_un_compactage_ouvre_un_rappel_neuf(self):
+        """La conversation retombée de plus d'un palier a pu perdre le
+        rappel : il se refait dès le seuil repassé, si près qu'il ait été
+        fait la première fois, avec ou sans commit dans le creux."""
         self.assertIn(self.DITE.format("290 000"), self.outil(290_000))
+        self.assertIsNone(self.outil(90_000))
+        self.assertIn(self.DITE.format("280 000"), self.outil(280_000))
+        self.appels[self.id()].append(100_000)
+        self.assertIn(self.DITE.format("275 000"), self.outil(275_000))
+        # Une baisse de moins d'un palier n'en est pas un.
+        self.assertIsNone(self.outil(272_000))
+        self.assertIsNone(self.outil(290_000))
 
     def test_le_palier_est_celui_d_un_changement_de_session(self):
         self.assertEqual(consommation.PALIER_DU_RAPPEL, 125_000)
-        self.assertFalse(consommation.rappel_deja_fait(300_000, None))
-        self.assertTrue(consommation.rappel_deja_fait(424_999, 300_000))
-        self.assertFalse(consommation.rappel_deja_fait(425_000, 300_000))
-        self.assertFalse(consommation.rappel_deja_fait(150_000, 300_000))
+        for contextes, dit, deja in (([85_000, 300_000], None, False), ([85_000, 300_000, 424_999], 300_000, True),
+                                     ([85_000, 300_000, 425_000], 300_000, False),
+                                     ([85_000, 300_000, 175_000, 290_000], 300_000, False),
+                                     ([85_000, 300_000, 175_001, 290_000], 300_000, True),
+                                     # Le creux d'avant le rappel ne compte pas.
+                                     ([85_000, 300_000, 90_000, 300_000, 310_000], 300_000, True),
+                                     # La taille dite n'est pas dans la transcription.
+                                     ([85_000, 310_000], 300_000, True)):
+            with self.subTest(contextes=contextes, dit=dit):
+                self.assertEqual(consommation.rappel_deja_fait(contextes, dit), deja)
 
     def test_une_autre_commande_et_un_sous_agent_ne_recoivent_rien(self):
         self.assertIsNone(self.outil(700_000, "git log --grep commit | tail -3"))
         self.assertIsNone(self.outil(700_000, "echo git commit"))
         self.assertIsNone(self.outil(700_000, session=""))
+        # Sans transcription lisible, un commit passe sans rien recevoir.
+        self.assertIsNone(hooks.contexte_a_rendre(self.racine, {
+            "session_id": "muette", "tool_name": "Bash", "tool_input": {"command": self.COMMIT},
+            "transcript_path": str(self.configuration / "absente.jsonl")}))
         # L'appel d'un sous-agent n'use pas le rappel de la conversation.
         self.assertIsNone(self.outil(700_000, agent_id="a1"))
         self.assertIn(self.DITE.format("700 000"), self.outil(700_000, "cd . && git -c user.name=x commit -m a"))

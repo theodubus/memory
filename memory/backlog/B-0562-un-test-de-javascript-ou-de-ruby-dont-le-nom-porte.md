@@ -9,6 +9,13 @@ porte le même nom, et l'ajouter avertit que le premier a changé de valeur atte
 Rejoué ici sur la 0.7.3 : le motif de `engine/socle/adapters/javascript.toml` arrête le nom au premier guillemet venu, simple, double ou accent grave, au lieu de celui qui a ouvert la chaîne ;
 celui de Ruby aussi. Le même motif lit la raison d'un test désactivé : `test.skip("l'étoile brille — raison : …")` est refusé comme désactivé sans raison écrite.
 
+Plus grave, vu en écrivant le test : deux tests ainsi confondus, l'un ajouté et la valeur attendue de l'autre changée dans le même commit, et `tests.attendus` ne refusait rien.
+
+## Modèle de menace
+
+Aucun garde-fou nouveau : `tests.attendus` et `tests.creux` gardent leurs règles, et lisent mieux ce qu'ils jugent. Ils arrêtent une valeur attendue changée, un test supprimé ou désactivé
+sans raison, sous le nom entier du test. Ils laissent passer ce qu'ils laissaient déjà : un nom calculé (`test.each`, `${…}`) ou écrit sur une autre ligne que `test(`, lu comme avant.
+
 ## Satisfait quand
 
 - [ ] deux tests dont les noms ne diffèrent qu'après une apostrophe se lisent comme deux tests

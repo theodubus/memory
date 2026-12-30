@@ -5,3 +5,11 @@
 
 Deux défauts vus par des projets équipés sur la 0.7.0, sans fichier commun : ce qui les réunit est la version qui les corrige. La description de la pull request dit `Closes #248` et
 `Closes #249`. T-0436 touche le hook de l'agent : sa preuve d'usage est dans B-0561 (ADR-0098@3081a5ed).
+
+## Revues
+
+### Passe 1 — 2026-12-30
+
+Commits : 6c41fd8e..36f172b5 + arbre de travail a9efcac83f7c
+- Bloquant : après un compactage, le rappel se taisait jusqu'au palier suivant quand il avait été fait près du seuil ; ADR-0206 promettait l'inverse.
+- Ouvre : rien

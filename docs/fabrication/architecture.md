@@ -161,6 +161,7 @@ vérifiées.
   les worktrees du dépôt. Chaque refus y est noté (`Refus`, avec l'étage
   et ce qui a refusé) : le banc d'évaluation y lit quel étage attrape quoi.
   Chaque fusion que le hook autorise lui-même aussi (`Autorisation`, ADR-0199).
+  La taille du contexte dite à l'agent à un commit aussi (`Contexte`, ADR-0206).
   Le trailer compte la session qui commite, pas la plus récente : une
   session aux hooks coupés compte zéro, et la CI la refuse (B-0044, L2).
 - **Le hook de l'agent juge ce qu'une commande fait, pas le texte qu'elle

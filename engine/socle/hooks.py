@@ -3129,16 +3129,16 @@ def alerte_du_contexte(mesure: tuple[int, int] | None) -> str | None:
 RAPPEL_DU_CONTEXTE = "Contexte"
 
 
-def _rappel_du_contexte(mesure: tuple[int, int] | None, dit: int | None) -> str | None:
+def _rappel_du_contexte(contextes: list[int], dit: int | None) -> str | None:
     """Ce que l'agent lit, à un commit, quand la conversation passe le seuil
-    d'ADR-0140 et que le rappel fait à `dit` jetons ne vaut plus."""
+    d'ADR-0140 et que le rappel fait à `dit` jetons ne vaut plus.
+    `contextes` : celui de chaque appel de la conversation, dans l'ordre."""
     from socle import consumption as consommation
 
-    if not mesure or not consommation.changer_de_session_paie(*mesure):
+    if not contextes or not consommation.changer_de_session_paie(contextes[0], contextes[-1]) \
+            or consommation.rappel_deja_fait(contextes, dit):
         return None
-    premier, dernier = mesure
-    if consommation.rappel_deja_fait(dernier, dit):
-        return None
+    premier, dernier = contextes[0], contextes[-1]
     return trad("socle — la conversation principale de la session relit {c} jetons à chaque appel, {b} à son premier : "
                 "confier la suite à un sous-agent, ou finir la tâche en cours, ranger et passer la main (skill "
                 "`socle-handoff`). Un sous-agent n'est pas concerné.", c=_nombre(dernier), b=_nombre(premier))
@@ -3171,13 +3171,15 @@ def contexte_a_rendre(racine: Path, entree: dict) -> str | None:
     coupe (`| tail`) ou la filtre, pas ce texte (F-0028). Fait une fois par
     palier, et tracé. L'appel d'un sous-agent, qui porte la session de
     l'agent qui l'a lancé, n'est pas concerné (F-0029)."""
-    session = entree.get("session_id", "")
-    if not session or entree.get("agent_id") or not _lance_un_commit(entree):
+    from socle import consumption as consommation
+
+    session, chemin = entree.get("session_id", ""), entree.get("transcript_path")
+    if not session or not chemin or entree.get("agent_id") or not _lance_un_commit(entree):
         return None
-    mesure = mesure_du_contexte(entree)
-    texte = _rappel_du_contexte(mesure, _contexte_rappele(racine, session))
+    contextes = consommation.contextes_de_la_session(Path(chemin))
+    texte = _rappel_du_contexte(contextes, _contexte_rappele(racine, session))
     if texte:
-        tracer(racine, RAPPEL_DU_CONTEXTE, session, str(mesure[1]))
+        tracer(racine, RAPPEL_DU_CONTEXTE, session, str(contextes[-1]))
     return texte
 
 
@@ -3195,8 +3197,8 @@ def ligne_du_contexte(racine: Path) -> str | None:
     session = os.environ.get("CLAUDE_CODE_SESSION_ID")
     if not os.environ.get("CLAUDECODE") or not session:
         return None
-    mesure = consommation.contexte_de_la_session(consommation.dossier_de_claude_code(racine) / f"{session}.jsonl")
-    return _rappel_du_contexte(mesure, _contexte_rappele(racine, session))
+    contextes = consommation.contextes_de_la_session(consommation.dossier_de_claude_code(racine) / f"{session}.jsonl")
+    return _rappel_du_contexte(contextes, _contexte_rappele(racine, session))
 
 
 def _contexte_deja_dit(racine: Path, session: str) -> bool:

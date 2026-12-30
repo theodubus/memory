@@ -37,7 +37,8 @@ Le nom d'un test s'arrêtait au premier guillemet venu, l'apostrophe de `test("l
 l'autre avait changé, et changer pour de bon la valeur attendue de l'autre pouvait passer sans refus. En JavaScript, la raison écrite d'un `test.skip` ne se lisait pas non plus après une
 apostrophe, et le test était refusé. Le nom et la raison vont maintenant jusqu'au guillemet qui les a ouverts.
 
-À faire : rien ; un test renommé pour contourner le défaut peut le rester.
+À faire : rien ; la mise à jour recopie l'adaptateur que le projet n'a pas adapté, et l'installeur dit quoi reporter dans celui qu'il a adapté. Un test renommé pour contourner le
+défaut peut le rester.
 
 # 0.7.3 — 2026-12-29
 
