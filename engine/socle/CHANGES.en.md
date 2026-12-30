@@ -19,6 +19,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2026-12-30-a — A test whose name has an apostrophe is read to its end, in JavaScript and in Ruby
+
+The name of a test stopped at the first quote met, the apostrophe of `test("the star's glow", …)` included. Two tests that began alike were taken for one: adding one warned that the other had
+changed, and really changing the expected value of the other could pass without a refusal. In JavaScript, the written reason of a `test.skip` was not read after an apostrophe either, and the
+test was refused. The name and the reason now go up to the quote that opened them.
+
+To do: nothing; a test renamed to work around the defect can stay so.
+
 # 0.7.3 — 2026-12-29
 
 ## 2026-12-29-g — The mutation verdict no longer counts the reports left in a working copy

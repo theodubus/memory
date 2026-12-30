@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2026-12-30-a — Un test dont le nom porte une apostrophe se lit jusqu'au bout, en JavaScript et en Ruby
+
+Le nom d'un test s'arrêtait au premier guillemet venu, l'apostrophe de `test("l'étoile brille", …)` comprise. Deux tests qui commençaient pareil se confondaient : en ajouter un avertissait que
+l'autre avait changé, et changer pour de bon la valeur attendue de l'autre pouvait passer sans refus. En JavaScript, la raison écrite d'un `test.skip` ne se lisait pas non plus après une
+apostrophe, et le test était refusé. Le nom et la raison vont maintenant jusqu'au guillemet qui les a ouverts.
+
+À faire : rien ; un test renommé pour contourner le défaut peut le rester.
+
 # 0.7.3 — 2026-12-29
 
 ## 2026-12-29-g — Le verdict de mutation ne compte plus les rapports laissés dans une copie de travail
