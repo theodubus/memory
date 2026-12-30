@@ -132,6 +132,43 @@ class TestValeurAttendue(unittest.TestCase):
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestNomsAvecApostrophe(unittest.TestCase):
+    """B-0562, T-0437 : le projet de l'issue 249. Ajouter un test dont le nom
+    commence comme un autre, jusqu'à la même apostrophe, avertissait que
+    l'autre avait changé de valeur attendue."""
+
+    DEJA_LA = "test(\"en mode nuit, l'étoile brille\", () => {\n  expect(etoile()).toBe(3);\n});\n"
+    AJOUTE = "test(\"en mode nuit, l'étoile compte pour trois\", () => {\n  expect(etoile()).toBe(3);\n});\n"
+
+    ecrire = TestValeurAttendue.ecrire
+    commit = TestValeurAttendue.commit
+    erreurs = TestValeurAttendue.erreurs
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-attendus-js-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        git(self.racine, "init", "-q", "-b", "main")
+        self.ecrire("package.json", '{"name": "etoiles", "private": true}\n')
+        self.ecrire("tests/elements.test.js", self.DEJA_LA)
+        with contextlib.redirect_stdout(io.StringIO()):
+            installeur.installer(self.racine, "javascript", "@essai", source=MOTEUR)
+        self.commit("base")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+
+    def test_un_test_ajoute_n_en_change_aucun_autre(self):
+        self.ecrire("tests/elements.test.js", self.AJOUTE + self.DEJA_LA)
+        self.commit("Un test de plus" + AGENT)
+        self.assertEqual(self.erreurs(), ([], []))
+
+    def test_une_valeur_changee_se_refuse_toujours_sous_son_nom_entier(self):
+        self.ecrire("tests/elements.test.js", self.AJOUTE + self.DEJA_LA.replace("toBe(3)", "toBe(4)"))
+        self.commit("Une valeur change" + AGENT)
+        erreurs, _ = self.erreurs()
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("`en mode nuit, l'étoile brille`", erreurs[0])
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
 class TestValeursHorsDesAssertions(unittest.TestCase):
     """ADR-0024 : une valeur attendue placée hors de la ligne d'assertion
     (une variable, une constante, une aide) changeait sans bruit. Rien ne la

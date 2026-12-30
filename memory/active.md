@@ -5,7 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot. L-0140 est clos (J-2026-12-29-N) : sa pull request, sa CI, sa fusion, puis la 0.7.3 publiée. Aucune tâche n'est prête ensuite.
+Aucun lot. L-0141 est clos (J-2026-12-30-B) : sa pull request, sa CI, sa fusion, puis la 0.7.4 publiée. Aucune tâche n'est prête ensuite.
 Attend Théo : l'essai de l'import sur un de ses projets (T-0431).
 
 ## Prochaines étapes

@@ -3,7 +3,8 @@ et une fois par session à l'agent, quand le contexte de la session rend un
 tour de travail plus coûteux qu'une session neuve. Chez turtle_survival,
 une session à plus de 395 000 jetons a traité sur place un nouveau tour de
 retours ; rien ne disait la taille du contexte. T-0393 (B-0526) : le hook
-avant commit la dit aussi, dans un lot mené d'un seul tour."""
+avant commit la dit aussi, dans un lot mené d'un seul tour. T-0436
+(B-0561) : le hook avant outil la dit d'abord, une fois par palier."""
 
 import contextlib
 import io
@@ -49,6 +50,8 @@ class TestLeCalcul(unittest.TestCase):
     def test_le_contexte_du_premier_et_du_dernier_appel_se_lit_dans_la_transcription(self):
         t = transcription(self.dossier / "t.jsonl", [85_542, 120_000, 268_647])
         self.assertEqual(consommation.contexte_de_la_session(t), (85_542, 268_647))
+        self.assertEqual(consommation.contextes_de_la_session(t), [85_542, 120_000, 268_647])
+        self.assertEqual(consommation.contextes_de_la_session(self.dossier / "absente.jsonl"), [])
         self.assertIsNone(consommation.contexte_de_la_session(self.dossier / "absente.jsonl"))
         vide = self.dossier / "vide.jsonl"
         vide.write_text("")
@@ -131,6 +134,108 @@ class TestLaFinDeTour(unittest.TestCase):
         self.assertEqual(self.fin_de_tour([85_542, 252_000], "legere"), {})
         self.assertIsNone(hooks.alerte_du_contexte(None))
         self.assertIsNone(hooks.mesure_du_contexte({"session_id": "sans"}))
+
+
+class TestLeHookAvantOutil(unittest.TestCase):
+    """T-0436 (B-0561, ADR-0206) : dans 3D-chess, le 29 décembre 2026,
+    l'agent a lu une fois la ligne du hook avant commit, puis l'a retirée de
+    la sortie de chaque commit (`| grep -v "^socle — la conv" | tail`). Le
+    hook avant outil la joint au résultat de l'outil, une fois par palier."""
+
+    COMMIT = "git add -A && git commit -q -m \"Un lot\" 2>&1 | grep -v \"^socle — la conv\" | tail -3"
+    DITE = "la conversation principale de la session relit {} jetons à chaque appel, 85 000 à son premier"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.racine = Path(tempfile.mkdtemp(prefix="socle-contexte-"))
+        cls.addClassCleanup(shutil.rmtree, cls.racine, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "-b", "travail"], cwd=cls.racine, check=True)
+        depots_modeles.installer(cls.racine)
+        cls.projet = config.Projet.charger(cls.racine)
+        cls.configuration = Path(tempfile.mkdtemp(prefix="socle-contexte-claude-"))
+        cls.addClassCleanup(shutil.rmtree, cls.configuration, ignore_errors=True)
+
+    def setUp(self):
+        self.appels: dict[str, list[int]] = {}
+
+    def outil(self, contexte: int, commande: str = COMMIT, session: str | None = None, **plus) -> str | None:
+        """Ce que l'agent reçoit avec le résultat de sa commande, la
+        conversation à `contexte` jetons, après ses appels d'avant."""
+        session = self.id() if session is None else session
+        appels = self.appels.setdefault(session, [85_000])
+        appels.append(contexte)
+        dossier = consommation.dossier_de_claude_code(self.racine, self.configuration)
+        dossier.mkdir(parents=True, exist_ok=True)
+        t = transcription(dossier / f"{session}.jsonl", appels)
+        with contextlib.redirect_stdout(io.StringIO()) as sortie, messages.dans("fr"):
+            code = hooks.pre_tool_use(self.projet, {"session_id": session, "tool_name": "Bash",
+                                                    "transcript_path": str(t), "cwd": str(self.racine),
+                                                    "tool_input": {"command": commande}, **plus})
+        self.assertEqual(code, 0, sortie.getvalue())
+        if not sortie.getvalue().strip():
+            return None
+        rendu = json.loads(sortie.getvalue())["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", rendu)
+        return rendu["additionalContext"]
+
+    def avant_commit(self, session: str | None = None) -> str | None:
+        env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session or self.id(),
+               "CLAUDE_CONFIG_DIR": str(self.configuration)}
+        with mock.patch.dict(os.environ, env), messages.dans("fr"):
+            return hooks.ligne_du_contexte(self.racine)
+
+    def test_un_commit_le_recoit_une_fois_par_palier(self):
+        self.assertIsNone(self.outil(270_000))
+        self.assertIn(self.DITE.format("300 000"), self.outil(300_000))
+        self.assertIsNone(self.outil(300_000))
+        self.assertIsNone(self.outil(424_999))
+        self.assertIn(self.DITE.format("425 000"), self.outil(425_000))
+
+    def test_un_compactage_ouvre_un_rappel_neuf(self):
+        """La conversation retombée de plus d'un palier a pu perdre le
+        rappel : il se refait dès le seuil repassé, si près qu'il ait été
+        fait la première fois, avec ou sans commit dans le creux."""
+        self.assertIn(self.DITE.format("290 000"), self.outil(290_000))
+        self.assertIsNone(self.outil(90_000))
+        self.assertIn(self.DITE.format("280 000"), self.outil(280_000))
+        self.appels[self.id()].append(100_000)
+        self.assertIn(self.DITE.format("275 000"), self.outil(275_000))
+        # Une baisse de moins d'un palier n'en est pas un.
+        self.assertIsNone(self.outil(272_000))
+        self.assertIsNone(self.outil(290_000))
+
+    def test_le_palier_est_celui_d_un_changement_de_session(self):
+        self.assertEqual(consommation.PALIER_DU_RAPPEL, 125_000)
+        for contextes, dit, deja in (([85_000, 300_000], None, False), ([85_000, 300_000, 424_999], 300_000, True),
+                                     ([85_000, 300_000, 425_000], 300_000, False),
+                                     ([85_000, 300_000, 175_000, 290_000], 300_000, False),
+                                     ([85_000, 300_000, 175_001, 290_000], 300_000, True),
+                                     # Le creux d'avant le rappel ne compte pas.
+                                     ([85_000, 300_000, 90_000, 300_000, 310_000], 300_000, True),
+                                     # La taille dite n'est pas dans la transcription.
+                                     ([85_000, 310_000], 300_000, True)):
+            with self.subTest(contextes=contextes, dit=dit):
+                self.assertEqual(consommation.rappel_deja_fait(contextes, dit), deja)
+
+    def test_une_autre_commande_et_un_sous_agent_ne_recoivent_rien(self):
+        self.assertIsNone(self.outil(700_000, "git log --grep commit | tail -3"))
+        self.assertIsNone(self.outil(700_000, "echo git commit"))
+        self.assertIsNone(self.outil(700_000, session=""))
+        # Sans transcription lisible, un commit passe sans rien recevoir.
+        self.assertIsNone(hooks.contexte_a_rendre(self.racine, {
+            "session_id": "muette", "tool_name": "Bash", "tool_input": {"command": self.COMMIT},
+            "transcript_path": str(self.configuration / "absente.jsonl")}))
+        # L'appel d'un sous-agent n'use pas le rappel de la conversation.
+        self.assertIsNone(self.outil(700_000, agent_id="a1"))
+        self.assertIn(self.DITE.format("700 000"), self.outil(700_000, "cd . && git -c user.name=x commit -m a"))
+
+    def test_le_hook_avant_commit_ne_redit_que_ce_que_l_autre_n_a_pas_dit(self):
+        self.outil(700_000, "sh livrer.sh")  # un script qui commite : le hook avant outil ne le voit pas
+        self.assertIn(self.DITE.format("700 000"), self.avant_commit())
+        self.assertIsNotNone(self.outil(700_000))
+        self.assertIsNone(self.avant_commit())
+        # Le rappel fait à une session ne vaut pas pour une autre.
+        self.assertIsNotNone(self.outil(700_000, session="autre-session"))
 
 
 class TestLeHookAvantCommit(unittest.TestCase):

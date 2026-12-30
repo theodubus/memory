@@ -244,6 +244,43 @@ class TestFormesCourantes(unittest.TestCase):
         self.assertEqual(self.lire("python", texte), {"test_un": True, "test_vide": False, "test_deux": True})
 
 
+class TestNomEntreGuillemets(unittest.TestCase):
+    """B-0562, T-0437 : relevé dans turtle_survival (issue 249). Le nom d'un
+    test s'arrêtait au premier guillemet venu, l'apostrophe de « l'étoile »
+    comprise : deux tests n'en faisaient qu'un, et la raison d'un test
+    désactivé se perdait. Il va jusqu'au guillemet qui l'a ouvert."""
+
+    def noms(self, langage, texte) -> list[str]:
+        return [f.nom for f in tests_lecture.extraire(texte, "x", cfg(langage)) if f.est_test]
+
+    def test_en_javascript_sous_les_trois_guillemets(self):
+        texte = ("test(\"en mode nuit, l'étoile brille\", () => { expect(eclat()).toBe(3); });\n"
+                 "test(\"en mode nuit, l'étoile compte pour une\", () => { expect(compte()).toBe(1); });\n"
+                 "it('dit \"oui\"', () => { expect(dit()).toBe('oui'); });\n"
+                 "it.only(`l'heure \"exacte\"`, () => { expect(heure()).toBe(1); });\n"
+                 "test('l\\'eau monte', () => { expect(eau()).toBe(1); });\n")
+        self.assertEqual(self.noms("javascript", texte),
+                         ["en mode nuit, l'étoile brille", "en mode nuit, l'étoile compte pour une", 'dit "oui"',
+                          "l'heure \"exacte\"", "l\\'eau monte"])
+
+    def test_en_ruby_sous_les_deux_guillemets(self):
+        texte = ("it \"double l'entrée\" do\n  expect(double(2)).to eq(4)\nend\n"
+                 "it \"double l'opposé\" do\n  expect(double(-2)).to eq(-4)\nend\n"
+                 "it 'dit \"oui\"' do\n  expect(dit).to eq('oui')\nend\n")
+        self.assertEqual(self.noms("ruby", texte), ["double l'entrée", "double l'opposé", 'dit "oui"'])
+
+    def test_la_raison_d_un_test_desactive_se_lit_apres_une_apostrophe(self):
+        raison = re.compile(cfg("javascript")["ignore_reason"])
+        for ligne, ecrite in (("test.skip(\"l'étoile brille — raison : attend le son\", () => {", True),
+                              ("it.skip('dit \"oui\" — reason: later', () => {", True),
+                              ("test.skip('l\\'eau monte — raison : attend la marée', () => {", True),
+                              ("test.skip(\"l'étoile brille\", () => {", False),
+                              # Une raison citée après le nom n'est pas la sienne.
+                              ("test.skip(\"l'étoile brille\", { note: 'raison : aucune' }, () => {", False)):
+            with self.subTest(ligne=ligne):
+                self.assertEqual(bool(raison.search(ligne)), ecrite)
+
+
 class TestParametresDestructures(unittest.TestCase):
     """B-0409, T-0249 : relevé dans turtle_survival (D-0261). Le corps d'un
     test commençait à la première accolade de sa ligne, celle de la
