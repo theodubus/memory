@@ -21,6 +21,14 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2026-12-30-b — The reminder of a session grown too heavy is no longer a line repeated on every commit
+
+Beyond the threshold where a new session would cost less, the pre-commit hook told the size of the context on every commit, in the output of the command: the agent ended up filtering it out, and
+a long turn went past 700,000 tokens without a thought for it. The agent now receives it with the result of its commit, outside that output, once when the threshold is passed, then each
+time the context has grown by 125,000 tokens. Nothing is refused.
+
+To do: nothing.
+
 ## 2026-12-30-a — A test whose name has an apostrophe is read to its end, in JavaScript and in Ruby
 
 The name of a test stopped at the first quote met, the apostrophe of `test("the star's glow", …)` included. Two tests that began alike were taken for one: adding one warned that the other had

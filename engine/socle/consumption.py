@@ -270,6 +270,10 @@ COUT_D_UN_CHANGEMENT = 5_000_000
 # skills, la passation, la tâche et ses fichiers) : quelque 70 000 jetons
 # mesurés dans une session avant le premier code d'un lot.
 RELU_PAR_UNE_SESSION_NEUVE = 60_000
+# Le rappel à l'agent, au commit, se redit quand le contexte a changé d'autant
+# depuis la dernière fois : ce qu'un tour de travail relit alors de plus vaut
+# un changement de session, 125 000 jetons.
+PALIER_DU_RAPPEL = COUT_D_UN_CHANGEMENT // APPELS_D_UN_TOUR
 
 
 def contexte_de_la_session(transcription: Path) -> tuple[int, int] | None:
@@ -295,6 +299,13 @@ def changer_de_session_paie(premier: int, dernier: int) -> bool:
     """Un tour de travail coûte-t-il plus ici que la passation, la reprise et
     le même tour dans une session neuve ?"""
     return surcout_d_un_tour(premier, dernier) > COUT_D_UN_CHANGEMENT
+
+
+def rappel_deja_fait(contexte: int, dit: int | None) -> bool:
+    """Le rappel du contexte, fait à `dit` jetons (`None` : jamais), vaut-il
+    encore à `contexte` ? Un compactage qui l'a fait retomber en ouvre un
+    autre, comme un palier de plus."""
+    return dit is not None and abs(contexte - dit) < PALIER_DU_RAPPEL
 
 
 def dossier_de_claude_code(racine: Path, configuration: Path | None = None) -> Path:

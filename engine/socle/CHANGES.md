@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2026-12-30-b — Le rappel d'une session devenue trop lourde n'est plus une ligne répétée à chaque commit
+
+Au-delà du seuil où une session neuve coûterait moins, le hook avant commit disait la taille du contexte à chaque commit, dans la sortie de la commande : l'agent finissait par la filtrer, et un
+long tour passait 700 000 jetons sans qu'il y pense. Il la reçoit maintenant avec le résultat de son commit, hors de cette sortie, une fois au passage du seuil, puis chaque fois que le
+contexte a grossi de 125 000 jetons. Rien n'est refusé.
+
+À faire : rien.
+
 ## 2026-12-30-a — Un test dont le nom porte une apostrophe se lit jusqu'au bout, en JavaScript et en Ruby
 
 Le nom d'un test s'arrêtait au premier guillemet venu, l'apostrophe de `test("l'étoile brille", …)` comprise. Deux tests qui commençaient pareil se confondaient : en ajouter un avertissait que
