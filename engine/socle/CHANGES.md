@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.4 — 2026-12-30
 
 ## 2026-12-30-b — Le rappel d'une session devenue trop lourde n'est plus une ligne répétée à chaque commit
 

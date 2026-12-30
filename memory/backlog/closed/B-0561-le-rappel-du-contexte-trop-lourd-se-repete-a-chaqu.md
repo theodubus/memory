@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0561 — Le rappel du contexte trop lourd se répète à chaque commit, dans une sortie que l'agent coupe ou filtre : un long tour le franchit sans agir
 
-> statut : ouvert · origine : J-2026-12-30-A · lu : backlog@118634db
+> statut : fait · origine : J-2026-12-30-A · lu : backlog@118634db · ref : J-2026-12-30-B
 
 Vu dans 3D-chess sous la 0.7.0 (issue 248, 3D-chess-B-0021) : un tour de 71 minutes, trois commits, 720 771 jetons, et un lot enchaîné à 617 000 sans que l'agent se demande si changer de
 session paie. Le hook avant commit le dit pourtant à chaque commit (B-0526, ADR-0186@7e7739b7). Dans une autre session du même projet, le 29 décembre, l'agent a lu la ligne une fois, puis l'a
@@ -18,5 +18,5 @@ sortie d'une commande que l'agent coupe à son gré.
 
 ## Satisfait quand
 
-- [ ] dans un long tour, l'agent apprend que sa session coûte trop même s'il coupe ou filtre la sortie de ses commits
-- [ ] le rappel ne se répète pas tant que le contexte n'a pas grossi de façon qui compte
+- [x] dans un long tour, l'agent apprend que sa session coûte trop même s'il coupe ou filtre la sortie de ses commits
+- [x] le rappel ne se répète pas tant que le contexte n'a pas grossi de façon qui compte

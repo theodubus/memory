@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0562 — Un test de JavaScript ou de Ruby dont le nom porte une apostrophe se lit coupé : deux tests se confondent, et une raison de désactivation passe pour absente
 
-> statut : ouvert · origine : J-2026-12-30-A · lu : backlog@118634db
+> statut : fait · origine : J-2026-12-30-A · lu : backlog@118634db · ref : J-2026-12-30-B
 
 Vu dans turtle_survival sous la 0.7.0 (issue 249, turtle_survival-B-0055) : `test("en mode nuit, l'étoile brille", …)` se nomme « en mode nuit, l » ; un second test qui commence pareil
 porte le même nom, et l'ajouter avertit que le premier a changé de valeur attendue. En français, l'apostrophe est dans presque tous les noms.
@@ -18,5 +18,5 @@ sans raison, sous le nom entier du test. Ils laissent passer ce qu'ils laissaien
 
 ## Satisfait quand
 
-- [ ] deux tests dont les noms ne diffèrent qu'après une apostrophe se lisent comme deux tests
-- [ ] la raison écrite d'un test désactivé se lit, apostrophe ou non
+- [x] deux tests dont les noms ne diffèrent qu'après une apostrophe se lisent comme deux tests
+- [x] la raison écrite d'un test désactivé se lit, apostrophe ou non

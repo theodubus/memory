@@ -50,6 +50,8 @@ class TestLeCalcul(unittest.TestCase):
     def test_le_contexte_du_premier_et_du_dernier_appel_se_lit_dans_la_transcription(self):
         t = transcription(self.dossier / "t.jsonl", [85_542, 120_000, 268_647])
         self.assertEqual(consommation.contexte_de_la_session(t), (85_542, 268_647))
+        self.assertEqual(consommation.contextes_de_la_session(t), [85_542, 120_000, 268_647])
+        self.assertEqual(consommation.contextes_de_la_session(self.dossier / "absente.jsonl"), [])
         self.assertIsNone(consommation.contexte_de_la_session(self.dossier / "absente.jsonl"))
         vide = self.dossier / "vide.jsonl"
         vide.write_text("")

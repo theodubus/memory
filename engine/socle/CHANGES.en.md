@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.7.4 — 2026-12-30
 
 ## 2026-12-30-b — The reminder of a session grown too heavy is no longer a line repeated on every commit
 
