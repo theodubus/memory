@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2027-01-01-c — La fin de tour ne prend plus le nom d'un test pour une branche à supprimer
+
+« Supprimer le test `test_exemple`. Il est déjà retiré de ma branche… » : sur une ligne de « Pour toi » qui disait supprimer et branche, tout nom entre accents graves passait pour une branche
+à supprimer, et le récap était refusé. Un nom que porte déjà le code ou un fichier du dépôt, sur la branche en cours ou sur la branche par défaut, n'en est plus une, sauf juste après le mot
+« branche ».
+
+À faire : rien.
+
 ## 2027-01-01-b — Le hook avant envoi ne redit plus à chaque push les fichiers déjà partis dans la copie publique
 
 Dans un projet à copie publique, le hook nomme les fichiers qui deviendraient publics pour la première fois. Il ne comparait qu'à la branche par défaut : jusqu'à la fusion, chaque push d'une

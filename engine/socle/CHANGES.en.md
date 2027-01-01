@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2027-01-01-c — The end of a turn no longer takes the name of a test for a branch to delete
+
+“Delete the test `test_example`. It is already removed from my branch…”: on a line of “For you” that said delete and branch, any name between backticks was taken for a branch to delete, and
+the recap was refused. A name that the code or a file of the repository already has, on the current branch or on the default one, no longer is, except right after the word “branch”.
+
+To do: nothing.
+
 ## 2027-01-01-b — The pre-push hook no longer repeats on every push the files already gone to the public copy
 
 In a project with a public copy, the hook names the files that would become public for the first time. It only compared with the default branch: until the merge, every push of the same branch

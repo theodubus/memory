@@ -454,6 +454,40 @@ class TestBranchesASupprimerCitees(unittest.TestCase):
         self.assertEqual(liens.branches_a_supprimer_citees(self.projet, m), ["x"])
         self.assertIn("prune-branches", liens.commandes_du_socle())
 
+    def test_un_nom_que_porte_le_code_n_est_pas_une_branche(self):
+        """B-0529, revenu chez Alarme (issue 253) : un récap qui demandait
+        l'accord pour supprimer un test était refusé, ce test pris pour une
+        branche que l'origine n'a plus."""
+        (self.clone / "tests").mkdir()
+        (self.clone / "tests/essai.py").write_text("def test_exemple():\n    assert aide() == 148\n")
+        (self.clone / "notes.md").write_text("La branche fantome est fusionnée.\n")
+        git(self.clone, "add", "-A")
+        git(self.clone, "commit", "-qm", "un test")
+        git(self.clone, "push", "-q", "origin", "HEAD:refs/heads/suite")
+        git(self.clone, "update-ref", "refs/remotes/origin/main", "HEAD")
+        retire = ("Valider la demande : supprimer le test `{}`. Il est déjà retiré de ma branche, mais la fusion demande "
+                  "ton accord.")
+        # Encore là, puis retiré de la branche : la branche par défaut le garde.
+        for geste in (None, ("rm", "-q", "tests/essai.py")):
+            if geste:
+                git(self.clone, *geste)
+                git(self.clone, "commit", "-qm", "retiré")
+            for nom in ("test_exemple", "aide", "148", "tests/essai.py"):
+                with self.subTest(nom=nom, geste=geste):
+                    self.assertEqual(liens.branches_a_supprimer_citees(self.projet, self.message(retire.format(nom))), [])
+        # Un nom que le code ne porte pas, ou que seule une page cite, reste jugé, où que soit le mot « branche ».
+        for phrase, attendues in (("supprimer `fantome`, la branche du lot d'avant.", ["fantome"]),
+                                  ("supprimer `exemple`, une branche fusionnée.", ["exemple"]),
+                                  ("supprimer la branche distante `aide`.", ["aide"]),
+                                  ("supprimer la branche `aide` et le test `test_exemple`.", ["aide"])):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(liens.branches_a_supprimer_citees(self.projet, self.message(phrase)), attendues)
+
+    def test_un_test_pas_encore_commite_non_plus(self):
+        (self.clone / "neuf.py").write_text("def test_neuf():\n    pass\n")
+        m = self.message("accepter `test_neuf`, qui remplace celui que ma branche supprime.")
+        self.assertEqual(liens.branches_a_supprimer_citees(self.projet, m), [])
+
     def test_celles_que_l_origine_n_a_plus(self):
         m = self.message("supprimer les branches distantes `morceau` et `fantome`.")
         self.assertEqual(liens.branches_absentes(self.projet, m), (["fantome"], []))
