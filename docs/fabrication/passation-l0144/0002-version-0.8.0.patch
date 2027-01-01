@@ -1,0 +1,279 @@
+From 38e679d92409ed4745d3408285a3fb1410b26f4f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:45:33 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?T-0445=20:=20la=200.8.0,=20et=20la=20r?=
+ =?UTF-8?q?=C3=A8gle=20du=20deuxi=C3=A8me=20chiffre=20pour=20un=20contr?=
+ =?UTF-8?q?=C3=B4le=20muet=20r=C3=A9par=C3=A9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+L'en-tête des notes de version et ADR-0208 disent qu'une version vaut
+toujours la peine quand elle répare un contrôle qui laissait passer sans un
+mot, ou un défaut qui gênait chaque session d'un projet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RKTYZzkp1b7ktDqDqsQs7x
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=1 PreToolUse=100 Stop=0
+Socle-Hooks-Since-Commit: PreToolUse=13
+---
+ README.md                                     |  2 +-
+ engine/README.md                              |  2 +-
+ engine/socle/CHANGES.en.md                    |  7 +++--
+ engine/socle/CHANGES.md                       |  8 +++--
+ engine/socle/HOW-IT-WORKS.en.md               |  2 +-
+ engine/socle/HOW-IT-WORKS.md                  |  2 +-
+ engine/socle/__init__.py                      |  2 +-
+ ...ametre-change-de-valeur-attendue-sans-u.md |  6 ++--
+ ...-qui-repare-un-controle-muet-se-lit-dan.md |  2 +-
+ ...e-version-et-l-adr-disent-que-le-deuxie.md |  6 ++--
+ ...-chiffre-d-une-version-monte-aussi-quan.md | 31 +++++++++++++++++++
+ memory/journal/2027-01.md                     |  9 ++++++
+ tests/test_versions.py                        | 14 +++++++++
+ 13 files changed, 76 insertions(+), 17 deletions(-)
+ rename memory/backlog/{ => closed}/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md (70%)
+ create mode 100644 memory/decisions/ADR-0208-le-deuxieme-chiffre-d-une-version-monte-aussi-quan.md
+
+diff --git a/README.md b/README.md
+index e1a4a7d4..adc40819 100644
+--- a/README.md
++++ b/README.md
+@@ -19,7 +19,7 @@ mémoire est l'historique de la fabrication.
+ 
+ ## État
+ 
+-L'atelier fabrique la version <!-- valeur:version -->0.7.5<!-- /valeur -->,
++L'atelier fabrique la version <!-- valeur:version -->0.8.0<!-- /valeur -->,
+ en développement. Où en est le travail se calcule :
+ `python3 .socle/socle state`.
+ 
+diff --git a/engine/README.md b/engine/README.md
+index 3d90daf4..e3caeea9 100644
+--- a/engine/README.md
++++ b/engine/README.md
+@@ -216,7 +216,7 @@ options : [la référence](socle/REFERENCE.md#1-installer-et-initialiser).
+ In English: [the guide](socle/HELP.en.md), [how it works](socle/HOW-IT-WORKS.en.md),
+ [the reference](socle/REFERENCE.en.md), [the release notes](socle/CHANGES.en.md).
+ 
+-Version <!-- valeur:version -->0.7.5<!-- /valeur -->, en développement : des projets réels
++Version <!-- valeur:version -->0.8.0<!-- /valeur -->, en développement : des projets réels
+ s'en servent, et chaque version dit ce qu'elle change pour eux. Ce
+ dépôt ne contient que le produit, publié à chaque version sous une étiquette
+ à son numéro.
+diff --git a/engine/socle/CHANGES.en.md b/engine/socle/CHANGES.en.md
+index 7ece1b97..ee5e0c61 100644
+--- a/engine/socle/CHANGES.en.md
++++ b/engine/socle/CHANGES.en.md
+@@ -10,7 +10,10 @@ identifiers.
+ The entries are filed under the version that published them. Its number
+ says whether to update: the last digit goes up for fixes that ask nothing,
+ and can wait; the second one, when the update is worth it or asks for
+-something. Those under “Unreleased” are not published yet.
++something. It is always worth it when it repairs a check that let pass
++without a word what it must stop or report, or a defect that got in the way
++of every session of a project. Those under “Unreleased” are not published
++yet.
+ 
+ Each entry says, in a paragraph that starts with “To do:”, what the
+ project's agent must do. When it has nothing to do, that paragraph is
+@@ -19,7 +22,7 @@ asks nothing: of such an entry, the installer prints only the title,
+ under a line that names this file. Any other form (“nothing, unless …”,
+ “nothing in the project …”, an action) is printed in full, before them.
+ 
+-# Unreleased
++# 0.8.0 — 2027-01-01
+ 
+ ## 2027-01-01-h — The reference says that a test that skips itself leaves no trace in the public copy
+ 
+diff --git a/engine/socle/CHANGES.md b/engine/socle/CHANGES.md
+index 97ab1619..442ec448 100644
+--- a/engine/socle/CHANGES.md
++++ b/engine/socle/CHANGES.md
+@@ -10,8 +10,10 @@ leurs identifiants.
+ Les entrées se rangent sous la version qui les a publiées. Son numéro dit
+ s'il faut mettre à jour : le dernier chiffre monte pour des corrections qui
+ ne demandent rien, et peuvent attendre ; le deuxième, quand la mise à jour
+-vaut la peine ou demande un geste. Celles d'« À venir » ne sont pas encore
+-publiées.
++vaut la peine ou demande un geste. Elle vaut toujours la peine quand elle
++répare un contrôle qui laissait passer sans un mot ce qu'il doit arrêter ou
++dire, ou un défaut qui gênait chaque session d'un projet. Celles d'« À
++venir » ne sont pas encore publiées.
+ 
+ Chaque entrée dit, en un paragraphe qui commence par « À faire : », ce que
+ l'agent du projet doit faire. Quand il n'a rien à faire, ce paragraphe
+@@ -21,7 +23,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
+ sauf si … », « rien dans le projet … », une action) s'imprime en entier,
+ avant elles.
+ 
+-# À venir
++# 0.8.0 — 2027-01-01
+ 
+ ## 2027-01-01-h — La référence dit qu'un test qui se saute de lui-même ne laisse pas de trace dans la copie publique
+ 
+diff --git a/engine/socle/HOW-IT-WORKS.en.md b/engine/socle/HOW-IT-WORKS.en.md
+index 3432a8ed..d13ee4dc 100644
+--- a/engine/socle/HOW-IT-WORKS.en.md
++++ b/engine/socle/HOW-IT-WORKS.en.md
+@@ -138,7 +138,7 @@ the tests themselves.
+ | The fault | What stops it | What still gets through |
+ | --- | --- | --- |
+ | A test that asserts nothing: without an assertion, `assert True`, or disabled without a reason | It is refused, at the end of the turn, at commit and in CI. | A real assertion, but too weak: only the mutation sweep sees it. |
+-| An expected result changed so that the test passes, or a test deleted | Refused until you have approved a request that names the test. | A value changed outside an assertion, in a constant or a helper function, is reported by the check, even in the CI, without being refused. |
++| An expected result changed so that the test passes, or a test deleted | Refused until you have approved a request that names the test. | A value changed outside an assertion, in a table of cases, a constant or a helper function, is reported by the check, even in the CI, without being refused. |
+ | Code added without a test | A public function that no test names is refused. | Naming it is not testing it. The agent can also waive it, with a reason the CI displays. |
+ | A fix that fixes nothing | The test of the fix is run again on the code from before: it must fail there. | Only a commit announced as a fix (“fix:” in the title, or `Fixes:` at the bottom of the message) is judged. |
+ | Green tests on code they do not verify | The mutation sweep, every week. | What happens between two sweeps. |
+diff --git a/engine/socle/HOW-IT-WORKS.md b/engine/socle/HOW-IT-WORKS.md
+index 699e85ee..05cd21a1 100644
+--- a/engine/socle/HOW-IT-WORKS.md
++++ b/engine/socle/HOW-IT-WORKS.md
+@@ -140,7 +140,7 @@ Le socle surveille donc les tests eux-mêmes.
+ | La faute | Ce qui l'arrête | Ce qui passe quand même |
+ | --- | --- | --- |
+ | Un test qui n'affirme rien : sans assertion, `assert True`, ou désactivé sans raison | Il est refusé, à la fin du tour, au commit et en CI. | Une vraie assertion, mais trop faible : seul le balayage de mutation la voit. |
+-| Un résultat attendu changé pour que le test passe, ou un test supprimé | Refusé tant que vous n'avez pas validé une demande qui nomme le test. | Une valeur changée hors d'une assertion, dans une constante ou une fonction d'aide, est signalée par le contrôle, jusque dans la CI, sans être refusée. |
++| Un résultat attendu changé pour que le test passe, ou un test supprimé | Refusé tant que vous n'avez pas validé une demande qui nomme le test. | Une valeur changée hors d'une assertion, dans une table de cas, une constante ou une fonction d'aide, est signalée par le contrôle, jusque dans la CI, sans être refusée. |
+ | Du code ajouté sans test | Une fonction publique qu'aucun test ne nomme est refusée. | La nommer n'est pas l'éprouver. L'agent peut aussi la dispenser, avec une raison que la CI affiche. |
+ | Un correctif qui ne corrige rien | Le test du correctif se rejoue sur le code d'avant : il doit y échouer. | Seul un commit annoncé comme correctif (« fix: » au titre, ou `Corrige:` au bas du message) est jugé. |
+ | Des tests verts sur un code qu'ils ne vérifient pas | Le balayage de mutation, chaque semaine. | Ce qui se passe entre deux balayages. |
+diff --git a/engine/socle/__init__.py b/engine/socle/__init__.py
+index 9956bed5..d1773f9b 100644
+--- a/engine/socle/__init__.py
++++ b/engine/socle/__init__.py
+@@ -6,4 +6,4 @@ l'agent vit dans les stubs de hooks. Il n'utilise que la bibliothèque standard
+ de Python 3.11+, pour être copié tel quel dans n'importe quel projet.
+ """
+ 
+-VERSION = "0.7.5"
++VERSION = "0.8.0"
+diff --git a/memory/backlog/B-0567-un-test-parametre-change-de-valeur-attendue-sans-u.md b/memory/backlog/B-0567-un-test-parametre-change-de-valeur-attendue-sans-u.md
+index 2c40626d..870c9e85 100644
+--- a/memory/backlog/B-0567-un-test-parametre-change-de-valeur-attendue-sans-u.md
++++ b/memory/backlog/B-0567-un-test-parametre-change-de-valeur-attendue-sans-u.md
+@@ -29,6 +29,6 @@ faire : refuser un commit qui ne touche pas ces tests, dans un projet qui en a d
+ 
+ ## Satisfait quand
+ 
+-- [ ] en JavaScript, l'assertion changée ou le test supprimé d'un `test.each` ou d'un `it.each` est refusé, et la valeur changée de sa table est dite
+-- [ ] un test qui suit une expression régulière portant un guillemet se juge comme les autres
+-- [ ] une valeur changée ou retirée d'une table écrite sur plusieurs lignes est dite, en Python et en Kotlin
++- [x] en JavaScript, l'assertion changée ou le test supprimé d'un `test.each` ou d'un `it.each` est refusé, et la valeur changée de sa table est dite
++- [x] un test qui suit une expression régulière portant un guillemet se juge comme les autres
++- [x] une valeur changée ou retirée d'une table écrite sur plusieurs lignes est dite, en Python et en Kotlin
+diff --git a/memory/backlog/B-0568-une-version-qui-repare-un-controle-muet-se-lit-dan.md b/memory/backlog/B-0568-une-version-qui-repare-un-controle-muet-se-lit-dan.md
+index 3744c13c..bd57534d 100644
+--- a/memory/backlog/B-0568-une-version-qui-repare-un-controle-muet-se-lit-dan.md
++++ b/memory/backlog/B-0568-une-version-qui-repare-un-controle-muet-se-lit-dan.md
+@@ -14,4 +14,4 @@ La règle reste étroite, pour que le signal garde son sens : un contrôle qui l
+ 
+ ## Satisfait quand
+ 
+-- [ ] la règle est écrite là où l'agent de l'atelier choisit le numéro, et la prochaine version est la 0.8.0
++- [x] la règle est écrite là où l'agent de l'atelier choisit le numéro, et la prochaine version est la 0.8.0
+diff --git a/memory/backlog/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md b/memory/backlog/closed/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md
+similarity index 70%
+rename from memory/backlog/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md
+rename to memory/backlog/closed/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md
+index 7dc69f82..3d16adea 100644
+--- a/memory/backlog/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md
++++ b/memory/backlog/closed/T-0445-les-notes-de-version-et-l-adr-disent-que-le-deuxie.md
+@@ -1,12 +1,12 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0445 — Les notes de version et l'ADR disent que le deuxième chiffre monte quand une version répare un contrôle muet
+ 
+-> statut : ouvert · origine : J-2027-01-01-F · besoin : B-0568 · lu : backlog@67bdf743
++> statut : fait · origine : J-2027-01-01-F · besoin : B-0568 · lu : backlog@67bdf743 · ref : J-2027-01-01-I
+ 
+ L'en-tête de `engine/socle/CHANGES.md` et de sa version anglaise dit quand le deuxième chiffre monte : y ajouter les deux cas de B-0568. Une ADR complète ADR-0164@11f56b39. Rien dans `delegate-lot`, à 9 998
+ octets sur 10 000 : il renvoie déjà à la règle. Puis la version du lot sort en 0.8.0, T-0443 et T-0444 réparant un contrôle muet.
+ 
+ ## Fait quand
+ 
+-- [ ] l'en-tête des notes dit les deux cas, dans les deux langues, et l'ADR la raison
+-- [ ] la version du lot est la 0.8.0, et l'état d'un projet en 0.7.5 la dit à l'humain
++- [x] l'en-tête des notes dit les deux cas, dans les deux langues, et l'ADR la raison
++- [x] la version du lot est la 0.8.0, et l'état d'un projet en 0.7.5 la dit à l'humain
+diff --git a/memory/decisions/ADR-0208-le-deuxieme-chiffre-d-une-version-monte-aussi-quan.md b/memory/decisions/ADR-0208-le-deuxieme-chiffre-d-une-version-monte-aussi-quan.md
+new file mode 100644
+index 00000000..00e9c9eb
+--- /dev/null
++++ b/memory/decisions/ADR-0208-le-deuxieme-chiffre-d-une-version-monte-aussi-quan.md
+@@ -0,0 +1,31 @@
++<!-- socle: couche=decisions zone=publique -->
++# ADR-0208 — Le deuxième chiffre d'une version monte aussi quand elle répare un contrôle qui laissait passer en silence, ou un défaut qui gêne chaque session
++
++> statut : acceptée · date : 2027-01-01 · source : B-0568@20d082c4, D-0400@73f3cd2f, ADR-0164@11f56b39, ADR-0200@d7e8dca3 · lu : decisions@588d325b
++
++## Contexte
++
++ADR-0164@11f56b39 fait monter le deuxième chiffre quand une note demande un geste, ou quand la version « vaut la peine », ce dont l'agent juge. De la
++0.7.1 à la 0.7.5, il n'a pesé que le geste. Trois de ces versions réparaient pourtant un contrôle muet : un commit parti sans contrôle, un plafond de
++mutation écrit trop haut, une valeur attendue changée sans refus (B-0568@20d082c4). L'état d'un projet resté en 0.7.0 les disait de simples
++corrections, « rien à en dire à l'humain ». Un contrôle muet est le seul défaut que le projet ne peut pas voir lui-même. Théo retient la règle
++(D-0400@73f3cd2f).
++
++## Décision
++
++Une version vaut toujours la peine, et son deuxième chiffre monte, dans deux cas de plus que le geste demandé :
++
++1. elle répare un contrôle qui laissait passer sans un mot ce qu'il doit arrêter ou dire ;
++2. elle répare un défaut qui gênait chaque session d'un projet.
++
++La règle s'écrit dans l'en-tête des notes de version, en français et en anglais, où l'agent de l'atelier la lit en choisissant le numéro. La première
++version à la suivre est celle qui répare la lecture des tests paramétrés.
++
++Écartés : faire monter le chiffre à chaque correction, la ligne dite dans chaque récap (ADR-0200@d7e8dca3) perdant alors son sens ; un champ par note
++d'où le numéro se déduirait, un format de plus pour un choix fait une fois par version ; renuméroter les versions déjà publiées.
++
++## Conséquences
++
++Un projet resté en 0.7.x apprend par son état qu'une mise à jour vaut la peine. Le jugement reste à l'agent, aucun test ne lisant dans une note qu'un
++contrôle était muet. Si les lignes de mise à jour deviennent fréquentes, c'est que des contrôles muets le sont : la cause est là, pas dans la règle.
++Se défait en retirant la phrase de l'en-tête des deux fichiers de notes.
+diff --git a/memory/journal/2027-01.md b/memory/journal/2027-01.md
+index ea66bda5..f00b95c7 100644
+--- a/memory/journal/2027-01.md
++++ b/memory/journal/2027-01.md
+@@ -134,3 +134,12 @@ Théo annule le départ programmé du 3 janvier et ouvre cette session par « re
+ - **Ce qui peut gêner une mise à jour** : en CI, `tests.creux` relit tous les tests. Un test paramétré sans assertion, jamais lu jusqu'ici, y sera refusé. C'est vrai, et la note de version le dit.
+ - **Les preuves** : les tests neufs échouent avec l'ancienne lecture, leurs témoins passent des deux côtés ; deux défauts injectés, non attrapés avant ; les 5 522 fonctions de ce dépôt se lisent comme avant,
+   sauf 264 cas de l'auto-test, dont l'annotation longue est maintenant entière.
++
++## J-2027-01-01-I — La 0.8.0 : une version qui répare un contrôle muet le dit par son deuxième chiffre (T-0445)
++
++> ref : T-0445, B-0568@20d082c4, ADR-0208, ADR-0164@11f56b39, D-0398@43ce2b77, L-0144
++
++- **La règle** est dans l'en-tête des notes de version, en français et en anglais : une version vaut toujours la peine quand elle répare un contrôle muet, ou un défaut qui gênait chaque session. ADR-0208
++  complète ADR-0164. `delegate-lot` n'est pas touché, il renvoie déjà à l'en-tête.
++- **La version passe en 0.8.0**, la première à suivre la règle : un projet en 0.7.5 l'apprendra par son état.
++- **La page d'accueil et le fonctionnement relus** (D-0398) : tout y est encore vrai. Une seule phrase change au fonctionnement, qui nomme la table de cas parmi ce qui se signale sans se refuser.
+diff --git a/tests/test_versions.py b/tests/test_versions.py
+index 05453f1d..7e9216d6 100644
+--- a/tests/test_versions.py
++++ b/tests/test_versions.py
+@@ -89,6 +89,20 @@ class TestLesNotesParVersion(unittest.TestCase):
+                 for texte in notes:
+                     self.assertTrue(installeur.ne_demande_rien(texte), f"{m['version']} : {texte.splitlines()[0]}")
+ 
++    def test_l_en_tete_dit_quand_une_mise_a_jour_vaut_toujours_la_peine(self):
++        """B-0568 : de la 0.7.0 à la 0.7.5, trois versions réparaient un
++        contrôle muet, et l'état d'un projet les disait de simples
++        corrections. L'agent de l'atelier choisit le numéro sur cet en-tête."""
++        for nom, phrases in (("CHANGES.md", ("un contrôle qui laissait passer sans un mot",
++                                             "un défaut qui gênait chaque session d'un projet")),
++                             ("CHANGES.en.md", ("a check that let pass without a word",
++                                                "a defect that got in the way of every session of a project"))):
++            en_tete = " ".join((PAQUET / nom).read_text(encoding="utf-8").split("\n# ", 2)[0].split())
++            for phrase in phrases:
++                self.assertIn(phrase, en_tete)
++        self.assertTrue(versions.vaut_la_peine((0, 7, 5), (0, 8, 0)))
++        self.assertFalse(versions.vaut_la_peine((0, 7, 0), (0, 7, 5)))
++
+     def test_le_titre_d_une_version_clot_l_entree_qui_le_precede(self):
+         texte = ("# Notes\n\n# À venir\n\n## 2026-12-23-a — Une\n\nTexte.\n\nÀ faire : rien.\n\n# 0.3.0 — 2026-12-22\n\n"
+                  "Hors de toute entrée.\n\n## 2026-12-22-j — Deux\n\nAutre.\n\n# un commentaire de bloc de code\n")
+-- 
+2.43.0
+

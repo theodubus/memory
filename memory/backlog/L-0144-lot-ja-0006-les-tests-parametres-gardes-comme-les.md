@@ -5,3 +5,16 @@
 
 Les deux suggestions de code de la revue de cap 31 (D-0400@73f3cd2f). T-0443 et T-0444 touchent la même lecture des tests, celle de `tests.attendus`, et ses adaptateurs ; T-0445 écrit la règle que la
 version de ce lot applique la première, la 0.8.0. Un garde-fou change : sa revue est adversariale (`socle-review`).
+
+## Revues
+
+### Passe 1 — 2027-01-01
+
+Commits : les deux correctifs de `docs/fabrication/passation-l0144/`, avant leur intégration
+
+- Bloquant : du JSX pris pour une expression régulière, un test simple mal lu
+- Bloquant : un test renommé ou déplacé avec son annotation refusé comme supprimé
+- Bloquant : un test paramétré supprimé qui passe, sa table en constante et un autre de même corps
+- Bloquant : un type TypeScript sur plusieurs lignes qui cache le test
+- Bloquant : une assertion écrite dans la table qui ne compte pas
+- Ouvre : rien

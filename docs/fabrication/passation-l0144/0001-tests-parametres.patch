@@ -1,0 +1,1025 @@
+From 5a6d0d6d0040c09cf89b00ba1cf158bf46585a18 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:43:17 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?fix:=20un=20test=20param=C3=A9tr=C3=A9=20se?=
+ =?UTF-8?q?=20garde=20comme=20les=20autres,=20sa=20table=20avant=20sa=20de?=
+ =?UTF-8?q?scription=20ou=20sur=20plusieurs=20lignes=20(T-0443,=20T-0444)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En JavaScript, l'assertion changée ou le test supprimé d'un `test.each`
+passait sans refus, et une valeur de sa table sans avertissement ; de même
+pour le test écrit après une expression régulière à guillemet. Dans les
+autres langages, une annotation de plusieurs lignes n'appartenait à aucun
+test, ni une constante au-delà de sa première ligne.
+
+Corrige: T-0443, T-0444
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RKTYZzkp1b7ktDqDqsQs7x
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=1 PreToolUse=87 Stop=0
+Socle-Hooks-Since-Commit: PreToolUse=32
+---
+ docs/fabrication/architecture.md              |   4 +-
+ engine/socle/CHANGES.en.md                    |  25 +++
+ engine/socle/CHANGES.md                       |  26 +++
+ engine/socle/REFERENCE.en.md                  |   3 +-
+ engine/socle/REFERENCE.md                     |   4 +-
+ engine/socle/adapters/README.md               |   2 +
+ engine/socle/adapters/javascript.toml         |   9 +-
+ engine/socle/checks_tests.py                  |  47 ++++--
+ engine/socle/messages_en.py                   |   8 +
+ engine/socle/selftest.py                      |  63 +++++++
+ engine/socle/tests_reader.py                  | 154 ++++++++++++++++--
+ ...pt-un-test-each-et-un-test-qui-suit-une.md |  10 +-
+ ...e-valeurs-ecrite-sur-plusieurs-lignes-d.md |   8 +-
+ memory/journal/2027-01.md                     |  17 ++
+ tests/test_attendus.py                        | 139 ++++++++++++++++
+ tests/test_tests_lecture.py                   | 110 ++++++++++++-
+ 16 files changed, 592 insertions(+), 37 deletions(-)
+ rename memory/backlog/{ => closed}/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md (72%)
+ rename memory/backlog/{ => closed}/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md (70%)
+
+diff --git a/docs/fabrication/architecture.md b/docs/fabrication/architecture.md
+index b9814b09..bc81454d 100644
+--- a/docs/fabrication/architecture.md
++++ b/docs/fabrication/architecture.md
+@@ -48,7 +48,7 @@ vérifiées.
+ | `checks_tests.py` | capacités de l'adaptateur, tests creux, valeurs attendues (et les cas des fichiers de cas que le projet déclare : en ajouter est libre, en changer ou en retirer exige une validation, D-0066 ; une demande en attente, poussée telle quelle, qui nomme le test ou cite le fichier de cas, le laisse dans l'arbre à la fin du tour et, si la branche par défaut exige la CI du socle, le laisse commiter et pousser, la CI seule le refusant jusqu'à la réponse, comme un fichier protégé sous D-0071, D-0147), régression rejouée sur le parent (un correctif qui ne touche aucun fichier qu'un adaptateur juge, refusé en le disant, admis sans test par une demande validée qui nomme son commit, D-0088), couverture de mutation, code nouveau nommé par un test (un fichier renommé se compare à son ancien nom), lu dans la section `[code]` de l'adaptateur, ou à défaut dans ses sources hors fichiers de test (D-0044) ; dans un projet à plusieurs adaptateurs, un correctif se prouve dans le langage du code qu'il corrige, et aucun fichier n'est désigné par deux adaptateurs (ADR-0051) |
+ | `checks_ratchet.py` | le remède des hooks non chargés, qui fait montrer le travail en cours dans la conversation (B-0108) ; cliquet des garde-fous (retirer un fichier de cas ou une spécification déclarés assouplit, D-0066 ; `nan`, qu'aucun ordre ne compare, écrit à la place d'une valeur ou remplacé par une, assouplit toujours, B-0258 ; `[batches] max_tasks` relevé assouplit, ADR-0101 ; `[direction_review] every_batches` relevé aussi, B-0466 ; `[sessions] timezone`, le fuseau où se lit le nom des sessions, se règle librement, B-0442 ; une correspondance ou une valeur liée qui suit ses fichiers renommés n'assouplit rien, ADR-0027), fichiers protégés (un renommage compte ses deux chemins ; tant que la branche par défaut n'a pas le socle, la plage d'un push est l'installation, comme celle de sa pull request, B-0096 ; à la fin du tour, une demande en attente, poussée, qui cite le fichier et son empreinte le laisse dans l'arbre, comme une mise à jour en session cloud qui attend l'humain, B-0115 ; si la branche par défaut exige la CI du socle, il se commite et se pousse aussi, la CI seule le refusant jusqu'à la réponse, D-0071 ; dans l'arbre de travail, une mise à jour du socle se reconnaît à son verrou, changé depuis la base, dont l'empreinte est celle du moteur de l'arbre et celle du moteur qu'un passage de l'installeur a copié (`copied`, qu'une relance depuis le projet ne garde que si le moteur n'a pas changé) : ce qu'elle a posé, le verrou, le moteur et son lanceur, et ce que le verrou consigne sous `[installed]` avec l'empreinte que le fichier a encore, garde une erreur par fichier, sans commande de remise, sous une ligne commune que seule la fin de tour imprime à sa place ; un fichier qu'elle n'a pas posé tel qu'il est garde sa ligne et sa remise, ADR-0077), empreinte du moteur, configuration et trace des hooks |
+ | `checks_skills.py` | les skills (ADR-0034) : `skills.contrat`, un en-tête qui nomme le skill comme son dossier et une description qui dit quand s'en servir, le préfixe `socle-` réservé ; `skills.commandes`, chaque bloc de code du shell jugé par la fonction du hook de l'agent |
+-| `tests_reader.py` | extraction des fonctions de test selon l'adaptateur (blocs à accolades, indentés ou fermés par `end`), une accolade ouverte entre parenthèses après `(`, `,`, `=`, `:` ou `[` ouvrant une valeur, un paramètre déstructuré ou un objet en argument, et non le corps, et une flèche sans accolades ni `;`, finie à sa ligne, se lisant comme son instruction (B-0409) ; une fonction écrite en expression se lit jusqu'à la fermante de ce qu'elle ouvre, lignes vides comprises (B-0509) ; une accolade d'une chaîne entre guillemets triples ou d'une chaîne brute de Rust ne ferme pas la fonction (B-0534) ; un en-tête de fonction écrit dans une chaîne ou un commentaire de plusieurs lignes n'en est pas un (B-0025) ; transitivité des assertions |
++| `tests_reader.py` | extraction des fonctions de test selon l'adaptateur (blocs à accolades, indentés ou fermés par `end`), une accolade ouverte entre parenthèses après `(`, `,`, `=`, `:` ou `[` ouvrant une valeur, un paramètre déstructuré ou un objet en argument, et non le corps, et une flèche sans accolades ni `;`, finie à sa ligne, se lisant comme son instruction (B-0409) ; une fonction écrite en expression se lit jusqu'à la fermante de ce qu'elle ouvre, lignes vides comprises (B-0509) ; une accolade d'une chaîne entre guillemets triples ou d'une chaîne brute de Rust ne ferme pas la fonction (B-0534) ; un en-tête de fonction écrit dans une chaîne ou un commentaire de plusieurs lignes n'en est pas un (B-0025) ; un attribut écrit sur plusieurs lignes va jusqu'à la fermante de ce qu'il ouvre, et la table d'un test paramétré écrite avant sa description se saute pour lire son nom et son corps (`table`), l'une et l'autre restant des valeurs du test (B-0567) ; transitivité des assertions |
+ | `hooks.py` | les points d'entrée des hooks de l'agent et de git ; le hook avant outil juge tout contre la racine de la session et, si l'action a lieu dans un autre worktree du même dépôt équipé du socle (celui du fichier écrit ou du dossier courant), en plus contre ce worktree : refusée dans l'un des deux arbres, elle est refusée, et une référence citée vaut si elle existe dans l'un ou l'autre ; fin de tour et démarrage jugent la racine de la session (ADR-0064) ; la fin de tour refuse une fois un dernier message dont la prose parle surtout une autre langue que celle du projet (`human.autre_langue`, B-0438) ; elle dit à l'humain la taille du contexte, et une fois par session à l'agent, quand un tour de travail y coûte plus que dans une session neuve (`consumption.changer_de_session_paie`, ADR-0140); la fin de tour avertit l'humain, sans rien refuser, d'une passation en attente qu'un commit poussé après elle, sans la réécrire, rend caduque (`handoff.alerte_caduque`, B-0412, D-0268) ; le hook avant push ne juge pas comme la CI la plage d'une branche jetable, que la CI ne juge pas aux envois, et ne relâche les références que si chaque branche qui reçoit le push est jetable (D-0087) ; il garde le commit poussé vers chaque référence distante, et juge depuis lui la plage d'une branche distante disparue dont ce commit n'est pas dans la branche par défaut (`dernier_pousse`, ADR-0104) ; la trace, où chaque commit nomme son worktree : un commit dans un autre worktree, dans la même commande, n'est pas un second commit (B-0136) ; un commit d'agent que le hook avant commit n'a pas jugé, que sa note (la tête et l'arbre de l'index qu'il a acceptés, `socle/pre-commit` dans le dossier git du worktree) ne désigne pas, celui de `git revert`, `git cherry-pick` ou `git merge`, hors d'un rebase en cours, dont le push juge les commits (`rebase_en_cours`, ADR-0122), se juge dans prepare-commit-msg comme le hook avant commit l'aurait jugé, puis, sauf celui de `git merge`, que git fait suivre de commit-msg, son message comme commit-msg (`commit_a_juger`, ADR-0121) ; pendant une fusion (`MERGE_HEAD`), l'index se juge contre la base qu'aura le commit de fusion, `git merge-base <branche par défaut> HEAD <MERGE_HEAD…>`, et non celle d'avant la fusion, qui jugeait ce que la fusion apporte comme un changement de la branche (`base_du_commit`, ADR-0121) ; le hook avant push juge le dernier commit, non l'arbre, dont un changement non commité ne part pas (B-0115) ; la plage qu'il envoie, jugée comme la CI la jugera, laisse partir le fichier protégé qu'une demande en attente couvre, comme l'étage git (D-0071) ; le refus du widget de questions de l'agent, où une décision se lit en texte brut (B-0105) ; le refus d'une attente lancée au premier plan, qui retient les messages de l'humain : une boucle `while`, `until`, `for` ou `select` qui dort au moins 20 secondes écrites en nombre, `gh run watch` ou `gh pr checks --watch`, hors d'un appel en arrière-plan et d'une liste que `&` y lance, jugé hors de `refus_bash`, seul l'appel disant l'arrière-plan (`attente_au_premier_plan`, B-0456) ; le hook avant push laisse passer sans rien lancer un push qui ne fait que supprimer (`suppressions_seules`, ADR-0114), et le refus d'une suppression distante nomme `socle prune-branches` ; en session cloud, le démarrage complète un clone superficiel (`git fetch --unshallow`, B-0202), puis installe les outils de l'adaptateur par les commandes que la CI lance pour eux, une fois par conteneur (ADR-0035), sous un seul délai de 270 secondes, que l'historique prend d'abord, 120 au plus, les outils ayant le reste, 140 au moins (ADR-0105), sans bloquer sur un échec, celui de l'historique marqué pour le conteneur, qui ne le retente ensuite que 15 secondes (`historique-echoue`, T-0078) ; le démarrage tient pour branchés les hooks git que `core.hooksPath` désigne par `.socle/git-hooks` ou par le chemin absolu de ceux de la racine, comme après le redémarrage d'un conteneur cloud (B-0252), tout autre chemin, ceux d'un autre worktree compris, restant un choix local, signalé ; dont chaque refus et l'étage qui l'a prononcé ; chaque commande shell de l'agent jugée commande simple par commande simple, par une fonction que `skills.commandes` partage (`refus_bash`) : écriture d'un fichier protégé ou d'un réglage de Claude Code, commande réservée à l'humain, commit ou push qui saute les hooks du projet (`--no-verify`, B-0023), push forcé ou vers la branche par défaut, publication, suppression distante (B-0044, L2), l'argv d'un `git` développé avec les variables connues, jugé coupé en mots et entier, et un argument d'un `git push` qu'il ne sait pas développer refusé, une variable inconnue, une substitution ou les arguments d'une fonction (`push_illisible`, B-0254), hors des trois substitutions qui rendent la branche courante (`$(git branch --show-current)`, `$(git rev-parse --abbrev-ref HEAD)`, `$(git symbolic-ref --short HEAD)`), développées en elle, lue dans le dossier de départ, quand ni le push ni ce qui le précède dans la commande ne change de dossier, de dépôt ou de branche (`branche_substituee`, ADR-0097) ; un correctif sans test, dit dès le commit, se juge sur un commit amendé contre le parent de celui qu'il remplace, l'amendement lu dans la commande de git (B-0084), et, dans un projet à plusieurs adaptateurs, langage par langage du code corrigé (ADR-0051) ; un hook git retient l'index qu'il juge, puis retire de l'environnement ce qui désigne un dépôt (`GIT_DIR`…), que git lui passe depuis un worktree secondaire et dont les tests du projet hériteraient (B-0057) ; le hook de fin de tour bloque le premier arrêt d'un tour rouge, mais pas une relance qu'il a provoquée sur les mêmes contrôles en échec et le même arbre, sans la sortie des outils, qui change à chaque relance : le rapport va alors à l'humain en message, sans compter de tentative (ADR-0061), et l'échec ainsi dit ne bloque plus les tours suivants de la session tant que ni l'arbre ni les contrôles en échec ne changent (ADR-0168) ; sur des contrôles en échec, la fin de tour ne donne que l'essentiel, le nom de chaque contrôle, la première ligne utile de chaque constat et de chaque test en échec, les indisponibles sur une ligne, et la commande qui montre tout, `socle check --stage agent` ou `socle verify --fast` (B-0290) ; ce rapport dit en une ligne les fichiers protégés qu'une mise à jour a posés, que `socle check` liste (`Rapport.texte(regrouper=True)`, ADR-0077) ; le hook avant outil refuse l'installeur visé sur un projet équipé (la racine, ou une cible qui porte son verrou) dans un autre mode que celui de son verrou, et laisse passer la mise à jour dans ce mode et une cible sans verrou ; il refuse aussi une cible qu'il ne sait pas résoudre (une variable, une substitution, `~autre`, dans la cible ou dans le `cd` qui la précède), et la ligne de commande refuse les options abrégées (B-0141, ADR-0062) ; il laisse l'agent remettre un fichier protégé à son état du dernier commit, nommé en toutes lettres, ou supprimer un fichier apparu sous un chemin protégé que git ne suit pas, sauf si une demande dont ce qu'elle approuve n'est pas commité le cite, lui ou son dossier, hors d'une demande en attente que l'origine n'a jamais eue (`_jamais_poussee`, ADR-0167) ; `git restore --staged`, qui ne remet que l'index, n'est pas une écriture (`_restaure_l_index_seul`, ADR-0167) ; ses redirections, un préfixe ou une variable devant `git`, `checkout` sans `--` et `--pathspec-from-file` se jugent (`remise_en_etat`, D-0098, ADR-0065), un dossier qui n'est qu'un mot d'un texte recopié entre accents graves n'étant pas une citation qui épargne ses fichiers (`_cite_chemin`, B-0227) ; un chemin que le shell écrit se juge développé comme le shell le ferait, depuis le dossier courant de l'agent (B-0205) : accolades, `~`, variables de l'environnement du hook (hors des variables spéciales du shell, `$_`, `$OLDPWD`) et de la commande, `${X:-y}`, chaque valeur entière et mot par mot, motifs contre les fichiers présents et contre les motifs des chemins protégés, élargis après un `shopt`, et ce qu'il ne sait pas développer est refusé si la part écrite en toutes lettres avant lui, remontée des `..` qui le suivent, ne le place pas hors du projet ; le script d'un `sed -i` ou d'un `perl -i`, séparé ou collé, n'est pas un chemin écrit, `perl -0` et `-l` ne prenant que des chiffres (`ecritures_jugees`, B-0171, ADR-0072) ; `cp`, `ln`, `install` et `mv` écrivent le dossier de `-t`, `sort` le fichier de `-o` ; `find -delete`, ou `-exec` d'un écrivain de `{}`, se juge par ses départs et les filtres de nom ou de chemin qui gardent son action (`_expression_find` : un filtre ne garde que ce qui le suit dans sa conjonction, hors d'un `!` et de l'autre branche d'un `-o` ou d'une `,`), une disjonction de conjonctions dont chacune ne vise que ce qui répond à tous ses filtres (`commandes.se_croisent_tous`, B-0231), le `*` d'un `-path` lu comme `**` sur le chemin qu'écrit `find`, son motif lu sur le départ, part par part, pour ne viser que ce qui est sous lui (`_motifs_de_chemin`, B-0231), contre les motifs des chemins protégés, à toute profondeur, contre les fichiers protégés présents d'un motif de dossier, et contre les réglages de Claude Code présents, ceux de la racine ignorés par git compris, ou contre leurs motifs si le filtre nomme `.claude` ou `settings` (la revue du lot 3, J-2026-11-14-AH) ; `python -c` et `xargs` d'un écrivain de ce qu'il lit, écrivains qu'il ne sait pas lire, se jugent par les chemins protégés qu'ils citent en toutes lettres, le script de l'un et les arguments qui le suivent, développés avec les variables connues (B-0230), la commande entière de l'autre (`_ecrivains_illisibles`, B-0206), leur refus disant qu'un texte qui cite un chemin protégé s'écrit par l'outil d'écriture (B-0372), et le corps d'un heredoc que lit un `python` lancé sans `-c`, `-m` ni script, ou avec `-`, comme le script d'un `python -c`, par ses chemins cités et ce qu'il supprime (`_script_python`, B-0229) ; une commande qu'il ne sait pas juger, plus de 10 000 caractères hors du corps de ses heredocs, plus de 32 parenthèses ou accolades ouvertes à la fois (`commandes.demesure`), un jugement qui lève ou passe 5 secondes, est refusée si elle peut écrire (`injugeable`) ; la suppression d'un dossier qui contient la racine, par les arguments de `rm`, les sources d'un `mv`, ce que balaie `git clean` ou les départs d'un `find` qui supprime, son chemin développé de même, et celle de la racine par un `find` qu'aucun filtre de nom ou de chemin ne garde, même avec `-type` ou `-empty`, sont refusées (`suppressions`, B-0208), et, derrière un `find` qui lui donne sa liste, un `xargs` d'un programme qui supprime ce qu'il lit, comme un `find` qui supprime depuis ses départs, gardé par ce qui garde ce que le `find` écrit sur sa sortie, ses `-print` ou à défaut l'expression entière (`_supprimes_par_xargs`, B-0246) ; de même, la racine comprise, la destination d'un `rsync --delete` et les sources d'un `rsync --remove-source-files`, ses options à valeur lues où qu'elles soient, le chemin d'un `git worktree remove` ou d'un `git worktree move` sous ses `-C`, et, comme git le cherche d'abord parmi ses worktrees, la racine ou un dossier qui la contient dont le chemin finit par lui (`_trouve_par_son_suffixe`, J-2026-11-15-O), les chemins qu'un `python -c` écrit en toutes lettres pour `rmtree`, `shutil.move`, `os.rename`, `os.replace` ou `Path(…).rename`, lus dans l'arbre de son script (`ast`), et un `find -exec` de l'un d'eux (B-0228). C'est une première barrière contre les erreurs d'un agent coopératif, qui juge, quelle qu'en soit la forme, ce que rien ne rattrape ensuite, et laisse hors de son modèle l'écriture d'un fichier protégé sous une forme de contournement (ADR-0080) ; la garantie est `protege.fichiers`. Il ne voit pas une part inconnue qui vaut elle-même `..`, une option du shell posée par le profil, une variable que Claude Code ne pose que pour ses hooks, les formes que la seconde revue de B-0171 a trouvées (B-0211), ni une suppression par une commande que lance un `python -c` ou par un chemin que son script construit au vol (B-0246). Sur un appel qu'il laisse passer, il rend à l'agent, joints au résultat de l'outil (`additionalContext`, F-0028), les constats des liens que la dernière fin de tour de la session a laissé passer, une fois, jamais à l'appel d'un sous-agent, qui porte `agent_id` (`liens_a_rendre`, F-0029, B-0464, ADR-0144) ; parti de lui, un `git` n'est pas une publication, un `gh` l'est (ADR-0174) |
+ | `commands.py` | le découpage d'une commande shell en commandes simples, par `shlex` : séparateurs, redirections, `cd` (et ses options), `cd -`, `pushd` et `popd` suivis, chaque cible développée au moment du `cd`, variables affectées retenues (`+=`, une déclaration de tableau ou de référence rend la variable inconnue), un sous-shell, une substitution, un élément de pipeline ou une tâche de fond supposés ne rien transmettre à la suite, ce que lance une substitution qu'il délimite jugé, nue ou entre guillemets (`"$(…)"`, B-0260), chaque commande d'un pipeline liée à celle qui la précède (`Commande.amont`, B-0246), chaque variable développée une fois, `$'…'` lu, `bash -c` (quel que soit le groupe d'options qui porte `c`, `--` sauté, B-0206) et `eval` ouverts, préfixes (`env`, `sudo`, `python -m`, `uv run` et `poetry run` avec leurs options, B-0248) retirés ; le corps d'un heredoc n'est que du texte, que la commande qui le reçoit garde pour son entrée, tel qu'écrit, ses tabulations de tête retirées pour `<<-`, la dernière redirection de l'entrée l'emportant (`Commande.entree`, B-0229) ; un mot développé comme le shell (`developper`, `accolades`, `normaliser`), ce qui ne se développe pas marqué, et un motif du shell, classes POSIX comprises, comparé à un motif de chemin (`se_croisent`) (B-0171, ADR-0072), ou plusieurs motifs du shell à la fois (`se_croisent_tous`, B-0231). Les mots réservés qui précèdent une commande (`then`, `do`, `!`, `{`…) se retirent comme un préfixe ; ce qu'une condition ou une boucle change, son dossier et ses variables, devient inconnu après elle et dans la branche `else` qui suit, sauf un dossier connu où elle revient sans qu'un `break` ou un `continue` l'ait quittée ailleurs, et le corps d'un `for` se lit une fois par mot de sa liste, sa variable liée à ce mot, jusqu.à `DEPLIAGE_MAX` caractères pour toute la commande (B-0204, J-2026-11-14-AK, J-2026-11-14-AL) ; le corps d'une fonction (`nom() { …; }`, ou `function nom { …; }` sans parenthèses, sur la même ligne ou la suivante, B-0232) se lit, et rend en se fermant l'état d'avant lui, un autre corps que bash admet se juge comme exécuté là où il s'écrit, et la définition ne vaut que pour la commande qui la suit ; l'appel d'une fonction définie dans la commande dont le corps `{ … }` change le dossier ou une variable rend inconnu ce qu'elle change, avec ce que changent les fonctions qu'elle appelle, résolues à l'appel de proche en proche (une fonction définie après elle comprise), et ce qui suit se juge comme un état inconnu ; l'appel vaut derrière `time`, et dans une substitution ou un `eval`, qui connaissent les fonctions de la commande, non dans un `bash -c` (la seconde revue du lot L-0004, ancien B-0234, B-0232, J-2026-11-16-B, B-0250) ; des opérateurs échappés ou entre guillemets (`\(`, `';'`), et un mot réservé cité ou échappé dont le texte nu est réservé (`"function"`, `\function`, `"}"`), sont un mot, jamais lu comme une structure (la revue du lot 3, J-2026-11-14-AH ; B-0232). Un `#` n'ouvre un commentaire qu'en tête d'un mot, retiré sans sa fin de ligne, et les guillemets d'une substitution entre guillemets se lisent comme le shell (`"$(cmd "arg")"`, B-0207). Il ne suit pas les motifs d'un `case` (B-0245), `time` devant une commande composée (B-0244), l'état d'un `eval`, l'appel d'une fonction définie hors de la commande, `CDPATH`, un `cd` qui échoue, `env -C`, `uv run --directory`, `poetry -C`, un heredoc vu où il n'y en a pas (B-0207), ni `lastpipe`, `((…))`, `let`, `getopts` (B-0211) |
+ | `state.py` | l'état dérivé, dont la dernière entrée du journal, `Z` avant `AA` (`memoire.rang_au_journal`, B-0510), l'ordre du backlog, que le rappel de fin de tour redonne, et, sans lot en cours quand une tâche est prête, une ligne qui le dit avec les commandes qui en démarrent un (`ligne_sans_lot`, B-0403), et une ligne qui renvoie à la suite entière (`socle roadmap`, B-0274), et, avec ce qui demande d'agir comme dans ce rappel, sur une ligne, chaque lot ouvert qui attend encore plus de tâches que `[batches] max_tasks` des garde-fous, 9 par défaut, mesuré sur les lots faits, un avertissement sans échec (`memoire.lots_trop_longs`, ADR-0101), et, sous le backlog, la revue de cap quand elle est due : les lots clos depuis la dernière, au-delà du dernier lot clos que nomme son champ `revue-de-cap` au journal, et ceux qu'il nomme après lui, encore ouverts quand elle s'est tenue (B-0551), autant que `[direction_review] every_batches`, 5 par défaut, sans git (`revue_de_cap_due`, B-0466), et la passation qui attend une session neuve, d'après le clone tel qu'il est, sans `git fetch` (T-0182, D-0190), et, en tête de tout, une alerte quand la tête locale est un ancêtre strict de la branche qui la porte, avec les fichiers d'instructions, de skills et de hooks qui changent entre les deux (B-0374) ; hors de ce qui revient à l'humain, une ligne pour l'agent nomme ses branches à supprimer et `socle prune-branches` (ADR-0114) ; si GitHub exige la CI du socle avant de fusionner sur la branche par défaut (ensemble de règles ou protection classique, lus par `gh`), sinon une action de l'humain avec le lien de la page (B-0044, L2, R1), et celui du fichier de règles à importer quand le projet l'a, les deux refus qu'il porte n'étant alors pas redemandés (ADR-0205) ; s'il y refuse le push forcé et la suppression de la branche (règles `non_fast_forward` et `deletion`, ou le détail d'une protection classique, inconnu s'il ne se lit pas), sinon une action de l'humain qui nomme les cases à cocher (`protection`, B-0317) ; la ligne « CI », les exécutions du commit de tête, cherchées par lui (`gh run list --commit`) et non par la branche, dont la dernière peut être celle d'un commit d'avant, la pire dite quand il en a plusieurs, ou qu'il n'en a aucune (B-0334) ; la sortie du démarrage, hook compris, sous `[startup] max_bytes`, chaque partie dans sa part, ce qu'une partie laisse ou libère allant aux autres jusqu'à ce que rien ne change : l'état dérivé, en tête ce qui demande d'agir (ce qui revient à l'humain, les demandes, même quand le reste ne se calcule pas, ce qu'il a écrit, les lignes du hook), puis ce qui informe, puis le backlog, ses lignes bornées et ses listes plafonnées, chacune disant où lire la suite ; puis le chantier actif, les consignes de l'humain en vigueur par leur ligne de résumé, les levées absentes, sous un en-tête qui dit de lire le texte exact avant de s'appuyer sur l'une (B-0161), les faits par leur titre et les dix dernières décisions, dans des parts de 25, 18, 25, 20 et 12 % ; une partie au-delà de ce qui lui revient perd des blocs entiers, l'état d'abord ce qui se relit ailleurs, un en-tête jamais sans ses éléments, les autres depuis leur fin, et la coupe dit laquelle, de combien et où lire le reste ; les lignes du hook gardées, `socle state --short` les redit ; le budget du chantier actif au-dessus de sa part signalé à chaque démarrage (ADR-0071) ; en mode amont, les copies protégées que l'installeur pose (les skills du socle, ses hooks git, sa CI) qui diffèrent de ce qu'il poserait, rendues comme une mise à jour les rendrait (`installer.copies_du_socle`), nommées sur une ligne de l'état et non par un contrôle : leur remise passe par une demande, et rien ne doit rougir en l'attendant (B-0218) |
+@@ -112,7 +112,7 @@ vérifiées.
+ | Capacité absente déclarée avec remplacement | `adaptateur.capacites` | agent, git, CI |
+ | Un fichier n'est jugé que par un adaptateur, dans un projet qui en a plusieurs (ADR-0051) | `adaptateur.recouvrement` | agent, git, CI |
+ | Tests creux, lus hors de leurs commentaires ; une aide qui affirme vient des tests, jamais du code de production ; un groupe de tests désactivé hors de tout test exige sa raison | `tests.creux` (sur le diff aux étages agent et git) | agent, git, CI |
+-| Test supprimé, valeur attendue changée ; à la fin du tour, en attente d'une demande poussée qui nomme le test, un avertissement (B-0033) ; une assertion se lit entière, sur toutes ses lignes et normalisée hors des littéraux, et des tests homonymes s'apparient dans l'ordre du fichier ; une valeur changée hors des assertions (variable, constante, aide) est dite, pas refusée (ADR-0024), la documentation qui ouvre le test hors du compte (B-0430) ; en mode amont, un test qui ne perd que des phrases qu'un texte de l'agent du produit a quittées (un gabarit de skill, le gabarit d'`AGENTS.md`, le guide, le fonctionnement, la référence : D-0281, D-0394), d'aucun module Python du moteur, d'aucun autre fichier du paquet (`FORMAT.md`, les gabarits des demandes, les notes de version) ni des sections « Politique d'autonomie » et « Ne jamais » du gabarit d'`AGENTS.md`, lues à la base, passe sans validation, s'il lit un skill, `AGENTS` ou `HELP`, chaque assertion perdue jugée seule contre les chaînes assemblées du moteur (ADR-0110, ADR-0111, T-0275) | `tests.attendus` | agent, git, CI |
++| Test supprimé, valeur attendue changée ; à la fin du tour, en attente d'une demande poussée qui nomme le test, un avertissement (B-0033) ; une assertion se lit entière, sur toutes ses lignes et normalisée hors des littéraux, et des tests homonymes s'apparient dans l'ordre du fichier ; une valeur changée hors des assertions (variable, table d'un test paramétré, constante jusqu'à sa dernière ligne, aide) est dite, pas refusée (ADR-0024, B-0567), la documentation qui ouvre le test hors du compte (B-0430) ; en mode amont, un test qui ne perd que des phrases qu'un texte de l'agent du produit a quittées (un gabarit de skill, le gabarit d'`AGENTS.md`, le guide, le fonctionnement, la référence : D-0281, D-0394), d'aucun module Python du moteur, d'aucun autre fichier du paquet (`FORMAT.md`, les gabarits des demandes, les notes de version) ni des sections « Politique d'autonomie » et « Ne jamais » du gabarit d'`AGENTS.md`, lues à la base, passe sans validation, s'il lit un skill, `AGENTS` ou `HELP`, chaque assertion perdue jugée seule contre les chaînes assemblées du moteur (ADR-0110, ADR-0111, T-0275) | `tests.attendus` | agent, git, CI |
+ | Correctif avec test de régression rejoué sur le parent, où il échoue sans y manquer de se charger (`load_error`) ; un commit est un correctif par son sujet (`fix_subject`) ou par une ligne `Corrige:` ou `Fixes:`, dans le dernier paragraphe du message ou hors de lui, où git ne lit pas de trailer (`est_correctif`, ADR-0109) ; un correctif refusé, quelle que soit la faute, n'est admis que par une demande validée qui nomme le commit, en avertissement (D-0047, ADR-0182) ; avant l'envoi, le hook rejoue les correctifs qui partent, chacun une fois, trois minutes au plus en tout, et le refus dit de refaire le commit ; un correctif qui ne touche que la mémoire, ou que la documentation et la mémoire, comme celui qui ne touche que des fichiers tiers, n'est pas jugé, en avertissement (B-0359, B-0373) ; plusieurs tests rejoués en une commande, joints comme l'outil les attend (`test_arg_separator` : une virgule pour Maven, un `\|` pour `dotnet test`, B-0075) ; un test écrit dans le module qu'il teste (Rust) s'y rejoue avec ses seules lignes de test, où un attribut `test_module` ne compte que pour l'item qu'il marque (`_fin_de_l_item`, B-0490), le code du parent gardé (B-0051) | `tests.regression` ; au commit, un avertissement du hook `commit-msg` pour un correctif qui n'apporte aucun test (B-0024), sauf celui de la seule documentation et de la mémoire, que la CI ne juge pas (B-0373) ; avant l'envoi, un refus de `pre-push`, une fois par commit (`correctifs_qui_partent`, B-0521) | git, CI |
+ | Code nouveau ou modifié testé : une fonction publique est nommée par un test, hors de ses commentaires, ou dispensée nommément avec sa raison (`Dispense-test:`, dans le dernier paragraphe du message : le refus nomme le commit qui l'écrit ailleurs, B-0275) | `tests.code-teste` ; au commit, un avertissement du hook `commit-msg`, le premier qui voit la dispense (B-0034, P9) | agent, CI ; avertissement au commit |
+ | Mutation : plafond par module, cliquet ; un module pas encore balayé y entre « à mesurer » (un avertissement), et le premier verdict pose son plafond, relu après écriture (un plafond qu'il ne sait pas écrire est dit) | `mutation.couverture`, `socle mutation-verdict --record` | agent, git, CI ; verdict hebdomadaire |
+diff --git a/engine/socle/CHANGES.en.md b/engine/socle/CHANGES.en.md
+index 5e8450da..7ece1b97 100644
+--- a/engine/socle/CHANGES.en.md
++++ b/engine/socle/CHANGES.en.md
+@@ -19,6 +19,31 @@ asks nothing: of such an entry, the installer prints only the title,
+ under a line that names this file. Any other form (“nothing, unless …”,
+ “nothing in the project …”, an action) is printed in full, before them.
+ 
++# Unreleased
++
++## 2027-01-01-h — The reference says that a test that skips itself leaves no trace in the public copy
++
++On a green verdict, the log of the copy only says “ok” for each step. A test that skips itself when a tool is missing on that machine therefore passes for played.
++
++To do: nothing; a test that may skip itself is written to fail where it must run.
++
++## 2027-01-01-g — A table of values written over several lines above a test is compared too
++
++Written over several lines, the table of a `@pytest.mark.parametrize` or of a `@CsvSource` belonged to no test: a changed value or a removed row passed without a word. In Kotlin, Java, C# and PHP,
++the annotation that makes the test was lost with it when it stood above: deleting that test or changing its assertion passed without a refusal. The value is now reported, and the rest refused, as
++for a table on one line. Likewise, a changed value of a constant written over several lines (`CASES = [`, then one case per line) is reported for each test that names it.
++
++To do: nothing, unless the CI refuses one of these tests, which it did not read, because it asserts nothing or is disabled without a written reason: give it its assertion, or its reason.
++
++## 2027-01-01-f — In JavaScript, a `test.each` is guarded like the other tests, and a quote in a regular expression no longer hides the next test
++
++The table of a `test.each([…])("…", …)` comes before its description, and the check did not read these tests: a changed assertion or a deleted test passed without a refusal, a value of the table
++without a warning. The test written after a `.replace(/"/g, "")` escaped the check as well, the quote of the regular expression being taken for the start of a string. The assertion and the deletion
++are now refused, and the value of the table is reported.
++
++To do: nothing, unless the CI refuses one of these tests, which it did not read, because it asserts nothing or is disabled without a written reason: give it its assertion, or its reason. A project
++that has adapted its adapter carries over `table` and `strings`, which the installer tells it about.
++
+ # 0.7.5 — 2027-01-01
+ 
+ ## 2027-01-01-e — The roadmap says of a finished milestone that it is to close
+diff --git a/engine/socle/CHANGES.md b/engine/socle/CHANGES.md
+index 75ea827a..97ab1619 100644
+--- a/engine/socle/CHANGES.md
++++ b/engine/socle/CHANGES.md
+@@ -21,6 +21,32 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
+ sauf si … », « rien dans le projet … », une action) s'imprime en entier,
+ avant elles.
+ 
++# À venir
++
++## 2027-01-01-h — La référence dit qu'un test qui se saute de lui-même ne laisse pas de trace dans la copie publique
++
++Sur un verdict vert, le journal de la copie ne dit que « ok » par étape. Un test qui se saute quand un outil manque sur cette machine y passe donc pour joué.
++
++À faire : rien ; un test qui peut se sauter s'écrit pour échouer là où il doit tourner.
++
++## 2027-01-01-g — Une table de valeurs écrite sur plusieurs lignes au-dessus d'un test se compare aussi
++
++Écrite sur plusieurs lignes, la table d'un `@pytest.mark.parametrize` ou d'un `@CsvSource` n'appartenait à aucun test : une valeur changée ou une ligne retirée passait sans un mot. En Kotlin, en
++Java, en C# et en PHP, l'annotation qui fait le test se perdait avec elle quand elle était au-dessus : supprimer ce test ou changer son assertion passait sans refus. La valeur se dit maintenant, le
++reste se refuse, comme pour une table sur une ligne. De même, la valeur changée d'une constante écrite sur plusieurs lignes (`CAS = [`, puis un cas par ligne) se dit pour chaque test qui la
++nomme.
++
++À faire : rien, sauf si la CI refuse un de ces tests, qu'elle ne lisait pas, parce qu'il n'affirme rien ou se désactive sans raison écrite : lui donner son assertion, ou sa raison.
++
++## 2027-01-01-f — En JavaScript, un `test.each` se garde comme les autres tests, et un guillemet dans une expression régulière ne cache plus le test suivant
++
++La table d'un `test.each([…])("…", …)` précède sa description, et le contrôle ne lisait pas ces tests : une assertion changée ou un test supprimé passait sans refus, une valeur de la table sans
++avertissement. Le test écrit après un `.replace(/"/g, "")` échappait de même au contrôle, le guillemet de l'expression régulière passant pour le début d'une chaîne. L'assertion et la suppression se
++refusent maintenant, et la valeur de la table se dit.
++
++À faire : rien, sauf si la CI refuse un de ces tests, qu'elle ne lisait pas, parce qu'il n'affirme rien ou se désactive sans raison écrite : lui donner son assertion, ou sa raison. Un projet qui a
++adapté son adaptateur y reporte `table` et `strings`, que l'installeur lui dit.
++
+ # 0.7.5 — 2027-01-01
+ 
+ ## 2027-01-01-e — La feuille de route dit d'un jalon fini qu'il est à clore
+diff --git a/engine/socle/REFERENCE.en.md b/engine/socle/REFERENCE.en.md
+index 6c66a7a4..33645a85 100644
+--- a/engine/socle/REFERENCE.en.md
++++ b/engine/socle/REFERENCE.en.md
+@@ -1129,7 +1129,8 @@ nothing from it.
+ - *What runs there*: the adapter's steps, and nothing else. A test it designates
+   and the list forgets stops the copy: no CI would run it any more. Tests that
+   another workflow of the project runs stay in the private repository, with
+-  their minutes.
++  their minutes. A test that skips itself, for lack of a tool on that machine,
++  leaves no trace there: write it so that it fails.
+ - *What it costs*: one to two private minutes per push, for the checks. The
+   mutation sweep, too long, is no longer scheduled. The copy leaves from the CI
+   of the private repository: with the minutes used up, or a payment declined, it
+diff --git a/engine/socle/REFERENCE.md b/engine/socle/REFERENCE.md
+index 3b8ef649..ea913e12 100644
+--- a/engine/socle/REFERENCE.md
++++ b/engine/socle/REFERENCE.md
+@@ -1160,7 +1160,9 @@ dans ses minutes n'y gagne rien.
+ - *Ce qui y tourne* : les étapes de l'adaptateur, et rien d'autre. Un test
+   qu'il désigne et que la liste oublie arrête la copie : aucune CI ne le
+   lancerait plus. Des tests qu'un autre workflow du projet lance restent
+-  dans le dépôt privé, avec leurs minutes.
++  dans le dépôt privé, avec leurs minutes. Un test qui se saute de lui-même,
++  faute d'un outil sur cette machine, n'y laisse aucune trace : l'écrire pour
++  qu'il échoue.
+ - *Ce que cela coûte* : une à deux minutes privées par push, pour les
+   contrôles. Le balayage de mutation, trop long, ne se planifie plus. La
+   copie part de la CI du dépôt privé : minutes épuisées, ou paiement refusé,
+diff --git a/engine/socle/adapters/README.md b/engine/socle/adapters/README.md
+index d6ef3121..4c384241 100644
+--- a/engine/socle/adapters/README.md
++++ b/engine/socle/adapters/README.md
+@@ -293,6 +293,8 @@ Les clés qui décrivent un langage, toutes facultatives sauf `function` :
+ | --- | --- | --- |
+ | `function` | une fonction ou un test ; le premier groupe trouvé est son nom | `^\s*func\s+(\w+)` |
+ | `marker_attribute`, `marker_name`, `marker_line` | ce qui fait un test : un attribut au-dessus, son nom, ou sa ligne | `#[test]`, `^test`, `test("…", …)` |
++| `attribute` | un attribut, une annotation ou un décorateur ; écrit sur plusieurs lignes, il va jusqu'à la fermante de ce qu'il ouvre | `^\s*@` |
++| `table` | ce qui précède la table d'un test paramétré écrite avant sa description ; le premier groupe est ce qui reste de la ligne, la table sautée | `^(\s*test)\.each` |
+ | `block` | la forme d'un bloc : `braces`, `indent` ou `end` | `end` pour Ruby |
+ | `expression_body` | une fonction écrite en expression, sans bloc : son corps commence au premier groupe, va jusqu'aux lignes suivantes plus indentées et, si elle ouvre une accolade ou une parenthèse, jusqu'à celle qui la ferme | `fun f(x: Int) = 2 * x` en Kotlin |
+ | `strings`, `line_comment` | les littéraux et le commentaire de fin de ligne, où une accolade ne compte pas | chaînes entre accents graves de JavaScript |
+diff --git a/engine/socle/adapters/javascript.toml b/engine/socle/adapters/javascript.toml
+index 3acf1db8..bf6cbd19 100644
+--- a/engine/socle/adapters/javascript.toml
++++ b/engine/socle/adapters/javascript.toml
+@@ -83,13 +83,20 @@ exclude = ["node_modules/**"]
+ # `test("…", …)` ou `it("…", …)`, dont la description est le nom, jusqu'au
+ # guillemet qui l'a ouverte : `"l'étoile brille"` a une apostrophe (B-0562).
+ function = '''^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(|^\s*(?:export\s+)?(?:const|let)\s+(\w+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)|^\s*(?:test|it)(?:\.\w+)?\s*\(\s*(?:"((?:\\.|[^"\\])+)"|'((?:\\.|[^'\\])+)'|`((?:\\.|[^`\\])+)`)'''
++# Un test paramétré écrit sa table avant sa description : `test.each([…])("…", …)`,
++# ou en gabarit, entre accents graves. Ce qui précède la table, dont le premier
++# groupe reste seul quand elle est sautée.
++table = '''^(\s*(?:test|it)(?:\.\w+)?)\.(?:each|for)\b\s*(?:<[^(`]*>)?'''
+ comment = '^\s*//'
+ # Un commentaire de bloc (une docstring en Python) : un mot qui y figure
+ # n'appelle ni n'affirme rien.
+ block_comment = '''/\*[\s\S]*?\*/'''
+ marker_line = '^\s*(?:test|it)(?:\.\w+)?\s*\('
+ block = "braces"
+-strings = '''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`'''
++# Une chaîne entre guillemets finit à sa ligne, un gabarit non. Une expression
++# régulière, après un signe qui n'en fait pas une division, se lit d'abord : le
++# guillemet de `/"/g` ouvrait une chaîne qui cachait le test suivant (B-0567).
++strings = '''(?:(?<=[(,=:[!&|?{};])|(?<=[(,=:[!&|?{};] )|(?<==> )|(?<=return ))/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+/\w*|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|`(?:\\.|[^`\\])*`'''
+ line_comment = '//.*$'
+ assertion = '\bexpect\s*\(|\bassert\w*\s*[.(]|\bexpectTypeOf\s*\('
+ ignore = '^\s*(?:test|it|describe)\.(?:skip|todo)\b|^\s*x(?:it|test|describe)\b'
+diff --git a/engine/socle/checks_tests.py b/engine/socle/checks_tests.py
+index 30853540..c48602f8 100644
+--- a/engine/socle/checks_tests.py
++++ b/engine/socle/checks_tests.py
+@@ -136,7 +136,8 @@ def creux(ctx, r):
+         litteraux = cfg.get("strings", tests_lecture.LITTERAUX)
+         corps_nu = [re.sub(litteraux, '""', l) for l in f.lignes_corps]
+         marques = [*f.attributs, f.entete, *f.lignes_corps]
+-        desactive = ignore and any(ignore.search(a) for a in [*f.attributs, f.entete, *corps_nu])
++        desactive = ignore and any(ignore.search(a) for a in [
++            *(tests_lecture.attribut_nu(a, cfg) for a in f.attributs), f.entete, *corps_nu])
+         if desactive and not (raison and any(raison.search(a) for a in marques)):
+             r.erreur("tests.creux", trad("test `{nom}` désactivé sans raison écrite", nom=f.nom), f.fichier, f.ligne,
+                      f"désactivé {f.nom}")
+@@ -222,7 +223,7 @@ def _intact(ctx, parent: str, nom: str) -> bool:
+         for c in chemins:
+             for f in tests_lecture.extraire(outils.lire_a(ctx.racine, rev, c) or "", c, cfg):
+                 if f.est_test and f.nom == nom:
+-                    res.append((c, re.sub(r"\s+", " ", "\n".join([*f.attributs, f.entete, f.corps]))))
++                    res.append((c, re.sub(r"\s+", " ", "\n".join([*f.attributs, f.table, f.entete, f.corps]))))
+         return sorted(res)
+ 
+     changes = fichiers_tests(ctx, ctx.projet.hors_tiers(outils.fichiers_changes(ctx.racine, parent, ctx.depart)))
+@@ -356,7 +357,12 @@ def attendus(ctx, r):
+         return
+     avant = [f for f in fonctions(ctx, avant_fichiers, rev_tete=False) if f.est_test]
+     apres_tous = [f for f in fonctions(ctx, fichiers_tests(ctx, ctx.fichiers)) if f.est_test]
+-    par_corps = {re.sub(r"\s+", " ", f.corps) for f in apres_tous}
++    par_corps = defaultdict(list)
++    for f in apres_tous:
++        par_corps[re.sub(r"\s+", " ", f.corps)].append(f)
++
++    def parametres(f) -> Counter:
++        return tests_lecture.litteraux("\n".join([*f.attributs, f.table]), cfg)
+ 
+     def valeurs(f) -> Counter:
+         return Counter({k: len(v) for k, v in tests_lecture.enonces(f.lignes_corps, assertion, cfg).items()})
+@@ -418,11 +424,13 @@ def attendus(ctx, r):
+ 
+     def lits(f) -> Counter:
+         # La documentation qui ouvre le corps n'affirme rien (B-0430).
+-        return tests_lecture.litteraux("\n".join([*f.attributs, f.entete, sans_documentation(f.corps)]), cfg)
++        return tests_lecture.litteraux("\n".join([*f.attributs, f.table, f.entete, sans_documentation(f.corps)]),
++                                       cfg)
+ 
+     for a, b in paires:
+         if b is None:
+-            if re.sub(r"\s+", " ", a.corps) in par_corps:
++            # Deux tests paramétrés ont souvent le même corps : leurs tables les distinguent.
++            if any(parametres(f) == parametres(a) for f in par_corps.get(re.sub(r"\s+", " ", a.corps), [])):
+                 continue  # déplacé tel quel
+             signaler(a.nom, a.fichier, a.ligne, trad("test `{nom}` supprimé", nom=a.nom),
+                      trad("test `{nom}` supprimé sans validation humaine ni changement de spécification qui le "
+@@ -456,6 +464,23 @@ def attendus(ctx, r):
+             fichier)
+ 
+ 
++CONSTANTE = re.compile(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"
++                       r"(?::[^=]*)?=(?!=)")
++
++
++def constantes(lignes: list[str], cfg: dict) -> dict[int, str]:
++    """Le nom de la constante dont chaque ligne fait partie, jusqu'à celle qui
++    ferme ce que la première ouvre : la table d'un test paramétré s'écrit
++    souvent ainsi, `const CAS = [` puis un cas par ligne (B-0567)."""
++    nu = tests_lecture.texte_nu("\n".join(lignes), cfg)
++    res: dict[int, str] = {}
++    for i, ligne in enumerate(lignes):
++        m = CONSTANTE.match(ligne)
++        if m and i not in res:
++            res.update(dict.fromkeys(range(i, tests_lecture.derniere_ligne(nu, i, m.end()) + 1), m.group(1)))
++    return res
++
++
+ def _attendus_hors_tests(ctx, cfg, chemins, apres, hors, suit=None):
+     """Une valeur des fichiers de test hors de tout test (une constante, une
+     aide qui affirme) : retirée ou changée, elle compte pour chaque test qui
+@@ -483,15 +508,15 @@ def _attendus_hors_tests(ctx, cfg, chemins, apres, hors, suit=None):
+         if not parties:
+             continue
+         aides = [f for f in tests_lecture.extraire(avant, chemin, cfg) if not f.est_test]
++        nommees = constantes(lignes_avant, cfg)
+         # Chaque ligne qui portait une valeur disparue : la même valeur peut
+         # vivre dans une constante et dans une aide.
+         for i, valeur in [(k, v) for k, l in enumerate(lignes_avant)
+                           for v in parties if v in tests_lecture.litteraux(l, cfg)]:
+-            m = re.match(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"
+-                         r"(?::[^=]*)?=(?!=)", lignes_avant[i])
+             englobante = next((f.nom for f in aides if f.debut - 1 <= i < f.fin), None)
+-            nom = englobante or (m.group(1) if m else None)
+-            touches = [b for b in apres if b.fichier == chemin and nom and _nomme(b.corps, nom)]
++            nom = englobante or nommees.get(i)
++            touches = [b for b in apres if b.fichier == chemin and nom
++                       and _nomme("\n".join([*b.attributs, b.table, b.corps]), nom)]
+             if not touches:
+                 continue  # une valeur qu'aucun test ne nomme n'en est pas une valeur attendue
+             for b in touches:
+@@ -1092,9 +1117,9 @@ def tests_du_module(ctx, parent: str, sha: str, chemins: list[str]) -> tuple[dic
+         avant, apres = outils.lire_a(ctx.racine, parent, chemin), outils.lire_a(ctx.racine, sha, chemin)
+         if avant is None or apres is None:
+             continue
+-        anciens = {f.nom: (f.attributs, f.corps) for f in tests_lecture.extraire(avant, chemin, cfg) if f.est_test}
++        anciens = {f.nom: (f.attributs, f.table, f.corps) for f in tests_lecture.extraire(avant, chemin, cfg) if f.est_test}
+         changes = [f.nom for f in tests_lecture.extraire(apres, chemin, cfg)
+-                   if f.est_test and anciens.get(f.nom) != (f.attributs, f.corps)]
++                   if f.est_test and anciens.get(f.nom) != (f.attributs, f.table, f.corps)]
+         if not changes:
+             continue
+         zones = tests_lecture.zones_de_test(apres, chemin, cfg)
+diff --git a/engine/socle/messages_en.py b/engine/socle/messages_en.py
+index fab379e4..4d52f3ef 100644
+--- a/engine/socle/messages_en.py
++++ b/engine/socle/messages_en.py
+@@ -2926,6 +2926,10 @@ MESSAGES: dict[str, str] = {
+         "expected value changed under a request the human could not read, as it was not pushed",
+     "test supprimé sans validation":
+         "test deleted without approval",
++    "test paramétré dont la table précède la description (`test.each`), supprimé sans validation":
++        "parametrized test whose table comes before its description (`test.each`), deleted without approval",
++    "valeur attendue changée dans un test dont l'annotation porte une table sur plusieurs lignes":
++        "expected value changed in a test whose annotation carries a table over several lines",
+     "en mode amont, test qui suit une phrase de « Ne jamais » du gabarit d'AGENTS.md, que le guide redit, changée "
+     "sans validation":
+         "in upstream mode, test that follows a sentence of “Never” of the AGENTS.md template, which the guide also "
+@@ -3399,6 +3403,10 @@ MESSAGES: dict[str, str] = {
+         "each, with no description, gets committed",
+     "un fichier protégé changé par l'humain, qui l'approuve, passe la CI":
+         "a protected file changed by the human, who approves it, passes the CI",
++    "un test ajouté à côté de tests paramétrés qu'il ne touche pas, et un test paramétré déplacé tel quel, passent le "
++    "commit et la lecture des tests en CI":
++        "a test added next to parametrized tests it does not touch, and a parametrized test moved as is, pass the commit "
++        "and the reading of tests in CI",
+     "une valeur attendue changée sous une demande validée par l'humain passe la CI":
+         "an expected value changed under a request approved by the human passes the CI",
+     "fichier protégé de la copie principale écrit depuis un worktree du dépôt":
+diff --git a/engine/socle/selftest.py b/engine/socle/selftest.py
+index 57944a5a..69898293 100644
+--- a/engine/socle/selftest.py
++++ b/engine/socle/selftest.py
+@@ -951,6 +951,43 @@ def _test_change_sous_une_decision_donnee(a: "Atelier", c: Path, texte: str) ->
+     return etage_ci(a, c)
+ 
+ 
++# Deux tests paramétrés (B-0567) : la table avant la description, en
++# JavaScript ; sur plusieurs lignes dans une annotation, en Kotlin.
++TEST_A_TABLE_JS = """test.each([
++  ["e4", 1],
++  ["d4", 2],
++])("%s vaut %i", (coup, valeur) => {
++  expect(vaut(coup)).toBe(valeur);
++  expect(vaut(coup).replace(/"/g, "")).not.toBe(0);
++});
++"""
++TEST_A_TABLE_KOTLIN = """class CoupsTest {
++    @ParameterizedTest
++    @CsvSource(
++        "e4, 1",
++        "d4, 2",
++    )
++    fun vaut(coup: String, valeur: Int) {
++        assertEquals(valeur, valeurDe(coup))
++        assertNotEquals(0, valeurDe(coup))
++    }
++}
++"""
++
++
++def _tests_a_table_en_base(a: "Atelier", c: Path):
++    """Les adaptateurs JavaScript et Kotlin, et un test paramétré de chacun,
++    déjà dans la branche par défaut."""
++    for langage in ("javascript", "kotlin"):
++        ajouter(c, f".socle/adapters/{langage}.toml",
++                (a.moteur / f"socle/adapters/{langage}.toml").read_text(encoding="utf-8"))
++    (c / "js").mkdir()
++    (c / "js/coups.test.js").write_text(TEST_A_TABLE_JS, encoding="utf-8")
++    ajouter(c, "src/test/kotlin/CoupsTest.kt", TEST_A_TABLE_KOTLIN)
++    a.commit(c, "Deux tests à table")
++    a.git(c, "update-ref", "refs/remotes/origin/main", "HEAD")
++
++
+ def _pousser_des_etapes_lentes(a: "Atelier", c: Path) -> tuple[int, str]:
+     """Un test d'un peu plus d'une seconde, commité, puis poussé par le hook
+     avant envoi, qui lance les étapes rapides : son code et sa sortie."""
+@@ -2690,6 +2727,20 @@ def _cas() -> list[Cas]:
+                   "    def test_placeholder(self):\n        self.assertTrue(callable(double))\n")
+         return etage_ci(a, c)
+ 
++    @defaut("test-a-table-supprime", "test paramétré dont la table précède la description (`test.each`), supprimé "
++            "sans validation", "git", "tests.attendus")
++    def _(a, c):
++        _tests_a_table_en_base(a, c)
++        (c / "js/coups.test.js").write_text('test("neuf", () => {\n  expect(vaut("a4")).toBe(3);\n});\n')
++        return etage_git(a, c)
++
++    @defaut("test-sous-une-table-longue", "valeur attendue changée dans un test dont l'annotation porte une table "
++            "sur plusieurs lignes", "git", "tests.attendus")
++    def _(a, c):
++        _tests_a_table_en_base(a, c)
++        remplacer(c, "src/test/kotlin/CoupsTest.kt", "assertNotEquals(0,", "assertNotEquals(9,")
++        return etage_git(a, c)
++
+     # T-0275 (B-0428) : en mode amont, un test qui ne perd que des phrases
+     # que le gabarit d'`AGENTS.md` ou le guide a quittées passe sans
+     # validation, sauf une phrase de « Ne jamais » ou d'un format du paquet.
+@@ -4787,6 +4838,18 @@ def _temoins() -> list[tuple[str, Callable]]:
+         maj_memoire(c)
+         return etage_ci(a, c)
+ 
++    @temoin("un test ajouté à côté de tests paramétrés qu'il ne touche pas, et un test paramétré déplacé tel quel, "
++            "passent le commit et la lecture des tests en CI")
++    def _(a, c):
++        _tests_a_table_en_base(a, c)
++        (c / "js/coups.test.js").rename(c / "js/valeurs.test.js")
++        ajouter(c, "js/neuf.test.js", 'test("neuf", () => {\n  expect(vaut("a4")).toBe(3);\n});\n')
++        sortie = etage_git(a, c)
++        # Les adaptateurs sont posés sans l'installeur, donc sans le balayage
++        # planifié que la CI exige : elle ne joue ici que la lecture des tests.
++        r = a.socle(c, "check", "--stage", "ci", "--base", "origin/main", "--only", "tests.creux,tests.attendus")
++        return sortie or ("" if r.returncode == 0 else r.stdout + r.stderr)
++
+     @temoin("une valeur attendue changée sous une demande validée par l'humain passe la CI")
+     def _(a, c):
+         (c / "memory/requests/D-0001-refactor.md").write_text(_demande_nommant_le_test(a, c))
+diff --git a/engine/socle/tests_reader.py b/engine/socle/tests_reader.py
+index e2883ae2..3b4aa6d3 100644
+--- a/engine/socle/tests_reader.py
++++ b/engine/socle/tests_reader.py
+@@ -4,7 +4,8 @@ Le moteur ne connaît aucun langage : l'adaptateur déclare la forme d'une
+ fonction (`function`, dont le premier groupe trouvé est le nom), d'un
+ attribut (`attribute`), ce qui marque un test (`marker_attribute`,
+ `marker_name`, ou `marker_line` sur la ligne qui le définit, pour
+-`test("…", …)` ou `it "…" do`), la forme d'un bloc (`braces`, `indent` ou
++`test("…", …)` ou `it "…" do`), ce qui précède la table d'un test
++paramétré (`table`), la forme d'un bloc (`braces`, `indent` ou
+ `end`), ses littéraux (`strings`) et ses commentaires de fin de ligne
+ (`line_comment`), ce qui ouvre un module de tests dans un fichier de code
+ (`test_module`, le `#[cfg(test)]` de Rust), et ce qui compte comme
+@@ -31,8 +32,9 @@ class Fonction:
+     est_test: bool = False
+     lignes_corps: list[str] = field(default_factory=list)
+     fin: int = 0  # dernière ligne de la fonction, 1 pour la première du fichier
+-    entete: str = ""  # la ligne qui la définit
++    entete: str = ""  # la ligne qui la définit, sans la table d'un test paramétré
+     debut: int = 0  # première ligne, attributs et commentaires au-dessus compris
++    table: str = ""  # la table de valeurs d'un test paramétré (`test.each(…)("…", …)`)
+ 
+ 
+ # Les littéraux et le commentaire de fin de ligne, par défaut ceux de Rust :
+@@ -244,6 +246,114 @@ def _bloc_indentation(lignes: list[str], i: int) -> tuple[list[str], int]:
+     return res, fin
+ 
+ 
++def texte_nu(texte: str, cfg: dict) -> list[str]:
++    """Les lignes du texte, ses chaînes et ses commentaires, même de plusieurs
++    lignes, effacés par des espaces aux mêmes colonnes : une parenthèse qui y
++    reste est du code."""
++    longues = [CHAINE_TRIPLE] if "strings" in cfg else [CHAINE_BRUTE.pattern, CHAINE_TRIPLE]
++    commentaire = cfg.get("line_comment", COMMENTAIRE)
++    motifs = [cfg.get("block_comment"), *longues, cfg.get("strings", LITTERAUX_D_UNE_LIGNE),
++              f"(?m:{commentaire})" if commentaire else None]
++    return re.sub("|".join(f"(?:{m})" for m in motifs if m), lambda m: re.sub(r"\S", " ", m.group(0)),
++                  texte).splitlines()
++
++
++def _fermante(nu: list[str], i: int, k: int, ouverts: int = 0) -> tuple[int, int] | None:
++    """Où se ferme, dans un texte nu, ce qu'ouvre le signe de la ligne `i` à la
++    colonne `k`, ou ce qui reste déjà ouvert là (`ouverts`) : la ligne et la
++    colonne qui suit la fermante ; `None` si rien ne le ferme."""
++    for j in range(i, len(nu)):
++        for n in range(k if j == i else 0, len(nu[j])):
++            ouverts += (nu[j][n] in "([{") - (nu[j][n] in ")]}")
++            if ouverts <= 0:
++                return j, n + 1
++    return None
++
++
++def derniere_ligne(nu: list[str], i: int, k: int) -> int:
++    """La ligne où se ferme ce que la ligne `i` d'un texte nu laisse ouvert à
++    partir de la colonne `k` : elle-même si elle n'ouvre rien, ou si rien ne
++    le ferme."""
++    ouverts = 0
++    for j in range(i, len(nu)):
++        reste = nu[j][k if j == i else 0:]
++        ouverts += sum(c in "([{" for c in reste) - sum(c in ")]}" for c in reste)
++        if ouverts <= 0:
++            return j
++    return i
++
++
++def _annotations_longues(lignes: list[str], nu: list[str], attribut: re.Pattern, fonction: re.Pattern,
++                         dans_une_chaine: set[int]) -> dict[int, int]:
++    """Les attributs écrits sur plusieurs lignes (`@CsvSource(`, puis une
++    valeur par ligne), la dernière ligne de chacun vers sa première (B-0567).
++    Un attribut va jusqu'à la fermeture de ce qu'il ouvre, seul sur sa
++    dernière ligne ; un autre se lit sur sa première, comme un attribut
++    qu'une fonction couperait, signe d'une parenthèse mal lue."""
++    res = {}
++    for i, ligne in enumerate(lignes):
++        m = attribut.match(ligne)
++        if not m or i in dans_une_chaine:
++            continue
++        debut = nu[i][:m.end()]
++        ouverts = sum(c in "([{" for c in debut) - sum(c in ")]}" for c in debut)
++        j, k = i, m.end()
++        if ouverts > 0:
++            ou = _fermante(nu, j, k, ouverts)
++        else:
++            k += len(re.match(r"[\w.:]*", nu[i][k:]).group(0))
++            ou = _fermante(nu, j, k) if nu[i][k:k + 1] in ("(", "[") else None
++        if ou is None:
++            continue
++        j, k = ou
++        if j > i and not nu[j][k:].strip() and not any(
++                fonction.match(lignes[n]) for n in range(i + 1, j + 1) if n not in dans_une_chaine):
++            res[j] = i
++    return res
++
++
++def _apres_la_table(lignes: list[str], nu: list[str], i: int, table: re.Pattern,
++                    litteraux: str) -> tuple[str, str, int, int] | None:
++    """Un test paramétré dont la table précède la description
++    (`test.each([…])("…", …)`, la table sur une ligne ou plusieurs, entre
++    parenthèses ou en gabarit) : sa ligne sans sa table, la table, puis la
++    ligne et la colonne où reprend l'appel. `None` pour une autre ligne.
++    L'adaptateur le dit par `table`, ce qui précède la table, dont le premier
++    groupe est ce qui reste de la ligne."""
++    m = table.match(lignes[i])
++    if not m:
++        return None
++
++    def suivant(j: int, k: int) -> tuple[int, int] | None:
++        """Le premier signe à partir de là, blancs et fins de ligne sautés."""
++        while j < len(lignes):
++            reste = lignes[j][k:]
++            if reste.strip():
++                return j, k + len(reste) - len(reste.lstrip())
++            j, k = j + 1, 0
++        return None
++
++    ou = suivant(i, m.end())
++    if ou is None:
++        return None
++    j, k = ou
++    if lignes[j][k] == "(":
++        fin = _fermante(nu, j, k)
++    else:
++        gabarit = re.compile(litteraux).match("\n".join([lignes[j][k:], *lignes[j + 1:]]))
++        sauts = gabarit.group(0).split("\n") if gabarit else []
++        fin = (j + len(sauts) - 1, len(sauts[-1]) + (k if len(sauts) == 1 else 0)) if sauts else None
++    appel = suivant(*fin) if fin else None
++    if appel is None or lignes[appel[0]][appel[1]] != "(":
++        return None
++    description = suivant(appel[0], appel[1] + 1)
++    if description is None:
++        return None
++    morceaux = [lignes[i][m.end():], *lignes[i + 1:fin[0]], lignes[fin[0]][:fin[1]]] if fin[0] > i else \
++        [lignes[i][m.end():fin[1]]]
++    return f"{m.group(1)}({lignes[description[0]][description[1]:]}", "\n".join(morceaux), *appel
++
++
+ def extraire(texte: str, fichier: str, cfg: dict) -> list[Fonction]:
+     fn_re = re.compile(cfg["function"])
+     attr_re = re.compile(cfg["attribute"]) if cfg.get("attribute") else None
+@@ -252,14 +362,21 @@ def extraire(texte: str, fichier: str, cfg: dict) -> list[Fonction]:
+     marque_nom = re.compile(cfg["marker_name"]) if cfg.get("marker_name") else None
+     marque_ligne = re.compile(cfg["marker_line"]) if cfg.get("marker_line") else None
+     expression = re.compile(cfg["expression_body"]) if cfg.get("expression_body") else None
++    table_re = re.compile(cfg["table"]) if cfg.get("table") else None
+     litteraux, commentaire = cfg.get("strings", LITTERAUX), cfg.get("line_comment", COMMENTAIRE)
+     lignes = texte.splitlines()
+     dans_une_chaine = _lignes_dans_une_chaine(texte, cfg)
+     nues = _sans_chaines_longues(texte, cfg) if cfg.get("block", "braces") == "braces" else lignes
++    nu = texte_nu(texte, cfg) if attr_re or table_re else []
++    longues = _annotations_longues(lignes, nu, attr_re, fn_re, dans_une_chaine) if attr_re else {}
+     res = []
+     for i, ligne in enumerate(lignes):
+-        m = fn_re.match(ligne)
+-        if not m or i in dans_une_chaine:
++        if i in dans_une_chaine:
++            continue
++        sans_table = _apres_la_table(lignes, nu, i, table_re, litteraux) if table_re else None
++        entete, table, d, colonne = sans_table or (ligne, "", i, 0)
++        m = fn_re.match(entete)
++        if not m:
+             continue
+         nom = next((g for g in m.groups() if g), None) if m.groups() else m.group(0)
+         if not nom:
+@@ -267,7 +384,10 @@ def extraire(texte: str, fichier: str, cfg: dict) -> list[Fonction]:
+         attributs, j = [], i - 1
+         while j >= 0:
+             l = lignes[j]
+-            if attr_re and attr_re.match(l):
++            if j in longues:
++                attributs.insert(0, "\n".join(lignes[longues[j]:j + 1]).strip())
++                j = longues[j]
++            elif attr_re and attr_re.match(l):
+                 attributs.insert(0, l.strip())
+             elif comm_re and comm_re.match(l):
+                 pass
+@@ -275,27 +395,39 @@ def extraire(texte: str, fichier: str, cfg: dict) -> list[Fonction]:
+                 break
+             j -= 1
+         bloc = cfg.get("block", "braces")
++        # Le corps d'un test paramétré se cherche après sa table, dont les
++        # accolades et les parenthèses ne comptent pas.
++        vues, vues_nues = lignes, nues
++        if colonne:
++            vues, vues_nues = ([*ls[:d], " " * colonne + ls[d][colonne:], *ls[d + 1:]] for ls in (lignes, nues))
+         en_expression = expression.search(ligne) if expression else None
+         if en_expression:
+             corps, fin = _bloc_expression(lignes, i, ligne[en_expression.start(1):], litteraux, commentaire,
+                                            nues)
+         elif bloc == "indent":
+-            corps, fin = _bloc_indentation(lignes, i)
++            corps, fin = _bloc_indentation(vues, d)
+         elif bloc == "end":
+-            corps, fin = _bloc_fin(lignes, i, litteraux, commentaire)
++            corps, fin = _bloc_fin(vues, d, litteraux, commentaire)
+         else:
+-            corps, fin = _bloc_accolades(lignes, i, litteraux, commentaire, nues)
++            corps, fin = _bloc_accolades(vues, d, litteraux, commentaire, vues_nues)
+         f = Fonction(nom=nom, fichier=fichier, ligne=i + 1, attributs=attributs,
+-                     corps="\n".join(corps), lignes_corps=corps, fin=fin + 1, entete=ligne, debut=j + 2)
++                     corps="\n".join(corps), lignes_corps=corps, fin=fin + 1, entete=entete, debut=j + 2, table=table)
+         f.est_test = bool(
+             (marque_attr and any(marque_attr.search(a) for a in attributs))
+             or (marque_nom and marque_nom.search(nom))
+-            or (marque_ligne and marque_ligne.search(ligne))
++            or (marque_ligne and marque_ligne.search(entete))
+         )
+         res.append(f)
+     return res
+ 
+ 
++def attribut_nu(attribut: str, cfg: dict) -> str:
++    """L'attribut, tel que se cherche ce qu'il fait (désactiver, affirmer) :
++    sa première ligne entière, et les suivantes sans leurs chaînes, qui sont
++    les valeurs d'une table."""
++    premiere, *suite = attribut.split("\n")
++    return "\n".join([premiere, *(re.sub(cfg.get("strings", LITTERAUX), '""', l) for l in suite)])
++
+ 
+ 
+ 
+@@ -577,7 +709,7 @@ def affirme(f: Fonction, assertion: re.Pattern, aides: set[str], cfg: dict | Non
+     """Le test affirme, directement ou par une aide qui affirme ; hors de ses
+     commentaires quand la configuration du langage est donnée."""
+     corps = sans_commentaires(f.corps, cfg) if cfg else f.corps
+-    if assertion.search(corps) or any(assertion.search(a) for a in f.attributs):
++    if assertion.search(corps) or any(assertion.search(attribut_nu(a, cfg or {})) for a in f.attributs):
+         return True
+     appel = _appel_re(aides - {f.nom})
+     return bool(appel and appel.search(corps))
+diff --git a/memory/backlog/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md b/memory/backlog/closed/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md
+similarity index 72%
+rename from memory/backlog/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md
+rename to memory/backlog/closed/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md
+index 81923880..d8143895 100644
+--- a/memory/backlog/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md
++++ b/memory/backlog/closed/T-0443-en-javascript-un-test-each-et-un-test-qui-suit-une.md
+@@ -1,7 +1,7 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0443 — En JavaScript, un test.each et un test qui suit une expression régulière à guillemet se lisent comme les autres tests
+ 
+-> statut : ouvert · origine : J-2027-01-01-F · besoin : B-0567 · lu : backlog@67bdf743
++> statut : fait · origine : J-2027-01-01-F · besoin : B-0567 · lu : backlog@67bdf743 · ref : J-2027-01-01-H
+ 
+ `engine/socle/adapters/javascript.toml` : le motif `function` attend la description juste après `test(` ou `test.<mot>(` ; sous `test.each(…)("…", …)`, elle suit une table, sur une ligne ou
+ plusieurs, ou un gabarit entre accents graves. `marker_line` la voit, `function` non. Pour `/"/g`, la piste est le motif `strings`, qui ouvre une chaîne au guillemet de l'expression régulière : à
+@@ -9,7 +9,7 @@ confirmer avant de corriger. Les cas du tableau de B-0567 font les tests, avec l
+ 
+ ## Fait quand
+ 
+-- [ ] un test par ligne JavaScript du tableau de B-0567, chacun échouant sur le commit parent, le témoin passant des deux côtés
+-- [ ] un défaut injecté dans `engine/socle/selftest.py`, et son témoin sain
+-- [ ] sur un projet qui a déjà de tels tests, un commit qui ne les touche pas passe sans refus ni avertissement
+-- [ ] la note de version, en français et en anglais
++- [x] un test par ligne JavaScript du tableau de B-0567, chacun échouant sur le commit parent, le témoin passant des deux côtés
++- [x] un défaut injecté dans `engine/socle/selftest.py`, et son témoin sain
++- [x] sur un projet qui a déjà de tels tests, un commit qui ne les touche pas passe sans refus ni avertissement
++- [x] la note de version, en français et en anglais
+diff --git a/memory/backlog/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md b/memory/backlog/closed/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md
+similarity index 70%
+rename from memory/backlog/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md
+rename to memory/backlog/closed/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md
+index 6ea80ad4..d1b0ff39 100644
+--- a/memory/backlog/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md
++++ b/memory/backlog/closed/T-0444-une-table-de-valeurs-ecrite-sur-plusieurs-lignes-d.md
+@@ -1,13 +1,13 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0444 — Une table de valeurs écrite sur plusieurs lignes dans l'annotation d'un test se compare, en Python et en Kotlin
+ 
+-> statut : ouvert · origine : J-2027-01-01-F · besoin : B-0567 · lu : backlog@67bdf743
++> statut : fait · origine : J-2027-01-01-F · besoin : B-0567 · lu : backlog@67bdf743 · ref : J-2027-01-01-H
+ 
+ Le motif `attribute` (`^\s*@`) ne reconnaît que la première ligne d'une annotation : la suite d'une table écrite sur plusieurs lignes n'appartient à aucun test, et ses valeurs ne se comparent pas.
+ Une annotation va jusqu'à la fermeture de sa parenthèse. Vu en Python et en Kotlin ; regarder les autres adaptateurs maintenus qui déclarent `attribute`, et n'y toucher que s'ils ont le défaut.
+ 
+ ## Fait quand
+ 
+-- [ ] un test par langage touché : une valeur changée, une ligne de table retirée, chacun échouant sur le commit parent, le témoin sur une ligne passant des deux côtés
+-- [ ] un défaut injecté dans `engine/socle/selftest.py`, et son témoin sain
+-- [ ] la note de version, en français et en anglais
++- [x] un test par langage touché : une valeur changée, une ligne de table retirée, chacun échouant sur le commit parent, le témoin sur une ligne passant des deux côtés
++- [x] un défaut injecté dans `engine/socle/selftest.py`, et son témoin sain
++- [x] la note de version, en français et en anglais
+diff --git a/memory/journal/2027-01.md b/memory/journal/2027-01.md
+index c0015161..ea66bda5 100644
+--- a/memory/journal/2027-01.md
++++ b/memory/journal/2027-01.md
+@@ -117,3 +117,20 @@ Théo annule le départ programmé du 3 janvier et ouvre cette session par « re
+   demandait ce test faux. Il revient si un travail ordinaire s'y heurte.
+ - **Retenu, en une ligne de documentation : un test qui se saute de lui-même n'y laisse pas de trace.** Le journal d'un verdict vert ne dit que « ok » par étape. La référence le dira, à l'endroit de la
+   copie publique, avec L-0144.
++
++## J-2027-01-01-H — Les tests paramétrés se lisent comme les autres, en JavaScript et sous une annotation de plusieurs lignes : T-0443 et T-0444
++
++> ref : T-0443, T-0444, B-0567@5638e084, ADR-0024@699e330b, L-0144
++
++- **JavaScript.** Une clé d'adaptateur neuve, `table`, dit ce qui précède la table ; le lecteur la saute, sur une ligne ou plusieurs, entre parenthèses ou en gabarit, puis lit le nom et le corps comme
++  ceux d'un test simple. `test.for`, de même forme, suit. `describe.each` n'est pas touché : ses tests se
++  lisaient déjà, mais une valeur changée de sa table ne se dit toujours pas.
++- **L'expression régulière.** La piste de T-0443 était juste : le motif `strings` ouvrait une chaîne au guillemet de `/"/g`, et la ligne du test suivant passait pour du texte. L'expression régulière se lit
++  maintenant d'abord, et une chaîne entre guillemets finit à sa ligne.
++- **Les annotations.** Un attribut va jusqu'à la fermante de ce qu'il ouvre. C'est dans le lecteur, donc pour Python, Kotlin, Java, C#, Rust et PHP. En Kotlin, Java, C# et PHP, c'était pire que le tableau de
++  B-0567 : sous `@ParameterizedTest`, puis une table longue, le test ne se lisait pas du tout, et sa suppression passait aussi.
++- **Deux trous voisins fermés avec eux**, sans quoi le critère ne tenait pas. Un test paramétré supprimé passait pour déplacé si un autre avait le même corps, ce qui est courant : leurs tables les
++  distinguent. Et une table écrite en constante, un cas par ligne, ne se disait dans aucun langage.
++- **Ce qui peut gêner une mise à jour** : en CI, `tests.creux` relit tous les tests. Un test paramétré sans assertion, jamais lu jusqu'ici, y sera refusé. C'est vrai, et la note de version le dit.
++- **Les preuves** : les tests neufs échouent avec l'ancienne lecture, leurs témoins passent des deux côtés ; deux défauts injectés, non attrapés avant ; les 5 522 fonctions de ce dépôt se lisent comme avant,
++  sauf 264 cas de l'auto-test, dont l'annotation longue est maintenant entière.
+diff --git a/tests/test_attendus.py b/tests/test_attendus.py
+index d0bf7440..b7b838af 100644
+--- a/tests/test_attendus.py
++++ b/tests/test_attendus.py
+@@ -15,6 +15,7 @@ from pathlib import Path
+ 
+ from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur, verification
+ from socle.report import Rapport
++from tests import depots_modeles
+ 
+ # L'un des plus longs modules de la suite (56 s de calcul mesurées le
+ # 27 novembre) : il se met de côté pendant les étapes rapides (T-0218,
+@@ -168,6 +169,144 @@ class TestNomsAvecApostrophe(unittest.TestCase):
+         self.assertIn("`en mode nuit, l'étoile brille`", erreurs[0])
+ 
+ 
++@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
++class TestTestsParametres(unittest.TestCase):
++    """B-0567 : sous un test paramétré, une valeur de la table, l'assertion ou
++    le test entier partaient sans un mot. L'assertion et le test supprimé se
++    refusent, la table se dit (ADR-0024)."""
++
++    JS = ("test(\"simple\", () => {\n  expect(vaut(\"e4\")).toBe(1);\n});\n\n"
++          "test.each([[\"e4\", 1], [\"d4\", 2]])(\"%s vaut %i\", (coup, valeur) => {\n"
++          "  expect(vaut(coup)).toBe(valeur);\n  expect(vaut(coup)).not.toBe(0);\n});\n\n"
++          "it.each([\n  { coup: \"e5\", valeur: 3 },\n  { coup: \"d5\", valeur: 4 },\n])(\"noir : $coup\", ({ coup, valeur }) => {\n"
++          "  expect(vaut(coup)).toBe(valeur);\n  expect(vaut(coup)).not.toBe(7);\n});\n\n"
++          "test(\"sans guillemet\", () => {\n  expect(nu('\"a').replace(/\"/g, \"\")).toBe(\"a\");\n});\n"
++          "test(\"le suivant\", () => {\n  expect(vaut(\"c4\")).toBe(5);\n});\n")
++    PYTHON = ("import pytest\n\nfrom calc import double\n\n\n@pytest.mark.parametrize(\"x, v\", [(1, 2), (2, 4)])\n"
++              "def test_ligne(x, v):\n    assert double(x) == v\n\n\n@pytest.mark.parametrize(\"x, v\", [\n    (5, 10),\n"
++              "    (6, 12),  # le double (de six)\n])\ndef test_lignes(x, v):\n    assert double(x) == v\n")
++    KOTLIN = ("class CalcTest {\n    @ParameterizedTest\n    @CsvSource(\"1, 2\", \"2, 4\")\n    fun ligne(x: Int, v: Int) {\n"
++              "        assertEquals(v, double(x))\n    }\n\n    @ParameterizedTest\n    @CsvSource(\n        \"5, 10\",\n"
++              "        \"6, 12\",\n    )\n    fun lignes(x: Int, v: Int) {\n        assertEquals(v, double(x))\n    }\n}\n")
++
++    ecrire = TestValeurAttendue.ecrire
++    commit = TestValeurAttendue.commit
++    erreurs = TestValeurAttendue.erreurs
++
++    def poser(self, adaptateur, chemin, texte):
++        self.racine = Path(tempfile.mkdtemp(prefix="socle-attendus-tables-"))
++        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
++        depots_modeles.initialiser(self.racine)
++        self.ecrire("package.json", '{"name": "coups", "private": true}\n')
++        self.chemin, self.texte = chemin, texte
++        self.ecrire(chemin, texte)
++        depots_modeles.installer(self.racine, adaptateur)
++        self.commit("base")
++        self.base = git(self.racine, "rev-parse", "HEAD").strip()
++
++    def changer(self, avant, apres) -> tuple[list[str], list[str]]:
++        self.assertEqual(self.texte.count(avant), 1, avant)
++        self.ecrire(self.chemin, self.texte.replace(avant, apres))
++        self.commit("Un changement" + AGENT)
++        return self.erreurs()
++
++    def refuse(self, nom, avant, apres):
++        erreurs, _ = self.changer(avant, apres)
++        self.assertEqual(len(erreurs), 1, erreurs)
++        self.assertIn(f"`{nom}`", erreurs[0])
++
++    def dit(self, nom, valeur, avant, apres):
++        erreurs, avertissements = self.changer(avant, apres)
++        self.assertEqual(erreurs, [])
++        self.assertEqual(len(avertissements), 1, avertissements)
++        self.assertIn(f"`{nom}` (« {valeur} »)", avertissements[0])
++
++    def javascript(self):
++        self.poser("javascript", "tests/coups.test.js", self.JS)
++
++    def test_javascript_une_valeur_de_la_table_se_dit(self):
++        self.javascript()
++        self.dit("%s vaut %i", "2", '["d4", 2]', '["d4", 9]')
++
++    def test_javascript_une_valeur_d_une_table_sur_plusieurs_lignes_se_dit(self):
++        self.javascript()
++        self.dit("noir : $coup", "4", "valeur: 4", "valeur: 9")
++
++    def test_javascript_l_assertion_se_refuse(self):
++        self.javascript()
++        self.refuse("%s vaut %i", "not.toBe(0)", "not.toBe(9)")
++
++    def test_javascript_l_assertion_apres_une_table_sur_plusieurs_lignes_se_refuse(self):
++        self.javascript()
++        self.refuse("noir : $coup", "not.toBe(7)", "not.toBe(9)")
++
++    def test_javascript_le_test_supprime_se_refuse(self):
++        self.javascript()
++        for nom, debut, fin in (("%s vaut %i", "test.each(", "it.each("), ("noir : $coup", "it.each(", 'test("sans')):
++            with self.subTest(nom=nom):
++                self.refuse(nom, self.texte[self.texte.index(debut):self.texte.index(fin)], "")
++
++    def test_javascript_le_test_qui_suit_une_expression_reguliere_se_refuse(self):
++        self.javascript()
++        self.refuse("le suivant", "toBe(5)", "toBe(9)")
++
++    def test_javascript_un_test_simple_se_refuse_comme_avant(self):
++        self.javascript()
++        self.refuse("simple", "toBe(1)", "toBe(9)")
++
++    def test_une_constante_que_nomme_la_table_se_dit(self):
++        """Sur une ligne ou un cas par ligne, la forme la plus courante."""
++        for adaptateur, chemin, constante, test, nom in (
++                ("javascript", "tests/coups.test.js", 'const CAS = [{0}["e4", 1],{0}["d4", 2],{1}];\n',
++                 'test.each(CAS)("%s vaut %i", (coup, valeur) => {\n  expect(vaut(coup)).toBe(valeur);\n});\n', "%s vaut %i"),
++                ("python-pytest", "tests/test_calc.py", 'import pytest\n\nCAS = [{0}["e4", 1],{0}["d4", 2],{1}]\n',
++                 '\n\n@pytest.mark.parametrize("coup, valeur", CAS)\ndef test_vaut(coup, valeur):\n'
++                 '    assert vaut(coup) == valeur\n', "test_vaut")):
++            for blancs in (("", ""), ("\n    ", "\n")):
++                with self.subTest(adaptateur=adaptateur, blancs=blancs):
++                    self.poser(adaptateur, chemin, constante.format(*blancs) + test)
++                    self.dit(nom, "2", '["d4", 2]', '["d4", 9]')
++
++    def test_python_une_table_sur_plusieurs_lignes_se_dit(self):
++        for nom, valeur, avant, apres in (("test_lignes", "12", "(6, 12)", "(6, 13)"),
++                                          ("test_lignes", "6", "    (6, 12),  # le double (de six)\n", ""),
++                                          # Le témoin, sur une ligne.
++                                          ("test_ligne", "4", "(2, 4)", "(2, 5)")):
++            with self.subTest(avant=avant):
++                self.poser("python-pytest", "tests/test_calc.py", self.PYTHON)
++                self.dit(nom, valeur, avant, apres)
++
++    def test_kotlin_une_table_sur_plusieurs_lignes_se_dit(self):
++        for nom, valeur, avant, apres in (("lignes", '"6, 12"', '"6, 12"', '"6, 13"'),
++                                          ("lignes", '"6, 12"', '        "6, 12",\n', ""),
++                                          ("ligne", '"2, 4"', '"2, 4"', '"2, 5"')):
++            with self.subTest(avant=avant):
++                self.poser("kotlin", "src/test/kotlin/CalcTest.kt", self.KOTLIN)
++                self.dit(nom, valeur, avant, apres)
++
++    def test_kotlin_un_test_sous_une_table_sur_plusieurs_lignes_se_refuse_supprime(self):
++        """Ses annotations coupées par la table, il ne se lisait pas comme un test."""
++        self.poser("kotlin", "src/test/kotlin/CalcTest.kt", self.KOTLIN)
++        self.refuse("lignes", self.KOTLIN[self.KOTLIN.index('\n    @ParameterizedTest\n    @CsvSource(\n'):-2], "")
++
++    def test_un_commit_qui_ne_les_touche_pas_passe_sans_un_mot(self):
++        """Le témoin d'un projet qui en a déjà, à la CI, où chaque fichier de
++        test se relit : rien ne se refuse ni ne se dit."""
++        for adaptateur, chemin, texte, ajout in (
++                ("javascript", "tests/coups.test.js", self.JS,
++                 'test("neuf", () => {\n  expect(vaut("a4")).toBe(6);\n});\n'),
++                ("python-pytest", "tests/test_calc.py", self.PYTHON, "\n\ndef test_neuf():\n    assert double(0) == 0\n")):
++            with self.subTest(adaptateur=adaptateur):
++                self.poser(adaptateur, chemin, texte)
++                self.ecrire(chemin, texte + ajout)
++                self.commit("Un test de plus" + AGENT)
++                self.assertEqual(self.erreurs(), ([], []))
++                ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="ci", base=self.base, tete="HEAD")
++                r = Rapport()
++                controles_tests.creux(ctx, r)
++                self.assertEqual([c.message for c in r.constats], [])
++
++
+ @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+ class TestValeursHorsDesAssertions(unittest.TestCase):
+     """ADR-0024 : une valeur attendue placée hors de la ligne d'assertion
+diff --git a/tests/test_tests_lecture.py b/tests/test_tests_lecture.py
+index a7e1fce3..4d66f954 100644
+--- a/tests/test_tests_lecture.py
++++ b/tests/test_tests_lecture.py
+@@ -3,7 +3,7 @@ import tomllib
+ import unittest
+ from pathlib import Path
+ 
+-from socle import tests_reader as tests_lecture
++from socle import checks_tests as controles_tests, tests_reader as tests_lecture
+ 
+ ADAPTATEURS = Path(__file__).resolve().parent.parent / "engine/socle/adapters"
+ 
+@@ -281,6 +281,114 @@ class TestNomEntreGuillemets(unittest.TestCase):
+                 self.assertEqual(bool(raison.search(ligne)), ecrite)
+ 
+ 
++class TestTablesDeValeurs(unittest.TestCase):
++    """B-0567 : la table d'un test paramétré appartient à son test, sur une
++    ligne ou plusieurs, avant sa description ou dans son annotation."""
++
++    def lus(self, langage, texte) -> list[tests_lecture.Fonction]:
++        return [f for f in tests_lecture.extraire(texte, "x", cfg(langage)) if f.est_test]
++
++    def test_javascript_la_table_precede_la_description(self):
++        corps = "  expect(f(a)).toBe(b);\n"
++        for table, appel in (("([[1, 2], [3, 4]])", '("rend %i", (a, b) => {'),
++                             ("([\n  { a: 1, b: 2 }, // l'un )\n  { a: 3, b: \")\" },\n])", '("rend %i", ({ a, b }) => {'),
++                             ("`\n  a    | b\n  ${1} | ${f(\")\")}\n`", '("rend %i", ({ a, b }) => {'),
++                             ("<[number, number]>([[1, 2]])", '("rend %i", (a, b) => {'),
++                             ("(CAS)", '(\n  "rend %i",\n  async ({ a, b }) => {')):
++            for debut in ("test.each", "it.each", "test.for", "  test.only.each"):
++                with self.subTest(table=table, debut=debut):
++                    texte = f'{debut}{table}{appel}\n{corps}}});\ntest("suivant", () => {{ expect(1).toBe(1); }});\n'
++                    f, suivant = self.lus("javascript", texte)
++                    self.assertEqual((f.nom, f.ligne, suivant.nom), ("rend %i", 1, "suivant"))
++                    self.assertEqual(f.table, table.removeprefix("<[number, number]>"))
++                    self.assertEqual(f.lignes_corps[0], corps.rstrip("\n"))
++                    self.assertEqual(f.fin, texte[:texte.index("}});".replace("}}", "}"), texte.index(corps))].count("\n") + 1)
++
++    def test_javascript_un_test_parametre_desactive_dit_pourquoi(self):
++        c = cfg("javascript")
++        for texte, motive in (('test.skip.each([[1]])("nom — raison : attend", (a) => expect(a).toBe(1));\n', True),
++                              ('test.skip.each([\n  ["raison : non"],\n])("nom", (a) => expect(a).toBe(1));\n', False)):
++            with self.subTest(texte=texte):
++                f, = self.lus("javascript", texte)
++                self.assertTrue(re.search(c["ignore"], f.entete))
++                self.assertEqual(bool(re.search(c["ignore_reason"], f.entete)), motive)
++
++    def test_javascript_ce_qui_n_est_pas_un_test_parametre(self):
++        for texte in ("test.each([[1]]);\n", "test.each(\n", 'describe.each([[1]])("groupe", (a) => {\n});\n',
++                      "const cas = test.each([[1]]);\n", "test.each`jamais fermé\n"):
++            with self.subTest(texte=texte):
++                self.assertEqual(self.lus("javascript", texte), [])
++
++    def test_javascript_un_guillemet_hors_d_une_chaine_ne_cache_pas_la_suite(self):
++        suite = 'test("suivant", () => { expect(1).toBe(1); });\n'
++        for ligne in ('nu(s.replace(/"/g, ""));', "nu(s.replace(/'/, x));", "const r = /[`/]/.test(s);", "nu(<p>Don't</p>);",
++                      "return /`/.test(s);", "f((c) => /`/.test(c));", "const q = a / b / c;"):
++            with self.subTest(ligne=ligne):
++                texte = f'test("premier", () => {{\n  {ligne}\n  expect(1).toBe(1);\n}});\n{suite}'
++                self.assertEqual([f.nom for f in self.lus("javascript", texte)], ["premier", "suivant"])
++        # Un gabarit, lui, va jusqu'à sa fermante : un test qui s'y écrit est du texte.
++        self.assertEqual(len(self.lus("javascript", "const t = `\n" + suite + "`;\n" + suite)), 1)
++
++    # Par langage : une annotation sur plusieurs lignes, puis la fonction.
++    ANNOTATIONS = {
++        "python": ('@pytest.mark.parametrize("x, v", [\n    (1, 2),  # un )\n\n    ("a)", 4),\n])\n', "def test_a(x, v):\n    assert x == v\n"),
++        "kotlin": ('@ParameterizedTest\n@CsvSource(\n    "1, 2",\n    "a), 4",\n)\n', "fun a(x: Int) {\n    assertEquals(1, x)\n}\n"),
++        "java": ('@ParameterizedTest\n@CsvSource({\n    "1, 2",\n    "a), 4"\n})\n', "void a(int x) {\n    assertEquals(1, x);\n}\n"),
++        "csharp": ('[Theory]\n[InlineData(\n    1,\n    4)]\n', "public void A(int x) {\n    Assert.Equal(1, x);\n}\n"),
++        "rust": ('#[test_case(\n    1, 4;\n    "un )")]\n#[test]\n', "fn a(x: u8) {\n    assert_eq!(x, 1);\n}\n"),
++        "php": ("#[Test]\n#[TestWith(\n    [1, 4],\n)]\n", "public function a($x) {\n    $this->assertSame(1, $x);\n}\n"),
++    }
++
++    def test_une_annotation_sur_plusieurs_lignes_appartient_a_son_test(self):
++        for langage, (annotation, fonction) in self.ANNOTATIONS.items():
++            with self.subTest(langage=langage):
++                f, = self.lus(langage, annotation + fonction)
++                self.assertEqual(f.debut, 1)
++                self.assertEqual("\n".join(f.attributs), annotation.rstrip("\n"))
++                c = cfg(langage)
++                avant, apres = (tests_lecture.litteraux("\n".join(a), c) for a in (
++                    f.attributs, self.lus(langage, (annotation + fonction).replace("4", "9", 1))[0].attributs))
++                self.assertEqual(sum((avant - apres).values()), 1)
++
++    def test_ce_qui_n_est_pas_l_annotation_de_la_fonction(self):
++        """Une annotation suivie de code, ou jamais fermée, ne prend que sa
++        ligne : la classe d'au-dessus n'est pas l'attribut de la fonction."""
++        for texte in ("@Serializable data class B(\n    val x: Int,\n)\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n",
++                      "@Test fun z() {\n    assertEquals(1, 1)\n}\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n",
++                      "@Suppress(\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n"):
++            with self.subTest(texte=texte):
++                f = self.lus("kotlin", texte)[-1]
++                self.assertEqual((f.nom, f.attributs[-1]), ("a", "@Test"))
++                self.assertLessEqual(len(f.attributs), 2)
++
++    def test_les_lignes_d_une_constante(self):
++        """Une constante va jusqu'à la fermante de ce qu'elle ouvre, une
++        parenthèse dans une chaîne ou un commentaire ne comptant pas ; jamais
++        fermée, elle ne prend que sa ligne."""
++        texte = ('CAS = [\n    "a)]",  # (un\n    2,\n]\nSEULE = 1\nx = f(\n    3)\nassert x == 2\nOUVERTE = [\n    4\n')
++        self.assertEqual(controles_tests.constantes(texte.splitlines(), cfg("python")),
++                         {0: "CAS", 1: "CAS", 2: "CAS", 3: "CAS", 4: "SEULE", 5: "x", 6: "x", 8: "OUVERTE"})
++        nu = tests_lecture.texte_nu(texte, cfg("python"))
++        self.assertEqual([len(l) for l in nu], [len(l) for l in texte.splitlines()])
++        self.assertEqual((tests_lecture.derniere_ligne(nu, 0, 0), tests_lecture.derniere_ligne(nu, 8, 0)), (3, 8))
++
++    def test_une_valeur_de_la_table_ne_desactive_ni_n_affirme(self):
++        """Les chaînes d'une table ne sont pas du code ; la marque hors d'une
++        chaîne compte, et la première ligne se lit entière, comme avant."""
++        c = cfg("python")
++        texte = ("@pytest.mark.parametrize(\"l\", [\n    \"@unittest.skip\",\n    \"assert x\",\n])\n"
++                 "def test_a(l):\n    lire(l)\n")
++        f, = self.lus("python", texte)
++        nu = tests_lecture.attribut_nu(f.attributs[0], c)
++        self.assertIsNone(re.search(c["ignore"], nu))
++        self.assertFalse(tests_lecture.affirme(f, re.compile(c["assertion"]), set(), c))
++        f, = self.lus("python", texte.replace('"assert x"', "pytest.raises(ValueError)"))
++        self.assertTrue(tests_lecture.affirme(f, re.compile(c["assertion"]), set(), c))
++        f, = self.lus("python", "@unittest.skip(\n    \"attend le son\"\n)\ndef test_a():\n    assert x\n")
++        self.assertTrue(re.search(c["ignore"], tests_lecture.attribut_nu(f.attributs[0], c)))
++        self.assertTrue(re.search(c["ignore_reason"], f.attributs[0]))
++
++
+ class TestParametresDestructures(unittest.TestCase):
+     """B-0409, T-0249 : relevé dans turtle_survival (D-0261). Le corps d'un
+     test commençait à la première accolade de sa ligne, celle de la
+-- 
+2.43.0
+
