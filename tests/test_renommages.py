@@ -175,6 +175,37 @@ class TestCouchesGelees(Projet):
         self.citer(journal, f"\n## {ident} — Un outil\n\nÉcrit dans `scripts/jamais.py`.\n")
         self.assertEqual(self.erreurs(), ["chemin cité inexistant : `scripts/jamais.py`"])
 
+    def test_le_journal_garde_un_chemin_que_portait_un_correctif_retire(self):
+        """B-0563 : chez 3D-chess, le correctif d'une passation, intégré, ne
+        se retirait plus ; le journal citait un de ses fichiers, jamais
+        commité pour lui-même."""
+        correctif = self.racine / "passation/essais.patch"
+        correctif.parent.mkdir()
+        correctif.write_text("--- /dev/null\n+++ b/scripts/essai/saut.test.ts\n@@ -0,0 +1 @@\n+x\n")
+        journal, ident = self.journal()
+        self.citer(journal, f"\n## {ident} — Un essai\n\n`scripts/essai/saut.test.ts` rejoue le défaut, dans "
+                            "`scripts/essai/`.\n")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "la passation", "--no-verify")
+        self.assertEqual(self.erreurs(), [])
+        git(self.racine, "rm", "-q", "passation/essais.patch")
+        git(self.racine, "commit", "-qm", "le correctif intégré", "--no-verify")
+        self.assertEqual(self.erreurs(), [])
+        # Le chantier actif se réécrit : il ne garde pas ce chemin.
+        self.citer("memory/active.md", "\nVoir `scripts/essai/saut.test.ts`.\n")
+        self.assertEqual(self.erreurs(), ["chemin cité inexistant : `scripts/essai/saut.test.ts`"])
+
+    def test_un_correctif_retire_ne_fait_exister_que_ce_qu_il_ecrivait(self):
+        correctif = self.racine / "retrait.patch"
+        correctif.write_text("--- a/scripts/perdu.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n")
+        git(self.racine, "add", "-A")
+        git(self.racine, "commit", "-qm", "un retrait", "--no-verify")
+        git(self.racine, "rm", "-q", "retrait.patch")
+        git(self.racine, "commit", "-qm", "servi", "--no-verify")
+        journal, ident = self.journal()
+        self.citer(journal, f"\n## {ident} — Un retrait\n\nIl retirait `scripts/perdu.py`.\n")
+        self.assertEqual(self.erreurs(), ["chemin cité inexistant : `scripts/perdu.py`"])
+
     def test_une_reference_d_une_couche_gelee(self):
         ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="agent", base=self.base)
         self.assertIsNotNone(controles_memoire.verifier_ref(ctx, "fichier", "scripts/vieux.py"))

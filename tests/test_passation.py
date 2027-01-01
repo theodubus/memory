@@ -1159,6 +1159,26 @@ class TestLaSessionSansPassation(Depots):
         self.assertEqual(self.nommer(neuve), (sortie, ""))
         self.assertIn("aucune passation", self.nommer(neuve, session="s2")[1])
 
+    def test_un_reprends_sans_passation_archive_aussi_la_session_qui_attendait_l_humain(self):
+        """B-0564, ADR-0207 : chez 3D-chess, la session d'avant, `blocked`,
+        restait dans la liste de l'humain alors que sa question attendait dans
+        la nouvelle, et rien ne lui disait laquelle ni pourquoi."""
+        projet = self.projet(self.ouvrir())
+        for langue, morceaux in (
+                ("fr", ("si son premier message ici demande de reprendre (« reprends »), cette session porte la suite : elle "
+                        "l'archive aussi, aux mêmes conditions",
+                        "redit dans son récap ce que le dernier message de l'autre",
+                        "Il nomme aussi, avec la raison, chaque session de ce projet qu'elle laisse ouverte")),
+                ("en", ("if their first message here asks to resume (\"resume\"), this session carries the work on: it "
+                        "archives that one too, on the same conditions",
+                        "repeats in its recap what the last message of the other",
+                        "It also names, with the reason, each session of this project that it leaves open"))):
+            with messages.dans(langue):
+                texte = passation.archivage_sans_passation(projet, {"CLAUDE_CODE_REMOTE": "true"})
+            for morceau in morceaux:
+                with self.subTest(langue=langue, morceau=morceau):
+                    self.assertIn(morceau, texte)
+
     def test_la_regle_en_anglais(self):
         """`archivage_sans_passation`, dans la langue des messages ; sans
         identifiant de session, rien ne dit qu'elle l'a déjà reçue."""

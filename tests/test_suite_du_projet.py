@@ -573,6 +573,19 @@ class TestLaForme(unittest.TestCase):
         with messages.dans("en"):
             self.assertIn("         ✓ 2 needs closed", suite.texte(suite.calculer(mem)).splitlines())
 
+    def test_un_jalon_fini_se_dit_a_clore(self):
+        """B-0566 : chez Alarme, « 2. [5/5] » restait parmi ce qui reste sans
+        un mot, et l'humain le croyait inachevé ; déplié ou non."""
+        mem = memoire_de(entree("B-0001", "fait"), entree("B-0002"), entree("B-0003", "abandonné"),
+                         entree("JA-0001", meta="après : B-0001"), entree("JA-0002", meta="après : JA-0001, B-0002"),
+                         entree("JA-0003", meta="après : JA-0002, B-0003"), entree("JA-0004", meta="après : JA-0003"))
+        for lg, fini in (("fr", " — fini, à clore"), ("en", " — finished, to close")):
+            with self.subTest(langue=lg), messages.dans(lg):
+                s = suite.calculer(mem)
+                for sortie in (suite.texte(s, largeur=None), suite.markdown(s)):
+                    titres = {m.group(1): m.group(2) for m in re.finditer(r"(?m)^\d\. .*\((JA-\d+)\)(.*)$", sortie)}
+                    self.assertEqual(titres, {"JA-0001": fini, "JA-0002": "", "JA-0003": fini, "JA-0004": ""})
+
     def test_aucune_ligne_vide_de_pour_toi_ni_de_la_reserve(self):
         s = suite.calculer(memoire_de(entree("B-0001"), entree("JA-0001", meta="après : B-0001")))
         for sortie in (suite.texte(s), suite.markdown(s)):
