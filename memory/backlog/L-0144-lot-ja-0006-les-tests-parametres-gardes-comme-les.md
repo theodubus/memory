@@ -18,3 +18,7 @@ Commits : 763e9529, 658b27de, relus en correctifs avant leur intégration
 - Bloquant : un type TypeScript sur plusieurs lignes qui cache le test
 - Bloquant : une assertion écrite dans la table qui ne compte pas
 - Ouvre : rien
+
+### Passe 2 — 2027-01-01
+
+Commits : 658b27de..911b8841
