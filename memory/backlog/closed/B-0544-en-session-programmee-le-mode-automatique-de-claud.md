@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0544 — En session programmée, le mode automatique de Claude Code refuse encore la fusion que la politique permet à l'agent, et la session s'arrête là
 
-> statut : ouvert · origine : J-2026-12-26-A · ref : B-0516@bae285fc, ADR-0166@011a5b4e, C-0036@1dd1e2aa · lu : backlog@c6045062
+> statut : fait · origine : J-2026-12-26-A · ref : B-0516@bae285fc, ADR-0166@011a5b4e, C-0036@1dd1e2aa, ce commit · lu : backlog@c6045062
 
 Vu chez turtle_survival en 0.5.0 (issue 224, turtle_survival-B-0045), sur deux pull requests, dans deux sessions programmées : CI verte,
 revue faite, la commande du guide, et l'autorisation que l'installeur pose bien en place. Claude Code refuse, motifs « Destructive or
@@ -49,6 +49,12 @@ D-0385 a dit à Théo ; une demande en attente sur le contenu, qu'elle ne disait
 comme la fusion elle-même : un `gh` détourné tromperait les deux, ici comme avec toute règle d'autorisation. Les règles `deny` et `ask` des
 réglages, que l'humain écrit, restent évaluées par Claude Code après un « autorisé » (sa documentation, lue le 26 décembre).
 
+## Sa clôture
+
+Fermé sous D-0391@00ef502b, sur la réponse de Théo (D-0400@73f3cd2f) : chess et turtle_survival, qui avaient signalé le refus (issues 231 et 224), ont écrit sous la 0.7.0, qui le
+corrige, sans en reparler (issues 241, 246 et 249). Le critère d'avant demandait trois fusions de suite en session programmée, dans deux dépôts ; une seule se compte depuis
+la 0.7.0, la 239. Il n'a donc pas été montré en entier. Une issue qui redit ce refus rouvre le besoin.
+
 ## Satisfait quand
 
-- [ ] Une session programmée fusionne sa pull request vérifiée sans rien demander à l'humain, trois fois de suite, dans deux dépôts
+- [x] deux projets qui avaient signalé le refus ont reçu la version corrigée, et ne l'ont pas redit
