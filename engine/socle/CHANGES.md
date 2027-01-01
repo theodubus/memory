@@ -21,6 +21,16 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
+# À venir
+
+## 2027-01-01-a — Un correctif de passation se retire, même si le journal cite un fichier qu'il contenait
+
+Le journal peut citer un fichier que seul un correctif suivi (`*.patch`, `*.diff`) contient. Une fois le correctif intégré et retiré, le contrôle des références refusait la citation, et le
+journal ne se corrige pas : le correctif restait dans le dépôt pour toujours. Le journal, les décisions, les demandes et la mémoire canonique gardent maintenant ce chemin, comme celui
+d'un fichier supprimé. Le chantier actif, le backlog et la documentation, qui se réécrivent, ne le gardent pas.
+
+À faire : rien ; un correctif gardé pour cette seule raison peut se retirer.
+
 # 0.7.4 — 2026-12-30
 
 ## 2026-12-30-b — Le rappel d'une session devenue trop lourde n'est plus une ligne répétée à chaque commit

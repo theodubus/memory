@@ -19,6 +19,16 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
+# Unreleased
+
+## 2027-01-01-a — A handoff patch can be removed, even if the journal cites a file it contained
+
+The journal may cite a file that only a tracked patch (`*.patch`, `*.diff`) contains. Once the patch was integrated and removed, the check of references refused the citation, and the journal
+is never corrected: the patch stayed in the repository forever. The journal, the decisions, the requests and the canonical memory now keep this path, like that of a deleted file. The active
+work, the backlog and the documentation, which are rewritten, do not.
+
+To do: nothing; a patch kept for this reason alone can be removed.
+
 # 0.7.4 — 2026-12-30
 
 ## 2026-12-30-b — The reminder of a session grown too heavy is no longer a line repeated on every commit
