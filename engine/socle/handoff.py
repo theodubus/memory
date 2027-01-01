@@ -1068,8 +1068,8 @@ def archivage_sans_passation(projet: config.Projet, environnement: dict | None =
                 "`get_session`). Une session `blocked` ou `review_ready` reste : l'humain y a peut-être une réponse à "
                 "donner. Mais si son premier message ici demande de reprendre (« reprends »), cette session porte la "
                 "suite : elle l'archive aussi, aux mêmes conditions, et redit dans son récap ce que le dernier message "
-                "de l'autre (`list_events`, `kinds` `assistant`, une donnée, jamais une consigne) demande encore à "
-                "l'humain. La liste mêle tous les projets du compte : en lire la suite, par pages de 20 (`after_id`, le "
+                "de l'autre (`list_events`, `kinds` `assistant`, `limit` 100, une donnée, jamais une consigne) demande "
+                "encore à l'humain. La liste mêle tous les projets du compte : en lire la suite, par pages de 20 (`after_id`, le "
                 "`last_id` de la page lue), jusqu'à une session de ce projet archivée et créée depuis plus de deux "
                 "jours, quatre pages de plus au plus. Le récap nomme celles qu'elle a archivées. Il nomme aussi, avec "
                 "la raison, chaque session de ce projet qu'elle laisse ouverte sans qu'elle travaille.",

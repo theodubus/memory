@@ -236,9 +236,12 @@ def url_morte(racine, depot: str, url: str) -> str | None:
 SUPPRIMER = re.compile(r"(?i)supprim|\bdelet")
 BRANCHE = re.compile(r"(?i)\bbranch")
 LOCALE = re.compile(r"(?i)\blocal(?:e|es)?\b")
-# Ce qui précède un nom que « branche » introduit, à un mot près : « la
-# branche distante `x` ».
-INTRODUIT_UNE_BRANCHE = re.compile(r"(?i)\bbranch\w*(?:\s+[^\W\d_]+)?\s+$")
+# Ce qui précède un nom que « branche » introduit, à un adjectif près : « la
+# branche distante `x` ». Tout autre mot, un verbe compris, peut mener à
+# autre chose : « ma branche supprime `test_x` ».
+INTRODUIT_UNE_BRANCHE = re.compile(
+    r"(?i)\bbranch(?:es|e)?(?:\s+(?:distante|fusionnée|morte|orpheline|périmée|ancienne|abandonnée|inutile|jetable|nommée|"
+    r"named|called)s?)?\s+$")
 
 
 @functools.cache

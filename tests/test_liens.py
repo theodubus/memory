@@ -475,10 +475,18 @@ class TestBranchesASupprimerCitees(unittest.TestCase):
             for nom in ("test_exemple", "aide", "148", "tests/essai.py"):
                 with self.subTest(nom=nom, geste=geste):
                     self.assertEqual(liens.branches_a_supprimer_citees(self.projet, self.message(retire.format(nom))), [])
+        # Dans l'autre ordre des mots : un verbe entre « branche » et le nom ne fait pas de lui une branche.
+        for phrase in ("ma branche supprime `test_exemple`, et la fusion attend ton accord.",
+                       "accepter que la branche supprime `tests/essai.py`.", "supprimer de la branche le test `test_exemple`.",
+                       "accept that my branch deletes `test_exemple`.", "the deletion: the branch removes `aide`."):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(liens.branches_a_supprimer_citees(self.projet, self.message(phrase)), [])
         # Un nom que le code ne porte pas, ou que seule une page cite, reste jugé, où que soit le mot « branche ».
         for phrase, attendues in (("supprimer `fantome`, la branche du lot d'avant.", ["fantome"]),
                                   ("supprimer `exemple`, une branche fusionnée.", ["exemple"]),
                                   ("supprimer la branche distante `aide`.", ["aide"]),
+                                  ("supprimer les branches fusionnées `aide`.", ["aide"]),
+                                  ("ma branche supprime `fantome`.", ["fantome"]),
                                   ("supprimer la branche `aide` et le test `test_exemple`.", ["aide"])):
             with self.subTest(phrase=phrase):
                 self.assertEqual(liens.branches_a_supprimer_citees(self.projet, self.message(phrase)), attendues)

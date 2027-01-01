@@ -227,7 +227,7 @@ def _dans_une_rustine_d_avant(ctx, chemin: str) -> bool:
     ecrits = ctx._cache.get("rustines d'avant")
     if ecrits is None:
         sortie = outils.git(ctx.racine, "log", "--all", "--no-renames", "--format=", "-p", "-U0", "--text",
-                            "--no-ext-diff", "--", "*.patch", "*.diff", check=False)
+                            "--no-color", "--no-ext-diff", "--", "*.patch", "*.diff", check=False)
         ecrits = ctx._cache["rustines d'avant"] = _avec_leurs_dossiers(
             m.group(1) for m in RUSTINE_AJOUTEE.finditer(sortie))
     return chemin in ecrits

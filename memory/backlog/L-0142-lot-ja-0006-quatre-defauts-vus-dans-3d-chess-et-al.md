@@ -11,3 +11,5 @@ Quatre défauts vus par deux projets équipés, sans fichier commun : ce qui les
 ### Passe 1 — 2027-01-01
 
 Commits : 56a21bc7..ae2e58c1
+- Bloquant : « ma branche supprime `test_x` » refusait toujours le récap ; un verbe entre « branche » et le nom valait un adjectif.
+- Ouvre : rien
