@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0529 — La fin de tour prend le nom d'un test cité dans « Pour toi » pour une branche à supprimer, et refuse le récap
 
-> statut : ouvert · origine : J-2026-12-24-K · lu : backlog@8a41fdf5 · réserve : un tour refait, sans perte ; à rouvrir s'il revient dans un projet · trié : L-0140
+> statut : ouvert · origine : J-2026-12-24-K · lu : backlog@8a41fdf5 · ref : J-2027-01-01-A
 
 Vu ici le 24 décembre : le récap demandait à Théo d'accepter un test changé, dans un paragraphe qui disait aussi « supprimer »
 et « branche », pour d'autres choses. Lu dans `branches_a_supprimer_citees` (`engine/socle/links.py`) : sur une telle ligne,
@@ -9,6 +9,9 @@ tout nom entre accents graves que git accepterait pour une branche en est une. L
 branche que personne n'a citée, et le récap se refait.
 
 Une piste : ne juger que les noms qui suivent « branche » de près, ou écarter un nom qu'un fichier du dépôt porte déjà.
+
+**Revenu dans un projet** le 1er janvier (issue 253, Alarme-B-0044), sous la 0.7.4 : « supprimer le test `test_exemple`. Il est déjà retiré de ma branche… ». La réserve se lève, et le
+besoin rejoint JA-0006.
 
 ## Satisfait quand
 
