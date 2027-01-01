@@ -136,7 +136,8 @@ def creux(ctx, r):
         litteraux = cfg.get("strings", tests_lecture.LITTERAUX)
         corps_nu = [re.sub(litteraux, '""', l) for l in f.lignes_corps]
         marques = [*f.attributs, f.entete, *f.lignes_corps]
-        desactive = ignore and any(ignore.search(a) for a in [*f.attributs, f.entete, *corps_nu])
+        desactive = ignore and any(ignore.search(a) for a in [
+            *(tests_lecture.attribut_nu(a, cfg) for a in f.attributs), f.entete, *corps_nu])
         if desactive and not (raison and any(raison.search(a) for a in marques)):
             r.erreur("tests.creux", trad("test `{nom}` désactivé sans raison écrite", nom=f.nom), f.fichier, f.ligne,
                      f"désactivé {f.nom}")
@@ -222,7 +223,7 @@ def _intact(ctx, parent: str, nom: str) -> bool:
         for c in chemins:
             for f in tests_lecture.extraire(outils.lire_a(ctx.racine, rev, c) or "", c, cfg):
                 if f.est_test and f.nom == nom:
-                    res.append((c, re.sub(r"\s+", " ", "\n".join([*f.attributs, f.entete, f.corps]))))
+                    res.append((c, re.sub(r"\s+", " ", "\n".join([*f.attributs, f.table, f.entete, f.corps]))))
         return sorted(res)
 
     changes = fichiers_tests(ctx, ctx.projet.hors_tiers(outils.fichiers_changes(ctx.racine, parent, ctx.depart)))
@@ -356,7 +357,12 @@ def attendus(ctx, r):
         return
     avant = [f for f in fonctions(ctx, avant_fichiers, rev_tete=False) if f.est_test]
     apres_tous = [f for f in fonctions(ctx, fichiers_tests(ctx, ctx.fichiers)) if f.est_test]
-    par_corps = {re.sub(r"\s+", " ", f.corps) for f in apres_tous}
+    par_corps = defaultdict(list)
+    for f in apres_tous:
+        par_corps[re.sub(r"\s+", " ", f.corps)].append(f)
+
+    def parametres(f) -> Counter:
+        return tests_lecture.litteraux("\n".join([*f.attributs, f.table]), cfg)
 
     def valeurs(f) -> Counter:
         return Counter({k: len(v) for k, v in tests_lecture.enonces(f.lignes_corps, assertion, cfg).items()})
@@ -418,11 +424,13 @@ def attendus(ctx, r):
 
     def lits(f) -> Counter:
         # La documentation qui ouvre le corps n'affirme rien (B-0430).
-        return tests_lecture.litteraux("\n".join([*f.attributs, f.entete, sans_documentation(f.corps)]), cfg)
+        return tests_lecture.litteraux("\n".join([*f.attributs, f.table, f.entete, sans_documentation(f.corps)]),
+                                       cfg)
 
     for a, b in paires:
         if b is None:
-            if re.sub(r"\s+", " ", a.corps) in par_corps:
+            # Deux tests paramétrés ont souvent le même corps : leurs tables les distinguent.
+            if any(parametres(f) == parametres(a) for f in par_corps.get(re.sub(r"\s+", " ", a.corps), [])):
                 continue  # déplacé tel quel
             signaler(a.nom, a.fichier, a.ligne, trad("test `{nom}` supprimé", nom=a.nom),
                      trad("test `{nom}` supprimé sans validation humaine ni changement de spécification qui le "
@@ -456,6 +464,23 @@ def attendus(ctx, r):
             fichier)
 
 
+CONSTANTE = re.compile(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"
+                       r"(?::[^=]*)?=(?!=)")
+
+
+def constantes(lignes: list[str], cfg: dict) -> dict[int, str]:
+    """Le nom de la constante dont chaque ligne fait partie, jusqu'à celle qui
+    ferme ce que la première ouvre : la table d'un test paramétré s'écrit
+    souvent ainsi, `const CAS = [` puis un cas par ligne (B-0567)."""
+    nu = tests_lecture.texte_nu("\n".join(lignes), cfg)
+    res: dict[int, str] = {}
+    for i, ligne in enumerate(lignes):
+        m = CONSTANTE.match(ligne)
+        if m and i not in res:
+            res.update(dict.fromkeys(range(i, tests_lecture.derniere_ligne(nu, i, m.end()) + 1), m.group(1)))
+    return res
+
+
 def _attendus_hors_tests(ctx, cfg, chemins, apres, hors, suit=None):
     """Une valeur des fichiers de test hors de tout test (une constante, une
     aide qui affirme) : retirée ou changée, elle compte pour chaque test qui
@@ -483,15 +508,15 @@ def _attendus_hors_tests(ctx, cfg, chemins, apres, hors, suit=None):
         if not parties:
             continue
         aides = [f for f in tests_lecture.extraire(avant, chemin, cfg) if not f.est_test]
+        nommees = constantes(lignes_avant, cfg)
         # Chaque ligne qui portait une valeur disparue : la même valeur peut
         # vivre dans une constante et dans une aide.
         for i, valeur in [(k, v) for k, l in enumerate(lignes_avant)
                           for v in parties if v in tests_lecture.litteraux(l, cfg)]:
-            m = re.match(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"
-                         r"(?::[^=]*)?=(?!=)", lignes_avant[i])
             englobante = next((f.nom for f in aides if f.debut - 1 <= i < f.fin), None)
-            nom = englobante or (m.group(1) if m else None)
-            touches = [b for b in apres if b.fichier == chemin and nom and _nomme(b.corps, nom)]
+            nom = englobante or nommees.get(i)
+            touches = [b for b in apres if b.fichier == chemin and nom
+                       and _nomme("\n".join([*b.attributs, b.table, b.corps]), nom)]
             if not touches:
                 continue  # une valeur qu'aucun test ne nomme n'en est pas une valeur attendue
             for b in touches:
@@ -1092,9 +1117,9 @@ def tests_du_module(ctx, parent: str, sha: str, chemins: list[str]) -> tuple[dic
         avant, apres = outils.lire_a(ctx.racine, parent, chemin), outils.lire_a(ctx.racine, sha, chemin)
         if avant is None or apres is None:
             continue
-        anciens = {f.nom: (f.attributs, f.corps) for f in tests_lecture.extraire(avant, chemin, cfg) if f.est_test}
+        anciens = {f.nom: (f.attributs, f.table, f.corps) for f in tests_lecture.extraire(avant, chemin, cfg) if f.est_test}
         changes = [f.nom for f in tests_lecture.extraire(apres, chemin, cfg)
-                   if f.est_test and anciens.get(f.nom) != (f.attributs, f.corps)]
+                   if f.est_test and anciens.get(f.nom) != (f.attributs, f.table, f.corps)]
         if not changes:
             continue
         zones = tests_lecture.zones_de_test(apres, chemin, cfg)

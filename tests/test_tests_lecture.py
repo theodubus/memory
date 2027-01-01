@@ -3,7 +3,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from socle import tests_reader as tests_lecture
+from socle import checks_tests as controles_tests, tests_reader as tests_lecture
 
 ADAPTATEURS = Path(__file__).resolve().parent.parent / "engine/socle/adapters"
 
@@ -279,6 +279,114 @@ class TestNomEntreGuillemets(unittest.TestCase):
                               ("test.skip(\"l'étoile brille\", { note: 'raison : aucune' }, () => {", False)):
             with self.subTest(ligne=ligne):
                 self.assertEqual(bool(raison.search(ligne)), ecrite)
+
+
+class TestTablesDeValeurs(unittest.TestCase):
+    """B-0567 : la table d'un test paramétré appartient à son test, sur une
+    ligne ou plusieurs, avant sa description ou dans son annotation."""
+
+    def lus(self, langage, texte) -> list[tests_lecture.Fonction]:
+        return [f for f in tests_lecture.extraire(texte, "x", cfg(langage)) if f.est_test]
+
+    def test_javascript_la_table_precede_la_description(self):
+        corps = "  expect(f(a)).toBe(b);\n"
+        for table, appel in (("([[1, 2], [3, 4]])", '("rend %i", (a, b) => {'),
+                             ("([\n  { a: 1, b: 2 }, // l'un )\n  { a: 3, b: \")\" },\n])", '("rend %i", ({ a, b }) => {'),
+                             ("`\n  a    | b\n  ${1} | ${f(\")\")}\n`", '("rend %i", ({ a, b }) => {'),
+                             ("<[number, number]>([[1, 2]])", '("rend %i", (a, b) => {'),
+                             ("(CAS)", '(\n  "rend %i",\n  async ({ a, b }) => {')):
+            for debut in ("test.each", "it.each", "test.for", "  test.only.each"):
+                with self.subTest(table=table, debut=debut):
+                    texte = f'{debut}{table}{appel}\n{corps}}});\ntest("suivant", () => {{ expect(1).toBe(1); }});\n'
+                    f, suivant = self.lus("javascript", texte)
+                    self.assertEqual((f.nom, f.ligne, suivant.nom), ("rend %i", 1, "suivant"))
+                    self.assertEqual(f.table, table.removeprefix("<[number, number]>"))
+                    self.assertEqual(f.lignes_corps[0], corps.rstrip("\n"))
+                    self.assertEqual(f.fin, texte[:texte.index("}});".replace("}}", "}"), texte.index(corps))].count("\n") + 1)
+
+    def test_javascript_un_test_parametre_desactive_dit_pourquoi(self):
+        c = cfg("javascript")
+        for texte, motive in (('test.skip.each([[1]])("nom — raison : attend", (a) => expect(a).toBe(1));\n', True),
+                              ('test.skip.each([\n  ["raison : non"],\n])("nom", (a) => expect(a).toBe(1));\n', False)):
+            with self.subTest(texte=texte):
+                f, = self.lus("javascript", texte)
+                self.assertTrue(re.search(c["ignore"], f.entete))
+                self.assertEqual(bool(re.search(c["ignore_reason"], f.entete)), motive)
+
+    def test_javascript_ce_qui_n_est_pas_un_test_parametre(self):
+        for texte in ("test.each([[1]]);\n", "test.each(\n", 'describe.each([[1]])("groupe", (a) => {\n});\n',
+                      "const cas = test.each([[1]]);\n", "test.each`jamais fermé\n"):
+            with self.subTest(texte=texte):
+                self.assertEqual(self.lus("javascript", texte), [])
+
+    def test_javascript_un_guillemet_hors_d_une_chaine_ne_cache_pas_la_suite(self):
+        suite = 'test("suivant", () => { expect(1).toBe(1); });\n'
+        for ligne in ('nu(s.replace(/"/g, ""));', "nu(s.replace(/'/, x));", "const r = /[`/]/.test(s);", "nu(<p>Don't</p>);",
+                      "return /`/.test(s);", "f((c) => /`/.test(c));", "const q = a / b / c;"):
+            with self.subTest(ligne=ligne):
+                texte = f'test("premier", () => {{\n  {ligne}\n  expect(1).toBe(1);\n}});\n{suite}'
+                self.assertEqual([f.nom for f in self.lus("javascript", texte)], ["premier", "suivant"])
+        # Un gabarit, lui, va jusqu'à sa fermante : un test qui s'y écrit est du texte.
+        self.assertEqual(len(self.lus("javascript", "const t = `\n" + suite + "`;\n" + suite)), 1)
+
+    # Par langage : une annotation sur plusieurs lignes, puis la fonction.
+    ANNOTATIONS = {
+        "python": ('@pytest.mark.parametrize("x, v", [\n    (1, 2),  # un )\n\n    ("a)", 4),\n])\n', "def test_a(x, v):\n    assert x == v\n"),
+        "kotlin": ('@ParameterizedTest\n@CsvSource(\n    "1, 2",\n    "a), 4",\n)\n', "fun a(x: Int) {\n    assertEquals(1, x)\n}\n"),
+        "java": ('@ParameterizedTest\n@CsvSource({\n    "1, 2",\n    "a), 4"\n})\n', "void a(int x) {\n    assertEquals(1, x);\n}\n"),
+        "csharp": ('[Theory]\n[InlineData(\n    1,\n    4)]\n', "public void A(int x) {\n    Assert.Equal(1, x);\n}\n"),
+        "rust": ('#[test_case(\n    1, 4;\n    "un )")]\n#[test]\n', "fn a(x: u8) {\n    assert_eq!(x, 1);\n}\n"),
+        "php": ("#[Test]\n#[TestWith(\n    [1, 4],\n)]\n", "public function a($x) {\n    $this->assertSame(1, $x);\n}\n"),
+    }
+
+    def test_une_annotation_sur_plusieurs_lignes_appartient_a_son_test(self):
+        for langage, (annotation, fonction) in self.ANNOTATIONS.items():
+            with self.subTest(langage=langage):
+                f, = self.lus(langage, annotation + fonction)
+                self.assertEqual(f.debut, 1)
+                self.assertEqual("\n".join(f.attributs), annotation.rstrip("\n"))
+                c = cfg(langage)
+                avant, apres = (tests_lecture.litteraux("\n".join(a), c) for a in (
+                    f.attributs, self.lus(langage, (annotation + fonction).replace("4", "9", 1))[0].attributs))
+                self.assertEqual(sum((avant - apres).values()), 1)
+
+    def test_ce_qui_n_est_pas_l_annotation_de_la_fonction(self):
+        """Une annotation suivie de code, ou jamais fermée, ne prend que sa
+        ligne : la classe d'au-dessus n'est pas l'attribut de la fonction."""
+        for texte in ("@Serializable data class B(\n    val x: Int,\n)\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n",
+                      "@Test fun z() {\n    assertEquals(1, 1)\n}\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n",
+                      "@Suppress(\n@Test\nfun a() {\n    assertEquals(1, 1)\n}\n"):
+            with self.subTest(texte=texte):
+                f = self.lus("kotlin", texte)[-1]
+                self.assertEqual((f.nom, f.attributs[-1]), ("a", "@Test"))
+                self.assertLessEqual(len(f.attributs), 2)
+
+    def test_les_lignes_d_une_constante(self):
+        """Une constante va jusqu'à la fermante de ce qu'elle ouvre, une
+        parenthèse dans une chaîne ou un commentaire ne comptant pas ; jamais
+        fermée, elle ne prend que sa ligne."""
+        texte = ('CAS = [\n    "a)]",  # (un\n    2,\n]\nSEULE = 1\nx = f(\n    3)\nassert x == 2\nOUVERTE = [\n    4\n')
+        self.assertEqual(controles_tests.constantes(texte.splitlines(), cfg("python")),
+                         {0: "CAS", 1: "CAS", 2: "CAS", 3: "CAS", 4: "SEULE", 5: "x", 6: "x", 8: "OUVERTE"})
+        nu = tests_lecture.texte_nu(texte, cfg("python"))
+        self.assertEqual([len(l) for l in nu], [len(l) for l in texte.splitlines()])
+        self.assertEqual((tests_lecture.derniere_ligne(nu, 0, 0), tests_lecture.derniere_ligne(nu, 8, 0)), (3, 8))
+
+    def test_une_valeur_de_la_table_ne_desactive_ni_n_affirme(self):
+        """Les chaînes d'une table ne sont pas du code ; la marque hors d'une
+        chaîne compte, et la première ligne se lit entière, comme avant."""
+        c = cfg("python")
+        texte = ("@pytest.mark.parametrize(\"l\", [\n    \"@unittest.skip\",\n    \"assert x\",\n])\n"
+                 "def test_a(l):\n    lire(l)\n")
+        f, = self.lus("python", texte)
+        nu = tests_lecture.attribut_nu(f.attributs[0], c)
+        self.assertIsNone(re.search(c["ignore"], nu))
+        self.assertFalse(tests_lecture.affirme(f, re.compile(c["assertion"]), set(), c))
+        f, = self.lus("python", texte.replace('"assert x"', "pytest.raises(ValueError)"))
+        self.assertTrue(tests_lecture.affirme(f, re.compile(c["assertion"]), set(), c))
+        f, = self.lus("python", "@unittest.skip(\n    \"attend le son\"\n)\ndef test_a():\n    assert x\n")
+        self.assertTrue(re.search(c["ignore"], tests_lecture.attribut_nu(f.attributs[0], c)))
+        self.assertTrue(re.search(c["ignore_reason"], f.attributs[0]))
 
 
 class TestParametresDestructures(unittest.TestCase):

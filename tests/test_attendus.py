@@ -15,6 +15,7 @@ from pathlib import Path
 
 from socle import config, context as contexte, checks_tests as controles_tests, installer as installeur, verification
 from socle.report import Rapport
+from tests import depots_modeles
 
 # L'un des plus longs modules de la suite (56 s de calcul mesurées le
 # 27 novembre) : il se met de côté pendant les étapes rapides (T-0218,
@@ -166,6 +167,144 @@ class TestNomsAvecApostrophe(unittest.TestCase):
         erreurs, _ = self.erreurs()
         self.assertEqual(len(erreurs), 1, erreurs)
         self.assertIn("`en mode nuit, l'étoile brille`", erreurs[0])
+
+
+@unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
+class TestTestsParametres(unittest.TestCase):
+    """B-0567 : sous un test paramétré, une valeur de la table, l'assertion ou
+    le test entier partaient sans un mot. L'assertion et le test supprimé se
+    refusent, la table se dit (ADR-0024)."""
+
+    JS = ("test(\"simple\", () => {\n  expect(vaut(\"e4\")).toBe(1);\n});\n\n"
+          "test.each([[\"e4\", 1], [\"d4\", 2]])(\"%s vaut %i\", (coup, valeur) => {\n"
+          "  expect(vaut(coup)).toBe(valeur);\n  expect(vaut(coup)).not.toBe(0);\n});\n\n"
+          "it.each([\n  { coup: \"e5\", valeur: 3 },\n  { coup: \"d5\", valeur: 4 },\n])(\"noir : $coup\", ({ coup, valeur }) => {\n"
+          "  expect(vaut(coup)).toBe(valeur);\n  expect(vaut(coup)).not.toBe(7);\n});\n\n"
+          "test(\"sans guillemet\", () => {\n  expect(nu('\"a').replace(/\"/g, \"\")).toBe(\"a\");\n});\n"
+          "test(\"le suivant\", () => {\n  expect(vaut(\"c4\")).toBe(5);\n});\n")
+    PYTHON = ("import pytest\n\nfrom calc import double\n\n\n@pytest.mark.parametrize(\"x, v\", [(1, 2), (2, 4)])\n"
+              "def test_ligne(x, v):\n    assert double(x) == v\n\n\n@pytest.mark.parametrize(\"x, v\", [\n    (5, 10),\n"
+              "    (6, 12),  # le double (de six)\n])\ndef test_lignes(x, v):\n    assert double(x) == v\n")
+    KOTLIN = ("class CalcTest {\n    @ParameterizedTest\n    @CsvSource(\"1, 2\", \"2, 4\")\n    fun ligne(x: Int, v: Int) {\n"
+              "        assertEquals(v, double(x))\n    }\n\n    @ParameterizedTest\n    @CsvSource(\n        \"5, 10\",\n"
+              "        \"6, 12\",\n    )\n    fun lignes(x: Int, v: Int) {\n        assertEquals(v, double(x))\n    }\n}\n")
+
+    ecrire = TestValeurAttendue.ecrire
+    commit = TestValeurAttendue.commit
+    erreurs = TestValeurAttendue.erreurs
+
+    def poser(self, adaptateur, chemin, texte):
+        self.racine = Path(tempfile.mkdtemp(prefix="socle-attendus-tables-"))
+        self.addCleanup(shutil.rmtree, self.racine, ignore_errors=True)
+        depots_modeles.initialiser(self.racine)
+        self.ecrire("package.json", '{"name": "coups", "private": true}\n')
+        self.chemin, self.texte = chemin, texte
+        self.ecrire(chemin, texte)
+        depots_modeles.installer(self.racine, adaptateur)
+        self.commit("base")
+        self.base = git(self.racine, "rev-parse", "HEAD").strip()
+
+    def changer(self, avant, apres) -> tuple[list[str], list[str]]:
+        self.assertEqual(self.texte.count(avant), 1, avant)
+        self.ecrire(self.chemin, self.texte.replace(avant, apres))
+        self.commit("Un changement" + AGENT)
+        return self.erreurs()
+
+    def refuse(self, nom, avant, apres):
+        erreurs, _ = self.changer(avant, apres)
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn(f"`{nom}`", erreurs[0])
+
+    def dit(self, nom, valeur, avant, apres):
+        erreurs, avertissements = self.changer(avant, apres)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(len(avertissements), 1, avertissements)
+        self.assertIn(f"`{nom}` (« {valeur} »)", avertissements[0])
+
+    def javascript(self):
+        self.poser("javascript", "tests/coups.test.js", self.JS)
+
+    def test_javascript_une_valeur_de_la_table_se_dit(self):
+        self.javascript()
+        self.dit("%s vaut %i", "2", '["d4", 2]', '["d4", 9]')
+
+    def test_javascript_une_valeur_d_une_table_sur_plusieurs_lignes_se_dit(self):
+        self.javascript()
+        self.dit("noir : $coup", "4", "valeur: 4", "valeur: 9")
+
+    def test_javascript_l_assertion_se_refuse(self):
+        self.javascript()
+        self.refuse("%s vaut %i", "not.toBe(0)", "not.toBe(9)")
+
+    def test_javascript_l_assertion_apres_une_table_sur_plusieurs_lignes_se_refuse(self):
+        self.javascript()
+        self.refuse("noir : $coup", "not.toBe(7)", "not.toBe(9)")
+
+    def test_javascript_le_test_supprime_se_refuse(self):
+        self.javascript()
+        for nom, debut, fin in (("%s vaut %i", "test.each(", "it.each("), ("noir : $coup", "it.each(", 'test("sans')):
+            with self.subTest(nom=nom):
+                self.refuse(nom, self.texte[self.texte.index(debut):self.texte.index(fin)], "")
+
+    def test_javascript_le_test_qui_suit_une_expression_reguliere_se_refuse(self):
+        self.javascript()
+        self.refuse("le suivant", "toBe(5)", "toBe(9)")
+
+    def test_javascript_un_test_simple_se_refuse_comme_avant(self):
+        self.javascript()
+        self.refuse("simple", "toBe(1)", "toBe(9)")
+
+    def test_une_constante_que_nomme_la_table_se_dit(self):
+        """Sur une ligne ou un cas par ligne, la forme la plus courante."""
+        for adaptateur, chemin, constante, test, nom in (
+                ("javascript", "tests/coups.test.js", 'const CAS = [{0}["e4", 1],{0}["d4", 2],{1}];\n',
+                 'test.each(CAS)("%s vaut %i", (coup, valeur) => {\n  expect(vaut(coup)).toBe(valeur);\n});\n', "%s vaut %i"),
+                ("python-pytest", "tests/test_calc.py", 'import pytest\n\nCAS = [{0}["e4", 1],{0}["d4", 2],{1}]\n',
+                 '\n\n@pytest.mark.parametrize("coup, valeur", CAS)\ndef test_vaut(coup, valeur):\n'
+                 '    assert vaut(coup) == valeur\n', "test_vaut")):
+            for blancs in (("", ""), ("\n    ", "\n")):
+                with self.subTest(adaptateur=adaptateur, blancs=blancs):
+                    self.poser(adaptateur, chemin, constante.format(*blancs) + test)
+                    self.dit(nom, "2", '["d4", 2]', '["d4", 9]')
+
+    def test_python_une_table_sur_plusieurs_lignes_se_dit(self):
+        for nom, valeur, avant, apres in (("test_lignes", "12", "(6, 12)", "(6, 13)"),
+                                          ("test_lignes", "6", "    (6, 12),  # le double (de six)\n", ""),
+                                          # Le témoin, sur une ligne.
+                                          ("test_ligne", "4", "(2, 4)", "(2, 5)")):
+            with self.subTest(avant=avant):
+                self.poser("python-pytest", "tests/test_calc.py", self.PYTHON)
+                self.dit(nom, valeur, avant, apres)
+
+    def test_kotlin_une_table_sur_plusieurs_lignes_se_dit(self):
+        for nom, valeur, avant, apres in (("lignes", '"6, 12"', '"6, 12"', '"6, 13"'),
+                                          ("lignes", '"6, 12"', '        "6, 12",\n', ""),
+                                          ("ligne", '"2, 4"', '"2, 4"', '"2, 5"')):
+            with self.subTest(avant=avant):
+                self.poser("kotlin", "src/test/kotlin/CalcTest.kt", self.KOTLIN)
+                self.dit(nom, valeur, avant, apres)
+
+    def test_kotlin_un_test_sous_une_table_sur_plusieurs_lignes_se_refuse_supprime(self):
+        """Ses annotations coupées par la table, il ne se lisait pas comme un test."""
+        self.poser("kotlin", "src/test/kotlin/CalcTest.kt", self.KOTLIN)
+        self.refuse("lignes", self.KOTLIN[self.KOTLIN.index('\n    @ParameterizedTest\n    @CsvSource(\n'):-2], "")
+
+    def test_un_commit_qui_ne_les_touche_pas_passe_sans_un_mot(self):
+        """Le témoin d'un projet qui en a déjà, à la CI, où chaque fichier de
+        test se relit : rien ne se refuse ni ne se dit."""
+        for adaptateur, chemin, texte, ajout in (
+                ("javascript", "tests/coups.test.js", self.JS,
+                 'test("neuf", () => {\n  expect(vaut("a4")).toBe(6);\n});\n'),
+                ("python-pytest", "tests/test_calc.py", self.PYTHON, "\n\ndef test_neuf():\n    assert double(0) == 0\n")):
+            with self.subTest(adaptateur=adaptateur):
+                self.poser(adaptateur, chemin, texte)
+                self.ecrire(chemin, texte + ajout)
+                self.commit("Un test de plus" + AGENT)
+                self.assertEqual(self.erreurs(), ([], []))
+                ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="ci", base=self.base, tete="HEAD")
+                r = Rapport()
+                controles_tests.creux(ctx, r)
+                self.assertEqual([c.message for c in r.constats], [])
 
 
 @unittest.skipIf(ETAPES_RAPIDES, "trop long pour une étape rapide : la CI le joue à chaque push")
