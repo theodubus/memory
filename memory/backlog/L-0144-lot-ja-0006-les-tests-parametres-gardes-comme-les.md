@@ -10,7 +10,7 @@ version de ce lot applique la première, la 0.8.0. Un garde-fou change : sa revu
 
 ### Passe 1 — 2027-01-01
 
-Commits : les deux correctifs de `docs/fabrication/passation-l0144/`, avant leur intégration
+Commits : 763e9529, 658b27de, relus en correctifs avant leur intégration
 
 - Bloquant : du JSX pris pour une expression régulière, un test simple mal lu
 - Bloquant : un test renommé ou déplacé avec son annotation refusé comme supprimé

@@ -289,6 +289,95 @@ class TestTestsParametres(unittest.TestCase):
         self.poser("kotlin", "src/test/kotlin/CalcTest.kt", self.KOTLIN)
         self.refuse("lignes", self.KOTLIN[self.KOTLIN.index('\n    @ParameterizedTest\n    @CsvSource(\n'):-2], "")
 
+    # Deux tests paramétrés de même corps, que seule leur table distingue.
+    MEMES_CORPS = {
+        "javascript": ("tests/coups.test.js", "const COURTES = [[\"e4\", 1]];\nconst LONGUES = [[\"e2e4\", 1]];\n",
+                       "\ntest.each({table})(\"{nom}\", (coup, valeur) => {{\n  expect(vaut(coup)).toBe(valeur);\n}});\n"),
+        "python-pytest": ("tests/test_coups.py", "import pytest\n\nCOURTES = [(\"e4\", 1)]\nLONGUES = [(\"e2e4\", 1)]\n",
+                          "\n\n@pytest.mark.parametrize(\"coup, valeur\", {table})\ndef {nom}(coup, valeur):\n    assert vaut(coup) == valeur\n"),
+        "kotlin": ("src/test/kotlin/CoupsTest.kt", "",
+                   "\n@ParameterizedTest\n@MethodSource(\"{table}\")\nfun {nom}(coup: String, valeur: Int) {{\n    assertEquals(valeur, vaut(coup))\n}}\n"),
+    }
+
+    def memes_corps(self, adaptateur):
+        """Le projet, et les deux tests, chacun son texte."""
+        chemin, debut, test = self.MEMES_CORPS[adaptateur]
+        courtes, longues = (test.format(table=t, nom=f"test_{t.lower()}") for t in ("COURTES", "LONGUES"))
+        self.poser(adaptateur, chemin, debut + courtes + longues)
+        return courtes, longues, test
+
+    def test_un_test_parametre_de_meme_corps_ne_couvre_pas_la_suppression_d_un_autre(self):
+        for adaptateur in self.MEMES_CORPS:
+            with self.subTest(adaptateur=adaptateur):
+                _, longues, _ = self.memes_corps(adaptateur)
+                self.refuse("test_longues", longues, "")
+
+    def test_deux_tests_parametres_ne_deviennent_pas_un_seul(self):
+        for adaptateur in self.MEMES_CORPS:
+            with self.subTest(adaptateur=adaptateur):
+                courtes, longues, test = self.memes_corps(adaptateur)
+                self.refuse("test_courtes", courtes + longues, test.format(table="LONGUES", nom="test_tout"))
+
+    def test_un_test_parametre_renomme_passe_sa_constante_renommee_ou_non(self):
+        for adaptateur in self.MEMES_CORPS:
+            for table in ("LONGUES", "ENTIERES"):
+                with self.subTest(adaptateur=adaptateur, table=table):
+                    _, longues, test = self.memes_corps(adaptateur)
+                    self.assertEqual(self.changer(longues, test.format(table=table, nom="test_neuf"))[0], [])
+
+    def test_un_test_renomme_avec_son_annotation_n_est_pas_supprime(self):
+        """Renommé, le nom affiché ou la table retouchés : rien ne se refuse,
+        et une valeur partie se dit."""
+        kotlin = ("class T {\n    @Test\n    @DisplayName(\"double deux\")\n    fun doubleDeux() {\n        assertEquals(4, double(2))\n    }\n}\n")
+        for adaptateur, chemin, texte, changements, perdue in (
+                ("kotlin", "src/test/kotlin/T.kt", kotlin, (("doubleDeux", "vautQuatre"), ("double deux", "deux fois deux")), '« "double deux" »'),
+                ("kotlin", "src/test/kotlin/T.kt", kotlin, (("doubleDeux", "vautQuatre"), ("@Test\n", "@Test\n    @Timeout(5)\n")), None),
+                ("python-pytest", "tests/test_calc.py", self.PYTHON, (("test_ligne(", "test_double("), ("(2, 4)]", "(2, 4), (3, 6)]")), None),
+                ("python-pytest", "tests/test_calc.py", self.PYTHON, (("test_ligne(", "test_double("), ("(2, 4)]", "(2, 5)]")), "`test_double` (« 4 »)"),
+                ("javascript", "tests/coups.test.js", self.JS, (("%s vaut %i", "%s rend %i"), ('["d4", 2]', '["d4", 9]')), "`%s rend %i` (« 2 »)")):
+            with self.subTest(changements=changements):
+                self.poser(adaptateur, chemin, texte)
+                for avant, apres in changements:
+                    self.assertEqual(texte.count(avant), 1, avant)
+                    texte = texte.replace(avant, apres)
+                erreurs, avertissements = self.changer(self.texte, texte)
+                self.assertEqual(erreurs, [])
+                self.assertEqual(len(avertissements), 1 if perdue else 0, avertissements)
+                self.assertIn(perdue or "", "".join(avertissements))
+
+    def test_un_test_deplace_et_reindente_passe_sans_un_mot(self):
+        gabarit = ("test.each`\n  coup    | valeur\n  ${\"e4\"} | ${1}\n`(\"vaut $valeur\", ({ coup, valeur }) => {\n"
+                   "  expect(vaut(coup)).toBe(valeur);\n});\n")
+        self.poser("javascript", "tests/coups.test.js", gabarit)
+        self.ecrire("tests/autres.test.js", 'describe("coups", () => {\n' + "".join(f"  {l}\n" for l in gabarit.splitlines()) + "});\n")
+        self.assertEqual(self.changer(gabarit, "// ailleurs\n"), ([], []))
+
+    def test_le_doublon_exact_d_un_test_simple_se_supprime_comme_avant(self):
+        test = "\n\ndef {nom}():\n    assert double(2) == 4\n"
+        self.poser("python-pytest", "tests/test_calc.py", "from calc import double\n" + test.format(nom="test_a") + test.format(nom="test_b"))
+        self.assertEqual(self.changer(test.format(nom="test_b"), ""), ([], []))
+
+    def test_javascript_sous_un_type_de_plusieurs_lignes(self):
+        test = ("it.each<{\n  entree: string;\n  valeur: number;\n}>([\n  { entree: \"1\", valeur: 1 },\n  { entree: \"2\", valeur: 2 },\n"
+                "])(\"vaut $valeur\", ({ entree, valeur }) => {\n  expect(vaut(entree)).toBe(valeur);\n});\n")
+        self.poser("javascript", "tests/coups.test.ts", test + 'test("autre", () => {\n  expect(x).toBe(3);\n});\n')
+        self.dit("vaut $valeur", "2", "valeur: 2", "valeur: 9")
+        self.refuse("vaut $valeur", "toBe(valeur)", "toBeDefined()")
+        self.refuse("vaut $valeur", test, "")
+
+    def test_javascript_l_assertion_portee_par_la_table_ou_sa_constante(self):
+        """Un test sain d'un projet, que la CI relit sans que le commit le touche."""
+        corps = '("%s", (_, entree, verifier) => {\n  verifier(somme(entree));\n});\n'
+        cas = '[\n  ["vide", [], (r) => expect(r).toBe(0)],\n]'
+        for texte, attendu in ((f"test.each({cas}){corps}", 0), (f"const CAS = {cas};\ntest.each(CAS){corps}", 0),
+                               (f"const AUTRES = {cas};\ntest.each(CAS){corps}", 1)):
+            with self.subTest(texte=texte):
+                self.poser("javascript", "tests/coups.test.js", texte)
+                ctx = contexte.Contexte(config.Projet.charger(self.racine), etage="ci", base=self.base, tete="HEAD")
+                r = Rapport()
+                controles_tests.creux(ctx, r)
+                self.assertEqual(len(r.constats), attendu, [c.message for c in r.constats])
+
     def test_un_commit_qui_ne_les_touche_pas_passe_sans_un_mot(self):
         """Le témoin d'un projet qui en a déjà, à la CI, où chaque fichier de
         test se relit : rien ne se refuse ni ne se dit."""

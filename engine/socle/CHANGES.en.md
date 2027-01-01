@@ -36,6 +36,9 @@ Written over several lines, the table of a `@pytest.mark.parametrize` or of a `@
 the annotation that makes the test was lost with it when it stood above: deleting that test or changing its assertion passed without a refusal. The value is now reported, and the rest refused, as
 for a table on one line. Likewise, a changed value of a constant written over several lines (`CASES = [`, then one case per line) is reported for each test that names it.
 
+A deleted parametrized test no longer passes for moved because another has the same body: their tables tell them apart. A test renamed or moved with its annotation passes as before, and a value the
+annotation loses on the way is reported.
+
 To do: nothing, unless the CI refuses one of these tests, which it did not read, because it asserts nothing or is disabled without a written reason: give it its assertion, or its reason.
 
 ## 2027-01-01-f — In JavaScript, a `test.each` is guarded like the other tests, and a quote in a regular expression no longer hides the next test

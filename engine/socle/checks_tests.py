@@ -20,6 +20,7 @@ montré qu'il peut échouer.
 from __future__ import annotations
 
 import contextlib
+import functools
 import os
 import re
 import shutil
@@ -124,6 +125,16 @@ def creux(ctx, r):
         return any(d <= f.ligne - 1 < e for d, e in zones[f.fichier])
 
     aides = tests_lecture.aides_qui_affirment([f for f in toutes if de_test(f)], assertion, cfg)
+
+    @functools.cache
+    def par_constante(chemin: str) -> set[str]:
+        """Les constantes du fichier qui portent une assertion : un test
+        paramétré affirme par celle que nomme sa table, `const CAS = [["vide",
+        (r) => expect(r).toBe(0)]]`, puis `test.each(CAS)`."""
+        texte = ctx.lire(chemin) or ""
+        nu = tests_lecture.texte_nu(texte, cfg)
+        return {nom for i, nom in constantes(texte.splitlines(), cfg).items() if assertion.search(nu[i])}
+
     ignore = re.compile(cfg["ignore"]) if cfg.get("ignore") else None
     raison = re.compile(cfg["ignore_reason"]) if cfg.get("ignore_reason") else None
     tautos = [re.compile(t) for t in cfg.get("tautology", [])]
@@ -141,7 +152,7 @@ def creux(ctx, r):
         if desactive and not (raison and any(raison.search(a) for a in marques)):
             r.erreur("tests.creux", trad("test `{nom}` désactivé sans raison écrite", nom=f.nom), f.fichier, f.ligne,
                      f"désactivé {f.nom}")
-        if not tests_lecture.affirme(f, assertion, aides, cfg):
+        if not tests_lecture.affirme(f, assertion, aides | par_constante(f.fichier) if f.table else aides, cfg):
             r.erreur("tests.creux", trad("test `{nom}` sans assertion : il passe sans rien mesurer", nom=f.nom), f.fichier, f.ligne,
                      f"sans assertion {f.nom}")
         for k, ligne in enumerate(f.lignes_corps):
@@ -357,12 +368,6 @@ def attendus(ctx, r):
         return
     avant = [f for f in fonctions(ctx, avant_fichiers, rev_tete=False) if f.est_test]
     apres_tous = [f for f in fonctions(ctx, fichiers_tests(ctx, ctx.fichiers)) if f.est_test]
-    par_corps = defaultdict(list)
-    for f in apres_tous:
-        par_corps[re.sub(r"\s+", " ", f.corps)].append(f)
-
-    def parametres(f) -> Counter:
-        return tests_lecture.litteraux("\n".join([*f.attributs, f.table]), cfg)
 
     def valeurs(f) -> Counter:
         return Counter({k: len(v) for k, v in tests_lecture.enonces(f.lignes_corps, assertion, cfg).items()})
@@ -383,6 +388,7 @@ def attendus(ctx, r):
         else:
             paires += [(a, min(nouveaux, key=lambda b: sum((valeurs(a) - valeurs(b)).values()), default=None))
                        for a in anciens]
+    devenus = _devenus(paires, apres_tous, changes, cfg)
     juge = juge_des_skills(ctx)
 
     def suit(f, enonces_perdus, reste=None) -> str | None:
@@ -429,9 +435,11 @@ def attendus(ctx, r):
 
     for a, b in paires:
         if b is None:
-            # Deux tests paramétrés ont souvent le même corps : leurs tables les distinguent.
-            if any(parametres(f) == parametres(a) for f in par_corps.get(re.sub(r"\s+", " ", a.corps), [])):
-                continue  # déplacé tel quel
+            if id(a) in devenus:  # renommé ou déplacé
+                devenu, perdues = devenus[id(a)]
+                if perdues and not _justifie(ctx, a.nom):
+                    hors.setdefault(devenu.fichier, []).append((devenu.nom, next(iter(perdues))))
+                continue
             signaler(a.nom, a.fichier, a.ligne, trad("test `{nom}` supprimé", nom=a.nom),
                      trad("test `{nom}` supprimé sans validation humaine ni changement de spécification qui le "
                           "nomme", nom=a.nom),
@@ -462,6 +470,49 @@ def attendus(ctx, r):
             "validation humaine (politique, point 2)", n=len(noms),
             tests=", ".join(f"`{n}`" for n in noms[:5]) + (" …" if len(noms) > 5 else ""), valeur=liste[0][1][:40]),
             fichier)
+
+
+def _devenus(paires, apres, changes, cfg) -> dict[int, tuple[tests_lecture.Fonction, Counter]]:
+    """Ce qu'est devenu chaque test de la base que son fichier n'a plus sous
+    son nom (par son `id`), et les valeurs de ses annotations ou de sa table
+    qu'il y a perdues. C'est le test de même corps, mêmes annotations et même
+    table, où qu'il soit : déplacé tel quel, ou le doublon d'un test qui
+    reste. Sinon, un test neuf de même corps, renommé ou déplacé avec son
+    annotation retouchée, pris une seule fois : deux tests paramétrés ont
+    souvent le même corps, et l'un ne couvre pas la suppression de l'autre."""
+    def lisse(texte: str) -> str:
+        return re.sub(r"\s+", " ", texte)
+
+    def au_dessus(f) -> str:
+        return "\n".join([*f.attributs, f.table])
+
+    @functools.cache
+    def ecrites(texte: str) -> Counter:
+        return tests_lecture.litteraux(texte, cfg)
+
+    par_corps, tels_quels = defaultdict(list), defaultdict(list)
+    for f in apres:
+        par_corps[lisse(f.corps)].append(f)
+        tels_quels[lisse(f.corps), lisse(au_dessus(f))].append(f)
+    pris = {id(b) for _, b in paires if b is not None}
+    res: dict[int, tuple[tests_lecture.Fonction, Counter]] = {}
+    retouches = []
+    for a in [a for a, b in paires if b is None]:
+        memes = tels_quels.get((lisse(a.corps), lisse(au_dessus(a))))
+        if memes:
+            f = next((f for f in memes if id(f) not in pris), memes[0])
+            res[id(a)] = f, Counter()
+            pris.add(id(f))
+        else:
+            retouches.append(a)
+    for a in retouches:
+        pertes = [(ecrites(au_dessus(a)) - ecrites(au_dessus(f)), f)
+                  for f in par_corps.get(lisse(a.corps), []) if f.fichier in changes and id(f) not in pris]
+        if pertes:
+            perdues, f = min(pertes, key=lambda p: sum(p[0].values()))
+            res[id(a)] = f, perdues
+            pris.add(id(f))
+    return res
 
 
 CONSTANTE = re.compile(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"

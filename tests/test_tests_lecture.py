@@ -294,13 +294,16 @@ class TestTablesDeValeurs(unittest.TestCase):
                              ("([\n  { a: 1, b: 2 }, // l'un )\n  { a: 3, b: \")\" },\n])", '("rend %i", ({ a, b }) => {'),
                              ("`\n  a    | b\n  ${1} | ${f(\")\")}\n`", '("rend %i", ({ a, b }) => {'),
                              ("<[number, number]>([[1, 2]])", '("rend %i", (a, b) => {'),
+                             # Un type de prettier, un champ par ligne ; un autre a une parenthèse et une flèche.
+                             ("<{\n  a: number;\n  b: Array<Array<number>>;\n}>([\n  { a: 1, b: 2 },\n])", '("rend %i", ({ a, b }) => {'),
+                             ("<[string, () => number]>([[1, 2]])", '("rend %i", (a, b) => {'),
                              ("(CAS)", '(\n  "rend %i",\n  async ({ a, b }) => {')):
             for debut in ("test.each", "it.each", "test.for", "  test.only.each"):
                 with self.subTest(table=table, debut=debut):
                     texte = f'{debut}{table}{appel}\n{corps}}});\ntest("suivant", () => {{ expect(1).toBe(1); }});\n'
                     f, suivant = self.lus("javascript", texte)
                     self.assertEqual((f.nom, f.ligne, suivant.nom), ("rend %i", 1, "suivant"))
-                    self.assertEqual(f.table, table.removeprefix("<[number, number]>"))
+                    self.assertEqual(f.table, table[table.index(">(") + 1:] if table.startswith("<") else table)
                     self.assertEqual(f.lignes_corps[0], corps.rstrip("\n"))
                     self.assertEqual(f.fin, texte[:texte.index("}});".replace("}}", "}"), texte.index(corps))].count("\n") + 1)
 
@@ -328,6 +331,30 @@ class TestTablesDeValeurs(unittest.TestCase):
                 self.assertEqual([f.nom for f in self.lus("javascript", texte)], ["premier", "suivant"])
         # Un gabarit, lui, va jusqu'à sa fermante : un test qui s'y écrit est du texte.
         self.assertEqual(len(self.lus("javascript", "const t = `\n" + suite + "`;\n" + suite)), 1)
+
+    def test_javascript_du_jsx_n_est_pas_une_expression_reguliere(self):
+        """Une barre après l'accolade fermante : la balise qui se ferme, ou du
+        texte. Lue comme une expression régulière, elle avalait une accolade."""
+        for ligne in ("render(<ul>{items.map((i) => <Item key={i} />)}</ul>);", "render(<Liste rendu={(x) => <Item nom={x} />} />);",
+                      "render(<div><Item key={i}/>{ok && <b>a</b>}</div>);", "render(<p>{a} / {liste.map((x) => {\n    return <b>{x}</b>; })}</p>);"):
+            with self.subTest(ligne=ligne):
+                texte = (f'test("premier", () => {{\n  {ligne}\n  expect(1).toBe(1);\n}});\n'
+                         'test("suivant", () => {\n  expect(2).toBe(2);\n});\n')
+                fin = 4 + ligne.count("\n")
+                self.assertEqual([(f.nom, f.fin) for f in self.lus("javascript", texte)], [("premier", fin), ("suivant", fin + 3)])
+
+    def test_javascript_la_table_porte_l_assertion(self):
+        """Le corps appelle alors la fonction de la ligne, sous le nom d'un
+        paramètre ; une chaîne de la table n'affirme rien."""
+        c = cfg("javascript")
+        corps = '("%s", (_, entree, verifier) => {\n  verifier(somme(entree));\n});\n'
+        for table, affirme in (('([\n  ["vide", [], (r) => expect(r).toBe(0)],\n])', True), ('([["vide", [], (r) => expect(r).toBe(0)]])', True),
+                               ("`\n  nom | entree | verifier\n  ${1} | ${[]} | ${(r) => expect(r).toBe(0)}\n`", True),
+                               ('([["vide", [], estVide]])', True), ('([["expect(r)", [], lire]])', False),
+                               ('([\n  ["vide", [], lire], // expect(r), estVide\n])', False)):
+            with self.subTest(table=table):
+                f, = self.lus("javascript", "test.each" + table + corps)
+                self.assertEqual(tests_lecture.affirme(f, re.compile(c["assertion"]), {"estVide"}, c), affirme)
 
     # Par langage : une annotation sur plusieurs lignes, puis la fonction.
     ANNOTATIONS = {

@@ -258,13 +258,17 @@ def texte_nu(texte: str, cfg: dict) -> list[str]:
                   texte).splitlines()
 
 
-def _fermante(nu: list[str], i: int, k: int, ouverts: int = 0) -> tuple[int, int] | None:
+def _fermante(nu: list[str], i: int, k: int, ouverts: int = 0, chevrons: bool = False) -> tuple[int, int] | None:
     """Où se ferme, dans un texte nu, ce qu'ouvre le signe de la ligne `i` à la
     colonne `k`, ou ce qui reste déjà ouvert là (`ouverts`) : la ligne et la
-    colonne qui suit la fermante ; `None` si rien ne le ferme."""
+    colonne qui suit la fermante ; `None` si rien ne le ferme. Dans un type,
+    les `chevrons` ouvrent et ferment aussi, sauf celui d'une flèche (`=>`)."""
     for j in range(i, len(nu)):
         for n in range(k if j == i else 0, len(nu[j])):
-            ouverts += (nu[j][n] in "([{") - (nu[j][n] in ")]}")
+            signe = nu[j][n]
+            ouverts += (signe in "([{") - (signe in ")]}")
+            if chevrons:
+                ouverts += (signe == "<") - (signe == ">" and nu[j][n - 1:n] != "=")
             if ouverts <= 0:
                 return j, n + 1
     return None
@@ -316,8 +320,9 @@ def _apres_la_table(lignes: list[str], nu: list[str], i: int, table: re.Pattern,
                     litteraux: str) -> tuple[str, str, int, int] | None:
     """Un test paramétré dont la table précède la description
     (`test.each([…])("…", …)`, la table sur une ligne ou plusieurs, entre
-    parenthèses ou en gabarit) : sa ligne sans sa table, la table, puis la
-    ligne et la colonne où reprend l'appel. `None` pour une autre ligne.
+    parenthèses ou en gabarit, après son type entre chevrons s'il y en a un) :
+    sa ligne sans sa table, la table, puis la ligne et la colonne où reprend
+    l'appel. `None` pour une autre ligne.
     L'adaptateur le dit par `table`, ce qui précède la table, dont le premier
     groupe est ce qui reste de la ligne."""
     m = table.match(lignes[i])
@@ -334,6 +339,9 @@ def _apres_la_table(lignes: list[str], nu: list[str], i: int, table: re.Pattern,
         return None
 
     ou = suivant(i, m.end())
+    if ou and lignes[ou[0]][ou[1]] == "<":
+        fin = _fermante(nu, *ou, chevrons=True)
+        ou = suivant(*fin) if fin else None
     if ou is None:
         return None
     j, k = ou
@@ -349,8 +357,8 @@ def _apres_la_table(lignes: list[str], nu: list[str], i: int, table: re.Pattern,
     description = suivant(appel[0], appel[1] + 1)
     if description is None:
         return None
-    morceaux = [lignes[i][m.end():], *lignes[i + 1:fin[0]], lignes[fin[0]][:fin[1]]] if fin[0] > i else \
-        [lignes[i][m.end():fin[1]]]
+    morceaux = [lignes[j][k:], *lignes[j + 1:fin[0]], lignes[fin[0]][:fin[1]]] if fin[0] > j else \
+        [lignes[j][k:fin[1]]]
     return f"{m.group(1)}({lignes[description[0]][description[1]:]}", "\n".join(morceaux), *appel
 
 
@@ -707,9 +715,15 @@ def _appel_re(noms: set[str]) -> re.Pattern | None:
 
 def affirme(f: Fonction, assertion: re.Pattern, aides: set[str], cfg: dict | None = None) -> bool:
     """Le test affirme, directement ou par une aide qui affirme ; hors de ses
-    commentaires quand la configuration du langage est donnée."""
+    commentaires quand la configuration du langage est donnée. La table d'un
+    test paramétré peut porter l'assertion, ou nommer l'aide, que le corps
+    appelle sous le nom d'un paramètre ; ses chaînes, elles, sont des valeurs."""
+    cfg = cfg or {}
     corps = sans_commentaires(f.corps, cfg) if cfg else f.corps
-    if assertion.search(corps) or any(assertion.search(attribut_nu(a, cfg or {})) for a in f.attributs):
+    table = attribut_nu("\n" + sans_commentaires(f.table, cfg), cfg) if f.table else ""
+    if assertion.search(corps) or assertion.search(table) or any(
+            assertion.search(attribut_nu(a, cfg)) for a in f.attributs):
         return True
-    appel = _appel_re(aides - {f.nom})
-    return bool(appel and appel.search(corps))
+    noms = aides - {f.nom}
+    appel = _appel_re(noms)
+    return bool(appel and appel.search(corps)) or bool(noms & set(re.findall(r"\w+", table)))

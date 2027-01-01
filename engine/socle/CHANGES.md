@@ -38,6 +38,9 @@ Java, en C# et en PHP, l'annotation qui fait le test se perdait avec elle quand 
 reste se refuse, comme pour une table sur une ligne. De même, la valeur changée d'une constante écrite sur plusieurs lignes (`CAS = [`, puis un cas par ligne) se dit pour chaque test qui la
 nomme.
 
+Un test paramétré supprimé ne passe plus pour déplacé parce qu'un autre a le même corps : leurs tables les distinguent. Un test renommé ou déplacé avec son annotation passe comme avant, et une valeur
+qu'elle y perd se dit.
+
 À faire : rien, sauf si la CI refuse un de ces tests, qu'elle ne lisait pas, parce qu'il n'affirme rien ou se désactive sans raison écrite : lui donner son assertion, ou sa raison.
 
 ## 2027-01-01-f — En JavaScript, un `test.each` se garde comme les autres tests, et un guillemet dans une expression régulière ne cache plus le test suivant
