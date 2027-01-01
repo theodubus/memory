@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2027-01-01-b — Le hook avant envoi ne redit plus à chaque push les fichiers déjà partis dans la copie publique
+
+Dans un projet à copie publique, le hook nomme les fichiers qui deviendraient publics pour la première fois. Il ne comparait qu'à la branche par défaut : jusqu'à la fusion, chaque push d'une
+même branche redisait les mêmes fichiers, et un fichier vraiment neuf se perdait parmi eux. Ce que la branche a déjà poussé compte maintenant comme parti, sauf si l'humain n'avait pas
+encore approuvé la politique qui l'envoie.
+
+À faire : rien.
+
 ## 2027-01-01-a — Un correctif de passation se retire, même si le journal cite un fichier qu'il contenait
 
 Le journal peut citer un fichier que seul un correctif suivi (`*.patch`, `*.diff`) contient. Une fois le correctif intégré et retiré, le contrôle des références refusait la citation, et le

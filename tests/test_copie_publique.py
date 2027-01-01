@@ -210,6 +210,25 @@ class TestCeQuiPart(Base):
         # Sans copie à la base, tout ce que le projet publie est nouveau.
         self.assertIn("calc.py", copie.premiers_departs(self.projet, None))
 
+    def test_une_revision_que_rien_n_approuvait_n_a_rien_envoye(self):
+        """La copie attend l'accord de l'humain sur la politique (ADR-0183) :
+        poussée avant lui, une liste élargie ne part qu'au push d'après."""
+        base = git(self.racine, "rev-parse", "HEAD").strip()
+        self.ecrire("lib/neuf.py", "X = 1\n")
+        self.politique('"lib/**"', '"lib/**",\n  "prive/**"')
+        sans_accord = self.commit()
+        self.assertEqual(copie.premiers_departs(self.projet, base, poussees=[sans_accord]), ["lib/neuf.py"])
+        approuver(self.racine, POLITIQUE)
+        accord = self.commit()
+        self.assertEqual(copie.premiers_departs(self.projet, base, poussees=[sans_accord]), ["lib/neuf.py"])
+        self.assertEqual(copie.premiers_departs(self.projet, base, poussees=[sans_accord, accord]), [])
+        # Une révision d'avant la copie n'a rien envoyé non plus.
+        self.politique("[public_copy]", "[autre]")
+        sans_copie = self.commit()
+        self.politique("[autre]", "[public_copy]")
+        self.commit()
+        self.assertEqual(copie.premiers_departs(self.projet, base, poussees=[sans_copie]), ["lib/neuf.py"])
+
     def test_ce_qui_part_se_relit_en_entier(self):
         """Une fuite se cherche dans tout ce qui part, le fichier inchangé
         compris, et le nom d'un fichier ; ce qui reste privé s'écrit librement."""
@@ -999,9 +1018,10 @@ class TestRetour(Base):
 class TestAvantLePush(Base):
     """Le hook avant push dit ce qui deviendrait public pour la première fois."""
 
-    def pousser(self) -> str:
+    def pousser(self, entree: str = "") -> str:
+        """Le hook avant push, sur les lignes que git lui donnerait."""
         sortie = io.StringIO()
-        with contextlib.redirect_stderr(sortie), unittest.mock.patch("sys.stdin", io.StringIO("")), \
+        with contextlib.redirect_stderr(sortie), unittest.mock.patch("sys.stdin", io.StringIO(entree)), \
                 unittest.mock.patch("socle.verification.etapes_rapides"):
             code = hooks.git_pre_push(self.projet)
         self.assertEqual(code, 0, sortie.getvalue())
@@ -1013,6 +1033,44 @@ class TestAvantLePush(Base):
         self.commit()
         self.assertIn("1 fichier(s) partent pour la première fois dans la copie publique essai/copie : lib/a.txt.",
                       self.pousser())
+
+    def envoyer_la_branche(self, avant: str = "0" * 40) -> tuple[str, str]:
+        """Le dernier commit poussé sur `travail`, où l'origine avait `avant` :
+        ce que dit le hook, et ce commit."""
+        tete = git(self.racine, "rev-parse", "HEAD").strip()
+        return self.pousser(f"refs/heads/travail {tete} refs/heads/travail {avant}\n"), tete
+
+    def test_un_second_push_ne_redit_pas_le_premier(self):
+        """B-0565 : chez Alarme, chaque push redisait les 148 fichiers de la
+        copie, jusqu'à la fusion."""
+        self.ecrire("lib/a.txt", "a\n")
+        self.commit()
+        dit, premier = self.envoyer_la_branche()
+        self.assertIn("1 fichier(s) partent pour la première fois dans la copie publique essai/copie : lib/a.txt.", dit)
+        self.ecrire("calc.py", "def double(x):\n    return x + x\n")
+        self.commit()
+        dit, deuxieme = self.envoyer_la_branche(premier)
+        self.assertNotIn("pour la première fois", dit)
+        self.assertIn("la CI de ce push a deux moitiés", dit)
+        self.ecrire("lib/b.txt", "b\n")
+        self.commit()
+        dit, troisieme = self.envoyer_la_branche(deuxieme)
+        self.assertIn("1 fichier(s) partent pour la première fois dans la copie publique essai/copie : lib/b.txt.", dit)
+        # La branche distante supprimée sans fusion : ce clone sait ce qu'il y
+        # avait poussé, avant que ce push ne le remplace.
+        self.ecrire("lib/c.txt", "c\n")
+        self.commit()
+        self.assertIn(" : lib/c.txt.", self.envoyer_la_branche()[0])
+
+    def test_une_liste_elargie_se_dit_au_push_qui_l_envoie(self):
+        self.ecrire("prive/plan.md", "Un plan.\n")
+        self.commit()
+        dit, premier = self.envoyer_la_branche()
+        self.assertNotIn("pour la première fois", dit)
+        self.politique('"lib/**"', '"lib/**",\n  "prive/**"')
+        approuver(self.racine, POLITIQUE)
+        self.commit()
+        self.assertIn(" : prive/plan.md.", self.envoyer_la_branche(premier)[0])
 
     def test_il_dit_comment_lire_la_ci_en_deux_moities(self):
         self.assertIn("par `python3 .socle/socle public-copy result --wait`", self.pousser())

@@ -1121,8 +1121,8 @@ nothing from it.
 - *What everyone reads*: that code, and the log of the tests, with what they
   print. Private content written in a code file would leave with it, and what
   has been read cannot be taken back: the hook before the push names each file
-  that leaves for the first time. In a binary file (an image, a sound), nothing
-  looks for private names.
+  that leaves for the first time, on the push that sends it. In a binary file
+  (an image, a sound), nothing looks for private names.
 - *What runs there*: the adapter's steps, and nothing else. A test it designates
   and the list forgets stops the copy: no CI would run it any more. Tests that
   another workflow of the project runs stay in the private repository, with

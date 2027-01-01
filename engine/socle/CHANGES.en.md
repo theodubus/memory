@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2027-01-01-b — The pre-push hook no longer repeats on every push the files already gone to the public copy
+
+In a project with a public copy, the hook names the files that would become public for the first time. It only compared with the default branch: until the merge, every push of the same branch
+repeated the same files, and a truly new one was lost among them. What the branch has already pushed now counts as gone, unless the human had not yet approved the policy that sends it.
+
+To do: nothing.
+
 ## 2027-01-01-a — A handoff patch can be removed, even if the journal cites a file it contained
 
 The journal may cite a file that only a tracked patch (`*.patch`, `*.diff`) contains. Once the patch was integrated and removed, the check of references refused the citation, and the journal

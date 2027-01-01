@@ -1152,8 +1152,8 @@ dans ses minutes n'y gagne rien.
 - *Ce que tout le monde lit* : ce code, et le journal des tests, avec ce
   qu'ils impriment. Un contenu privé écrit dans un fichier de code partirait
   avec lui, et ce qui a été lu ne se reprend pas : le hook avant envoi dit
-  chaque fichier qui part pour la première fois. D'un fichier binaire (une
-  image, un son), rien ne cherche les noms privés.
+  chaque fichier qui part pour la première fois, au push qui l'envoie. D'un
+  fichier binaire (une image, un son), rien ne cherche les noms privés.
 - *Ce qui y tourne* : les étapes de l'adaptateur, et rien d'autre. Un test
   qu'il désigne et que la liste oublie arrête la copie : aucune CI ne le
   lancerait plus. Des tests qu'un autre workflow du projet lance restent
