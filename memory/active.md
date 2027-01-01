@@ -5,7 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot. L-0142 est clos (J-2027-01-01-B) : sa pull request, sa CI, sa fusion, puis la 0.7.5 publiée. Aucune tâche n'est prête ensuite.
+Aucun lot. L-0142 et L-0143 sont clos (J-2027-01-01-B, J-2027-01-01-C) : leur pull request 255, sa CI, sa fusion, puis la 0.7.5 publiée. Aucune tâche n'est prête ensuite.
 Attend Théo : l'essai de l'import sur un de ses projets (T-0431).
 
 ## Prochaines étapes
