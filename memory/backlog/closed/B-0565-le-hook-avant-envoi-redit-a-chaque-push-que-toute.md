@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0565 — Le hook avant envoi redit à chaque push que toute la copie publique part pour la première fois, jusqu'à la fusion
 
-> statut : ouvert · origine : J-2027-01-01-A · lu : backlog@118634db
+> statut : fait · origine : J-2027-01-01-A · lu : backlog@118634db · ref : J-2027-01-01-B
 
 Vu dans Alarme sous la 0.7.4 (issue 253, Alarme-B-0043). Une branche met en place la copie publique et la pousse : ses 148 fichiers partent. Chaque push suivant redit que les 148 partent
 pour la première fois, jusqu'à la fusion. Rejoué ici : le hook compare à la branche par défaut, jamais à ce que la branche a déjà poussé.
@@ -17,5 +17,5 @@ couvrait pas, puisque rien n'en est parti.
 
 ## Satisfait quand
 
-- [ ] un second push de la même branche ne nomme que les fichiers que le premier n'avait pas envoyés, ou rien
-- [ ] une liste élargie, ou un fichier neuf, se dit toujours au push qui l'envoie
+- [x] un second push de la même branche ne nomme que les fichiers que le premier n'avait pas envoyés, ou rien
+- [x] une liste élargie, ou un fichier neuf, se dit toujours au push qui l'envoie

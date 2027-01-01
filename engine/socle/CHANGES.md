@@ -21,7 +21,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.7.5 — 2027-01-01
 
 ## 2027-01-01-d — « Reprends » sans passation archive aussi la session d'avant, même si une question vous y attendait
 

@@ -19,7 +19,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.7.5 — 2027-01-01
 
 ## 2027-01-01-d — “Resume” without a handoff also archives the previous session, even if a question was waiting for you there
 
