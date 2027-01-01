@@ -29,6 +29,6 @@ faire : refuser un commit qui ne touche pas ces tests, dans un projet qui en a d
 
 ## Satisfait quand
 
-- [ ] en JavaScript, l'assertion changée ou le test supprimé d'un `test.each` ou d'un `it.each` est refusé, et la valeur changée de sa table est dite
-- [ ] un test qui suit une expression régulière portant un guillemet se juge comme les autres
-- [ ] une valeur changée ou retirée d'une table écrite sur plusieurs lignes est dite, en Python et en Kotlin
+- [x] en JavaScript, l'assertion changée ou le test supprimé d'un `test.each` ou d'un `it.each` est refusé, et la valeur changée de sa table est dite
+- [x] un test qui suit une expression régulière portant un guillemet se juge comme les autres
+- [x] une valeur changée ou retirée d'une table écrite sur plusieurs lignes est dite, en Python et en Kotlin

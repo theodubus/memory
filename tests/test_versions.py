@@ -89,6 +89,20 @@ class TestLesNotesParVersion(unittest.TestCase):
                 for texte in notes:
                     self.assertTrue(installeur.ne_demande_rien(texte), f"{m['version']} : {texte.splitlines()[0]}")
 
+    def test_l_en_tete_dit_quand_une_mise_a_jour_vaut_toujours_la_peine(self):
+        """B-0568 : de la 0.7.0 à la 0.7.5, trois versions réparaient un
+        contrôle muet, et l'état d'un projet les disait de simples
+        corrections. L'agent de l'atelier choisit le numéro sur cet en-tête."""
+        for nom, phrases in (("CHANGES.md", ("un contrôle qui laissait passer sans un mot",
+                                             "un défaut qui gênait chaque session d'un projet")),
+                             ("CHANGES.en.md", ("a check that let pass without a word",
+                                                "a defect that got in the way of every session of a project"))):
+            en_tete = " ".join((PAQUET / nom).read_text(encoding="utf-8").split("\n# ", 2)[0].split())
+            for phrase in phrases:
+                self.assertIn(phrase, en_tete)
+        self.assertTrue(versions.vaut_la_peine((0, 7, 5), (0, 8, 0)))
+        self.assertFalse(versions.vaut_la_peine((0, 7, 0), (0, 7, 5)))
+
     def test_le_titre_d_une_version_clot_l_entree_qui_le_precede(self):
         texte = ("# Notes\n\n# À venir\n\n## 2026-12-23-a — Une\n\nTexte.\n\nÀ faire : rien.\n\n# 0.3.0 — 2026-12-22\n\n"
                  "Hors de toute entrée.\n\n## 2026-12-22-j — Deux\n\nAutre.\n\n# un commentaire de bloc de code\n")

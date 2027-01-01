@@ -14,4 +14,4 @@ La règle reste étroite, pour que le signal garde son sens : un contrôle qui l
 
 ## Satisfait quand
 
-- [ ] la règle est écrite là où l'agent de l'atelier choisit le numéro, et la prochaine version est la 0.8.0
+- [x] la règle est écrite là où l'agent de l'atelier choisit le numéro, et la prochaine version est la 0.8.0

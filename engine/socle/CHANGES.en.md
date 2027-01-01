@@ -10,7 +10,10 @@ identifiers.
 The entries are filed under the version that published them. Its number
 says whether to update: the last digit goes up for fixes that ask nothing,
 and can wait; the second one, when the update is worth it or asks for
-something. Those under “Unreleased” are not published yet.
+something. It is always worth it when it repairs a check that let pass
+without a word what it must stop or report, or a defect that got in the way
+of every session of a project. Those under “Unreleased” are not published
+yet.
 
 Each entry says, in a paragraph that starts with “To do:”, what the
 project's agent must do. When it has nothing to do, that paragraph is
@@ -19,7 +22,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.8.0 — 2027-01-01
 
 ## 2027-01-01-h — The reference says that a test that skips itself leaves no trace in the public copy
 

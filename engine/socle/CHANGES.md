@@ -10,8 +10,10 @@ leurs identifiants.
 Les entrées se rangent sous la version qui les a publiées. Son numéro dit
 s'il faut mettre à jour : le dernier chiffre monte pour des corrections qui
 ne demandent rien, et peuvent attendre ; le deuxième, quand la mise à jour
-vaut la peine ou demande un geste. Celles d'« À venir » ne sont pas encore
-publiées.
+vaut la peine ou demande un geste. Elle vaut toujours la peine quand elle
+répare un contrôle qui laissait passer sans un mot ce qu'il doit arrêter ou
+dire, ou un défaut qui gênait chaque session d'un projet. Celles d'« À
+venir » ne sont pas encore publiées.
 
 Chaque entrée dit, en un paragraphe qui commence par « À faire : », ce que
 l'agent du projet doit faire. Quand il n'a rien à faire, ce paragraphe
@@ -21,7 +23,7 @@ titre, sous une ligne qui nomme ce fichier. Toute autre forme (« rien,
 sauf si … », « rien dans le projet … », une action) s'imprime en entier,
 avant elles.
 
-# À venir
+# 0.8.0 — 2027-01-01
 
 ## 2027-01-01-h — La référence dit qu'un test qui se saute de lui-même ne laisse pas de trace dans la copie publique
 
