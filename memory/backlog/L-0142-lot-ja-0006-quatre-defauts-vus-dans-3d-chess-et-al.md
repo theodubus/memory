@@ -5,3 +5,9 @@
 
 Quatre défauts vus par deux projets équipés, sans fichier commun : ce qui les réunit est la version qui les corrige. La description de la pull request dit `Closes #251`, `Closes #252` et
 `Closes #253`. T-0440 et T-0441 touchent les hooks : leur preuve d'usage est dans B-0565 et B-0529 (ADR-0098@3081a5ed).
+
+## Revues
+
+### Passe 1 — 2027-01-01
+
+Commits : 56a21bc7..ae2e58c1
