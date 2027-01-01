@@ -23,6 +23,13 @@ avant elles.
 
 # 0.7.5 — 2027-01-01
 
+## 2027-01-01-e — La feuille de route dit d'un jalon fini qu'il est à clore
+
+Un jalon dont tous les besoins sont clos restait numéroté parmi ceux à faire, « 2. [5/5] Un cœur fiable », sans un mot de plus : il se lisait inachevé. Sa ligne dit maintenant « fini, à
+clore ».
+
+À faire : rien ; un jalon que la feuille de route dit fini se clôt par `socle close`.
+
 ## 2027-01-01-d — « Reprends » sans passation archive aussi la session d'avant, même si une question vous y attendait
 
 Une session peut finir sur une question sans écrire de passation, et vous renvoyer vers une session neuve. Ouverte par « reprends », celle-ci laissait la session d'avant dans votre liste, parce

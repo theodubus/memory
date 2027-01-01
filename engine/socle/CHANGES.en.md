@@ -21,6 +21,12 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # 0.7.5 — 2027-01-01
 
+## 2027-01-01-e — The roadmap says of a finished milestone that it is to close
+
+A milestone whose needs are all closed stayed numbered among those to do, “2. [5/5] A reliable core”, without another word: it read as unfinished. Its line now says “finished, to close”.
+
+To do: nothing; a milestone that the roadmap says finished is closed with `socle close`.
+
 ## 2027-01-01-d — “Resume” without a handoff also archives the previous session, even if a question was waiting for you there
 
 A session may end on a question without writing a handoff, and send you to a new session. Opened with “resume”, that one left the previous session in your list, because the platform says it is

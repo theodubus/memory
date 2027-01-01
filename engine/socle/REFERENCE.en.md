@@ -292,9 +292,10 @@ asks you for their order.
   its first open tasks; with no batch in progress, the first ready task, under
   its need, with the number of the others.
 - **Next**: the open milestones, in their order of execution, each with its
-  needs closed out of their total. Only the first is unfolded into its needs:
-  the closed ones counted on one ✓ line, then ▶ served by a batch in progress,
-  · other (`--all` unfolds them all).
+  needs closed out of their total; one whose needs are all closed says
+  “finished, to close”. Only the first is unfolded into its needs: the closed
+  ones counted on one ✓ line, then ▶ served by a batch in progress, · other
+  (`--all` unfolds them all).
 - **For you**: the actions to take and the pending requests; a “For you,
   later” line tells the actions you cannot take yet, and what they come after.
 - **In reserve**: the needs in no milestone, counted, and how many are to

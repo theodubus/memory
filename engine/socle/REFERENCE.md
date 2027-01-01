@@ -295,9 +295,10 @@ la feuille de route le dit, et l'agent vous en demande l'ordre.
   mène, avec ses premières tâches ouvertes ; sans lot en cours, la première
   tâche prête, sous son besoin, avec le nombre des autres.
 - **Ensuite** : les jalons ouverts, dans leur ordre d'exécution, chacun avec
-  ses besoins clos sur leur total. Seul le premier est déplié en ses
-  besoins : les clos comptés sur une ligne ✓, puis ▶ servi par un lot en
-  cours, · autre (`--all` les déplie tous).
+  ses besoins clos sur leur total ; celui dont tous le sont se dit « fini, à
+  clore ». Seul le premier est déplié en ses besoins : les clos comptés sur
+  une ligne ✓, puis ▶ servi par un lot en cours, · autre (`--all` les déplie
+  tous).
 - **Pour toi** : les gestes à faire et les demandes en attente ; une ligne
   « Pour toi, plus tard » dit les gestes que vous ne pouvez pas encore
   faire, et après quoi ils viendront.

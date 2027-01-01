@@ -4198,6 +4198,8 @@ MESSAGES: dict[str, str] = {
         'Now',
     '{maintenant} : rien en cours':
         '{maintenant}: nothing in progress',
+    ' — fini, à clore':
+        ' — finished, to close',
     'reste :':
         'left:',
     'besoin :':
