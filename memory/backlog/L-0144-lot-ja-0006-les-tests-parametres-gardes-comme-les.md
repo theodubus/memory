@@ -22,3 +22,7 @@ Commits : 763e9529, 658b27de, relus en correctifs avant leur intégration
 ### Passe 2 — 2027-01-01
 
 Commits : 658b27de..911b8841
+
+- Bloquant : un test paramétré renommé refusé comme supprimé quand prettier met son nom à la ligne
+- Bloquant : une constante de table qui nomme une aide, ou typée par une flèche, qui n'affirme rien
+- Ouvre : rien

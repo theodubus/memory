@@ -352,6 +352,20 @@ class TestTestsParametres(unittest.TestCase):
         self.ecrire("tests/autres.test.js", 'describe("coups", () => {\n' + "".join(f"  {l}\n" for l in gabarit.splitlines()) + "});\n")
         self.assertEqual(self.changer(gabarit, "// ailleurs\n"), ([], []))
 
+    def test_un_test_renomme_ou_deplace_dont_le_nom_passe_a_la_ligne(self):
+        """prettier met le nom à la ligne quand il ne tient plus : le corps
+        finit par `},` au lieu de `})`. Vu dans TanStack/query."""
+        table = "test.each([\n  [\"e4\", 1],\n])"
+        court = table + "(\"vaut %i\", (coup, valeur) => {\n  expect(vaut(coup)).toBe(valeur);\n});\n"
+        long = table + "(\n  \"{nom}\",\n  (coup, valeur) => {{\n    expect(vaut(coup)).toBe(valeur);\n  }},\n);\n"
+        for avant, apres in ((court, long.format(nom="rend la valeur %i")), (long.format(nom="rend la valeur %i"), court)):
+            with self.subTest(avant=avant):
+                self.poser("javascript", "tests/coups.test.js", avant)
+                self.assertEqual(self.changer(avant, apres), ([], []))
+        self.poser("javascript", "tests/coups.test.js", court)
+        self.ecrire("tests/autres.test.js", 'describe("coups", () => {\n' + long.format(nom="vaut %i") + "});\n")
+        self.assertEqual(self.changer(court, "// ailleurs\n"), ([], []))
+
     def test_le_doublon_exact_d_un_test_simple_se_supprime_comme_avant(self):
         test = "\n\ndef {nom}():\n    assert double(2) == 4\n"
         self.poser("python-pytest", "tests/test_calc.py", "from calc import double\n" + test.format(nom="test_a") + test.format(nom="test_b"))
@@ -369,7 +383,11 @@ class TestTestsParametres(unittest.TestCase):
         """Un test sain d'un projet, que la CI relit sans que le commit le touche."""
         corps = '("%s", (_, entree, verifier) => {\n  verifier(somme(entree));\n});\n'
         cas = '[\n  ["vide", [], (r) => expect(r).toBe(0)],\n]'
+        aide = "const estVide = (r) => {\n  expect(r).toBe(0);\n};\n"
         for texte, attendu in ((f"test.each({cas}){corps}", 0), (f"const CAS = {cas};\ntest.each(CAS){corps}", 0),
+                               (f"const CAS: [string, number[], (r: number) => void][] = {cas};\ntest.each(CAS){corps}", 0),
+                               (f'{aide}const CAS = [\n  ["vide", [], estVide],\n];\ntest.each(CAS){corps}', 0),
+                               (f'{aide}const CAS = [\n  ["vide", [], lire],\n];\ntest.each(CAS){corps}', 1),
                                (f"const AUTRES = {cas};\ntest.each(CAS){corps}", 1)):
             with self.subTest(texte=texte):
                 self.poser("javascript", "tests/coups.test.js", texte)

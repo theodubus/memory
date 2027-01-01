@@ -128,12 +128,14 @@ def creux(ctx, r):
 
     @functools.cache
     def par_constante(chemin: str) -> set[str]:
-        """Les constantes du fichier qui portent une assertion : un test
-        paramétré affirme par celle que nomme sa table, `const CAS = [["vide",
-        (r) => expect(r).toBe(0)]]`, puis `test.each(CAS)`."""
+        """Les constantes du fichier qui portent une assertion, ou nomment une
+        aide qui affirme : un test paramétré affirme par celle que nomme sa
+        table, `const CAS = [["vide", (r) => expect(r).toBe(0)]]`, puis
+        `test.each(CAS)`."""
         texte = ctx.lire(chemin) or ""
         nu = tests_lecture.texte_nu(texte, cfg)
-        return {nom for i, nom in constantes(texte.splitlines(), cfg).items() if assertion.search(nu[i])}
+        return {nom for i, nom in constantes(texte.splitlines(), cfg).items()
+                if assertion.search(nu[i]) or aides & set(re.findall(r"\w+", nu[i]))}
 
     ignore = re.compile(cfg["ignore"]) if cfg.get("ignore") else None
     raison = re.compile(cfg["ignore_reason"]) if cfg.get("ignore_reason") else None
@@ -483,6 +485,11 @@ def _devenus(paires, apres, changes, cfg) -> dict[int, tuple[tests_lecture.Fonct
     def lisse(texte: str) -> str:
         return re.sub(r"\s+", " ", texte)
 
+    def corps(f) -> str:
+        """Sans ce qui suit l'accolade qui le ferme : `})`, ou `},` quand le
+        nom passe à la ligne."""
+        return re.sub(r"\}[\s)\],;]*$", "}", lisse(f.corps))
+
     def au_dessus(f) -> str:
         return "\n".join([*f.attributs, f.table])
 
@@ -492,13 +499,13 @@ def _devenus(paires, apres, changes, cfg) -> dict[int, tuple[tests_lecture.Fonct
 
     par_corps, tels_quels = defaultdict(list), defaultdict(list)
     for f in apres:
-        par_corps[lisse(f.corps)].append(f)
-        tels_quels[lisse(f.corps), lisse(au_dessus(f))].append(f)
+        par_corps[corps(f)].append(f)
+        tels_quels[corps(f), lisse(au_dessus(f))].append(f)
     pris = {id(b) for _, b in paires if b is not None}
     res: dict[int, tuple[tests_lecture.Fonction, Counter]] = {}
     retouches = []
     for a in [a for a, b in paires if b is None]:
-        memes = tels_quels.get((lisse(a.corps), lisse(au_dessus(a))))
+        memes = tels_quels.get((corps(a), lisse(au_dessus(a))))
         if memes:
             f = next((f for f in memes if id(f) not in pris), memes[0])
             res[id(a)] = f, Counter()
@@ -507,7 +514,7 @@ def _devenus(paires, apres, changes, cfg) -> dict[int, tuple[tests_lecture.Fonct
             retouches.append(a)
     for a in retouches:
         pertes = [(ecrites(au_dessus(a)) - ecrites(au_dessus(f)), f)
-                  for f in par_corps.get(lisse(a.corps), []) if f.fichier in changes and id(f) not in pris]
+                  for f in par_corps.get(corps(a), []) if f.fichier in changes and id(f) not in pris]
         if pertes:
             perdues, f = min(pertes, key=lambda p: sum(p[0].values()))
             res[id(a)] = f, perdues
@@ -516,7 +523,7 @@ def _devenus(paires, apres, changes, cfg) -> dict[int, tuple[tests_lecture.Fonct
 
 
 CONSTANTE = re.compile(r"^\s*(?:(?:pub|const|let|var|static|final|export|private|public)\s+)*([A-Za-z_]\w*)\s*"
-                       r"(?::[^=]*)?=(?!=)")
+                       r"(?::(?:[^=]|=>)*)?=(?![=>])")
 
 
 def constantes(lignes: list[str], cfg: dict) -> dict[int, str]:

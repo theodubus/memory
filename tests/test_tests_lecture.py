@@ -395,6 +395,8 @@ class TestTablesDeValeurs(unittest.TestCase):
         texte = ('CAS = [\n    "a)]",  # (un\n    2,\n]\nSEULE = 1\nx = f(\n    3)\nassert x == 2\nOUVERTE = [\n    4\n')
         self.assertEqual(controles_tests.constantes(texte.splitlines(), cfg("python")),
                          {0: "CAS", 1: "CAS", 2: "CAS", 3: "CAS", 4: "SEULE", 5: "x", 6: "x", 8: "OUVERTE"})
+        typee = "const CAS: [string, (r: number) => void][] = [\n  4,\n];\nliste.map(coup => {\n  5;\n});\ncoup => {\n  6;\n};\n"
+        self.assertEqual(controles_tests.constantes(typee.splitlines(), cfg("javascript")), {0: "CAS", 1: "CAS", 2: "CAS"})
         nu = tests_lecture.texte_nu(texte, cfg("python"))
         self.assertEqual([len(l) for l in nu], [len(l) for l in texte.splitlines()])
         self.assertEqual((tests_lecture.derniere_ligne(nu, 0, 0), tests_lecture.derniere_ligne(nu, 8, 0)), (3, 8))
