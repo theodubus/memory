@@ -5,8 +5,7 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-L-0144, les tests paramétrés et la 0.8.0. Ses trois tâches sont intégrées, les cinq bloquants de la première passe corrigés (J-2027-01-01-K). Reste la seconde passe, sur ces corrections seules, puis la pull
-request, qui ferme aussi l'issue 256, sa fusion et la distribution.
+Aucun lot. L-0144 est clos (J-2027-01-01-M) : sa pull request, sa CI, sa fusion, puis la 0.8.0 publiée. Aucune tâche n'est prête ensuite.
 Attend Théo : l'essai de l'import sur un de ses projets (T-0431).
 
 ## Prochaines étapes

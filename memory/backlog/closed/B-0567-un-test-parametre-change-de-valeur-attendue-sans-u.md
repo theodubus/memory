@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0567 — Un test paramétré change de valeur attendue sans un mot, et disparaît sans refus en JavaScript
 
-> statut : ouvert · origine : J-2027-01-01-F · lu : backlog@67bdf743
+> statut : fait · origine : J-2027-01-01-F · lu : backlog@67bdf743 · ref : ce commit
 
 Vu par la revue de cap 31, retenu par Théo (D-0400@73f3cd2f). Aucun projet ne l'a signalé. Rejoué sur la 0.7.5, dans des projets jetables, `tests.attendus` seul :
 
