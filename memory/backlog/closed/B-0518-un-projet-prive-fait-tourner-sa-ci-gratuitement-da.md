@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0518 — Un projet privé fait tourner sa CI gratuitement dans une copie publique de son code, sa mémoire restant privée
 
-> statut : ouvert · origine : J-2026-12-23-AD · ref : D-0366, D-0370 · lu : backlog@af76fd07
+> statut : fait · origine : J-2026-12-23-AD · ref : D-0366, D-0370, J-2027-01-01-G · lu : backlog@af76fd07
 
 Théo retient cette voie pour Alarme (D-0366), sur l'étude de
 `docs/fabrication/memoire-privee-voies.md` : le travail et la mémoire restent dans le dépôt privé ;
@@ -26,8 +26,12 @@ request privée : Théo l'a choisi (D-0370).
 **À vérifier avant le code**, supposé dans l'étude : qu'une clé de déploiement pousse un fichier de
 workflow, et que les conditions d'Actions admettent cet usage.
 
+**Fermé** sur l'essai d'Alarme (issue 256, J-2027-01-01-G) : deux pushs lus jusqu'à leur verdict ; un test C++ faux
+exprès, vu rouge avec la fin de son journal ; 275 fichiers dans la copie, aucun sous `memory/`, en un seul commit ; une
+minute privée par push, quand le guide en dit une à deux.
+
 ## Satisfait quand
 
-- [ ] La CI d'Alarme tourne dans la copie publique, et une session cloud d'Alarme en lit le résultat, échec compris
-- [ ] Rien de la mémoire, de l'historique ni des messages de commit du projet n'est dans la copie
-- [ ] Le guide dit quand choisir cette voie, ce qu'elle coûte en minutes privées, et les gestes de l'humain
+- [x] La CI d'Alarme tourne dans la copie publique, et une session cloud d'Alarme en lit le résultat, échec compris
+- [x] Rien de la mémoire, de l'historique ni des messages de commit du projet n'est dans la copie
+- [x] Le guide dit quand choisir cette voie, ce qu'elle coûte en minutes privées, et les gestes de l'humain
