@@ -5,8 +5,9 @@ Réécrit et borné ; ce qui en sort va au journal.
 
 ## En cours
 
-Aucun lot. La 0.7.5 est publiée (J-2027-01-01-D). La revue de cap est due, avant tout lot : elle se tient d'abord. Aucune tâche n'est prête ensuite.
-Attend Théo : l'essai de l'import sur un de ses projets (T-0431).
+Aucun lot, aucune tâche prête. La 0.7.5 est publiée (J-2027-01-01-D), la revue de cap 31 tenue (J-2027-01-01-E).
+Attend Théo : retenir ou écarter chacune des trois suggestions de la revue ; l'essai de l'import sur un de ses projets (T-0431).
+Aucun lot avant la remise à zéro de la semaine, le 3 janvier à 20 h UTC : elle est à son plafond, 85 %.
 
 ## Prochaines étapes
 
