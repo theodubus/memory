@@ -709,7 +709,9 @@ sessions of the project, even if a question was waiting for you there: the
 session that resumes gives it to you again. A session you open with no handoff
 to take over, by pasting a report into it for example, also archives the
 finished sessions of the project, on its first turn that acts; it leaves those
-where an answer from you is awaited. To find them, both go back through the
+where an answer from you is awaited, and names them to you. If you open it by
+asking to resume, it archives them too, and tells you again what they asked of
+you. To find them, both go back through the
 list of your account, all projects mixed, up to a session of the project
 already archived and created more than two days ago, four more pages at most.
 A session opened for something else, while a handoff is waiting, archives the

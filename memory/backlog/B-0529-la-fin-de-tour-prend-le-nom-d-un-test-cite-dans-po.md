@@ -13,6 +13,11 @@ Une piste : ne juger que les noms qui suivent « branche » de près, ou écarte
 **Revenu dans un projet** le 1er janvier (issue 253, Alarme-B-0044), sous la 0.7.4 : « supprimer le test `test_exemple`. Il est déjà retiré de ma branche… ». La réserve se lève, et le
 besoin rejoint JA-0006.
 
+## Modèle de menace
+
+Le refus arrête une branche donnée à supprimer que l'origine n'a plus (D-0178@9bb47d77), et une branche donnée sans la page où la supprimer. Il laisse passer une branche dont le nom est aussi
+un mot du code, quand « branche » ne l'introduit pas : les branches de l'agent, `claude/…`, n'en sont pas.
+
 ## Satisfait quand
 
 - [ ] Un récap qui cite un test, une fonction ou une valeur à côté des mots « supprimer » et « branche » passe la fin de tour

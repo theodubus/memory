@@ -9,6 +9,12 @@ pour la première fois, jusqu'à la fusion. Rejoué ici : le hook compare à la 
 L'avertissement est le dernier moment où l'agent relit ce qui devient public, et un fichier publié ne se reprend pas : répété à tort, il ne se lit plus, et un fichier vraiment neuf se perd
 parmi les quinze premiers noms.
 
+## Modèle de menace
+
+Celui de `docs/fabrication/copie-publique-specification.md` : l'avertissement donne à l'agent le dernier moment de relire ce qui devient public. Il doit nommer un fichier au push qui l'envoie,
+une fois. Il peut se taire sur un fichier déjà nommé à un push d'avant, même si la CI de ce push a été annulée avant de copier. Il ne se tait pas sur un push que l'accord de l'humain ne
+couvrait pas, puisque rien n'en est parti.
+
 ## Satisfait quand
 
 - [ ] un second push de la même branche ne nomme que les fichiers que le premier n'avait pas envoyés, ou rien

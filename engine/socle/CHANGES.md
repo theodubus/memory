@@ -23,6 +23,14 @@ avant elles.
 
 # À venir
 
+## 2027-01-01-d — « Reprends » sans passation archive aussi la session d'avant, même si une question vous y attendait
+
+Une session peut finir sur une question sans écrire de passation, et vous renvoyer vers une session neuve. Ouverte par « reprends », celle-ci laissait la session d'avant dans votre liste, parce
+que la plateforme la dit en attente d'une réponse. Elle l'archive maintenant, et vous redit ce qu'elle vous demandait. Une session ouverte pour autre chose la laisse toujours, mais son récap
+la nomme, avec la raison.
+
+À faire : rien.
+
 ## 2027-01-01-c — La fin de tour ne prend plus le nom d'un test pour une branche à supprimer
 
 « Supprimer le test `test_exemple`. Il est déjà retiré de ma branche… » : sur une ligne de « Pour toi » qui disait supprimer et branche, tout nom entre accents graves passait pour une branche

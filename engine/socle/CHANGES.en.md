@@ -21,6 +21,13 @@ under a line that names this file. Any other form (“nothing, unless …”,
 
 # Unreleased
 
+## 2027-01-01-d — “Resume” without a handoff also archives the previous session, even if a question was waiting for you there
+
+A session may end on a question without writing a handoff, and send you to a new session. Opened with “resume”, that one left the previous session in your list, because the platform says it is
+waiting for an answer. It now archives it, and tells you again what it asked of you. A session opened for something else still leaves it, but its recap names it, with the reason.
+
+To do: nothing.
+
 ## 2027-01-01-c — The end of a turn no longer takes the name of a test for a branch to delete
 
 “Delete the test `test_example`. It is already removed from my branch…”: on a line of “For you” that said delete and branch, any name between backticks was taken for a branch to delete, and

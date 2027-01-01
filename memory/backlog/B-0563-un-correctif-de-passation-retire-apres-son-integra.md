@@ -9,6 +9,11 @@ corrige pas, et mille lignes de correctif restent dans le dépôt. Rejoué sur l
 
 Un fichier supprimé, lui, vaut toujours dans une couche gelée, parce qu'il a existé quand elle l'a cité. Un correctif suivi autrefois dit la même chose.
 
+## Modèle de menace
+
+Le contrôle arrête un chemin inventé ou mal écrit. Il laisse passer, dans une couche qui ne se réécrit pas, un chemin que le dépôt a porté un jour, lui-même ou dans un correctif suivi. Une
+couche qui se réécrit ne gagne rien.
+
 ## Satisfait quand
 
 - [ ] un correctif de passation se retire sans que le journal qui cite un de ses fichiers soit refusé

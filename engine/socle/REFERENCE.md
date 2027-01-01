@@ -731,7 +731,9 @@ question vous y attendait : la session qui reprend vous la redonne. Une
 session que vous ouvrez sans passation à reprendre, en y collant un compte
 rendu par exemple, archive elle aussi les sessions terminées du projet, à son
 premier tour qui agit ; elle laisse celles où une réponse de votre part est
-attendue. Pour les trouver, l'une et l'autre remontent la liste de votre
+attendue, et vous les nomme. Si vous l'ouvrez en demandant de reprendre, elle
+les archive aussi, et vous redit ce qu'elles vous demandaient. Pour les
+trouver, l'une et l'autre remontent la liste de votre
 compte, tous projets mêlés, jusqu'à une session du projet déjà archivée et
 créée depuis plus de deux jours, quatre pages de plus au plus. Une session
 ouverte pour autre chose, pendant qu'une passation attend, archive celle qui
