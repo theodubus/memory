@@ -200,8 +200,10 @@ class TestSansMutant(unittest.TestCase):
         p.racine = self.racine
         return mutation.verdict(p, self.racine, poser=poser)
 
-    def motifs(self, *motifs):
-        self.rapport.write_text(json.dumps({"files": {}, "config": {"mutate": list(motifs)}}))
+    def lus(self, *motifs, ecartes=(), module="src/settings.ts"):
+        self.rapport.write_text(json.dumps({"files": {}, "config": {"mutate": list(motifs),
+                                                                    "ignorePatterns": list(ecartes)}}))
+        return mutation.lus_par_stryker(self.racine, [module]) == {module}
 
     def test_le_module_de_l_issue_avertit_et_ne_casse_plus(self):
         r = self.verdict({"src/calc.ts": {"max": 0}, "src/settings.ts": {"max": 0}})
@@ -251,16 +253,38 @@ class TestSansMutant(unittest.TestCase):
         self.assertIn("resserrer le plafond", r.constats[0].message)
 
     def test_le_dernier_motif_qui_s_applique_l_emporte(self):
-        def lus(*motifs):
-            self.motifs(*motifs)
-            return mutation.lus_par_stryker(self.racine, ["src/settings.ts"])
+        self.assertTrue(self.lus("src/**/*.ts"))
+        self.assertFalse(self.lus("src/**/*.ts", "!src/settings.ts"))
+        self.assertTrue(self.lus("src/**/*.ts", "!src/*.ts", "src/settings.ts"))
+        self.assertFalse(self.lus("src/settings.ts:1-3"))
+        self.assertTrue(self.lus("src/settings.ts", "src/settings.ts:1:0-3:4"))
+        self.assertFalse(self.lus("src/settings.ts", "!src/settings.ts:1-3"))
 
-        self.assertEqual(lus("src/**/*.ts"), {"src/settings.ts"})
-        self.assertEqual(lus("src/**/*.ts", "!src/settings.ts"), set())
-        self.assertEqual(lus("src/**/*.ts", "!src/*.ts", "src/settings.ts"), {"src/settings.ts"})
-        self.assertEqual(lus("src/settings.ts:1-3"), set())
-        self.assertEqual(lus("src/settings.ts", "src/settings.ts:1:0-3:4"), {"src/settings.ts"})
-        self.assertEqual(lus("src/settings.ts", "!src/settings.ts:1-3"), set())
+    def test_un_module_que_stryker_ecarte_n_est_pas_lu(self):
+        # `ignorePatterns` : par son seul nom, sans égard aux majuscules, points compris.
+        module = "src/.Genere/types.ts"
+        for ecarte in (".genere", "*GENERE", "/src/.genere/", "src/*", "Types.ts", "**/types.*", "{/a,/src}",
+                       "src/!(.genere)"):
+            with self.subTest(ecarte=ecarte):
+                self.assertFalse(self.lus("src/.Genere/*.ts", ecartes=["dist", ecarte], module=module))
+        self.assertTrue(self.lus("src/.Genere/*.ts", ecartes=["dist", "genere", "/types"], module=module))
+
+    def test_un_motif_illisible_laisse_le_rouge(self):
+        for motif in ("src/[user-id]/**", "src/[[:upper:]]*/**", "src/part{1..2}/**", "/projet/src/ui/**", "src//ui/**",
+                      "src/a/../ui/**"):
+            with self.subTest(motif=motif):
+                self.assertFalse(self.lus("src/**/*.ts", f"!{motif}"))
+                self.assertFalse(self.lus("src/**/*.ts", ecartes=[motif.replace("/projet/src", "src\\")]))
+                self.assertFalse(self.lus(motif))
+                self.assertTrue(self.lus(f"!{motif}", "src/**/*.ts"))
+        self.assertFalse(self.lus("src/**/*.ts", "!src\\set*"))
+
+    def test_un_motif_illisible_ne_casse_pas_les_autres_modules(self):
+        d = json.loads(self.RAPPORT.read_text())
+        d["config"]["mutate"].append("!src/app/[user-id]/**")
+        self.rapport.write_text(json.dumps(d))
+        self.assertTrue(self.verdict({"src/calc.ts": {"max": 0}}).reussi)
+        self.assertIn("aucun résultat", self.verdict({"src/settings.ts": {"max": 0}}).erreurs()[0].message)
 
     def test_les_motifs_se_lisent_comme_minimatch(self):
         """Ce que rend minimatch 10.2, la bibliothèque de Stryker, sur ces

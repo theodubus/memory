@@ -28,7 +28,11 @@ Le cliquet ne change pas : le plafond nul reste, et garde le module le jour où 
 ## Conséquences
 
 Seul Stryker est concerné. Les autres outils gardent le rouge, dont aucun projet n'a vu le cas ; l'un d'eux s'ajoute par une fonction de plus dans
-`LUS_SANS_MUTANT` (`engine/socle/mutation.py`). Une forme de motif que le moteur lirait mal peut laisser le rouge, ou l'ôter à tort : la lecture a été
-comparée à minimatch 10.2 sur 46 motifs et 351 chemins, sans écart, et `tests/test_mutation.py` en garde douze.
+`LUS_SANS_MUTANT` (`engine/socle/mutation.py`).
+
+Un motif que le moteur ne sait pas lire laisse le rouge : illisible, il ne désigne rien, et exclut ou écarte tout. C'est le cas de `[[:upper:]]`, de
+`{1..3}`, de `[user-id]`, d'un chemin absolu, d'un nom vide, de `.` ou de `..`. Comparée au lecteur de Stryker 10.3 sur 52 motifs que de vrais projets
+écrivent, chacun désigné, exclu puis écarté par `ignorePatterns`, la lecture ne met au vert aucun module que Stryker n'a pas lu. Un motif tordu, que
+personne n'écrit, peut encore la tromper ou la ralentir.
 
 Se défait en retirant `lus_par_stryker` et son appel dans `verdict`.

@@ -161,6 +161,9 @@ def lire_stryker(dossier: Path) -> dict[str, Counter]:
 
 # `src/app.js:1-11`, `src/app.js:5:4-6:4` : Stryker ne mute que ces lignes.
 PLAGE_DE_STRYKER = re.compile(r":\d+(?::\d+)?-\d+(?::\d+)?$")
+# Ce que minimatch lit et que le moteur ne lit pas : `[[:upper:]]`, `{1..3}`,
+# un chemin absolu, un nom vide, `.` ou `..`.
+MOTIF_ILLISIBLE = re.compile(r"\\|\[\[:|\{[^{},]*\.\.[^{},]*\}|^/|//|(?:^|/)\.\.?(?:/|$)")
 
 
 def _fermante(texte: str, i: int) -> int:
@@ -216,22 +219,30 @@ def _segment_de_stryker(s: str) -> str:
     return res
 
 
-def _motif_de_stryker(motif: str) -> re.Pattern:
+def _motif_de_stryker(motif: str, ecarte: bool = False) -> re.Pattern | None:
     """Un motif de fichiers tel que Stryker le lit, par minimatch : `**` traverse
     les dossiers, et un caractère générique ne prend pas un point en tête d'un
-    nom."""
+    nom. Un motif d'`ignorePatterns` (`ecarte`) le prend, et ne distingue pas
+    les majuscules. `None` pour une forme que le moteur ne sait pas lire."""
     motifs = []
-    for m in _sans_accolades(motif.removeprefix("./")):
+    for m in _sans_accolades(motif):
+        m = m.strip("/") if ecarte else m.removeprefix("./")
+        if MOTIF_ILLISIBLE.search(m):
+            return None
         res, segments = "", m.split("/")
+        visible = "" if ecarte else r"(?!\.)"
         for k, s in enumerate(segments):
             dernier = k == len(segments) - 1
             if s == "**":
-                res += r"(?:(?!\.)[^/]+/)*" + (r"(?!\.)[^/]+" if dernier else "")
+                res += rf"(?:{visible}[^/]+/)*" + (rf"{visible}[^/]+" if dernier else "")
             else:
-                res += (r"(?!\.)" if s[:1] in ("*", "?", "[", "+", "@", "!") else "") + _segment_de_stryker(s)
+                res += (visible if s[:1] in ("*", "?", "[", "+", "@", "!") else "") + _segment_de_stryker(s)
                 res += "" if dernier else "/"
         motifs.append(res)
-    return re.compile(rf"(?:{'|'.join(motifs)})\Z")
+    try:
+        return re.compile(rf"(?:{'|'.join(motifs)})\Z", re.IGNORECASE if ecarte else 0)
+    except re.error:  # `[user-id]`, une plage à l'envers
+        return None
 
 
 def lus_par_stryker(dossier: Path, modules: list[str]) -> set[str]:
@@ -240,24 +251,29 @@ def lus_par_stryker(dossier: Path, modules: list[str]) -> set[str]:
     rapport, que Stryker n'écrit qu'au bout de son balayage, garde les motifs
     de ce qu'il devait muter, où le dernier qui s'applique l'emporte. Un
     module désigné pour une plage de lignes seulement, ou qu'`ignorePatterns`
-    écarte, n'est pas tenu pour lu."""
+    écarte, n'est pas tenu pour lu. Dans le doute non plus : un motif
+    illisible ne désigne rien, et exclut ou écarte tout."""
     lus = set()
-    for f in _fichiers(dossier, "mutation.json"):
+    for f in _fichiers(dossier, "mutation.json") if modules else []:
         if "node_modules" in f.parts or not isinstance(d := _json(f), dict):
             continue
         reglages = d.get("config") or {}
-        ecartes = [_motif_de_stryker(m.strip("/")) for m in reglages.get("ignorePatterns") or []]
+        ecartes = [_motif_de_stryker(m, ecarte=True) for m in reglages.get("ignorePatterns") or []]
+        # Stryker change chaque `\` d'un motif de `mutate` en `/`.
         motifs = [(m.startswith("!"), bool(PLAGE_DE_STRYKER.search(m)),
-                   _motif_de_stryker(PLAGE_DE_STRYKER.sub("", m.removeprefix("!"))))
+                   _motif_de_stryker(PLAGE_DE_STRYKER.sub("", m.removeprefix("!")).replace("\\", "/")))
                   for m in reglages.get("mutate") or []]
         for module in modules:
             lu = False
             for exclu, plage, motif in motifs:
-                if motif.match(module):
+                if exclu if motif is None else motif.match(module):
                     lu = not exclu and (lu or not plage)
+            # Écarté, un dossier écarte ce qu'il contient : par son nom, son
+            # chemin, ou son chemin suivi de `/`, que prend `src/!(ui)`.
             noms = module.split("/")
-            if lu and not any(e.match(x) for e in ecartes for k, nom in enumerate(noms)
-                              for x in (nom, "/".join(noms[:k + 1]))):
+            chemins = ["/".join(noms[:k + 1]) for k in range(len(noms))]
+            essais = [*noms, *chemins, *(f"{c}/" for c in chemins)]
+            if lu and not any(e is None or e.match(x) for e in ecartes for x in essais):
                 lus.add(module)
     return lus
 

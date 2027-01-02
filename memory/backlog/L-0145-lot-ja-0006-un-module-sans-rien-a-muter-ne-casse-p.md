@@ -11,3 +11,7 @@ Une seule tâche, le seul retour connu des projets : elle touche `engine/socle/m
 ### Passe 1 — 2027-01-02
 
 Commits : 6a47b722..163e1ef3
+
+- Bloquant : une exclusion lue autrement que Stryker, sa casse d'abord, met au vert un module qu'il n'a pas lu
+- Bloquant : un motif comme `[user-id]` fait planter tout le verdict
+- Ouvre : rien

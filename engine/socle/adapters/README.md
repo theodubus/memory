@@ -336,7 +336,8 @@ Stryker n'écrit pas dans son rapport un fichier où il n'a rien à muter, comme
 un module de types seuls. Le lecteur le tient pour lu quand les motifs
 `mutate` de la configuration, que le rapport garde, le désignent en entier ;
 un module qu'ils excluent, ou qu'`ignorePatterns` écarte, reste sans résultat,
-et casse le verdict.
+et casse le verdict. Une forme de motif que le lecteur ne sait pas lire
+(`{1..3}`, `[[:upper:]]`, un chemin absolu) laisse de même le verdict rouge.
 
 ## C#
 
