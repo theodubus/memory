@@ -332,6 +332,12 @@ Chaque outil de mutation lit la configuration du projet : `stryker.config.json`,
 la section PIT du `pom.xml`, `mutant.yml`, `infection.json5` ; gremlins n'en
 demande pas. Infection exige un pilote de couverture (pcov ou xdebug).
 
+Stryker n'écrit pas dans son rapport un fichier où il n'a rien à muter, comme
+un module de types seuls. Le lecteur le tient pour lu quand les motifs
+`mutate` de la configuration, que le rapport garde, le désignent en entier ;
+un module qu'ils excluent, ou qu'`ignorePatterns` écarte, reste sans résultat,
+et casse le verdict.
+
 ## C#
 
 | Ce que le moteur demande | C# |

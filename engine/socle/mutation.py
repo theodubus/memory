@@ -8,7 +8,9 @@ hausse, jamais.
 
 Les lecteurs de résultats sont propres à chaque outil ; l'adaptateur nomme le
 sien (`parser`). Un module du plafond sans aucun résultat est un balayage qui
-n'a pas tourné : il casse, il ne passe pas pour une couverture parfaite.
+n'a pas tourné : il casse, il ne passe pas pour une couverture parfaite. Sauf
+quand le rapport prouve que l'outil l'a lu sans y trouver rien à muter : il
+n'a alors aucun survivant (B-0569).
 
 Le balayage lui-même (`balayer`) lance la commande de l'adaptateur, module
 par module quand elle nomme `{module}`, puis rend le verdict : c'est ce que
@@ -150,9 +152,114 @@ def lire_stryker(dossier: Path) -> dict[str, Counter]:
         if "node_modules" in f.parts or not isinstance(d := _json(f), dict):
             continue
         for chemin, contenu in (d.get("files") or {}).items():
+            for module in _suffixes(chemin):
+                res.setdefault(module, Counter())  # listé sans mutant : lu, rien à muter
             for m in contenu.get("mutants", []):
                 _compter(res, chemin, STATUTS_STRYKER.get(m.get("status", ""), "survivants"))
     return res
+
+
+# `src/app.js:1-11`, `src/app.js:5:4-6:4` : Stryker ne mute que ces lignes.
+PLAGE_DE_STRYKER = re.compile(r":\d+(?::\d+)?-\d+(?::\d+)?$")
+
+
+def _fermante(texte: str, i: int) -> int:
+    """L'indice de ce qui ferme la parenthèse ou l'accolade ouverte en `i` ; -1
+    si rien ne la ferme."""
+    profondeur = 0
+    for j in range(i, len(texte)):
+        profondeur += (texte[j] in "({") - (texte[j] in ")}")
+        if profondeur == 0:
+            return j
+    return -1
+
+
+def _choix(texte: str, separateur: str) -> list[str]:
+    """`texte` coupé à chaque séparateur écrit hors d'une parenthèse ou d'une
+    accolade."""
+    res, debut, profondeur = [], 0, 0
+    for i, c in enumerate(texte):
+        profondeur += (c in "({") - (c in ")}")
+        if c == separateur and profondeur == 0:
+            res.append(texte[debut:i])
+            debut = i + 1
+    return [*res, texte[debut:]]
+
+
+def _sans_accolades(motif: str) -> list[str]:
+    """Les motifs que réunit `{src,lib}/**` : un par choix de chaque accolade."""
+    for i, c in enumerate(motif):
+        if c == "{" and (j := _fermante(motif, i)) > 0 and len(choix := _choix(motif[i + 1:j], ",")) > 1:
+            return [m for x in choix for m in _sans_accolades(motif[:i] + x + motif[j + 1:])]
+    return [motif]
+
+
+def _segment_de_stryker(s: str) -> str:
+    """L'expression régulière d'un nom entre deux `/` : `*`, `?`, `[jt]`, et les
+    groupes `+(a|b)`, `*(…)`, `?(…)`, `@(…)` et `!(…)`, qui refuse un nom dont la
+    suite du motif ferait l'un des siens."""
+    res, i = "", 0
+    while i < len(s):
+        c = s[i]
+        if c in "!?*+@" and s.startswith("(", i + 1) and (j := _fermante(s, i + 1)) > 0:
+            groupe = "|".join(_segment_de_stryker(x) for x in _choix(s[i + 2:j], "|"))
+            suite = _segment_de_stryker(s[j + 1:])
+            if c == "!":
+                return f"{res}(?!(?:{groupe}){suite}(?:/|$))[^/]*{suite}"
+            return f"{res}(?:{groupe}){'' if c == '@' else c}{suite}"
+        if c == "[" and (j := s.find("]", i + 2)) > 0:
+            res += "[" + re.sub(r"^!", "^", s[i + 1:j]).replace("\\", r"\\") + "]"
+            i = j
+        else:
+            res += {"*": "[^/]*", "?": "[^/]"}.get(c) or re.escape(c)
+        i += 1
+    return res
+
+
+def _motif_de_stryker(motif: str) -> re.Pattern:
+    """Un motif de fichiers tel que Stryker le lit, par minimatch : `**` traverse
+    les dossiers, et un caractère générique ne prend pas un point en tête d'un
+    nom."""
+    motifs = []
+    for m in _sans_accolades(motif.removeprefix("./")):
+        res, segments = "", m.split("/")
+        for k, s in enumerate(segments):
+            dernier = k == len(segments) - 1
+            if s == "**":
+                res += r"(?:(?!\.)[^/]+/)*" + (r"(?!\.)[^/]+" if dernier else "")
+            else:
+                res += (r"(?!\.)" if s[:1] in ("*", "?", "[", "+", "@", "!") else "") + _segment_de_stryker(s)
+                res += "" if dernier else "/"
+        motifs.append(res)
+    return re.compile(rf"(?:{'|'.join(motifs)})\Z")
+
+
+def lus_par_stryker(dossier: Path, modules: list[str]) -> set[str]:
+    """Ceux de ces modules, omis par les rapports, que Stryker a lus sans y
+    créer de mutant. Un fichier sans mutant n'est pas dans `files` ; mais le
+    rapport, que Stryker n'écrit qu'au bout de son balayage, garde les motifs
+    de ce qu'il devait muter, où le dernier qui s'applique l'emporte. Un
+    module désigné pour une plage de lignes seulement, ou qu'`ignorePatterns`
+    écarte, n'est pas tenu pour lu."""
+    lus = set()
+    for f in _fichiers(dossier, "mutation.json"):
+        if "node_modules" in f.parts or not isinstance(d := _json(f), dict):
+            continue
+        reglages = d.get("config") or {}
+        ecartes = [_motif_de_stryker(m.strip("/")) for m in reglages.get("ignorePatterns") or []]
+        motifs = [(m.startswith("!"), bool(PLAGE_DE_STRYKER.search(m)),
+                   _motif_de_stryker(PLAGE_DE_STRYKER.sub("", m.removeprefix("!"))))
+                  for m in reglages.get("mutate") or []]
+        for module in modules:
+            lu = False
+            for exclu, plage, motif in motifs:
+                if motif.match(module):
+                    lu = not exclu and (lu or not plage)
+            noms = module.split("/")
+            if lu and not any(e.match(x) for e in ecartes for k, nom in enumerate(noms)
+                              for x in (nom, "/".join(noms[:k + 1]))):
+                lus.add(module)
+    return lus
 
 
 # gremlins (Go) : `gremlins unleash --output=gremlins.json`.
@@ -255,6 +362,9 @@ def lire_infection(dossier: Path) -> dict[str, Counter]:
 
 LECTEURS = {"cargo-mutants": lire_cargo_mutants, "mutmut": lire_mutmut, "stryker": lire_stryker,
             "gremlins": lire_gremlins, "pit": lire_pit, "mutant": lire_mutant, "infection": lire_infection}
+# Ce qui retrouve, parmi les modules que les rapports d'un outil omettent,
+# ceux qu'il a lus sans y trouver rien à muter.
+LUS_SANS_MUTANT = {"stryker": lus_par_stryker}
 
 
 def verdict(projet: config.Projet, dossier: Path, poser: bool = False) -> Rapport:
@@ -282,18 +392,21 @@ def verdict(projet: config.Projet, dossier: Path, poser: bool = False) -> Rappor
         r.erreur(ident, trad("plafond vide : rien à comparer — un vert ici serait silencieux"))
         return r
     resultats = lecteur(dossier)
+    if sans_mutant := LUS_SANS_MUTANT.get(cap["parser"]):
+        omis = [m for m in plafonds if m not in resultats and (projet.racine / m).is_file()]
+        resultats |= {m: Counter() for m in sans_mutant(dossier, omis)}
     mesures = {}
     for module, p in plafonds.items():
         c = resultats.get(module)
         if p.get("pending"):
-            if not c:
+            if c is None:
                 r.avertir(ident, trad("{module} : à mesurer, et pas encore balayé", module=module))
                 continue
             mesures[module] = c["survivants"]
             r.avertir(ident, trad("{module} : à mesurer — {n} survivant(s) ; ", module=module, n=c["survivants"])
                       + (trad("plafond posé") if poser else trad("`--record` l'écrit comme plafond")))
             continue
-        if not c:
+        if c is None:
             r.erreur(ident, trad("{module} : aucun résultat — le balayage n'a pas tourné sur ce module",
                                  module=module))
             continue
@@ -305,6 +418,9 @@ def verdict(projet: config.Projet, dossier: Path, poser: bool = False) -> Rappor
         elif n < p.get("max", 0):
             r.avertir(ident, trad("{module} : {n} survivant(s) sous le plafond {plafond} — resserrer le plafond",
                                   module=module, n=n, plafond=p.get('max', 0)))
+        elif not c:
+            r.avertir(ident, trad("{module} : rien à muter — le balayage l'a lu, et n'y a créé aucun mutant",
+                                  module=module))
     if poser and mesures:
         for module in poser_plafonds(projet, mesures):
             r.erreur(ident, trad("{module} : plafond annoncé mais non écrit — la forme de sa clé dans "
