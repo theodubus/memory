@@ -5,3 +5,9 @@
 
 Une seule tâche, le seul retour connu des projets : elle touche `engine/socle/mutation.py`, et sort la 0.8.1 (D-0395@041f01a0). Le verdict casse moins qu'avant : un garde-fou change, sa revue est adversariale
 (`socle-review`). La description de la pull request dit `Closes #258`.
+
+## Revues
+
+### Passe 1 — 2027-01-02
+
+Commits : 6a47b722..163e1ef3

@@ -22,7 +22,7 @@ asks nothing: of such an entry, the installer prints only the title,
 under a line that names this file. Any other form (“nothing, unless …”,
 “nothing in the project …”, an action) is printed in full, before them.
 
-# Unreleased
+# 0.8.1 — 2027-01-02
 
 ## 2027-01-02-a — A module where Stryker has nothing to mutate no longer fails the mutation sweep
 
