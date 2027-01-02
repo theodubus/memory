@@ -1,3 +1,4 @@
+import json
 import shutil
 import tempfile
 import unittest
@@ -173,6 +174,142 @@ class TestAMesurer(unittest.TestCase):
                          ["src/score.rs", "src/table.rs"])
         r = mutation.verdict(self.projet(), self.dossier, poser=True)
         self.assertTrue(any("plafond annoncé mais non écrit" in c.message for c in r.erreurs()))
+
+
+class TestSansMutant(unittest.TestCase):
+    """B-0569 : Stryker omet de son rapport un fichier qu'il a lu sans y créer
+    de mutant, et le verdict le disait jamais balayé. Le rapport est celui de
+    Stryker 10.3 sur un projet jetable, son en-tête réduit : `settings.ts`
+    n'a que des types et un import."""
+
+    RAPPORT = Path(__file__).parent / "donnees/adaptateurs/mutation/stryker-sans-mutant/reports/mutation/mutation.json"
+    MODULES = ("src/calc.ts", "src/settings.ts", "src/oublie.ts", "src/partiel.ts", "src/genere/types.ts")
+
+    def setUp(self):
+        self.racine = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.racine)
+        for m in self.MODULES:
+            (self.racine / m).parent.mkdir(parents=True, exist_ok=True)
+            (self.racine / m).write_text("// un module\n")
+        self.rapport = self.racine / "reports/mutation/mutation.json"
+        self.rapport.parent.mkdir(parents=True)
+        shutil.copy(self.RAPPORT, self.rapport)
+
+    def verdict(self, caps, parser="stryker", poser=False):
+        p = projet(caps, parser)
+        p.racine = self.racine
+        return mutation.verdict(p, self.racine, poser=poser)
+
+    def lus(self, *motifs, ecartes=(), module="src/settings.ts"):
+        self.rapport.write_text(json.dumps({"files": {}, "config": {"mutate": list(motifs),
+                                                                    "ignorePatterns": list(ecartes)}}))
+        return mutation.lus_par_stryker(self.racine, [module]) == {module}
+
+    def test_le_module_de_l_issue_avertit_et_ne_casse_plus(self):
+        r = self.verdict({"src/calc.ts": {"max": 0}, "src/settings.ts": {"max": 0}})
+        self.assertTrue(r.reussi, [c.message for c in r.erreurs()])
+        self.assertEqual([c.message for c in r.constats],
+                         ["src/settings.ts : rien à muter — le balayage l'a lu, et n'y a créé aucun mutant"])
+
+    def test_un_module_que_stryker_n_a_pas_lu_casse_toujours(self):
+        # Exclu par un motif, désigné pour deux lignes seulement, écarté par `ignorePatterns`.
+        for module in ("src/oublie.ts", "src/partiel.ts", "src/genere/types.ts"):
+            with self.subTest(module=module):
+                r = self.verdict({"src/calc.ts": {"max": 0}, module: {"max": 0}})
+                self.assertEqual([c.message.split(" :")[0] for c in r.erreurs()], [module])
+                self.assertIn("aucun résultat", r.erreurs()[0].message)
+
+    def test_un_module_disparu_casse_toujours(self):
+        (self.racine / "src/settings.ts").unlink()
+        self.assertFalse(self.verdict({"src/settings.ts": {"max": 0}}).reussi)
+
+    def test_un_rapport_absent_ou_sans_ses_motifs_ne_prouve_rien(self):
+        caps = {"src/settings.ts": {"max": 0}}
+        for texte in ('{"files": {}}', '{"files": {}, "config": {}}', "[]", "coupé"):
+            self.rapport.write_text(texte)
+            self.assertFalse(self.verdict(caps).reussi, texte)
+        self.rapport.unlink()
+        self.assertFalse(self.verdict(caps).reussi)
+
+    def test_un_autre_outil_casse_toujours(self):
+        self.assertFalse(self.verdict({"src/settings.ts": {"max": 0}}, parser="gremlins").reussi)
+
+    def test_un_fichier_liste_sans_mutant_est_lu(self):
+        self.rapport.write_text('{"files": {"/projet/src/settings.ts": {"mutants": []}}}')
+        r = self.verdict({"src/settings.ts": {"max": 0}})
+        self.assertTrue(r.reussi)
+        self.assertIn("rien à muter", r.constats[0].message)
+
+    def test_a_mesurer_il_recoit_un_plafond_nul(self):
+        gf = self.racine / ".socle/guardrails.toml"
+        gf.parent.mkdir()
+        gf.write_text('[mutation.caps]\n"src/settings.ts" = { pending = true }\n')
+        self.assertTrue(self.verdict({"src/settings.ts": {"pending": True}}, poser=True).reussi)
+        self.assertIn('"src/settings.ts" = { max = 0 }', gf.read_text())
+
+    def test_un_plafond_non_nul_se_resserre(self):
+        r = self.verdict({"src/settings.ts": {"max": 3, "reason": "mesuré"}})
+        self.assertTrue(r.reussi)
+        self.assertIn("resserrer le plafond", r.constats[0].message)
+
+    def test_le_dernier_motif_qui_s_applique_l_emporte(self):
+        self.assertTrue(self.lus("src/**/*.ts"))
+        self.assertFalse(self.lus("src/**/*.ts", "!src/settings.ts"))
+        self.assertTrue(self.lus("src/**/*.ts", "!src/*.ts", "src/settings.ts"))
+        self.assertFalse(self.lus("src/settings.ts:1-3"))
+        self.assertTrue(self.lus("src/settings.ts", "src/settings.ts:1:0-3:4"))
+        self.assertFalse(self.lus("src/settings.ts", "!src/settings.ts:1-3"))
+
+    def test_un_module_que_stryker_ecarte_n_est_pas_lu(self):
+        # `ignorePatterns` : par son seul nom, sans égard aux majuscules, points compris.
+        module = "src/.Genere/types.ts"
+        for ecarte in (".genere", "*GENERE", "/src/.genere/", "src/*", "Types.ts", "**/types.*", "{/a,/src}",
+                       "src/!(.genere)"):
+            with self.subTest(ecarte=ecarte):
+                self.assertFalse(self.lus("src/.Genere/*.ts", ecartes=["dist", ecarte], module=module))
+        self.assertTrue(self.lus("src/.Genere/*.ts", ecartes=["dist", "genere", "/types"], module=module))
+
+    def test_un_motif_illisible_laisse_le_rouge(self):
+        for motif in ("src/[user-id]/**", "src/[[:upper:]]*/**", "src/part{1..2}/**", "/projet/src/ui/**", "src//ui/**",
+                      "src/a/../ui/**"):
+            with self.subTest(motif=motif):
+                self.assertFalse(self.lus("src/**/*.ts", f"!{motif}"))
+                self.assertFalse(self.lus("src/**/*.ts", ecartes=[motif.replace("/projet/src", "src\\")]))
+                self.assertFalse(self.lus(motif))
+                self.assertTrue(self.lus(f"!{motif}", "src/**/*.ts"))
+        self.assertFalse(self.lus("src/**/*.ts", "!src\\set*"))
+
+    def test_un_motif_illisible_ne_casse_pas_les_autres_modules(self):
+        d = json.loads(self.RAPPORT.read_text())
+        d["config"]["mutate"].append("!src/app/[user-id]/**")
+        self.rapport.write_text(json.dumps(d))
+        self.assertTrue(self.verdict({"src/calc.ts": {"max": 0}}).reussi)
+        self.assertIn("aucun résultat", self.verdict({"src/settings.ts": {"max": 0}}).erreurs()[0].message)
+
+    def test_les_motifs_se_lisent_comme_minimatch(self):
+        """Ce que rend minimatch 10.2, la bibliothèque de Stryker, sur ces
+        chemins ; les deux premiers motifs sont ceux par défaut de Stryker."""
+        chemins = ["src/settings.ts", "src/ui/Board.tsx", "src/calc.test.ts", "src/calc.Test.ts", "src/types.d.ts",
+                   "src/__tests__/aide.ts", "src/.cache/x.ts", "lib/b.js", "app/a.ts", "src/README"]
+        extensions = ".+(cjs|mjs|js|ts|mts|cts|jsx|tsx|html|vue|svelte)"
+        cas = {
+            "{src,lib}/**/!(*.+(s|S)pec|*.+(t|T)est)" + extensions: [0, 1, 4, 5, 7],
+            "{src,lib}/**/__tests__/**/*" + extensions: [5],
+            "./src/**/*.ts": [0, 2, 3, 4, 5],
+            "src/*.ts": [0, 2, 3, 4],
+            "src/**/*.{ts,tsx}": [0, 1, 2, 3, 4, 5],
+            "src/**/*.[jt]s?(x)": [0, 1, 2, 3, 4, 5],
+            "src/!(*.d|*.test).ts": [0, 3],
+            "**/[!a-z]*": [1, 9],
+            "src/**": [0, 1, 2, 3, 4, 5, 9],
+            "src/@(ui|types)/*": [1],
+            "s?c/*(R|E|A|D|M)": [9],
+            "src": [],
+        }
+        for motif, attendus in cas.items():
+            with self.subTest(motif=motif):
+                lu = mutation._motif_de_stryker(motif)
+                self.assertEqual([k for k, c in enumerate(chemins) if lu.match(c)], attendus)
 
 
 class TestMutmut(unittest.TestCase):

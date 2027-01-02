@@ -1,0 +1,144 @@
+{
+ "files": {
+  "src/calc.ts": {
+   "language": "typescript",
+   "mutants": [
+    {
+     "id": "0",
+     "mutatorName": "BlockStatement",
+     "replacement": "{}",
+     "statusReason": "expected undefined to be 4 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 4.436900000000037,
+     "killedBy": [
+      "0"
+     ],
+     "coveredBy": [
+      "0"
+     ],
+     "location": {
+      "end": {
+       "column": 81,
+       "line": 2
+      },
+      "start": {
+       "column": 43,
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "1",
+     "mutatorName": "ArithmeticOperator",
+     "replacement": "x * 2 + SETTINGS.speed + 3",
+     "statusReason": "expected 10 to be 4 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 5.67517399999997,
+     "killedBy": [
+      "0"
+     ],
+     "coveredBy": [
+      "0"
+     ],
+     "location": {
+      "end": {
+       "column": 78,
+       "line": 2
+      },
+      "start": {
+       "column": 52,
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "2",
+     "mutatorName": "ArithmeticOperator",
+     "replacement": "x * 2 - SETTINGS.speed",
+     "statusReason": "expected -2 to be 4 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 5.25792100000001,
+     "killedBy": [
+      "0"
+     ],
+     "coveredBy": [
+      "0"
+     ],
+     "location": {
+      "end": {
+       "column": 74,
+       "line": 2
+      },
+      "start": {
+       "column": 52,
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "3",
+     "mutatorName": "ArithmeticOperator",
+     "replacement": "x / 2",
+     "statusReason": "expected 1 to be 4 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 5.417214999999942,
+     "killedBy": [
+      "0"
+     ],
+     "coveredBy": [
+      "0"
+     ],
+     "location": {
+      "end": {
+       "column": 57,
+       "line": 2
+      },
+      "start": {
+       "column": 52,
+       "line": 2
+      }
+     }
+    }
+   ],
+   "source": "import { SETTINGS } from './settings';\nexport function double(x: number): number { return x * 2 + SETTINGS.speed - 3; }\n"
+  }
+ },
+ "schemaVersion": "1.0",
+ "thresholds": {
+  "high": 80,
+  "low": 60,
+  "break": null
+ },
+ "projectRoot": "/projet",
+ "config": {
+  "testRunner": "vitest",
+  "mutate": [
+   "src/**/!(*.test).ts",
+   "!src/oublie.ts",
+   "!src/partiel.ts",
+   "src/partiel.ts:1-2"
+  ],
+  "reporters": [
+   "json"
+  ],
+  "ignorePatterns": [
+   "/src/genere"
+  ],
+  "incremental": false,
+  "jsonReporter": {
+   "fileName": "reports/mutation/mutation.json"
+  }
+ },
+ "framework": {
+  "name": "StrykerJS",
+  "version": "10.3.0"
+ }
+}
